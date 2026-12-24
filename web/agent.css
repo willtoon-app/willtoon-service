@@ -1,0 +1,51 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The agent box, the live line and the highlight (web/agent.js). Uses the page's colours (style.css :root). No inline
+   style anywhere: the site's Content-Security-Policy allows none. */
+.agent-box-in { width: min(760px, 100%); }
+.agent-box-in h2 { font-family: var(--head); }
+.agent-sec { border-top: 1px solid var(--line); padding: 16px 0 8px; }
+.agent-sec h3 { margin: 0 0 8px; font-family: var(--head); font-size: 18px; font-weight: 700; color: var(--ink); }
+.agent-sec h4 { margin: 0 0 6px; font-family: var(--head); font-size: 16px; }
+.agent-sec p { margin: 6px 0; color: var(--ink2); line-height: 1.55; }
+.agent-see p:first-of-type { margin-top: 0; }
+.agent-sec p.agent-dim, .agent-dim { color: var(--ink3); font-size: 13px; }
+.agent-warn { color: var(--warn); background: var(--warn-soft); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+.agent-tag { font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); margin-left: 4px; }
+.agent-form { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.agent-form label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ink2); font-size: 14px; max-width: 100%; }
+.agent-form input[type=text] { width: 220px; max-width: 100%; }
+/* a long project name never pushes a picker past the screen's edge (a phone: the label above, the picker below it) */
+.agent-box-in select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
+.agent-link-tools label { max-width: 100%; flex-wrap: wrap; }
+.agent-copied { margin-left: 6px; color: var(--ok); font-weight: 600; }
+/* the new address: a card with the address in a monospace field and its copy button */
+.agent-made { margin-top: 14px; padding: 16px 18px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--ok);
+  border-radius: var(--r); box-shadow: var(--sh); }
+.agent-addr { display: flex; align-items: center; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+.agent-act code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; }
+.agent-links, .agent-acts { list-style: none; margin: 0; padding: 0; }
+.agent-link { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.agent-link:last-child { border-bottom: 0; }
+.agent-link-tools { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 6px; }
+.agent-acts { max-height: 260px; overflow: auto; font-size: 13px; }
+.agent-act { padding: 5px 0; border-bottom: 1px solid var(--line); overflow-wrap: break-word; }
+.agent-act time { color: var(--ink3); font-variant-numeric: tabular-nums; }
+.agent-state { font-weight: 600; }
+.agent-act.s-done .agent-state { color: var(--ok); }
+.agent-act.s-refused .agent-state, .agent-act.s-failed .agent-state { color: var(--accent); }
+.agent-act.s-running .agent-state { color: var(--warn); }
+/* the slim line while a request runs: dark on both looks */
+.agent-live { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 55; display: flex; align-items: center; gap: 10px;
+  background: #16161a; color: #fff; border: 0; padding: 5px 6px 5px 16px; border-radius: 18px;
+  box-shadow: var(--sh2); font-size: 14px; max-width: 90vw; }
+.agent-live span { min-width: 0; overflow-wrap: break-word; word-break: normal; }
+.agent-live button { background: #2e2e36; color: #fff; border-color: #44444c; }
+/* what the agent touches right now */
+.agent-hi { outline: 3px solid var(--ok) !important; outline-offset: 2px; animation: agent-pulse 1.2s ease-in-out infinite; }
+#mg-units .mg-unit.agent-hi { background: var(--ok-soft); }
+@keyframes agent-pulse { 50% { outline-color: rgba(31, 122, 77, .3); } }
+@media (prefers-reduced-motion: reduce) { .agent-hi { animation: none; } }
+@media (max-width: 520px) {
+  .agent-made { padding: 12px 14px; }
+  .agent-live { top: 64px; }
+}

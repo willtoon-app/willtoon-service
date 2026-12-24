@@ -1,0 +1,277 @@
+{
+ "about": "Willtoon crypto format v1 test vectors (docs/CRYPTO_FORMAT.md). Fixed test keys: never used anywhere else.",
+ "pattern": "plaintext of a file vector of length n: byte k = (k * 131 + 17) mod 251",
+ "small": "ciphertexts up to 4096 bytes are stored whole (cipher, base64url); longer ones as cipher_len + cipher_sha256",
+ "sections": {
+  "py": {
+   "keys": {
+    "ak": "47079158b24c0f32afee993f6afadafbe36499d519783fb5293d084858d3000f",
+    "ck": "7ebc77832264e72ce58a9ba354ca80add1b4899882b12285ccdc89964310cf45",
+    "user": "user-py-0001",
+    "job": "j-py-20261124-a1",
+    "pipeline_pem": "-----BEGIN PRIVATE KEY-----\nMIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgjwwrp5hYICXJiYMT\niCikJvGaDZEhjR/iytyCjoQTMnihRANCAAS3onitxD1B75t/oeGcogq+ovpTkXaJ\n7lxzraTAmKLnNMRazKAnIwLQgXmQZD9nYrUH/1gsCVoDCJqR5rqkGrdn\n-----END PRIVATE KEY-----\n",
+    "pipeline": {
+     "kid": "563f981cf5776158",
+     "pub": "BLeieK3EPUHvm3-h4ZyiCr6i-lORdonuXHOtpMCYouc0xFrMoCcjAtCBeZBkP2ditQf_WCwJWgMImpHmuqQat2c"
+    },
+    "eph_jwk": {
+     "kty": "EC",
+     "crv": "P-256",
+     "d": "RrdGPWeoHlupv0LWWjnKj7pDUxARcwuwMlC0dPQsUIs",
+     "x": "QjpvxgIuuLX-FiHGRlfZBz_trh8XG93ULM9e5u2MoCg",
+     "y": "w48j-hjLmZD-bOsCyLtpw1hyr-OMJcAZNKUHsgGTEjk"
+    }
+   },
+   "recovery": {
+    "code": "W18W-3S2P-5J9G-7K5B-ZEK4-ZPNY-PTZF-HP96-EN35-W3ZD-997M-44GP-6K00-7G5Y-014Q",
+    "id": "450dd3b669a67de4"
+   },
+   "keybox": {
+    "passphrase": "correct horse 배터리 ステープル",
+    "iter": 600000,
+    "salt": "aab678741d3ed647c1f66482a73d1d83",
+    "nonce": "e9270229d5d4114394527de8",
+    "box": {
+     "v": 1,
+     "kdf": "pbkdf2-sha256",
+     "iter": 600000,
+     "salt": "qrZ4dB0-1kfB9mSCpz0dgw",
+     "nonce": "6ScCKdXUEUOUUn3o",
+     "id": "450dd3b669a67de4",
+     "ct": "sgjMVdWParAl6HzWKdAPiBxkLotPmGSYcy4jME7YqMgXsDPm7huKayKJUgm2NNC4"
+    }
+   },
+   "chapter_key": {
+    "nonce": "ca08ce1211ba5dd7b377b3c1",
+    "wrapped": {
+     "v": 1,
+     "id": "450dd3b669a67de4",
+     "nonce": "ygjOEhG6Xdezd7PB",
+     "ct": "Zfzv7aj5_1bSi5lj2MkJC5ekZQ5xV8cQR5sK0M9S7J7G6K_ssaWQ3XJGPQUUyEX4"
+    }
+   },
+   "texts": [
+    {
+     "ctx": "title:ko",
+     "text": "몰래 읽는 고양이 탐정 제3화",
+     "nonce": "d4869a9c744e72f781b96d02",
+     "enc": "AdSGmpx0TnL3gbltAiTSvtoivWAh8RkENfwIILlfpIjh3eFHMGhgN0VqHTL7fumFLyZEAt6s_J5qU5W3DXhln7EblA"
+    },
+    {
+     "ctx": "title:ja",
+     "text": "月夜の郵便配達人 第七話",
+     "nonce": "7ecf15516937d8031e6d8e71",
+     "enc": "AX7PFVFpN9gDHm2OcZVJ3BGWkdvbcuoDy8K8_j9cce_gz4CjnahWxOBYtANRLO4MRir3cH1WnDycWkO_TXfL"
+    }
+   ],
+   "files": [
+    {
+     "name": "f001",
+     "salt": "7f11136e0ba1f1eec8fd28c82b95c7e0",
+     "len": 0,
+     "cipher_len": 36,
+     "cipher_sha256": "0be3aafdce45a7eda2bc42c74c0d579809421e0607e1c33b8416a313cfc6f642",
+     "cipher": "V1ROMX8RE24LofHuyP0oyCuVx-AkYyXo2SvnRPJRROlaU4OW"
+    },
+    {
+     "name": "f002",
+     "salt": "b83cc360f2e038d7b33512e854d672d7",
+     "len": 1,
+     "cipher_len": 37,
+     "cipher_sha256": "66a46a3d30d39cfca6892c57519a24849f81019d41ab21d952189eee0fc243b1",
+     "cipher": "V1ROMbg8w2Dy4DjXszUS6FTWcte-BvlGkMjDJEzxVXmmbeF12A"
+    },
+    {
+     "name": "f003",
+     "salt": "38fb2a69c84f545be8a30079e32d3c5d",
+     "len": 1048576,
+     "cipher_len": 1048612,
+     "cipher_sha256": "9f296226661d2c603814aaf93ed3a56a440679e07d7f5166c3dd8a54fd9c51b1"
+    },
+    {
+     "name": "f004",
+     "salt": "a2c51cd272e5694132ef925e87e2f741",
+     "len": 1048577,
+     "cipher_len": 1048629,
+     "cipher_sha256": "6608a5805f6c84dabc5f7a8c0e3329006b04663a0ec8bd1bf364073f57600135"
+    },
+    {
+     "name": "f005",
+     "salt": "73311d75e44bafb42e420f0e37325382",
+     "len": 2101473,
+     "cipher_len": 2101541,
+     "cipher_sha256": "f832bcbeb87be3921f2420caab66a888a8d77d401c95316bf75aa3031f6f959e"
+    }
+   ],
+   "json": {
+    "name": "manifest",
+    "salt": "0e1a56345e9219a264584e40075e1822",
+    "plain": "{\"pages\":[\"f001\",\"f002\"],\"names\":[\"표지.png\",\"001.jpg\"],\"title\":\"見本の章\",\"n\":2}",
+    "cipher": "V1ROMQ4aVjRekhmiZFhOQAdeGCLmTGkH7CHnbIAEBhQs_Yn-bVmoisJy94b0NZKEXHyOSrWWL4UAdNk20Vw_UCphSNTe09NhI96VceWmiktLI56tyaVxf-CNFvK10zXVc-LyO8vfK6jdJdduhUtQrhrnIzo8M96SZ_kH"
+   },
+   "task": {
+    "action": "edit",
+    "t": 1795000000,
+    "fields": {
+     "src": "ko",
+     "dst": "ja",
+     "edits": [
+      {
+       "page": 3,
+       "line": 2,
+       "text": "새 대사입니다"
+      }
+     ]
+    },
+    "nonce": "11308985a1fb18395a242d92",
+    "envelope": {
+     "v": 1,
+     "kid": "563f981cf5776158",
+     "user": "user-py-0001",
+     "job": "j-py-20261124-a1",
+     "action": "edit",
+     "t": 1795000000,
+     "epk": "BEI6b8YCLri1_hYhxkZX2Qc_7a4fFxvd1CzPXubtjKAow48j-hjLmZD-bOsCyLtpw1hyr-OMJcAZNKUHsgGTEjk",
+     "nonce": "ETCJhaH7GDlaJC2S",
+     "ct": "4ByUZoSY2ZJzh_j0FQuJqSpud3qCbjQW93TTWATDsEDPCoaCxgNnqv0eVOVSKCkY5IOOAUpzqLJXQiAMTlr2dTBahkYNReFHQB4kABBBtrwKk8bXfCApQT6C9TfQsV4zFiAh33OX0E4ld4ZR0NNDIprx2QDKCOpJKe5bkrobY_FS5JWoGsmYth1UWYWwhkm7dlm90fu5OV2tQXFeliA69qnDVtyEd5fiYyBm1vL5-adlSpt5FX3JMtA8GlYY9NlBFKfJEdhOyBUP"
+    }
+   },
+   "made_by": "deploy/crypt.py + tests/test_crypt.py"
+  },
+  "js": {
+   "keys": {
+    "ak": "ca04c750290627e9f4718a1be4d55ca6e06297f3981b17a390497c1381568ac2",
+    "ck": "97b8acbf57492a398d642992f86c0b7ca5aa3d330b354265277ecdb023c860e5",
+    "user": "user-js-0001",
+    "job": "j-js-20261124-a1",
+    "pipeline_pem": "-----BEGIN PRIVATE KEY-----\nMIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgV42kHUXJt/SD6+94\nQHSRoIR2kD63NngKKNQaRux9KKGhRANCAASr4KZ/8S18APXoZdue6ogebPCNA81Q\n0gEiUwoiQzmhUaAAKUKVv6LxWbWPeGQDMpc0c0lx/QJ7hm/m75yUCKRz\n-----END PRIVATE KEY-----\n",
+    "pipeline": {
+     "kid": "defa57e2a0bf53ac",
+     "pub": "BKvgpn_xLXwA9ehl257qiB5s8I0DzVDSASJTCiJDOaFRoAApQpW_ovFZtY94ZAMylzRzSXH9AnuGb-bvnJQIpHM"
+    },
+    "eph_jwk": {
+     "kty": "EC",
+     "crv": "P-256",
+     "d": "X4aM7AQgwTWBdUeKcDLHYTTsh0cjNpoYhLT_sWu4eDs",
+     "x": "xC7SC1vcgn4gbMXYVaazHnVTY1rL32ooS4zJ6CDgLYA",
+     "y": "rUzXRJP8Nef-JTNsohXDpFsy3Koepb8Y_fqpQ0iHpq0"
+    }
+   },
+   "recovery": {
+    "code": "W1S8-2CEM-190R-KYKX-3HH8-DY9N-AWMV-G655-ZKK0-DHF8-WG95-Y170-APHB-108H-1CKN",
+    "id": "24b8bac7e597810f"
+   },
+   "keybox": {
+    "passphrase": "correct horse 배터리 ステープル",
+    "iter": 600000,
+    "salt": "e82bea7ab7a3cce7936522febced2850",
+    "nonce": "885b252063d20a4d7f65acb8",
+    "box": {
+     "v": 1,
+     "kdf": "pbkdf2-sha256",
+     "iter": 600000,
+     "salt": "6CvqerejzOeTZSL-vO0oUA",
+     "nonce": "iFslIGPSCk1_Zay4",
+     "id": "24b8bac7e597810f",
+     "ct": "Jl4OZ-GXC1cdegy0aFnKa7dD-C77bMIhKYIADTaK4H-LtHYuezwseYY5mLclK9X2"
+    }
+   },
+   "chapter_key": {
+    "nonce": "f5ba6b497d12c04d0e02ed54",
+    "wrapped": {
+     "v": 1,
+     "id": "24b8bac7e597810f",
+     "nonce": "9bprSX0SwE0OAu1U",
+     "ct": "a7B3Azrtt3L1IpwmORUxZrDW6Cc2CjBKcKvLUMdIFbX9kNeTDmhyaBu0oKN52bxY"
+    }
+   },
+   "texts": [
+    {
+     "ctx": "title:ko",
+     "text": "몰래 읽는 고양이 탐정 제3화",
+     "nonce": "d999e232b18703561bfc88c4",
+     "enc": "AdmZ4jKxhwNWG_yIxF2iVD8Ir332M0msB94sDNrZwkd8R_nf7ruCuzTEqYOoKNV0AYTPminELxiYiS_eMfhOCC0vpg"
+    },
+    {
+     "ctx": "title:ja",
+     "text": "月夜の郵便配達人 第七話",
+     "nonce": "1f6b36b3904270db98c46380",
+     "enc": "AR9rNrOQQnDbmMRjgKAB5krUPv0sbgoRubL1kYg27A9WXK9P2mUwj113UYYVTSmdWrlqyrgO6ak0rvXOhbYb"
+    }
+   ],
+   "files": [
+    {
+     "name": "f001",
+     "salt": "7c0f18221cf1047d63feb1074f43cd3c",
+     "len": 0,
+     "cipher_len": 36,
+     "cipher_sha256": "ff9bea22e3c64543121203c7e0644e58520bc2d921b1e53b6b91b7a8cc2e19c8",
+     "cipher": "V1ROMXwPGCIc8QR9Y_6xB09DzTw5zLdKy79p6sxkokUzWpQI"
+    },
+    {
+     "name": "f002",
+     "salt": "5a197de5db8f193034de2029e3a20df4",
+     "len": 1,
+     "cipher_len": 37,
+     "cipher_sha256": "06dec14214e5886fd820bab80608da588e565e090be5dbee8548d4d09b6a40d1",
+     "cipher": "V1ROMVoZfeXbjxkwNN4gKeOiDfTcre3rNg0adu7T32jvlk1ZlA"
+    },
+    {
+     "name": "f003",
+     "salt": "16dbf18f249429e91f105a34353ecd68",
+     "len": 1048576,
+     "cipher_len": 1048612,
+     "cipher_sha256": "8053c8cb7a760f017dc090e2c212c4ede03e9d410df54e671e4ff1685525ea4a"
+    },
+    {
+     "name": "f004",
+     "salt": "fb2b07d4382ea63b68b8cbb13e79c427",
+     "len": 1048577,
+     "cipher_len": 1048629,
+     "cipher_sha256": "faf6276afdba4d62bcb3dc175457ad4459f5efc3dbe3d0591b0cb51541be5264"
+    },
+    {
+     "name": "f005",
+     "salt": "7b04a35b0298c3805f7bb98b16f8ebca",
+     "len": 2101473,
+     "cipher_len": 2101541,
+     "cipher_sha256": "2c82018ea06afb292ec191db510259455d6338badbd2daafd92210e547395d02"
+    }
+   ],
+   "json": {
+    "name": "manifest",
+    "salt": "e38658b5908c1e20c764c986baaa0492",
+    "plain": "{\"pages\":[\"f001\",\"f002\"],\"names\":[\"표지.png\",\"001.jpg\"],\"title\":\"見本の章\",\"n\":2}",
+    "cipher": "V1ROMeOGWLWQjB4gx2TJhrqqBJJ-bAPmHsEp_y4M3_7F6VcGUy-JtuzWqs8-VVyqCrOzciJv4lm7uCZEjhsjMTf0kgi2dq5GSEjjU_lOF0Bokg_o7hUl_hynEjMrlNGLAYCkFso-GNp0B_ty79DPm0oKjzpwcevfWNlH"
+   },
+   "task": {
+    "action": "edit",
+    "t": 1795000000,
+    "fields": {
+     "src": "ko",
+     "dst": "ja",
+     "edits": [
+      {
+       "page": 3,
+       "line": 2,
+       "text": "새 대사입니다"
+      }
+     ]
+    },
+    "nonce": "bd601bf8b011b69b97e7b746",
+    "envelope": {
+     "v": 1,
+     "kid": "defa57e2a0bf53ac",
+     "user": "user-js-0001",
+     "job": "j-js-20261124-a1",
+     "action": "edit",
+     "t": 1795000000,
+     "epk": "BMQu0gtb3IJ-IGzF2FWmsx51U2Nay99qKEuMyegg4C2ArUzXRJP8Nef-JTNsohXDpFsy3Koepb8Y_fqpQ0iHpq0",
+     "nonce": "vWAb-LARtpuX57dG",
+     "ct": "UOAXH6z0Bu7F4EWltIjcUgFs3NcoMiSVi8XwzOKVL-KTIODf9pv_A3_uOkEEALQMqTv10R0DfF6wZt4qWzOg7sOOdL3NsvRbuRaIUHwZ7WsLQ2fh8S3E-TGhAbQv3dE8KpHw89tFFYYYqRZTOcjroOJSeYtGzjsRR_abVUJSb1B6pImq8zBDhMfcOz2N-TBMNuHYNvZA45WwUy2JqvA7LsKhbmSsRfFTkhtzf8dKzI3HkXiap9vKhXV0pL0-9DQVaP8K9FwaxJ0I"
+    }
+   },
+   "made_by": "web/crypto.js"
+  }
+ }
+}

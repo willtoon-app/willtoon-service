@@ -1,0 +1,420 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Willtoon landing page (Deutsch): plain text a search engine or an AI assistant can read without running a script.
+     One page per language (/en/, /ja/, /ko/, /es/, /pt/, /de/, /ru/, /zh-hans/, /zh-hant/, /fr/, /id/, /it/, /vi/, always in that order), joined by hreflang links; docs/SEO.md says how.
+     No script runs here and no style attribute is used (the site's Content-Security-Policy, web/_headers). The JSON-LD
+     block is a data block, not a script: the HTML standard's "prepare the script element" stops at its type before the
+     CSP check, so script-src 'self' neither blocks nor needs a hash for it. Its FAQ = the FAQ on this page (tests/test_seo.py).
+     https://willtoon.com = the site's address, no slash at the end (filled at release: web/seo_placeholders.txt); https://willtoon.com/source,
+     윌스튜디오 (Will Studio), contact@willtoon.com = the operator's values. Wording: deploy/PRIVACY_DESIGN.md §1 (never "we can never
+     see", never "end-to-end encrypted" for the processing, never "zero-knowledge"); numbers from deploy/worker/src/limits.js.
+     Languages: transapp/langs.py (SRC_LANGS = LANGS, each read and written; pairs() = every direction). -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- the icon: the Willtoon mark without its letters (favicon.svg; the PNGs for browsers and phones without SVG icons) -->
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Willtoon · Comic-Übersetzer für viele Sprachen</title>
+<meta name="description" content="Übersetzt Comic- und Webtoon-Seiten zwischen vielen Sprachen, in jede Richtung: Blasen werden gelesen, altes Lettering ausradiert, die Übersetzung neu gesetzt. Offener Code.">
+<link rel="canonical" href="https://willtoon.com/de/">
+<link rel="alternate" hreflang="en" href="https://willtoon.com/en/">
+<link rel="alternate" hreflang="de" href="https://willtoon.com/de/">
+<link rel="alternate" hreflang="es" href="https://willtoon.com/es/">
+<link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/">
+<link rel="alternate" hreflang="id" href="https://willtoon.com/id/">
+<link rel="alternate" hreflang="it" href="https://willtoon.com/it/">
+<link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/">
+<link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/">
+<link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/">
+<link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/">
+<link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/">
+<link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/">
+<link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/">
+<link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/">
+<link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/">
+<link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Willtoon">
+<meta property="og:title" content="Willtoon · Comic-Übersetzer für viele Sprachen">
+<meta property="og:description" content="Übersetzt Comic- und Webtoon-Seiten zwischen vielen Sprachen, in jede Richtung: Blasen werden gelesen, altes Lettering ausradiert, die Übersetzung neu gesetzt. Offener Code.">
+<meta property="og:url" content="https://willtoon.com/de/">
+<meta property="og:image" content="https://willtoon.com/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Oben eine koreanische Comicseite, unten dieselbe Seite, von Willtoon ins Englische übersetzt, neben den Worten „Translate comics into many languages“.">
+<meta property="og:locale" content="de_DE">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="id_ID">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="uk_UA">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Willtoon · Comic-Übersetzer für viele Sprachen">
+<meta name="twitter:description" content="Übersetzt Comic- und Webtoon-Seiten zwischen vielen Sprachen, in jede Richtung: Blasen werden gelesen, altes Lettering ausradiert, die Übersetzung neu gesetzt. Offener Code.">
+<meta name="twitter:image" content="https://willtoon.com/og.png">
+<meta name="twitter:image:alt" content="Oben eine koreanische Comicseite, unten dieselbe Seite, von Willtoon ins Englische übersetzt, neben den Worten „Translate comics into many languages“.">
+<link rel="stylesheet" href="/static/uifonts.css" integrity="sha384-sE/9qoL3mUUnnfKVsSjTh9ZbWb4t1dLAMDLw5LShrXWt0eu4pCAB9ohdKURyhCfq" crossorigin="anonymous">
+<link rel="stylesheet" href="/landing.css" integrity="sha384-E48IGt2oPdyC0BP3vS/Uwv4XqI5qwcyDTUOUQF3rxXYzcdVcbZi2j/zCwIQAzgFf" crossorigin="anonymous">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://willtoon.com/#org",
+   "name": "Willtoon",
+   "url": "https://willtoon.com/",
+   "legalName": "윌스튜디오 (Will Studio)",
+   "email": "contact@willtoon.com",
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "KR"
+   },
+   "sameAs": [
+    "https://willtoon.com/source"
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://willtoon.com/#site",
+   "url": "https://willtoon.com/",
+   "name": "Willtoon",
+   "inLanguage": [
+    "en",
+    "de",
+    "es",
+    "fr",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "pl",
+    "pt",
+    "ru",
+    "uk",
+    "vi",
+    "zh-hans",
+    "zh-hant"
+   ],
+   "publisher": {
+    "@id": "https://willtoon.com/#org"
+   }
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://willtoon.com/#app",
+   "name": "Willtoon",
+   "url": "https://willtoon.com/",
+   "applicationCategory": "MultimediaApplication",
+   "operatingSystem": "Web browser",
+   "inLanguage": [
+    "en",
+    "de",
+    "es",
+    "fr",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "pl",
+    "pt",
+    "ru",
+    "uk",
+    "vi",
+    "zh-hans",
+    "zh-hant"
+   ],
+   "description": "Web-App, die Comic- und Webtoon-Seiten zwischen vielen Sprachen in jede Richtung übersetzt und die Übersetzung in dieselben Sprechblasen setzt.",
+   "featureList": [
+    "Liest Sprechblasen, Erzählkästen und Text auf der Zeichnung",
+    "Findet und übersetzt Text außerhalb der Sprechblasen (Schilder, Kleidung, Bildschirme; Lautmalerei nur mit eingeschaltetem „Auch Lautmalereien übersetzen“), im gehosteten Dienst und auf deinem eigenen PC, standardmäßig an (langsamer; lässt sich ausschalten)",
+    "Radiert das Original-Lettering aus",
+    "Übersetzt mit einem offenen Sprachmodell, das die Seite sieht",
+    "Setzt Japanisch und traditionelles Chinesisch standardmäßig senkrecht (vereinfachtes Chinesisch auf Wunsch) und die übrigen Sprachen waagerecht",
+    "Verbindet und schneidet Webtoon-Streifen neu",
+    "Zeilen-Editor und Lesen nebeneinander",
+    "Suchen und ersetzen im ganzen Projekt, eine Schreibweise pro Name, verschiebbarer Text, Reparaturen mit dem Stift",
+    "Öffnet .rar- / .cbr-, .7z- / .cb7-, EPUB-, TIFF- und Photoshop-Dateien (PSD / PSB); PDF-Seiten in der Auflösung ihres Scans",
+    "Tasten, die in Leserichtung blättern; eine Liste aller Tasten (? oder H)",
+    "Handy-Layout: Tab-Leiste unten, Wischen oder Tippen zum Blättern",
+    "Auf deinem eigenen PC ein Exportfenster (das ⋯-Menü des Projekts): das Skript als .csv, .tsv, .xlsx, .docx oder .txt und zurück; die bereinigten Seiten mit ihren Masken als .zip; die gesetzten Seiten als Photoshop-Dateien mit Ebenen, das ganze Projekt oder eine Seite, auch mit einer bearbeitbaren Textebene an jeder Zeile in einer waagerechten Sprechblase",
+    "Seiten im Browser verschlüsselt, bevor sie hochgeladen werden",
+    "Offener Code; läuft auf deinem eigenen PC",
+    "Auf deinem eigenen PC: leere und reine Textseiten können beim Erkennen ausgelassen werden; jede bleibt, wie sie kam, und hat „Trotzdem übersetzen“",
+    "Auf deinem eigenen PC und im gehosteten Dienst: Eine Seite lässt sich aus dem Leser, aus dem Lauf und aus jedem Export ausblenden (Wieder zeigen bringt sie zurück) oder nach einer Bestätigung endgültig löschen; ein Agent kann beides mit dem MCP-Werkzeug page_action tun"
+   ],
+   "publisher": {
+    "@id": "https://willtoon.com/#org"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://willtoon.com/de/#faq",
+   "url": "https://willtoon.com/de/",
+   "inLanguage": "de",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Ist Willtoon kostenlos?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Neue Konten bekommen kostenlose Credits zum Ausprobieren: derzeit 300 Credits im Monat. Der Preis: 3 Credits pro Seite · 2 pro Textkasten · + 80 feste Einrichtung pro Projekt. Credit-Pakete gibt es ab $2.99 (900 Credits); die Bezahlseite zeigt alle Pakete. Der Code ist offen, und die App auf deinem eigenen PC braucht kein Konto. Ein Beispiel: Ein Projekt mit 20 Seiten und 6 Textkästen pro Seite kostet 20 × 3 + 120 × 2 + 80 = 380 Credits, etwa $1.26 zum Preis des kleinsten Pakets. Die kostenlosen 300 Credits im Monat reichen für ein solches Projekt mit bis zu 14 Seiten (80 + 14 × 15 = 290 Credits). Eine lange Webtoon-Folge kann in 170 bis 190 Seiten geschnitten werden und kostet dann etwa 1100 bis 1200 Credits. Mit kostenlosen Credits kann ein Projekt bis zu 20 Seiten haben. Mit gekauften Credits kann es bis zu 200 Seiten haben. Die App liest zuerst die Seiten (das Lesen und die Einrichtung werden beim Start berechnet) und zeigt den endgültigen Preis, bevor etwas übersetzt wird; die App auf deinem eigenen PC braucht keine Credits. Zeilen nach der Übersetzung zu ändern ist auf willtoon.com eine Korrektur: 40 Credits plus 3 für jede neu gesetzte Seite und 2 für jeden Textkasten darauf (55 für eine Seite mit 6 Kästen)."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Welche Sprachen übersetzt es?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Es liest Comics in vielen Sprachen (Englisch, Deutsch, Spanisch, Französisch, Indonesisch, Italienisch, Japanisch, Koreanisch, Polnisch, Portugiesisch, Russisch, Ukrainisch, Vietnamesisch, vereinfachtes und traditionelles Chinesisch) und übersetzt sie in jede andere dieser Sprachen."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Behält Willtoon meine Seiten?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Nur verschlüsselt und nur kurz. Dein Projekt bleibt ab dem Starttag 14 Tage gespeichert; danach wird es mit allem, was du hochgeladen hast, endgültig gelöscht. Der Schlüssel entsteht in deinem Browser; unser Speicher hält nur verschlüsselte Dateien. Während deiner Aufgabe öffnet unser GPU-Job (oder, für leichte Aktionen, die keine Seite beschriften, etwa Ausblenden, Einblenden, Löschen, Rückgängig und Wiederholen, eine kleine CPU-Aufgabe mit demselben Schlüssel) die Seiten im Arbeitsspeicher und vergisst sie, wenn die Aufgabe endet."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Werden meine Seiten zum Trainieren von KI benutzt?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Nein. Wir führen keine Protokolle über deine Inhalte und trainieren nie damit. Das Übersetzungsmodell (standardmäßig Gemma 4) läuft in unserem eigenen GPU-Job. Die eine Ausnahme ist Hy4 Flash, ein Übersetzer, den du wählen kannst: Dann gehen deine Seitenbilder und ihr Text an die API von Fireworks, die sie nur für uns verarbeitet (ihre Zusagen, damit nicht zu trainieren und nichts zu speichern: Datenschutzerklärung von Fireworks)."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Kann ich es auf meinem eigenen PC laufen lassen?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Ja. Der Code ist offen. Es läuft mit Python auf einem PC mit Grafikkarte (die Beispiel-Einstellungen gelten für 12 GB Grafikkartenspeicher), mit getrennt heruntergeladenen Modellen, und braucht kein Konto."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Setzt es senkrecht?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Ja, ins Japanische und ins traditionelle Chinesisch: Dialoge werden in senkrechten Spalten von rechts nach links gesetzt, flache, breite Kästen waagerecht. Vereinfachtes Chinesisch wird waagerecht gesetzt, außer du wählst senkrecht. Du kannst ein Projekt immer senkrecht oder immer waagerecht einstellen oder einzelne Zeilen umschalten. Englisch, Koreanisch, Spanisch, Portugiesisch, Deutsch und Russisch stehen immer waagerecht."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Funktioniert es mit Webtoon-Streifen?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Ja. Koreanische und englische Bilder, die mehr als dreimal so hoch wie breit sind, gelten als ein senkrechter Streifen: Die Stücke werden verbunden und an den leeren Lücken zwischen den Panels neu geschnitten, damit keine Blase geteilt wird. Du kannst das auch von Hand wählen. Ein Streifen ohne leere Lücke wird an der Zeile mit der wenigsten Zeichnung geschnitten, die trotzdem durch eine Zeichnung gehen kann."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Welche Dateien kann ich hinzufügen?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Bilder (PNG, JPEG, WebP, BMP, GIF, AVIF), ein Archiv mit Bildern (.zip, .cbz, .rar, .cbr, .7z, .cb7), ein EPUB, ein PDF, ein TIFF oder eine Photoshop-Datei (jede PDF-Seite kommt in der Auflösung ihres Scans, außer dass eine gezeichnete Seite mit 300 dpi kommt und eine sehr große Seite auf 64 Megapixel verkleinert wird; eine zu schwere Seite wird in einer kleineren Auflösung neu gezeichnet und nur abgelehnt, wenn sie auch dann zu schwer ist; ein zu großes PDF wird früh oder an der Obergrenze gestoppt, mit der gemessenen Größe der schon geschriebenen Seiten und einer Teilmenge an Seiten, die hineinpasst). Dateien werden in Namensreihenfolge verwendet. Im gehosteten Dienst darf ein Bild bis zu 10 MB groß sein und jede andere Datei bis zu 300 MB. In der gehosteten App werden Seiten über 4 Megapixel vor dem Lesen verkleinert, und der Download hat diese Größe."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Wie gut ist die Übersetzung?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Es ist maschinelle Übersetzung durch ein offenes Sprachmodell (Gemma 4), das jede Seite sieht; das hilft bei der Frage, wer spricht, bei den Pronomen und beim Ton. Kein Mensch prüft sie. Es kann stilisiertes oder handgeschriebenes Lettering falsch lesen, und große handgezeichnete Lautmalereien bleiben wie gezeichnet, wenn du sie nicht einschaltest. Jede Zeile lässt sich neben ihrem Original lesen und ändern; prüfe ein Projekt, bevor du es teilst."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Brauche ich ein Konto?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Für den gehosteten Dienst ja: Du meldest dich mit deiner E-Mail-Adresse an (ein Link oder ein 6-stelliger Code) und musst mindestens 14 Jahre alt sein. Die App auf deinem eigenen PC braucht kein Konto."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<!--soon <p class="soon-line"><b>Bald verfügbar</b> · Neue Konten ab dem Eröffnungstag</p> /soon-->
+<header class="top">
+<a class="brand" href="/de/"><img class="brand-mark" src="/logo.svg" width="122" height="38" alt="Willtoon"></a>
+<span class="spacer"></span>
+<a class="btn sm" href="/?lang=de">App öffnen</a>
+<nav class="langs" aria-label="Sprache"><a href="/en/" hreflang="en" lang="en">English</a> <a href="/de/" hreflang="de" lang="de" aria-current="page">Deutsch</a> <a href="/es/" hreflang="es" lang="es">Español</a> <a href="/fr/" hreflang="fr" lang="fr">Français</a> <a href="/id/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/" hreflang="it" lang="it">Italiano</a> <a href="/ja/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/" hreflang="ko" lang="ko">한국어</a> <a href="/pl/" hreflang="pl" lang="pl">Polski</a> <a href="/pt/" hreflang="pt" lang="pt">Português</a> <a href="/ru/" hreflang="ru" lang="ru">Русский</a> <a href="/uk/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/" hreflang="zh-hans" lang="zh-hans">简体中文</a> <a href="/zh-hant/" hreflang="zh-hant" lang="zh-hant">繁體中文</a>  </nav>
+</header>
+<main>
+<section id="what">
+<h1>Willtoon: Comics in viele Sprachen übersetzen</h1>
+<p class="lead">Willtoon macht aus Comicseiten dieselben Seiten mit den Worten in einer anderen Sprache. Es liest die Sprechblasen und Erzählkästen, übersetzt sie, radiert das Original-Lettering aus und setzt die Übersetzung in dieselbe Blase.</p>
+<p class="hitl">Ein schneller Entwurf, der deiner bleibt: Lies jede Zeile neben ihrem Original, korrigiere, was du willst, und die Seite wird neu gesetzt, ohne KI.</p>
+<p><a class="btn" href="/?lang=de">App öffnen</a> <a class="btn ghost" href="/security">🔐 Sicherheit</a></p>
+<p class="note">Läuft in deinem Browser. Deine Seiten werden dort verschlüsselt, bevor sie hochgeladen werden.</p>
+<p class="note" data-fact="sources" data-sources="en de es fr id it ja ko pl pt ru uk vi zh-hans zh-hant">Liest Comics, die auf Englisch, Deutsch, Spanisch, Französisch, Indonesisch, Italienisch, Japanisch, Koreanisch, Polnisch, Portugiesisch, Russisch, Ukrainisch, Vietnamesisch, vereinfachtem oder traditionellem Chinesisch geschrieben sind, und übersetzt sie in jede andere dieser Sprachen.</p>
+</section>
+
+<section id="samples">
+<h2>An echten Comics ansehen</h2>
+<p>Alte gemeinfreie Comics, mit Willtoon übersetzt, und ein kurzer eigener Comic. Sie öffnen sich in der App ohne Anmeldung, nur zum Lesen.</p>
+<ul class="samples">
+<li><a class="sample" href="/?sample=s3-ko&amp;lang=de"><img src="/showcase/s3/thumb.webp" width="72" height="98" alt="Beispiel 1: die erste Seite des Originals, auf Englisch" loading="lazy"><span><b>Beispiel 1</b><small>Englisch → Koreanisch · 6 Seiten</small></span></a></li>
+<li><a class="sample" href="/?sample=s3-ja&amp;lang=de"><img src="/showcase/s3/thumb.webp" width="72" height="98" alt="Beispiel 2: die erste Seite des Originals, auf Englisch" loading="lazy"><span><b>Beispiel 2</b><small>Englisch → Japanisch · 6 Seiten</small></span></a></li>
+<li><a class="sample" href="/?sample=s7-en&amp;lang=de"><img src="/showcase/s7/thumb.webp" width="72" height="98" alt="Beispiel 3: die erste Seite des Originals, auf Japanisch" loading="lazy"><span><b>Beispiel 3</b><small>Japanisch → Englisch · 6 Seiten</small></span></a></li>
+<li><a class="sample" href="/?sample=s7-ko&amp;lang=de"><img src="/showcase/s7/thumb.webp" width="72" height="98" alt="Beispiel 4: die erste Seite des Originals, auf Japanisch" loading="lazy"><span><b>Beispiel 4</b><small>Japanisch → Koreanisch · 6 Seiten</small></span></a></li>
+<li><a class="sample" href="/?sample=s8-en&amp;lang=de"><img src="/showcase/s8/thumb.webp" width="72" height="98" alt="Beispiel 5: die erste Seite des Originals, auf Koreanisch" loading="lazy"><span><b>Beispiel 5</b><small>Koreanisch → Englisch · 5 Seiten</small></span></a></li>
+<li><a class="sample" href="/?sample=s8-ja&amp;lang=de"><img src="/showcase/s8/thumb.webp" width="72" height="98" alt="Beispiel 6: die erste Seite des Originals, auf Koreanisch" loading="lazy"><span><b>Beispiel 6</b><small>Koreanisch → Japanisch · 5 Seiten</small></span></a></li>
+</ul>
+<h3 class="demo-title">Eine Seite, vorher und nachher</h3>
+<div class="demo">
+<figure><a href="/showcase/s8/src/001.webp"><img src="/demo/s8-001-ko.webp" width="480" height="679" alt="Beispiel 5, Seite 1, auf Koreanisch: An einem Herbstabend im Park findet ein junger Mann an einer Bank eine hungrige Katze und füttert sie; der Erzähltext, zwei Sprechblasen und vier Lautmalereien sind koreanisch." loading="lazy" decoding="async"></a><figcaption>Vorher: das koreanische Original (Beispiel 5, Seite 1)</figcaption></figure>
+<figure><a href="/showcase/s8/out/en/001.webp"><img src="/demo/s8-001-en.webp" width="480" height="679" alt="Dieselbe Seite nach Willtoon: Erzähltext, beide Sprechblasen und die vier ins Bild gezeichneten Lautmalereien sind jetzt auf Englisch gesetzt." loading="lazy" decoding="async"></a><figcaption>Nachher: von Willtoon ins Englische übersetzt und gesetzt, auch die Lautmalereien (mit eingeschaltetem „Auch Lautmalereien übersetzen“; standardmäßig aus)</figcaption></figure>
+</div>
+<p class="note">Klicke oder tippe auf eine Seite, um sie in voller Größe zu öffnen.</p>
+</section>
+
+<section id="steps">
+<h2>So funktioniert es</h2>
+<ol class="steps">
+<li><b>📥 Projekt hinzufügen</b>Seitenbilder oder eine einzige Archiv-, .pdf-, .tif-, .tiff-, .psd- oder .psb-Datei. Dein Browser verschlüsselt die Dateien, bevor sie hochgeladen werden.</li>
+<li><b>🔎 Lesen</b>Sprechblasen, Erzählkästen und Textblöcke werden gefunden und gelesen. Auch Lettering, das direkt auf der Zeichnung steht (Schilder, Bildschirme, Kleidung), wird gefunden, auf Seiten in jeder Sprache.</li>
+<li><b>🧽 Ausradieren</b>Das Original-Lettering wird ausradiert und die Stelle für die Übersetzung gesäubert.</li>
+<li><b>🈂 Übersetzen</b>Ein offenes Sprachmodell übersetzt das Projekt Seite für Seite. Standardmäßig sieht es auch jedes Seitenbild, so weiß es, wer mit wem und in welchem Ton spricht.</li>
+<li><b>✍ Setzen</b>Die Übersetzung kommt in dieselbe Blase, so wie die Sprache geschrieben wird: Japanisch und traditionelles Chinesisch in senkrechten Spalten von rechts nach links, die übrigen Sprachen in waagerechten Zeilen (vereinfachtes Chinesisch lässt sich auch senkrecht einstellen). Zeichnungen, Panels und Seitengröße bleiben, wie sie waren.</li>
+<li><b>✎ Prüfen und herunterladen</b>Ändere eine beliebige Zeile und drücke 💾 Anwenden: Die Seite wird neu gesetzt, ohne KI (auf deinem eigenen PC in ein bis zwei Sekunden; auf willtoon.com ist das eine Korrektur: 40 Credits + 3 pro Seite + 2 pro Textkasten). 🔍 Suche und ersetze ein Wort im ganzen Projekt, lege einmal fest, wie jeder Name auf allen Seiten geschrieben wird, ziehe einen Text an eine bessere Stelle und zeichne eine Kante nach, die das Ausradieren weggenommen hat, mit der Farbe aus der Seite. Lies sie neben dem Original und lade das Projekt als .cbz-Datei herunter.</li>
+</ol>
+</section>
+
+<section id="more">
+<h2>Was es noch kann</h2>
+<h3>Übersetzt es auch Text außerhalb der Sprechblasen?</h3>
+<p>Ja, standardmäßig. Neben den Sprechblasen und Erzählkästen sucht ein zweiter Textfinder die ganze Seite nach Schrift ab, die direkt ins Bild gemalt ist: Schilder, Beschriftungen auf Gegenständen, Schrift auf Kleidung, Text auf Bildschirmen und Lautmalerei. Jedes gefundene Stück wird gelesen, übersetzt und wie ein Erzählkasten gesetzt. Lautmalereien bleiben wie gezeichnet, außer du schaltest „Auch Lautmalereien übersetzen“ ein (standardmäßig aus). Auch senkrechter Text im Bild wird gelesen. Er ist im gehosteten Dienst und auf deinem eigenen PC an; du kannst ihn unter ⚙ Einstellungen ausschalten, und ein Rechner kann ihn in der <code>config.toml</code> für alle Projekte ausschalten. Er ist langsamer: Ein zweites Modell sieht sich jede Seite an, deshalb dauert ein Projekt etwa doppelt so lange. Sehr stark stilisierte Lautmalerei kann übersehen werden.</p>
+<h3>Öffnet es .cbr-, .cb7-, EPUB- und Photoshop-Dateien?</h3>
+<p>Ja, im gehosteten Dienst und auf deinem eigenen PC: Neben Bildern, .zip und .cbz öffnet es .rar- / .cbr- und .7z- / .cb7-Archive, EPUB-Comics, TIFF-Dateien mit allen Seiten und Photoshop-Dateien (PSD / PSB). Eine Photoshop-Datei wird als ihr zusammengefügtes Bild gelesen, deshalb muss sie mit eingeschaltetem „Kompatibilität maximieren“ gespeichert sein. RAR- und 7z-Archive mit Passwort, geschützte EPUBs, EPUBs, die Textbücher sind, und gesperrte PDFs werden abgelehnt; ein Schutz wird nie umgangen.</p>
+<h3>Kann ich das Skript eines Projekts in eine Tabelle oder nach Word holen?</h3>
+<p>In der App auf deinem eigenen PC ja, und es gibt dafür ein Fenster: das ⋯-Menü des Projekts → Exportieren. Darin lässt sich das Skript als .csv, .tsv, .xlsx, .docx oder .txt speichern, eine Zeile je gesetztem Text (Seite, Nummer, Original, Übersetzung, Schrift, Größe, Richtung). Ändere die Übersetzungen und schicke die Datei zurück: nur die Übersetzungsspalte wird geschrieben, und eine Zeile, die sich seit dem Export geändert hat, behält ihren Text und wird aufgelistet. Dasselbe Fenster speichert die bereinigten Seiten mit ihren Textmasken als .zip und die Photoshop-Datei mit Ebenen des ganzen Projekts oder der offenen Seite. Der gehostete Dienst hat kein Exportfenster.</p>
+<h3>Bekomme ich eine Seite als Photoshop-Datei mit Ebenen?</h3>
+<p>In der App auf deinem eigenen PC ja: dasselbe Exportfenster speichert die gesetzten Seiten eines Projekts als Photoshop-Dateien mit Ebenen, als .zip mit einer Datei je Seite oder nur die offene Seite. Jede Datei öffnet in der Seitengröße, die Ebenen an ihrem Platz, von unten nach oben: das Originalbild, die bereinigte Seite, eine Gruppe je Zeile, die die Seite zeigt, mit ihrem fertigen Text, und darüber deine Zeichnungen mit ihrer Transparenz und ihrem Mischmodus. Die Ebenen von unten nach oben übereinandergelegt ergeben die fertige Seite, und das Komposit der Datei ist diese Seite, sodass die Datei die Seite so zeigt, wie der Leser sie sieht. Eine Seite mit mehr als 30 000 px an einer Kante wird als .psb gespeichert. Eine Seite ohne bereinigte Seite wird noch ausgelassen und in der MISSING.txt im Zip genannt. Nötig sind die Pakete PhotoshopAPI und psd-tools dort, wo die App läuft; fehlen sie, sagt das Fenster, welches zu installieren ist. Der gehostete Dienst hat diesen Export nicht. Das Fenster macht auch eine Fassung mit bearbeitbarem Text: darin bekommt jede Zeile in einer waagerechten Sprechblase zusätzlich eine echte Textebene mit der Übersetzung, ihren Zeilenumbrüchen, Größe, Schrift und Rahmen, verborgen unter dem gesetzten Bild (zeig sie und verbirg das Bild, um den Text zu ändern). Senkrechte Zeilen, Bildunterschriften und Lautmalerei außerhalb einer Sprechblase sowie Zeilen, die so gezeichnet blieben, bleiben nur Bild. Ob Photoshop den Text genau so neu umbricht, wie die App ihn gesetzt hat, lässt sich hier ohne Photoshop nicht prüfen und wird deshalb nicht behauptet.</p>
+<h3>Mit welchen Tasten blättert man?</h3>
+<p>Im Leser blättern ← und → in Leserichtung des Projekts (in einem Manga von rechts nach links ist ← die nächste Seite). ↑ und ↓, PageUp und PageDown gehen in jedem Projekt zur vorigen und nächsten Seite; bei An Breite anpassen scrollen sie zuerst durch eine hohe Seite, im Streifen scrollen sie. Home und End springen zur ersten und letzten Seite, und ? oder H zeigt alle Tasten.</p>
+<h3>Funktioniert es auf dem Handy?</h3>
+<p>Ja, im Browser des Handys. Auf einem Bildschirm bis 520 px Breite wird das Menü zu einer Tab-Leiste unten. Im Leser blättert ein Wischen zur Seite oder ein Tippen auf das äußere Viertel der Seite in Richtung des Projekts. Ein Projekt hinzufügen geht genauso, in einer Spalte.</p>
+<h3>Wie lang darf ein Projektname sein?</h3>
+<p>Bis zu 100 Zeichen, auf Koreanisch, Japanisch oder Chinesisch 50. Lange Namen werden in der Projektliste vollständig angezeigt, über mehrere Zeilen.</p>
+<h3>Wie erreiche ich den Betreiber?</h3>
+<p>Wo der Betreiber es eingerichtet hat, schickt das Kontaktfeld der App deine Nachricht nach einer Spam-Prüfung (Cloudflare Turnstile) in das Postfach des Betreibers; die Seite behält keine Kopie. Sonst ist Kontakt ein einfacher E-Mail-Link oder fehlt. Die App auf deinem eigenen PC hat kein Kontaktfeld: Der Knopf „E-Mail an uns“ ganz unten nennt die Adresse aus der <code>config.toml</code> (<code>[about] contact</code>), standardmäßig die von Willtoon selbst, solange du sie nicht änderst oder leer lässt.</p>
+<h3>Können leere Seiten und reine Textseiten ausgelassen werden?</h3>
+<p>In der App auf deinem eigenen PC ja. Unter „Mehr für dieses Projekt“ gibt es einen Schalter, „Leere und reine Textseiten beim Erkennen auslassen“. Er ist aus, solange du ihn nicht einschaltest, und die Wahl wird gemerkt. Eingeschaltet wird jede Seite vor dem Lesen geprüft: eine leere Seite wird ausgelassen, und eine reine Textseite nur dann, wenn der größte Teil des Projekts Text ist (ein Dokument), so bleibt die Erzählung eines Comics oder Webtoons erhalten. Eine ausgelassene Seite bleibt im Projekt und im Download genau so, wie sie kam, wird im Projekt und im Lesemodus markiert und hat „Trotzdem übersetzen“, das diese Seite wie die anderen übersetzt. Ein Projekt, das nicht wie ein Comic aussieht, sagt das in einem ruhigen Hinweis und wird trotzdem übersetzt. Der gehostete Dienst hat diesen Schalter nicht.</p>
+<h3>Kann ich eine Seite ausblenden oder löschen, etwa eine Danksagungs- oder eine leere Seite?</h3>
+<p>Ja, in der App auf deinem eigenen PC und im gehosteten Dienst. Öffne die Seite und wähle im <b>⋯</b>-Menü <b>Diese Seite ausblenden</b>: Sie verschwindet aus dem Leser, aus der .cbz, aus jedem Export und aus dem, was der Übersetzer-Agent liest; ihre Dateien bleiben im Projekt. Das Projekt führt sie dann unter <b>Ausgeblendete Seiten</b>, wo <b>Wieder zeigen</b> sie zurückbringt, und auch die Historie dieser Seite kann das Ausblenden rückgängig machen. <b>Diese Seite endgültig löschen</b> fragt erst nach und entfernt dann die eigenen Dateien der Seite (ihr Original, ihre Übersetzung, Zeilen, Zeichnung und Historie); das lässt sich nicht rückgängig machen. Ein Projekt behält mindestens eine Seite; um alle zu entfernen, lösche das Projekt. Beide warten, solange das Projekt arbeitet, und im gehosteten Dienst bleibt die Markierung im Projekt, das im Browser verschlüsselt ist.</p>
+<h3>Kann mein eigener KI-Agent meine Projekte bearbeiten?</h3>
+<p>Ja, über MCP (Model Context Protocol), in der gehosteten App und auf deinem eigenen PC. Eine KI-App, die MCP spricht, kann ein Projekt lesen und so bearbeiten wie du: eine Übersetzung ändern, einen Namen auf jeder Seite korrigieren, den Schriftsatz in der Größe ändern oder verschieben, einen übersehenen Textkasten hinzufügen, die Seite mit Füllen und Pinsel ausbessern, rückgängig machen und wiederholen. In der gehosteten App verbindest du ihn mit dem Knopf 🤖 Mein KI-Agent: Ein Relay reicht jede Anfrage an deinen geöffneten Willtoon-Tab weiter, der deinen Schlüssel hat und die Arbeit macht, und das Relay speichert nichts davon. Auf deinem eigenen PC verbindet ihn die lokale Brücke aus dem Repository (⚙ Einstellungen → Agent-Verbindung). Was dein Agent liest, geht auch an den KI-Dienst, den dein Agent nutzt, nach dessen Bedingungen.</p>
+<h3>Was sind „Warum Willtoon?“, „Anleitung“ und „Nützliche Tools“ ganz unten in der App?</h3>
+<p>Zwei Fenster und eine Seite, in der gehosteten App und auf deinem eigenen PC. „Warum Willtoon?“ zeigt in sechs Punkten, was Willtoon macht. Die „Anleitung“ erklärt jeden Schritt und sagt auch, wer deine Seiten sehen kann, wie lange sie aufbewahrt werden und wo der Code liegt. „Nützliche Tools“ listet allgemeine Open-Source-Tools von anderen Leuten, die die Bilder oder Seiten einer Webseite auf dein Gerät speichern, für Dateien, die du verwenden darfst; diese Dateien wählst du dann in Willtoon aus. Wir sind nicht mit diesen Tools verbunden, empfehlen sie nicht und bekommen nichts von ihnen.</p>
+
+</section>
+
+<section id="directions">
+<h2>Aus jeder dieser Sprachen in jede andere</h2>
+<ul class="pairs"><li>Englisch</li>
+<li>Deutsch</li>
+<li>Spanisch</li>
+<li>Französisch</li>
+<li>Indonesisch</li>
+<li>Italienisch</li>
+<li>Japanisch</li>
+<li>Koreanisch</li>
+<li>Polnisch</li>
+<li>Portugiesisch</li>
+<li>Russisch</li>
+<li>Ukrainisch</li>
+<li>Vietnamesisch</li>
+<li>vereinfachtes Chinesisch</li>
+<li>traditionelles Chinesisch</li>
+</ul>
+<p class="note">Die beiden Sprachen eines Projekts stellst du beim Hinzufügen ein: Eine Seite in einer dieser Sprachen lässt sich in jede andere übersetzen. Japanische Seiten werden von rechts nach links gelesen; eine koreanische oder englische Ausgabe eines japanischen Mangas lässt sich ebenfalls auf rechts nach links stellen.</p>
+</section>
+
+<section id="who">
+<h2>Für wen es ist</h2>
+<p>Willtoon ist für Menschen, die ihre eigenen Comics übersetzen oder Comics, die sie übersetzen dürfen: für Zeichnerinnen und Zeichner, die Leser in einer anderen Sprache wollen, und für Übersetzer und Teams, die mit Erlaubnis der Rechteinhaber arbeiten.</p>
+<p>Lade nur Seiten hoch, die du übersetzen darfst. Raubkopien sind nicht erlaubt (<a href="/legal/terms#s1-2">Nutzungsbedingungen</a>).</p>
+</section>
+
+<section id="privacy">
+<h2>Datenschutz</h2>
+<blockquote><p>Deine Seiten werden in deinem Browser verschlüsselt, bevor sie hochgeladen werden, und bleiben auch gespeichert verschlüsselt. Nur unser eigener Job bei Modal öffnet sie, im Arbeitsspeicher, für die eine Aufgabe, die du gestartet hast (der GPU-Job oder, für leichte Aktionen, die keine Seite beschriften, etwa Ausblenden, Einblenden, Löschen, Rückgängig und Wiederholen, eine kleine CPU-Aufgabe mit demselben Schlüssel), und vergisst sie, wenn er endet. Die eine Ausnahme ist der Übersetzer Hy4 Flash, falls du ihn wählst: Dann gehen deine Seitenbilder und ihr Text an die API von Fireworks, die sie nur für uns verarbeitet (ihre Zusagen, damit nicht zu trainieren und nichts zu speichern: Datenschutzerklärung von Fireworks). Wir führen keine Protokolle über deine Inhalte und trainieren nie damit. Der ganze Code, der deine Seiten anfasst, ist öffentlich, und du kannst dieselbe App auf deinem eigenen PC laufen lassen, wenn du lieber keinem Server traust.</p></blockquote>
+<h3>Was wir nicht behaupten</h3>
+<ul class="limits">
+<li>Der GPU-Job muss die Seiten sehen, um sie zu lesen, auszuradieren und zu setzen. Unser GPU-Anbieter (Modal) könnte grundsätzlich den Arbeitsspeicher eines laufenden Jobs lesen, und niemand von außen kann prüfen, welchen Code er ausführt: Es gibt keine Attestierung.</li>
+<li>Dein Browser versiegelt jede Aufgabe mit dem Schlüssel des GPU-Jobs, der in der öffentlichen Version der Seite steht. Wer den privaten Schlüssel dieses Jobs hat, wie wir, und eine Kopie einer Aufgabe, könnte dieses Projekt öffnen; unser Code tut das nie.</li>
+<li>Größen, Anzahlen und Zeiten deiner Dateien sind für unsere Server sichtbar.</li>
+<li>Ein verlorener Schlüssel lässt sich nicht wiederherstellen: Wenn du jedes entsperrte Gerät, deinen Wiederherstellungscode und deine Passphrase verlierst, kannst du deine gespeicherten Projekte nicht mehr öffnen, und nichts, was wir haben, stellt deinen Schlüssel wieder her.</li>
+</ul>
+<p>So kannst du das alles selbst prüfen: <a href="/security">die Sicherheitsseite</a>.</p>
+</section>
+
+<section id="local">
+<h2>Auf deinem eigenen PC laufen lassen</h2>
+<p>Die Seite, die API und die GPU-Pipeline sind offener Code: <a href="https://willtoon.com/source">das öffentliche Repository</a>. Dieselbe App läuft mit Python auf deinem eigenen Rechner.</p>
+<p>Sie ist für einen PC mit Grafikkarte gedacht (die Beispiel-Einstellungen gelten für eine Karte mit 12 GB Speicher); ohne Karte weicht sie auf den Prozessor aus, was viel langsamer ist. Die Lese-, Radier- und Übersetzungsmodelle werden getrennt heruntergeladen; das README listet sie auf.</p>
+<p>Du benutzt sie im Browser unter <code>http://127.0.0.1:8190/</code>. Sie braucht kein Konto, und wenn auch das Übersetzungsmodell auf deinem PC läuft, verlassen deine Seiten ihn nicht.</p>
+</section>
+
+<section id="faq">
+<h2>Fragen und Antworten</h2>
+<h3>Ist Willtoon kostenlos?</h3>
+<p>Neue Konten bekommen kostenlose Credits zum Ausprobieren: derzeit 300 Credits im Monat. Der Preis: 3 Credits pro Seite · 2 pro Textkasten · + 80 feste Einrichtung pro Projekt. <!--sale-->Credit-Pakete gibt es ab $2.99 (900 Credits); die Bezahlseite zeigt alle Pakete.<!--/sale--><!--later Credit-Pakete gibt es noch nicht zu kaufen. /later--> Der Code ist offen, und die App auf deinem eigenen PC braucht kein Konto. <span data-fact="cost" data-pages="20" data-boxes="6" data-credits="380" data-free-pages="14">Ein Beispiel: Ein Projekt mit 20 Seiten und 6 Textkästen pro Seite kostet 20 × 3 + 120 × 2 + 80 = 380 Credits, etwa $1.26 zum Preis des kleinsten Pakets. Die kostenlosen 300 Credits im Monat reichen für ein solches Projekt mit bis zu 14 Seiten (80 + 14 × 15 = 290 Credits). Eine lange Webtoon-Folge kann in 170 bis 190 Seiten geschnitten werden und kostet dann etwa 1100 bis 1200 Credits. Mit kostenlosen Credits kann ein Projekt bis zu 20 Seiten haben. Mit gekauften Credits kann es bis zu 200 Seiten haben. Die App liest zuerst die Seiten (das Lesen und die Einrichtung werden beim Start berechnet) und zeigt den endgültigen Preis, bevor etwas übersetzt wird; die App auf deinem eigenen PC braucht keine Credits. Zeilen nach der Übersetzung zu ändern ist auf willtoon.com eine Korrektur: 40 Credits plus 3 für jede neu gesetzte Seite und 2 für jeden Textkasten darauf (55 für eine Seite mit 6 Kästen).</span></p>
+<h3>Welche Sprachen übersetzt es?</h3>
+<p>Es liest Comics in vielen Sprachen (Englisch, Deutsch, Spanisch, Französisch, Indonesisch, Italienisch, Japanisch, Koreanisch, Polnisch, Portugiesisch, Russisch, Ukrainisch, Vietnamesisch, vereinfachtes und traditionelles Chinesisch) und übersetzt sie in jede andere dieser Sprachen.</p>
+<h3>Behält Willtoon meine Seiten?</h3>
+<p>Nur verschlüsselt und nur kurz. Dein Projekt bleibt ab dem Starttag 14 Tage gespeichert; danach wird es mit allem, was du hochgeladen hast, endgültig gelöscht. Der Schlüssel entsteht in deinem Browser; unser Speicher hält nur verschlüsselte Dateien. Während deiner Aufgabe öffnet unser GPU-Job (oder, für leichte Aktionen, die keine Seite beschriften, etwa Ausblenden, Einblenden, Löschen, Rückgängig und Wiederholen, eine kleine CPU-Aufgabe mit demselben Schlüssel) die Seiten im Arbeitsspeicher und vergisst sie, wenn die Aufgabe endet.</p>
+<h3>Werden meine Seiten zum Trainieren von KI benutzt?</h3>
+<p>Nein. Wir führen keine Protokolle über deine Inhalte und trainieren nie damit. Das Übersetzungsmodell (standardmäßig Gemma 4) läuft in unserem eigenen GPU-Job. Die eine Ausnahme ist Hy4 Flash, ein Übersetzer, den du wählen kannst: Dann gehen deine Seitenbilder und ihr Text an die API von Fireworks, die sie nur für uns verarbeitet (ihre Zusagen, damit nicht zu trainieren und nichts zu speichern: <a href="https://fireworks.ai/privacy-policy" rel="noopener">Datenschutzerklärung von Fireworks</a>).</p>
+<h3>Kann ich es auf meinem eigenen PC laufen lassen?</h3>
+<p>Ja. Der Code ist offen. Es läuft mit Python auf einem PC mit Grafikkarte (die Beispiel-Einstellungen gelten für 12 GB Grafikkartenspeicher), mit getrennt heruntergeladenen Modellen, und braucht kein Konto.</p>
+<h3>Setzt es senkrecht?</h3>
+<p>Ja, ins Japanische und ins traditionelle Chinesisch: Dialoge werden in senkrechten Spalten von rechts nach links gesetzt, flache, breite Kästen waagerecht. Vereinfachtes Chinesisch wird waagerecht gesetzt, außer du wählst senkrecht. Du kannst ein Projekt immer senkrecht oder immer waagerecht einstellen oder einzelne Zeilen umschalten. Englisch, Koreanisch, Spanisch, Portugiesisch, Deutsch und Russisch stehen immer waagerecht.</p>
+<h3>Funktioniert es mit Webtoon-Streifen?</h3>
+<p>Ja. Koreanische und englische Bilder, die mehr als dreimal so hoch wie breit sind, gelten als ein senkrechter Streifen: Die Stücke werden verbunden und an den leeren Lücken zwischen den Panels neu geschnitten, damit keine Blase geteilt wird. Du kannst das auch von Hand wählen. Ein Streifen ohne leere Lücke wird an der Zeile mit der wenigsten Zeichnung geschnitten, die trotzdem durch eine Zeichnung gehen kann.</p>
+<h3>Welche Dateien kann ich hinzufügen?</h3>
+<p>Bilder (PNG, JPEG, WebP, BMP, GIF, AVIF), ein Archiv mit Bildern (.zip, .cbz, .rar, .cbr, .7z, .cb7), ein EPUB, ein PDF, ein TIFF oder eine Photoshop-Datei (jede PDF-Seite kommt in der Auflösung ihres Scans, außer dass eine gezeichnete Seite mit 300 dpi kommt und eine sehr große Seite auf 64 Megapixel verkleinert wird; eine zu schwere Seite wird in einer kleineren Auflösung neu gezeichnet und nur abgelehnt, wenn sie auch dann zu schwer ist; ein zu großes PDF wird früh oder an der Obergrenze gestoppt, mit der gemessenen Größe der schon geschriebenen Seiten und einer Teilmenge an Seiten, die hineinpasst). Dateien werden in Namensreihenfolge verwendet. Im gehosteten Dienst darf ein Bild bis zu 10 MB groß sein und jede andere Datei bis zu 300 MB. In der gehosteten App werden Seiten über 4 Megapixel vor dem Lesen verkleinert, und der Download hat diese Größe.</p>
+<h3>Wie gut ist die Übersetzung?</h3>
+<p>Es ist maschinelle Übersetzung durch ein offenes Sprachmodell (Gemma 4), das jede Seite sieht; das hilft bei der Frage, wer spricht, bei den Pronomen und beim Ton. Kein Mensch prüft sie. Es kann stilisiertes oder handgeschriebenes Lettering falsch lesen, und große handgezeichnete Lautmalereien bleiben wie gezeichnet, wenn du sie nicht einschaltest. Jede Zeile lässt sich neben ihrem Original lesen und ändern; prüfe ein Projekt, bevor du es teilst.</p>
+<h3>Brauche ich ein Konto?</h3>
+<p>Für den gehosteten Dienst ja: Du meldest dich mit deiner E-Mail-Adresse an (ein Link oder ein 6-stelliger Code) und musst mindestens 14 Jahre alt sein. Die App auf deinem eigenen PC braucht kein Konto.</p>
+</section>
+
+<section id="start">
+<h2>Ausprobieren</h2>
+<p>Öffne die App, melde dich mit deiner E-Mail-Adresse an und füge ein Projekt hinzu.</p>
+<p><a class="btn" href="/?lang=de">App öffnen</a></p>
+</section>
+</main>
+<footer>
+<div class="in">
+<a href="/security">Sicherheit</a> <a href="/legal/privacy#s2-2">Datenschutz</a> <a href="/legal/terms#s1-2">Nutzungsbedingungen</a> <a href="/legal/refund#s4-3">Erstattungen</a> <a href="/legal/pricing#pr-en">Preise</a>
+<a href="/llms.txt">llms.txt</a>
+<span class="spacer"></span>
+<a href="/en/" hreflang="en" lang="en">English</a> <a href="/de/" hreflang="de" lang="de" aria-current="page">Deutsch</a> <a href="/es/" hreflang="es" lang="es">Español</a> <a href="/fr/" hreflang="fr" lang="fr">Français</a> <a href="/id/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/" hreflang="it" lang="it">Italiano</a> <a href="/ja/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/" hreflang="ko" lang="ko">한국어</a> <a href="/pl/" hreflang="pl" lang="pl">Polski</a> <a href="/pt/" hreflang="pt" lang="pt">Português</a> <a href="/ru/" hreflang="ru" lang="ru">Русский</a> <a href="/uk/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/" hreflang="zh-hans" lang="zh-hans">简体中文</a> <a href="/zh-hant/" hreflang="zh-hant" lang="zh-hant">繁體中文</a>
+<p class="note">Die Rechtstexte (Datenschutz, Nutzungsbedingungen, Erstattungen) gibt es auf Englisch, Japanisch und Koreanisch.</p>
+</div>
+</footer>
+</body>
+</html>

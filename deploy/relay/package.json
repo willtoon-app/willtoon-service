@@ -1,0 +1,9 @@
+{
+  "name": "willtoon-mcp-relay",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker that relays an agent app's MCP calls to the user's open Willtoon tab. No dependencies.",
+  "scripts": {
+    "test": "node --test test/"
+  }
+}

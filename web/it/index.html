@@ -1,0 +1,422 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Willtoon landing page (Italiano): plain text a search engine or an AI assistant can read without running a script.
+     One page per language (/en/, /ja/, /ko/, /es/, /pt/, /de/, /ru/, /zh-hans/, /zh-hant/, /fr/, /id/, /it/, /vi/, always in that order), joined by hreflang links; docs/SEO.md says how.
+     No script runs here and no style attribute is used (the site's Content-Security-Policy, web/_headers). The JSON-LD
+     block is a data block, not a script: the HTML standard's "prepare the script element" stops at its type before the
+     CSP check, so script-src 'self' neither blocks nor needs a hash for it. Its FAQ = the FAQ on this page (tests/test_seo.py).
+     https://willtoon.com = the site's address, no slash at the end (filled at release: web/seo_placeholders.txt); https://willtoon.com/source,
+     윌스튜디오 (Will Studio), contact@willtoon.com = the operator's values. Wording: deploy/PRIVACY_DESIGN.md §1 (never "we can never
+     see", never "end-to-end encrypted" for the processing, never "zero-knowledge"); numbers from deploy/worker/src/limits.js.
+     Languages: transapp/langs.py (SRC_LANGS = LANGS, each read and written; pairs() = every direction). -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- the icon: the Willtoon mark without its letters (favicon.svg; the PNGs for browsers and phones without SVG icons) -->
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Willtoon · Traduttore di fumetti in molte lingue</title>
+<meta name="description" content="Traduci pagine di fumetti e webtoon tra molte lingue, in ogni direzione: le nuvolette vengono lette, il lettering originale cancellato e la traduzione riscritta al suo posto. Codice aperto.">
+<link rel="canonical" href="https://willtoon.com/it/">
+<link rel="alternate" hreflang="en" href="https://willtoon.com/en/">
+<link rel="alternate" hreflang="de" href="https://willtoon.com/de/">
+<link rel="alternate" hreflang="es" href="https://willtoon.com/es/">
+<link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/">
+<link rel="alternate" hreflang="id" href="https://willtoon.com/id/">
+<link rel="alternate" hreflang="it" href="https://willtoon.com/it/">
+<link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/">
+<link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/">
+<link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/">
+<link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/">
+<link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/">
+<link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/">
+<link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/">
+<link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/">
+<link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/">
+<link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Willtoon">
+<meta property="og:title" content="Willtoon · Traduttore di fumetti in molte lingue">
+<meta property="og:description" content="Traduci pagine di fumetti e webtoon tra molte lingue, in ogni direzione: le nuvolette vengono lette, il lettering originale cancellato e la traduzione riscritta al suo posto. Codice aperto.">
+<meta property="og:url" content="https://willtoon.com/it/">
+<meta property="og:image" content="https://willtoon.com/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="In alto una pagina di fumetto in coreano, in basso la stessa pagina tradotta in inglese da Willtoon, accanto alle parole «Translate comics into many languages».">
+<meta property="og:locale" content="it_IT">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="id_ID">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="uk_UA">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Willtoon · Traduttore di fumetti in molte lingue">
+<meta name="twitter:description" content="Traduci pagine di fumetti e webtoon tra molte lingue, in ogni direzione: le nuvolette vengono lette, il lettering originale cancellato e la traduzione riscritta al suo posto. Codice aperto.">
+<meta name="twitter:image" content="https://willtoon.com/og.png">
+<meta name="twitter:image:alt" content="In alto una pagina di fumetto in coreano, in basso la stessa pagina tradotta in inglese da Willtoon, accanto alle parole «Translate comics into many languages».">
+<link rel="stylesheet" href="/static/uifonts.css" integrity="sha384-sE/9qoL3mUUnnfKVsSjTh9ZbWb4t1dLAMDLw5LShrXWt0eu4pCAB9ohdKURyhCfq" crossorigin="anonymous">
+<link rel="stylesheet" href="/landing.css" integrity="sha384-E48IGt2oPdyC0BP3vS/Uwv4XqI5qwcyDTUOUQF3rxXYzcdVcbZi2j/zCwIQAzgFf" crossorigin="anonymous">
+<script type="application/ld+json">
+
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://willtoon.com/#org",
+   "name": "Willtoon",
+   "url": "https://willtoon.com/",
+   "legalName": "윌스튜디오 (Will Studio)",
+   "email": "contact@willtoon.com",
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "KR"
+   },
+   "sameAs": [
+    "https://willtoon.com/source"
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://willtoon.com/#site",
+   "url": "https://willtoon.com/",
+   "name": "Willtoon",
+   "inLanguage": [
+    "en",
+    "de",
+    "es",
+    "fr",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "pl",
+    "pt",
+    "ru",
+    "uk",
+    "vi",
+    "zh-hans",
+    "zh-hant"
+   ],
+   "publisher": {
+    "@id": "https://willtoon.com/#org"
+   }
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://willtoon.com/#app",
+   "name": "Willtoon",
+   "url": "https://willtoon.com/",
+   "applicationCategory": "MultimediaApplication",
+   "operatingSystem": "Web browser",
+   "inLanguage": [
+    "en",
+    "de",
+    "es",
+    "fr",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "pl",
+    "pt",
+    "ru",
+    "uk",
+    "vi",
+    "zh-hans",
+    "zh-hant"
+   ],
+   "description": "App web che traduce pagine di fumetti e webtoon tra molte lingue, in ogni direzione, e riscrive la traduzione nelle stesse nuvolette.",
+   "featureList": [
+    "Legge nuvolette, didascalie e testi disegnati nell'immagine",
+    "Trova e traduce il testo fuori dalle nuvole (cartelli, vestiti, schermi; effetti sonori solo con «Traduci anche le onomatopee» attivo), nel servizio ospitato e sul tuo PC, attivo per impostazione predefinita (più lento; si può disattivare)",
+    "Cancella il lettering originale",
+    "Traduce con un modello linguistico aperto che vede la pagina",
+    "Scrive giapponese e cinese tradizionale in verticale per impostazione predefinita (cinese semplificato su richiesta), le altre lingue in orizzontale",
+    "Unisce e ritaglia di nuovo le strisce webtoon",
+    "Editor delle righe e lettore affiancato",
+    "Trova e sostituisci in un progetto, una grafia per ogni nome, testi spostabili, ritocchi a penna",
+    "Apre file .rar / .cbr, .7z / .cb7, EPUB, TIFF e Photoshop PSD / PSB; pagine PDF alla risoluzione della scansione",
+    "Tasti che girano le pagine nel senso di lettura; l'elenco di tutti i tasti (? o H)",
+    "Layout per telefono: una barra a schede in basso, scorri o tocca per girare pagina",
+    "Sul tuo PC, una finestra Esporta (menu ⋯ del progetto): il copione come .csv, .tsv, .xlsx, .docx o .txt e di nuovo dentro; le pagine pulite con le loro maschere come .zip; le pagine impaginate come file Photoshop a livelli, il progetto intero o una pagina, anche con un livello di testo modificabile su ogni riga di nuvoletta orizzontale",
+    "Sul tuo PC e in hosting: una pagina può essere nascosta dal lettore, dall'elaborazione e da ogni esportazione (Mostra di nuovo la riporta), oppure eliminata definitivamente dopo una conferma; un agente può fare entrambe le cose con lo strumento MCP page_action",
+    "Pagine cifrate nel browser prima del caricamento",
+    "Codice pubblico; gira sul tuo PC",
+    "Sul tuo PC: le pagine bianche e le pagine di solo testo possono restare fuori dalla lettura; ognuna resta com'era e ha «Traducila comunque»"
+   ],
+   "publisher": {
+    "@id": "https://willtoon.com/#org"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://willtoon.com/it/#faq",
+   "url": "https://willtoon.com/it/",
+   "inLanguage": "it",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Willtoon è gratis?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "I nuovi account ricevono crediti gratuiti per provare: al momento 300 crediti al mese. Il prezzo: 3 crediti a pagina · 2 a riquadro di testo · + 80 di preparazione fissa per progetto. I pacchetti di crediti partono da $2.99 (900 crediti); la pagina di pagamento elenca tutti i pacchetti. Il codice è pubblico, e l'app sul tuo PC non richiede account. Per esempio, un progetto di 20 pagine con 6 riquadri di testo a pagina: 20 × 3 + 120 × 2 + 80 = 380 crediti, circa $1.26 al prezzo del pacchetto più piccolo. I 300 crediti gratuiti al mese bastano per un progetto così fino a 14 pagine (80 + 14 × 15 = 290 crediti). Un episodio lungo di webtoon può essere tagliato in 170-190 pagine e in quel caso costa circa 1100-1200 crediti. Con i crediti gratuiti un progetto può avere fino a 20 pagine. Con i crediti acquistati può avere fino a 200 pagine. L'app legge prima le pagine (la lettura e la preparazione si pagano all'avvio) e mostra il prezzo finale prima di tradurre qualsiasi cosa; l'app sul tuo PC non usa crediti. Cambiare righe dopo la traduzione è una correzione su willtoon.com: 40 crediti più 3 per ogni pagina impaginata di nuovo e 2 per ogni riquadro di testo su di essa (55 per una pagina con 6 riquadri)."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Quali lingue traduce?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Legge fumetti scritti in molte lingue (inglese, tedesco, spagnolo, francese, indonesiano, italiano, giapponese, coreano, polacco, portoghese, russo, ucraino, vietnamita, cinese semplificato e cinese tradizionale) e li traduce in una qualsiasi delle altre."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Willtoon conserva le mie pagine?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Solo cifrate, e solo per poco. Il tuo progetto viene conservato per 14 giorni dal giorno in cui lo avvii; poi viene eliminato per sempre con tutto quello che hai caricato. La chiave nasce nel tuo browser; il nostro archivio contiene solo file cifrati. Durante l'operazione l'attività GPU (o, per azioni leggere che non letterano nessuna pagina, come nascondere, mostrare, eliminare, annullare e ripetere, una piccola attività CPU con la stessa chiave) apre le pagine in memoria e le dimentica quando finisce."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Le mie pagine servono ad addestrare l'IA?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. Non teniamo registri del tuo contenuto e non lo usiamo mai per addestrare modelli. Il modello di traduzione (di default Gemma 4) gira dentro la nostra attività GPU. L'unica eccezione è Hy4 Flash, un traduttore che puoi scegliere: le immagini delle tue pagine e il loro testo vanno allora all'API di Fireworks, che le elabora solo per noi (i suoi impegni di non addestramento e non conservazione: informativa sulla privacy di Fireworks)."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Posso farlo girare sul mio PC?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Sì. Il codice è pubblico. Gira con Python su un PC con scheda grafica (le impostazioni d'esempio sono per 12 GB di memoria grafica), con i modelli scaricati a parte, e non richiede account."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Scrive in verticale?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Sì, in giapponese e cinese tradizionale: i dialoghi vengono impaginati in colonne verticali da destra a sinistra, e le nuvolette piatte e larghe in orizzontale. Il cinese semplificato viene impaginato in orizzontale salvo che tu scelga il verticale. Puoi impostare un progetto sempre verticale o sempre orizzontale, o cambiare singole righe. Inglese, coreano, spagnolo, portoghese, tedesco e russo sono sempre orizzontali."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Funziona con le strisce webtoon?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Sì. Le immagini coreane e inglesi alte più di tre volte che larghe vengono trattate come un'unica striscia verticale: i pezzi vengono uniti e ritagliati di nuovo negli spazi vuoti tra le vignette, così nessuna nuvoletta viene divisa. Puoi anche sceglierlo a mano. Una striscia senza spazi vuoti viene tagliata alla riga con meno disegno, che può comunque attraversare un disegno."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Quali file posso aggiungere?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Immagini (PNG, JPEG, WebP, BMP, GIF, AVIF), un archivio di immagini (.zip, .cbz, .rar, .cbr, .7z, .cb7), un EPUB, un PDF, un TIFF o un file Photoshop (ogni pagina PDF arriva alla risoluzione della sua scansione, salvo che una pagina disegnata arriva a 300 dpi e una pagina molto grande viene abbassata a 64 megapixel; una pagina troppo pesante da tenere viene resa di nuovo a una risoluzione più bassa, e rifiutata solo se anche così è troppo pesante; un PDF troppo grande da importare viene fermato presto, o al limite, con la dimensione misurata sulle pagine già scritte e una dimensione di parte che ci sta). I file vengono usati in ordine di nome. Nell'app ospitata un'immagine può arrivare a 10 MB e ogni altro file a 300 MB. Nell'app ospitata, le pagine sopra 4 megapixel vengono ridotte prima della lettura e il download ha quella dimensione."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Quanto è buona la traduzione?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "È traduzione automatica di un modello linguistico aperto (Gemma 4) che vede ogni pagina, il che aiuta con chi parla, i pronomi e il tono. Nessuna persona la controlla. Può leggere male un lettering stilizzato o scritto a mano, e i grandi effetti sonori disegnati a mano restano come disegnati salvo che tu li accenda. Ogni riga si può leggere accanto alla sua fonte e cambiare; controlla un progetto prima di condividerlo."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Serve un account?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Per l'app ospitata, sì: accedi con il tuo indirizzo e-mail (un collegamento o un codice di 6 cifre), e devi avere almeno 14 anni. L'app sul tuo PC non richiede account."
+     }
+    }
+   ]
+  }
+ ]
+}
+
+</script>
+</head>
+<body>
+<!--soon <p class="soon-line"><b>Apertura a breve</b> · Nuovi account dal giorno di apertura</p> /soon-->
+<header class="top">
+<a class="brand" href="/en/"><img class="brand-mark" src="/logo.svg" width="122" height="38" alt="Willtoon"></a>
+<span class="spacer"></span>
+<a class="btn sm" href="/?lang=it">Apri l'app</a>
+<nav class="langs" aria-label="Lingua"><a href="/en/" hreflang="en" lang="en">English</a> <a href="/de/" hreflang="de" lang="de">Deutsch</a> <a href="/es/" hreflang="es" lang="es">Español</a> <a href="/fr/" hreflang="fr" lang="fr">Français</a> <a href="/id/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/" hreflang="it" lang="it" aria-current="page">Italiano</a> <a href="/ja/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/" hreflang="ko" lang="ko">한국어</a> <a href="/pl/" hreflang="pl" lang="pl">Polski</a> <a href="/pt/" hreflang="pt" lang="pt">Português</a> <a href="/ru/" hreflang="ru" lang="ru">Русский</a> <a href="/uk/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/" hreflang="zh-hans" lang="zh-hans">简体中文</a> <a href="/zh-hant/" hreflang="zh-hant" lang="zh-hant">繁體中文</a>  </nav>
+</header>
+<main>
+<section id="what">
+<h1>Willtoon: traduci fumetti in molte lingue</h1>
+<p class="lead">Willtoon trasforma le pagine di un fumetto nelle stesse pagine con le parole in un'altra lingua. Legge le nuvolette e le didascalie, le traduce, cancella il lettering originale e riscrive la traduzione nella stessa nuvoletta.</p>
+<p class="hitl">Una bozza veloce che resta tua: leggi ogni riga accanto all'originale, correggi quella che vuoi e la pagina viene impaginata di nuovo, senza IA.</p>
+<p><a class="btn" href="/?lang=it">Apri l'app</a> <a class="btn ghost" href="/security">🔐 Sicurezza</a></p>
+<p class="note">Funziona nel tuo browser. Le tue pagine vengono cifrate lì prima del caricamento.</p>
+<p class="note" data-fact="sources" data-sources="en de es fr id it ja ko pl pt ru uk vi zh-hans zh-hant">Legge fumetti scritti in inglese, tedesco, spagnolo, francese, indonesiano, italiano, giapponese, coreano, polacco, portoghese, russo, ucraino, vietnamita, cinese semplificato o cinese tradizionale e li traduce in una qualsiasi altra di queste lingue.</p>
+</section>
+
+<section id="samples">
+<h2>Guardalo su fumetti veri</h2>
+<p>Vecchi fumetti di pubblico dominio tradotti con Willtoon e un breve fumetto tutto nostro. Si aprono nell'app senza accedere, in sola lettura.</p>
+<ul class="samples">
+<li><a class="sample" href="/?sample=s3-ko&amp;lang=it"><img src="/showcase/s3/thumb.webp" width="72" height="98" alt="Esempio 1: la prima pagina dell'originale, in inglese" loading="lazy"><span><b>Esempio 1</b><small>Inglese → Coreano · 6 pagine</small></span></a></li>
+<li><a class="sample" href="/?sample=s3-ja&amp;lang=it"><img src="/showcase/s3/thumb.webp" width="72" height="98" alt="Esempio 2: la prima pagina dell'originale, in inglese" loading="lazy"><span><b>Esempio 2</b><small>Inglese → Giapponese · 6 pagine</small></span></a></li>
+<li><a class="sample" href="/?sample=s7-en&amp;lang=it"><img src="/showcase/s7/thumb.webp" width="72" height="98" alt="Esempio 3: la prima pagina dell'originale, in giapponese" loading="lazy"><span><b>Esempio 3</b><small>Giapponese → Inglese · 6 pagine</small></span></a></li>
+<li><a class="sample" href="/?sample=s7-ko&amp;lang=it"><img src="/showcase/s7/thumb.webp" width="72" height="98" alt="Esempio 4: la prima pagina dell'originale, in giapponese" loading="lazy"><span><b>Esempio 4</b><small>Giapponese → Coreano · 6 pagine</small></span></a></li>
+<li><a class="sample" href="/?sample=s8-en&amp;lang=it"><img src="/showcase/s8/thumb.webp" width="72" height="98" alt="Esempio 5: la prima pagina dell'originale, in coreano" loading="lazy"><span><b>Esempio 5</b><small>Coreano → Inglese · 5 pagine</small></span></a></li>
+<li><a class="sample" href="/?sample=s8-ja&amp;lang=it"><img src="/showcase/s8/thumb.webp" width="72" height="98" alt="Esempio 6: la prima pagina dell'originale, in coreano" loading="lazy"><span><b>Esempio 6</b><small>Coreano → Giapponese · 5 pagine</small></span></a></li>
+</ul>
+<h3 class="demo-title">Una pagina, prima e dopo</h3>
+<div class="demo">
+<figure><a href="/showcase/s8/src/001.webp"><img src="/demo/s8-001-ko.webp" width="480" height="679" alt="Esempio 5, pagina 1, in coreano: una sera d'autunno in un parco, un ragazzo trova un gatto affamato vicino a una panchina e gli dà da mangiare; la didascalia, due nuvolette e quattro onomatopee sono in coreano." loading="lazy" decoding="async"></a><figcaption>Prima: l'originale in coreano (Esempio 5, pagina 1)</figcaption></figure>
+<figure><a href="/showcase/s8/out/en/001.webp"><img src="/demo/s8-001-en.webp" width="480" height="679" alt="La stessa pagina dopo Willtoon: la didascalia, le due nuvolette e le quattro onomatopee disegnate sull'immagine ora sono letterate in inglese." loading="lazy" decoding="async"></a><figcaption>Dopo: tradotta in inglese e letterata da Willtoon, onomatopee comprese (con «Traduci anche le onomatopee» attivato; è spento in partenza)</figcaption></figure>
+</div>
+<p class="note">Fai clic o tocca una pagina per aprirla a grandezza piena.</p>
+</section>
+
+<section id="steps">
+<h2>Come funziona</h2>
+<ol class="steps">
+<li><b>📥 Aggiungi un progetto</b>Le immagini delle pagine, oppure un solo file archivio, .pdf, .tif, .tiff, .psd o .psb. Il browser cifra i file prima del caricamento.</li>
+<li><b>🔎 Leggi</b>Le nuvolette, le didascalie e i blocchi di testo vengono trovati e letti. Viene trovato anche il lettering disegnato direttamente sul disegno (cartelli, schermi, vestiti), nelle pagine di ogni lingua.</li>
+<li><b>🧽 Cancella</b>Il lettering originale viene cancellato e lo spazio viene ripulito per la traduzione.</li>
+<li><b>🈂 Traduci</b>Un modello linguistico aperto traduce il progetto pagina per pagina. Per impostazione predefinita vede anche l'immagine di ogni pagina, così sa chi parla a chi e con che tono.</li>
+<li><b>✍ Lettera</b>La traduzione va nella stessa nuvoletta, come si scrive quella lingua: giapponese e cinese tradizionale in colonne verticali da destra a sinistra, le altre lingue in righe orizzontali (il cinese semplificato può essere messo anche in verticale). Disegni, vignette e formato della pagina restano com'erano.</li>
+<li><b>✎ Controlla e scarica</b>Cambia una riga e premi 💾 Applica: la pagina viene impaginata di nuovo, senza IA (sul tuo PC, in un secondo o due; su willtoon.com è una correzione: 40 crediti + 3 a pagina + 2 a riquadro di testo). 🔍 Trova e sostituisci una parola in tutto il progetto, fissa una volta per tutte la grafia di ogni nome, trascina un testo nel punto migliore e ridisegna col colore preso dalla pagina un bordo che la cancellazione aveva portato via. Leggi affiancato all'originale, poi scarica il progetto come file .cbz.</li>
+</ol>
+</section>
+
+<section id="more">
+<h2>Cos'altro fa</h2>
+<h3>Traduce anche il testo fuori dalle nuvole?</h3>
+<p>Sì, per impostazione predefinita. Oltre alle nuvole di dialogo e alle didascalie, un secondo cercatore di testo passa in rassegna tutta la pagina alla ricerca di scritte disegnate direttamente nell'immagine: cartelli, etichette sugli oggetti, scritte sui vestiti, testo sugli schermi ed effetti sonori. Ogni pezzo trovato viene letto, tradotto e scritto come una didascalia. Gli effetti sonori restano come disegnati, a meno che tu non attivi «Traduci anche le onomatopee» (spento in partenza). Viene letto anche il testo verticale nell'immagine. È attivo nel servizio ospitato e sul tuo PC; puoi disattivarlo in ⚙ Impostazioni, e una macchina può disattivarlo per tutti i progetti in <code>config.toml</code>. È più lento: un secondo modello guarda ogni pagina, quindi un progetto richiede circa il doppio del tempo. Gli effetti sonori molto stilizzati possono ancora sfuggire.</p>
+<h3>Apre file .cbr, .cb7, EPUB e Photoshop?</h3>
+<p>Sì, nell'app ospitata e sul tuo PC: oltre alle immagini, .zip e .cbz, apre archivi .rar / .cbr e .7z / .cb7, fumetti EPUB, file TIFF con tutte le loro pagine e file Photoshop PSD / PSB. Un file Photoshop viene letto come la sua immagine appiattita, quindi va salvato con «Massimizza compatibilità» attivo. Gli archivi RAR e 7z protetti da parola d'ordine, gli EPUB protetti, gli EPUB che sono libri di testo e i PDF bloccati vengono rifiutati; la protezione non viene mai aggirata.</p>
+<h3>Posso portare il copione di un progetto in un foglio di calcolo o in Word?</h3>
+<p>Nell'app sul tuo PC, sì, e c'è una finestra apposta: menu ⋯ del progetto → Esporta. Lì il copione si salva come .csv, .tsv, .xlsx, .docx o .txt, una riga per ogni pezzo impaginato (pagina, numero, originale, traduzione, carattere, dimensione, direzione). Cambia le traduzioni e rimanda il file: viene scritta solo la colonna delle traduzioni, e una riga cambiata dopo l'esportazione conserva il suo testo e viene elencata. La stessa finestra salva le pagine pulite con le loro maschere di testo come .zip, e il file Photoshop a livelli dell'intero progetto o della pagina aperta. L'app ospitata non ha la finestra Esporta.</p>
+<h3>Posso avere una pagina come file Photoshop a livelli?</h3>
+<p>Nell'app sul tuo PC, sì: la stessa finestra Esporta salva le pagine impaginate di un progetto come file Photoshop a livelli, come .zip con un file per pagina, oppure la sola pagina aperta. Ogni file si apre alla dimensione della pagina, con i livelli al loro posto, dal basso verso l'alto: l'immagine originale, la pagina pulita, un gruppo per ogni riga che la pagina mostra con il suo testo finito, e i tuoi disegni sopra con la loro trasparenza e il loro metodo di fusione. Dipingendo i livelli dal basso verso l'alto si ottiene la pagina finita, e la composizione del file è quella pagina: si apre quindi mostrando la pagina come la vede il lettore. Una pagina oltre 30 000 px per lato viene salvata come .psb. Una pagina senza immagine pulita viene lasciata fuori e nominata in MISSING.txt dentro lo zip. Servono i pacchetti PhotoshopAPI e psd-tools dove gira l'app; senza, la finestra dice quali installare. L'app ospitata non ha questa esportazione. La finestra crea anche una versione con testo modificabile: ogni riga messa in una nuvoletta orizzontale riceve in più un livello di testo vivo, con la traduzione, i suoi a capo, la dimensione, il carattere e il riquadro, nascosto sotto l'immagine impaginata (mostra il livello e nascondi l'immagine per cambiare le parole). Le righe verticali, le didascalie e gli effetti sonori fuori da una nuvoletta, e le righe lasciate come disegnate, restano solo immagini. Se Photoshop ricomponga il testo esattamente come l'ha impaginato l'app, questa app non può verificarlo senza Photoshop: perciò non lo afferma.</p>
+<h3>Quali tasti girano le pagine?</h3>
+<p>Nel lettore, ← e → girano le pagine nel senso di lettura del progetto (in un manga da destra a sinistra ← è la pagina successiva). ↑ e ↓, PageUp e PageDown vanno alla pagina precedente e alla successiva in ogni progetto; in Adatta alla larghezza fanno prima scorrere una pagina alta, e nella striscia fanno scorrere. Home ed End vanno alla prima e all'ultima pagina, e ? o H mostra tutti i tasti.</p>
+<h3>Funziona sul telefono?</h3>
+<p>Sì, nel browser del telefono. Su uno schermo fino a 520 px di larghezza il menu diventa una barra a schede in basso. Nel lettore, un passaggio laterale o un tocco sul quarto esterno della pagina la gira nel senso del progetto. Aggiungere un progetto funziona allo stesso modo, in una sola colonna.</p>
+<h3>Quanto può essere lungo il nome di un progetto?</h3>
+<p>Fino a 100 caratteri, o 50 in coreano, giapponese o cinese. I nomi lunghi si vedono per intero nell'elenco dei progetti, su più righe.</p>
+<h3>Come contatto chi gestisce il servizio?</h3>
+<p>Dove chi gestisce il servizio l'ha impostato, la finestra Contatti dell'app manda il tuo messaggio alla sua casella dopo un controllo antispam (Cloudflare Turnstile); il sito non ne tiene copia. Altrimenti Contatti è un semplice collegamento e-mail, oppure non c'è. L'app sul tuo PC non ha la finestra Contatti: il pulsante «Scrivici» in fondo indica l'indirizzo di <code>config.toml</code> (<code>[about] contact</code>), quello di Willtoon stesso a meno che tu non lo cambi o lo lasci vuoto.</p>
+<h3>Può lasciare fuori le pagine bianche e le pagine di testo?</h3>
+<p>Nell'app sul tuo PC, sì. Sotto «Altro per questo progetto» c'è un interruttore, «Lascia fuori dalla lettura le pagine bianche e quelle di solo testo». È spento finché non lo accendi, e la scelta viene ricordata. Con l'interruttore acceso, ogni pagina viene prima controllata: una pagina bianca resta fuori, e una pagina di solo testo solo quando la maggior parte del progetto è testo (un documento), così la narrazione di un fumetto o di un webtoon resta dentro. Una pagina lasciata fuori resta nel progetto e nello scaricamento esattamente com'era, è segnata nel progetto e nella modalità Lettore, e ha «Traducila comunque», che traduce quella pagina come le altre. Un progetto che non sembra un fumetto lo dice in una nota tranquilla e viene tradotto lo stesso. L'app ospitata non ha questo interruttore.</p>
+<h3>Posso nascondere o eliminare una pagina, come una pagina di crediti o una bianca?</h3>
+<p>Sì, nell'app sul tuo PC e nel servizio ospitato. Apri la pagina e scegli <b>Nascondi questa pagina</b> nel <b>⋯</b> menu: esce dal lettore, dal .cbz, da ogni esportazione e da ciò che legge l'agente traduttore, mentre i suoi file restano nel progetto. Il progetto la elenca allora sotto <b>Pagine nascoste</b>, dove <b>Mostra di nuovo</b> la riporta, e anche la cronologia di quella pagina può annullare la nascosta. <b>Elimina questa pagina per sempre</b> chiede prima e poi rimuove i file della pagina stessa (il suo originale, la traduzione, le righe, il disegno e la cronologia); non si può annullare. Un progetto tiene almeno una pagina — per toglierle tutte, elimina il progetto. Entrambe aspettano che il progetto abbia finito, e nel servizio ospitato il segno resta dentro il progetto cifrato dal browser.</p>
+<h3>Il mio agente IA può modificare i miei progetti?</h3>
+<p>Sì, tramite MCP (Model Context Protocol), nell'app ospitata e sul tuo PC. Un'app di IA che parla MCP può leggere un progetto e modificarlo come fai tu: cambiare una traduzione, correggere un nome su ogni pagina, ridimensionare o spostare il testo impaginato, aggiungere un riquadro di testo sfuggito, ritoccare la pagina con gli strumenti Riempimento e Pennello, annullare e ripristinare. Nell'app ospitata lo colleghi con il pulsante 🤖 Il mio agente IA: un relay passa ogni richiesta alla tua scheda Willtoon aperta, che ha la tua chiave e fa il lavoro, e il relay non ne conserva nulla. Sul tuo PC lo collega il ponte locale del repository (⚙ Impostazioni → Connessione dell'agente). Ciò che legge il tuo agente va anche al servizio di IA che il tuo agente usa, secondo i termini di quel servizio.</p>
+<h3>Che cosa sono «Perché Willtoon?», «Guida» e «Strumenti utili» in fondo all'app?</h3>
+<p>Due finestre e una pagina, nell'app ospitata e sul tuo PC. «Perché Willtoon?» mostra in sei punti che cosa fa Willtoon. La «Guida» spiega ogni passaggio e dice anche chi può vedere le tue pagine, per quanto tempo restano e dove si trova il codice. «Strumenti utili» elenca strumenti open source generici, fatti da altre persone, che salvano sul tuo dispositivo le immagini o le pagine di una pagina web, per file che hai il diritto di usare; poi scegli quei file in Willtoon. Non siamo affiliati a questi strumenti, non li raccomandiamo e non riceviamo nulla da loro.</p>
+
+</section>
+
+<section id="directions">
+<h2>Da ognuna di queste lingue a tutte le altre</h2>
+<ul class="pairs"><li>Inglese</li>
+<li>Tedesco</li>
+<li>Spagnolo</li>
+<li>Francese</li>
+<li>Indonesiano</li>
+<li>Italiano</li>
+<li>Giapponese</li>
+<li>Coreano</li>
+<li>Polacco</li>
+<li>Portoghese</li>
+<li>Russo</li>
+<li>Ucraino</li>
+<li>Vietnamita</li>
+<li>Cinese semplificato</li>
+<li>Cinese tradizionale</li>
+</ul>
+<p class="note">Le due lingue di un progetto le scegli quando lo aggiungi: una pagina scritta in una di queste lingue si può tradurre in una qualsiasi delle altre. Le pagine giapponesi si leggono da destra a sinistra; un'edizione coreana o inglese di un manga giapponese può essere impostata anch'essa da destra a sinistra.</p>
+</section>
+
+<section id="who">
+<h2>Per chi è</h2>
+<p>Willtoon è per chi traduce i propri fumetti, o fumetti che ha il diritto di tradurre: autori che vogliono lettori in un'altra lingua, e traduttori e gruppi che lavorano con il permesso di chi detiene i diritti.</p>
+<p>Carica solo pagine che hai il diritto di tradurre. Le scansioni pirata non sono ammesse (<a href="/legal/terms#s1-2">Condizioni</a>).</p>
+</section>
+
+<section id="privacy">
+<h2>Privacy</h2>
+<blockquote><p>Le tue pagine vengono cifrate nel tuo browser prima del caricamento e restano cifrate nell'archivio. Solo il nostro lavoro su Modal le apre, in memoria, per il compito che hai avviato (il lavoro GPU o, per azioni leggere che non letterano nessuna pagina, come nascondere, mostrare, eliminare, annullare e ripetere, una piccola attività CPU con la stessa chiave), e le dimentica alla fine. L'unica eccezione è il traduttore Hy4 Flash, se lo scegli: le immagini delle tue pagine e il loro testo vanno allora all'API di Fireworks, che le elabora solo per noi (i suoi impegni di non addestramento e non conservazione: informativa sulla privacy di Fireworks). Non teniamo registri del tuo contenuto e non addestriamo mai su di esso. Tutto il codice che tocca le tue pagine è pubblico, e puoi eseguire la stessa applicazione sul tuo PC se preferisci non fidarti di alcun server.</p></blockquote>
+<h3>Cosa non affermiamo</h3>
+<ul class="limits">
+<li>L'attività GPU deve vedere le pagine per leggerle, cancellarle e letterarle. Il nostro fornitore GPU (Modal) potrebbe in linea di principio leggere la memoria di un'operazione in corso, e nessuno fuori può verificare quale codice esegue: non c'è attestazione.</li>
+<li>Il browser sigilla ogni operazione con la chiave della nostra attività GPU, che è scritta nella versione pubblica della pagina. Chi tiene la chiave privata di quell'attività, come facciamo noi, e una copia di un'operazione potrebbe aprire quel progetto; il nostro codice non lo fa mai.</li>
+<li>Dimensioni, numero e orari dei tuoi file sono visibili ai nostri server.</li>
+<li>Una chiave persa non si può ripristinare: se perdi tutti i dispositivi sbloccati, il codice di recupero e la frase segreta, non puoi più aprire i progetti salvati, e nulla di ciò che teniamo ripristina la tua chiave.</li>
+</ul>
+<p>Come verificare tutto questo da te: <a href="/security">la pagina Sicurezza</a>.</p>
+</section>
+
+<section id="local">
+<h2>Fallo girare sul tuo PC</h2>
+<p>La pagina, l'API e la catena GPU sono codice pubblico: <a href="https://willtoon.com/source">il repository pubblico</a>. La stessa app gira sul tuo computer con Python.</p>
+<p>È scritta per un PC con una scheda grafica (le impostazioni d'esempio sono per una scheda da 12 GB di memoria); senza scheda ripiega sul processore, molto più lento. I modelli di lettura, di cancellazione e di traduzione si scaricano a parte; il README li elenca.</p>
+<p>La usi nel browser all'indirizzo <code>http://127.0.0.1:8190/</code>. Non richiede account, e con il modello di traduzione anche sul tuo PC le tue pagine non lo lasciano.</p>
+</section>
+
+<section id="faq">
+<h2>Domande e risposte</h2>
+<h3>Willtoon è gratis?</h3>
+<p>I nuovi account ricevono crediti gratuiti per provare: al momento 300 crediti al mese. Il prezzo: 3 crediti a pagina · 2 a riquadro di testo · + 80 di preparazione fissa per progetto. <!--sale-->I pacchetti di crediti partono da $2.99 (900 crediti); la pagina di pagamento elenca tutti i pacchetti.<!--/sale--><!--later I pacchetti di crediti non sono ancora in vendita. /later--> Il codice è pubblico, e l'app sul tuo PC non richiede account. <span data-fact="cost" data-pages="20" data-boxes="6" data-credits="380" data-free-pages="14">Per esempio, un progetto di 20 pagine con 6 riquadri di testo a pagina: 20 × 3 + 120 × 2 + 80 = 380 crediti, circa $1.26 al prezzo del pacchetto più piccolo. I 300 crediti gratuiti al mese bastano per un progetto così fino a 14 pagine (80 + 14 × 15 = 290 crediti). Un episodio lungo di webtoon può essere tagliato in 170-190 pagine e in quel caso costa circa 1100-1200 crediti. Con i crediti gratuiti un progetto può avere fino a 20 pagine. Con i crediti acquistati può avere fino a 200 pagine. L'app legge prima le pagine (la lettura e la preparazione si pagano all'avvio) e mostra il prezzo finale prima di tradurre qualsiasi cosa; l'app sul tuo PC non usa crediti. Cambiare righe dopo la traduzione è una correzione su willtoon.com: 40 crediti più 3 per ogni pagina impaginata di nuovo e 2 per ogni riquadro di testo su di essa (55 per una pagina con 6 riquadri).</span></p>
+<h3>Quali lingue traduce?</h3>
+<p>Legge fumetti scritti in molte lingue (inglese, tedesco, spagnolo, francese, indonesiano, italiano, giapponese, coreano, polacco, portoghese, russo, ucraino, vietnamita, cinese semplificato e cinese tradizionale) e li traduce in una qualsiasi delle altre.</p>
+<h3>Willtoon conserva le mie pagine?</h3>
+<p>Solo cifrate, e solo per poco. Il tuo progetto viene conservato per 14 giorni dal giorno in cui lo avvii; poi viene eliminato per sempre con tutto quello che hai caricato. La chiave nasce nel tuo browser; il nostro archivio contiene solo file cifrati. Durante l'operazione l'attività GPU (o, per azioni leggere che non letterano nessuna pagina, come nascondere, mostrare, eliminare, annullare e ripetere, una piccola attività CPU con la stessa chiave) apre le pagine in memoria e le dimentica quando finisce.</p>
+<h3>Le mie pagine servono ad addestrare l'IA?</h3>
+<p>No. Non teniamo registri del tuo contenuto e non lo usiamo mai per addestrare modelli. Il modello di traduzione (di default Gemma 4) gira dentro la nostra attività GPU. L'unica eccezione è Hy4 Flash, un traduttore che puoi scegliere: le immagini delle tue pagine e il loro testo vanno allora all'API di Fireworks, che le elabora solo per noi (i suoi impegni di non addestramento e non conservazione: <a href="https://fireworks.ai/privacy-policy" rel="noopener">informativa sulla privacy di Fireworks</a>).</p>
+<h3>Posso farlo girare sul mio PC?</h3>
+<p>Sì. Il codice è pubblico. Gira con Python su un PC con scheda grafica (le impostazioni d'esempio sono per 12 GB di memoria grafica), con i modelli scaricati a parte, e non richiede account.</p>
+<h3>Scrive in verticale?</h3>
+<p>Sì, in giapponese e cinese tradizionale: i dialoghi vengono impaginati in colonne verticali da destra a sinistra, e le nuvolette piatte e larghe in orizzontale. Il cinese semplificato viene impaginato in orizzontale salvo che tu scelga il verticale. Puoi impostare un progetto sempre verticale o sempre orizzontale, o cambiare singole righe. Inglese, coreano, spagnolo, portoghese, tedesco e russo sono sempre orizzontali.</p>
+<h3>Funziona con le strisce webtoon?</h3>
+<p>Sì. Le immagini coreane e inglesi alte più di tre volte che larghe vengono trattate come un'unica striscia verticale: i pezzi vengono uniti e ritagliati di nuovo negli spazi vuoti tra le vignette, così nessuna nuvoletta viene divisa. Puoi anche sceglierlo a mano. Una striscia senza spazi vuoti viene tagliata alla riga con meno disegno, che può comunque attraversare un disegno.</p>
+<h3>Quali file posso aggiungere?</h3>
+<p>Immagini (PNG, JPEG, WebP, BMP, GIF, AVIF), un archivio di immagini (.zip, .cbz, .rar, .cbr, .7z, .cb7), un EPUB, un PDF, un TIFF o un file Photoshop (ogni pagina PDF arriva alla risoluzione della sua scansione, salvo che una pagina disegnata arriva a 300 dpi e una pagina molto grande viene abbassata a 64 megapixel; una pagina troppo pesante da tenere viene resa di nuovo a una risoluzione più bassa, e rifiutata solo se anche così è troppo pesante; un PDF troppo grande da importare viene fermato presto, o al limite, con la dimensione misurata sulle pagine già scritte e una dimensione di parte che ci sta). I file vengono usati in ordine di nome. Nell'app ospitata un'immagine può arrivare a 10 MB e ogni altro file a 300 MB. Nell'app ospitata, le pagine sopra 4 megapixel vengono ridotte prima della lettura e il download ha quella dimensione.</p>
+<h3>Quanto è buona la traduzione?</h3>
+<p>È traduzione automatica di un modello linguistico aperto (Gemma 4) che vede ogni pagina, il che aiuta con chi parla, i pronomi e il tono. Nessuna persona la controlla. Può leggere male un lettering stilizzato o scritto a mano, e i grandi effetti sonori disegnati a mano restano come disegnati salvo che tu li accenda. Ogni riga si può leggere accanto alla sua fonte e cambiare; controlla un progetto prima di condividerlo.</p>
+<h3>Serve un account?</h3>
+<p>Per l'app ospitata, sì: accedi con il tuo indirizzo e-mail (un collegamento o un codice di 6 cifre), e devi avere almeno 14 anni. L'app sul tuo PC non richiede account.</p>
+</section>
+
+<section id="start">
+<h2>Provalo</h2>
+<p>Apri l'app, accedi con il tuo indirizzo e-mail e aggiungi un progetto.</p>
+<p><a class="btn" href="/?lang=it">Apri l'app</a></p>
+</section>
+</main>
+<footer>
+<div class="in">
+<a href="/security">Sicurezza</a> <a href="/legal/privacy#s2-2">Privacy</a> <a href="/legal/terms#s1-2">Condizioni</a> <a href="/legal/refund#s4-3">Rimborsi</a> <a href="/legal/pricing#pr-en">Prezzi</a>
+<a href="/llms.txt">llms.txt</a>
+<span class="spacer"></span>
+<a href="/en/" hreflang="en" lang="en">English</a> <a href="/de/" hreflang="de" lang="de">Deutsch</a> <a href="/es/" hreflang="es" lang="es">Español</a> <a href="/fr/" hreflang="fr" lang="fr">Français</a> <a href="/id/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/" hreflang="it" lang="it" aria-current="page">Italiano</a> <a href="/ja/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/" hreflang="ko" lang="ko">한국어</a> <a href="/pl/" hreflang="pl" lang="pl">Polski</a> <a href="/pt/" hreflang="pt" lang="pt">Português</a> <a href="/ru/" hreflang="ru" lang="ru">Русский</a> <a href="/uk/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/" hreflang="zh-hans" lang="zh-hans">简体中文</a> <a href="/zh-hant/" hreflang="zh-hant" lang="zh-hant">繁體中文</a>
+<p class="note">I testi legali (privacy, condizioni, rimborsi) sono in inglese, giapponese e coreano.</p>
+</div>
+</footer>
+</body>
+</html>

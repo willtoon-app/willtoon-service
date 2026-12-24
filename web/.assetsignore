@@ -1,0 +1,23 @@
+# Not uploaded by `wrangler deploy --config deploy/site/wrangler.toml` (gitignore syntax;
+# developers.cloudflare.com/workers/static-assets/binding/, read 2026-12-10): dot files and dot folders, and
+# index.html (the site's page at / is site.html, made from it by deploy/make_release.py: web/_redirects), and the How to use pages of the app on
+# your own computer (web/howto/<code>.html, tools/make_howto.mjs; the site has its own at /<code>/how-to-use).
+# deploy/make_release.py served_files leaves them out of release.json too, so the upload = release.json's list
+# plus release.json. Wrangler itself never uploads _headers, _redirects and this file.
+.*
+/index.html
+/howto/en.html
+/howto/de.html
+/howto/es.html
+/howto/fr.html
+/howto/id.html
+/howto/it.html
+/howto/ja.html
+/howto/ko.html
+/howto/pl.html
+/howto/pt.html
+/howto/ru.html
+/howto/uk.html
+/howto/vi.html
+/howto/zh-hans.html
+/howto/zh-hant.html

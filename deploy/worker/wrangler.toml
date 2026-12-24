@@ -1,0 +1,366 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# The comic translation app's cloud API (deploy/worker/README.md has the steps).
+# Syntax: Cloudflare docs "Configuration - Wrangler" (developers.cloudflare.com/workers/wrangler/configuration/, read
+# 2026-11-24) and "Rate Limiting" (developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/, updated
+# 2026-11-12; needs Wrangler 4.36.0 or later). Replace every YOUR-… placeholder; never put a secret in this file.
+name = "willtoon-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+# workers.dev: the Worker's address until it has a Custom Domain (deploy/RUNBOOK.md §5, §9); with one, the deploy turns
+# it off once nothing calls the workers.dev address any more (RUNBOOK §9a).
+workers_dev = true
+# Version URLs ("preview URLs", <version>-willtoon-api.<subdomain>.workers.dev) off: on by default while workers.dev is
+# on, and each one runs its own version's code, an old one too, against the live store and database. Left out, Wrangler
+# keeps whatever the dashboard had ("If preview_urls is omitted, Wrangler does not change an existing Version URL
+# setting": developers.cloudflare.com/workers/versions-and-deployments/preview-urls/, dateModified 2026-11-19).
+preview_urls = false
+
+# Logs (PRIVACY_DESIGN.md §1.3: no content in any log). Cloudflare "Workers Logs" (developers.cloudflare.com/workers/
+# observability/logs/workers-logs/, updated 2026-11-18): new Workers come with observability on by default; an invocation
+# log holds "details such as the Request, Response, and related metadata" (method and URL named), kept 7 days on every
+# plan (developers.cloudflare.com/observability/pricing/); console lines are kept with it. Here: console lines kept (the Worker's own: fixed words, route, status,
+# user id at most), invocation logs off (no request URL / query / headers kept), traces off ("Traces",
+# developers.cloudflare.com/workers/observability/traces/, updated 2026-11-12: on only when enabled).
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.logs]
+invocation_logs = false
+
+[observability.traces]
+enabled = false
+
+# The one private bucket (DESIGN.md "R2 layout"): in/ (1 day), ch/ (14 days), u/ (kept), fonts/ (kept)
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "willtoon"
+
+# Per signed-in user (key = the JWT's sub). Counts are per Cloudflare location and approximate (the docs say so).
+# namespace_id: any positive integer as a string, unique within the account.
+[[ratelimits]]
+name = "RATE_API"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 300
+  period = 60
+
+# project creates, starts and tasks (edit / redo / continue): DESIGN.md "5 job starts per 60 s per user"
+[[ratelimits]]
+name = "RATE_TASKS"
+namespace_id = "1002"
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+# per client address (CF-Connecting-IP; an IPv6 address by its /64, as every per-address limit: src/netkey.js):
+# GET /api/info, /fonts/*, and every request without a valid sign-in
+[[ratelimits]]
+name = "RATE_IP"
+namespace_id = "1003"
+  [ratelimits.simple]
+  limit = 120
+  period = 60
+
+# POST /api/refund/claim (no sign-in: a former user's refund claim with an order number): a strict limit per address,
+# so order numbers cannot be tried in bulk (the answer is the same either way). Unbound: RATE_IP applies.
+[[ratelimits]]
+name = "RATE_CLAIM"
+namespace_id = "1004"
+  [ratelimits.simple]
+  limit = 3
+  period = 60
+
+# per signed-in user: the drawing layers' upload links (POST /api/projects/{id}/draw/links, src/draw.js) and the
+# marked lines' upload links (POST /api/projects/{id}/marks/links, src/marks.js), one budget for both. Unbound:
+# RATE_API only.
+[[ratelimits]]
+name = "RATE_DRAW"
+namespace_id = "1005"
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
+# POST /api/contact (the contact box, src/contact.js; no sign-in): per client address, counted after the Turnstile check
+# passed, on top of RATE_IP. The binding takes a period of 10 or 60 seconds only (the Rate Limiting docs above), so
+# "3 per 10 minutes" cannot be said: 1 per 60 s = at most 10 messages in 10 minutes from one address, per Cloudflare
+# location (approximate, as every binding here). A longer window would need a store of addresses; the box keeps none.
+# Without this binding the box stays off (no mail goes out without its limit).
+[[ratelimits]]
+name = "RATE_CONTACT"
+namespace_id = "1006"
+  [ratelimits.simple]
+  limit = 1
+  period = 60
+
+# POST /api/pay/polar (the buy step, src/pay_polar.js polarRef): per signed-in user, on top of RATE_API. Each
+# call keeps one new order reference (pay_refs), so a click-happy page or a script cannot fill the table.
+# Without this binding: RATE_API only.
+[[ratelimits]]
+name = "RATE_PAY"
+namespace_id = "1007"
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+# GET /api/seller (the Korean terms page's seller box, src/seller.js; no sign-in): per client address (an IPv6
+# address by its /64, as every per-address limit: src/netkey.js), on top of RATE_IP. A person opens the box once per page view; 10 per 60 s leaves room for reloads and stops bulk reading.
+# Without this binding: RATE_IP (120 per 60 s). The three values are secrets (SELLER_NAME, SELLER_ADDRESS, SELLER_PHONE:
+# deploy/RUNBOOK.md W3a), not required here: without them the route answers 503 seller_unset and the box shows the
+# contact address. The same route with ?at=front (the line at the bottom of the Korean front page and app, only while
+# real payments are on; two secrets more: SELLER_BUSINESS, SELLER_REG_NO) is counted by RATE_IP alone.
+[[ratelimits]]
+name = "RATE_SELLER"
+namespace_id = "1020"
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+# POST /api/waitlist (the opening alert's sign-up while "opening soon", src/waitlist.js; no sign-in): two keys in this
+# one binding, both on top of RATE_IP: one per client network (an IPv4 address or an IPv6 /64, src/netkey.js), counted
+# before the Turnstile check (so a script cannot spend our siteverify calls), and one per mailbox (a hash of the
+# address with its "+tag" and Gmail dot spellings folded: src/freeguard.js canonicalEmail; the row keeps the typed one),
+# counted after the check passed (so no network can make one mailbox fill up; the database also sends one
+# address at most 3 confirmation mails, 10 minutes apart). 3 per 60 s leaves room for a typo and a second try.
+# Without this binding the sign-up stays off (features.waitlist absent, POST 503 waitlist_off).
+[[ratelimits]]
+name = "RATE_WAITLIST"
+namespace_id = "1021"
+  [ratelimits.simple]
+  limit = 3
+  period = 60
+
+# POST /webhooks/polar (src/pay_common.js; no sign-in, the signature is the check): per client
+# address (src/netkey.js), counted before the body is read, so a flood of unsigned events from one address is refused
+# before the Worker reads up to 2 MiB of each. 60 per 60 s: every purchase, refund or dispute is one event, sent from
+# the reseller's own few addresses (Polar sends an endpoint's next event only after the one before it is through), far
+# below one a second even on a busy day; the count is per address as Cloudflare saw it (CF-Connecting-IP), so nobody
+# else's flood uses up the reseller's count. A delivery refused here (429) is a failed attempt, and the reseller
+# retries it under the same event id (Polar 10 attempts, up to 20 minutes apart: src/pay_polar.js), so no event is
+# lost and none is
+# counted twice (webhook_events). Unbound: RATE_IP (120 per 60 s).
+[[ratelimits]]
+name = "RATE_WEBHOOK"
+namespace_id = "1022"
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
+# The agent relay's pairing (deploy/relay/DESIGN.md §5; src/agent_pair.js): POST /api/agent/pair tells the user's room at
+# the relay the hash of a one-time ticket for the tab, through this binding to the relay's Pairing entrypoint (a named
+# WorkerEntrypoint, deploy/relay/src/worker.js: no address leads to it; Cloudflare "Service bindings", RPC, read
+# 2026-12-21). So the relay never receives the page's sign-in. Deploy the relay first. Without this binding (a service
+# without the relay) the route answers 503 agent_unpaired and the page's tab does not attach.
+[[services]]
+binding = "RELAY_PAIR"
+service = "willtoon-mcp"
+entrypoint = "Pairing"
+
+[vars]
+# the page's origin(s) (the site Worker of deploy/site/wrangler.toml), comma-separated, no slash at the end
+ALLOWED_ORIGINS = "https://willtoon.willtoon.workers.dev"
+SUPABASE_URL = "https://YOUR-PROJECT.supabase.co"
+JWT_AUDIENCE = "authenticated"
+R2_ACCOUNT_ID = "YOUR-ACCOUNT-ID"
+R2_BUCKET_NAME = "willtoon"
+MODAL_START_URL = "https://YOUR-WORKSPACE--willtoon-start.modal.run"
+# the agent relay's address (deploy/relay), e.g. "https://willtoon-mcp.YOUR-SUBDOMAIN.workers.dev"; "" = a service
+# without the relay (then /api/info sends no features.agent and the page reads its <meta name="willtoon-relay">). The
+# tab's pairing goes through the RELAY_PAIR binding above, not this address.
+RELAY_URL = ""
+# "1" once the deployed GPU job knows the sealed multi-page edit (find and replace, the names list: deploy/pipeline.py
+# edits / names): /api/info then sends features.edits = true. "2" once it also takes every field of the one-page edit in
+# that task (`what` "edit"): features.edits_full = true too, and "Redo with this app" over many pages is one task, one
+# price (a GPU job from before refuses it: deploy the GPU job first). "3" once it also takes a redo of several pages
+# (Re-translate / Re-read: {pages, what}): features.redo_pages = true too. "0" = the page sends each page's own edit task.
+# The Worker reads nothing of the task (sealed); the switch only tells the page which task it may send.
+MULTI_PAGE_EDITS = "0"
+# "1" once the deployed GPU job knows the sealed added text box (an edit {page, addbox}: deploy/pipeline.py
+# _check_addbox / _addbox, and the leftover list in the sealed detail): /api/info then sends features.addbox = true and the
+# page shows "+ Text box" and the leftover spots. "0" = the page shows neither. Like MULTI_PAGE_EDITS only a switch:
+# the task is an edit (one of the day's tasks, no pages held; under pricing v2 an added box with a free place is free,
+# else its price is shown first) and the Worker reads none of it.
+ADD_TEXT_BOX = "0"
+# "1" = a visitor without an account sees the "Why Willtoon?" window by itself, once per visit, until they press "Do not
+# show this again" (/api/info features.why_first; web/about.js whyFirst). "0" = it opens from the bottom bar only. The
+# switch to turn it off without a new page.
+WHY_FIRST = "0"
+# "1" once the deployed GPU job knows the translator choice and holds the Fireworks key (deploy/pipeline.py
+# Hy4 path, Modal Secret willtoon-fireworks-key): /api/info then sends features.translators and the page offers
+# Gemma 4 / Hy4 at New project and in Settings. "0" = every project is Gemma 4's, a request for Hy4 is refused.
+HY4_TRANSLATOR = "1"
+# 🪶 "1" = the Worker passes the page's `light: 1` mark on with a page action (🙈 🗑), the style note or a change of the
+# names list alone of a finished project (src/projects.js lightOf) and gives every free ↶ ↷ (`move: 1`) its own mark, whatever the project's state
+# (boxTask), and the GPU job's service runs them on its processor-only class (deploy/modal_app.py LIGHT_RUN, which must
+# be True too; a GPU job deployed from before free moves or names lists ran there refuses them: deploy it first). "0" = the Worker
+# drops the mark unread, as before the light run: every task goes to the GPU class, free moves too, each then one of
+# the day's tasks (the switch to turn the light class off without a Modal deploy; the live Worker runs with "1":
+# RUNBOOK §8 step 3).
+LIGHT_RUN = "0"
+# "1" once the deployed GPU job knows the opening of a project file (deploy/openfile.py; .willtoon, CONTRACT §2.9) and the
+# light class runs (LIGHT_RUN above, else each opening starts a card): /api/info then sends features.project_file = true,
+# and the page saves and opens project files. Only with BOX_BILLING = "1" and PRICE_LIST = "2". "0" = neither.
+PROJECT_FILE = "0"
+# 🈯 "1" = a start may end in a question: the first pages clearly speak another language than the one chosen, the project
+# rests (note code other_lang) with nothing charged or held until a person answers (src/projects.js mayAsk, boxTask).
+# Only for a page that says it can put the question, and once the deployed GPU job knows it. "0" = nobody is asked.
+ASK_LANGUAGE = "0"
+# an Hy4 page's price, per cent of one page (a whole number 0 … 100; anything else, or left out, = 100 = Gemma 4's
+# price). The amount is the operator's to set.
+PRICE_HY4_PCT = "100"
+# The box rule (src/box.js): a project is priced in credits. PRICE_READ_CREDITS to read a page, PRICE_BOX_CREDITS per
+# text box translated and lettered; a sign / sound effect lettered on the art counts as PRICE_ART_BOXES boxes.
+# Pricing v2 (PRICE_LIST "2", the default; the form "3 credits a page · 2 a text box · + 80 fixed setup per
+# project"): + PRICE_SETUP_CREDITS once per project's first job, + PRICE_FIX_CREDITS for each further run (a second confirm,
+# ▶ Continue after a stop) and for each fix (an edit / redo that letters pages again: its pages at PRICE_READ_CREDITS and
+# the text boxes on them at PRICE_BOX_CREDITS too). Hiding, showing or deleting a page and the style note stay free;
+# failed pages are free (the setup comes back when every page of the first job failed). PRICE_LIST "1": new projects
+# get the list before (re-lettering, edits and redos free; no setup); a project keeps its list either way. Needs
+# schema.sql's jobs.flat / settle_credits p_flat (run it before this Worker) and a GPU job that knows `bx: 2`.
+# A start holds the reading (+ the setup); the project then rests at its quote
+# and the confirm holds what the person saw; a settle never takes more than was held (schema.sql settle_credits), and a
+# hold without a price the person agreed to is refused (README "The box rule": the Worker goes out before that schema.sql).
+# BOX_BILLING: "1" = new projects live under it; "0" = the page rule (every project is priced in pages). Switch it on
+# only after (1) schema.sql was run (hold_credits, settle_credits, billing_check and their columns) and (2) the deployed
+# GPU job writes the box counts and knows the quote (README "The box rule"). A project keeps the rule and the price list
+# it started under, so the switch and the prices may change while projects run. With it on: the month's free allowance
+# is FREE_CREDITS_PER_MONTH credits (FREE_PAGES_PER_MONTH stays the page rule's), CREDIT_PACKS counts credits (set the
+# packs for it), and no "who translates" choice is offered until that flow exists under the box rule.
+# Whole numbers: read and box 0 … 1000, art 1 … 100, setup and fix 0 … 100000; anything else = the default (3 / 2 / 1 /
+# 80 / 40; under PRICE_LIST "1": 3 / 1 / 2).
+BOX_BILLING = "0"
+PRICE_LIST = "2"
+PRICE_READ_CREDITS = "3"
+PRICE_BOX_CREDITS = "2"
+PRICE_ART_BOXES = "1"
+PRICE_SETUP_CREDITS = "80"
+PRICE_FIX_CREDITS = "40"
+FREE_CREDITS_PER_MONTH = "300"
+# typical text boxes on a page: only for the page's estimate before a project is read ("about N credits"); 0 … 1000
+PRICE_EST_BOXES = "8"
+# a page an agent / the person translates, per cent of this app's price (a whole number 0 … 100; anything else, or left
+# out, = 100). The amounts are the operator's to set.
+PRICE_AGENT_PCT = "100"
+PRICE_ME_PCT = "100"
+# The hosted service runs engine a only (the translator inside the GPU container: PRIVACY_DESIGN.md §4); no switch here.
+# Pipeline keys a task envelope may be sealed to besides info.json's features.crypto.pipeline.kid (during a key change:
+# the old kid, comma-separated, 16 hex letters each); "" = only the one in info.json
+PIPELINE_KIDS = ""
+# product id (Polar) -> pages it buys, e.g. '{"<polar product id>": 100}';
+# empty until a payment provider exists (the first upload runs on the monthly free pages only). deploy/tools/pay_setup.py
+# prints the exact value after it made the packs.
+CREDIT_PACKS = '{}'
+FREE_PAGES_PER_MONTH = "30"
+LIMIT_PENDING_PROJECTS = "10"
+LIMIT_FREE_PAGES_PER_JOB = "20"
+# "200" = projects of more than 200 pages are off, "500" = on (README "Projects of more than 200 pages"): with it come one
+# archive of up to LIMIT_BIG_ARCHIVE_MB (default 1000), more time to upload and more own pages a day. Never without the GPU
+# job's own bounds for them (deploy/modal_app.py). After a change of either number: python tools/page_limits.py (the start
+# pages, the price page and llms.txt say them)
+LIMIT_PAID_PAGES_PER_JOB = "200"
+LIMIT_FREE_JOBS_AT_ONCE = "1"
+LIMIT_PAID_JOBS_AT_ONCE = "2"
+# tasks sent to the GPU job per account and UTC day (start, continue, edit, redo: each one runs the GPU, the free ones
+# too: hide / show / delete a page, the style note); above it: 429 too_many_tasks
+LIMIT_FREE_TASKS_PER_DAY = "20"
+LIMIT_PAID_TASKS_PER_DAY = "1000"
+# the free ↶ / ↷ moves (sent without a fix: they letter nothing) are not among those tasks: their own count per account
+# and UTC day (projects.js moveOf); above it: 429 too_many_tasks with moves 1
+LIMIT_FREE_MOVES_PER_DAY = "300"
+LIMIT_PAID_MOVES_PER_DAY = "3000"
+# the pages lettered on the service's own cost per account and UTC day (a free step whose saved page is not there);
+# projects.js ownTake; none left: the step is refused with undo_paused, nothing changed or charged
+LIMIT_FREE_OWN_PAGES_PER_DAY = "40"
+LIMIT_PAID_OWN_PAGES_PER_DAY = "400"
+# project files (.willtoon) opened as new projects per account and UTC day (429 too_many_openings; the ones that
+# failed to open count from the third on): only with PROJECT_FILE = "1"
+LIMIT_FREE_OPENS_PER_DAY = "5"
+LIMIT_PAID_OPENS_PER_DAY = "20"
+LIMIT_PAGE_MB = "10"
+LIMIT_ARCHIVE_MB = "300"
+# Refund rules (schema.sql lot_answer): unused paid credits 100 % within 14 days of purchase, 90 % until 120
+# days after it, then not refundable (still usable for the 5 years; forfeited by a deletion); a Korean purchase (billing
+# country KR, else paid in KRW) 90 % for the 5 years. Japan watch (an off fallback): "1" once we file as an issuer under the
+# Payment Services Act (the daily log line "paid value … JPY <n> … over 1" says when the ¥10M limit is passed): JPY
+# purchases are then not refundable.
+JP_REFUND_RESTRICTED = "0"
+# The contact box (src/contact.js; RUNBOOK §4c). Public settings; "" = not set. CONTACT_TO is the address GET /api/info
+# names: without it the page shows no Contact entry at all; with it alone, Contact is a mailto: link; with every setting
+# here and the three secrets below, the box. CONTACT_FROM: the fixed sender, an address of the SES-verified domain that
+# is no mailbox (the person's address goes into Reply-To only, never into From). SES_REGION: the SES region, e.g.
+# "ap-northeast-2". TURNSTILE_SITEKEY: the site key (public) of the Turnstile widget "willtoon waitlist", which the
+# contact box and the opening alert share (each checks its own action; its hostname list must hold this Worker's host,
+# where the check frames run; the sign-in has a widget of its own below). Secrets, put with `npx wrangler secret put <NAME>` (not required: the
+# first deploy runs without the box): SES_ACCESS_KEY_ID and SES_SECRET_ACCESS_KEY (a key allowed ses:SendEmail from
+# CONTACT_FROM only), TURNSTILE_SECRET (that widget's secret key; the opening alert's too).
+CONTACT_TO = "contact@willtoon.com"
+CONTACT_FROM = ""
+SES_REGION = ""
+TURNSTILE_SITEKEY = "0x4AAAAAAG09ksWl9Iixir4C"
+# The opening alert (src/waitlist.js; RUNBOOK §6a), on only while "opening soon" (build_info --opening-soon) and with
+# every setting: WAITLIST_FROM, the confirmation mail's sender, "Willtoon <address>" with an address of the domain
+# verified at Resend (no mailbox needed: replies go to CONTACT_TO, which must be set too); the Turnstile pair above
+# (TURNSTILE_SITEKEY + the secret TURNSTILE_SECRET of the widget "willtoon waitlist"; the sign-up checks its own action
+# "waitlist"); the secret
+# RESEND_API_KEY (a Resend key allowed to send only: `npx wrangler secret put RESEND_API_KEY`); the RATE_WAITLIST
+# binding; schema.sql's waitlist section in the database. Missing any of them: the pop-up shows no e-mail field.
+WAITLIST_FROM = ""
+# The free allowance's guards (src/freeguard.js, schema.sql free_decide / free_first_hold; RUNBOOK §4d): one free
+# allowance per mailbox (which address spellings count as the same mailbox: withheld: abuse-guard settings; a deleted account's mailbox for 12 months more), none
+# for throwaway e-mail domains or relay services (src/disposable_domains.js, RELAY_DOMAINS), and at most
+# FREE_NEW_ACCOUNTS_PER_IP accounts per network (an IPv4 address or an IPv6 /64) that used their free allowance within
+# FREE_IP_WINDOW_DAYS days (1 … 30; 0 accounts = no network cap; counted at each account's first hold that takes free
+# units). A refused account is looked at again when the cause may be gone (a day later; for the network, when the rows
+# that block leave the window). Stored only as keyed hashes (HMAC-SHA256 under the secret FREE_GUARD_KEY), the
+# network's for 30 days.
+# FREE_GUARD_KEY: a secret of 32+ random characters, put once with `openssl rand -hex 32 | npx wrangler secret put
+# FREE_GUARD_KEY` and never changed (a new key = every mailbox counted afresh).
+# withheld: abuse-guard settings: the deployment sets both
+FREE_NEW_ACCOUNTS_PER_IP = ""
+FREE_IP_WINDOW_DAYS = ""
+# The sign-in's check (src/signin_check.js): the site key (public) of a Turnstile widget of its own whose hostname list
+# holds this Worker's host. Its secret key is not the Worker's: it goes into Supabase (Authentication > Attack
+# Protection > captcha: Turnstile), which checks each sign-in mail's token. Order: this key + deploy first, then switch
+# Supabase's captcha on (the other way round, every sign-in mail is refused until the page sends tokens). "" = no check.
+TURNSTILE_SIGNIN_SITEKEY = "0x4AAAAAAG0B_2Z9ZFiwfBOY"
+
+# The daily job (index.js scheduled -> dailyJob): the purge of kept records past their period (schema.sql
+# purge_retained), the expiry of paid credits 5 years after purchase (expire_lots), the Japan watch, the self-check of
+# the money records (billing_check: one call, counts only; a count above 0 is an alarm line), and last the clean-up
+# of expired projects (src/sweep.js: each user's projects past keepDays + 1 day — their ch/ and in/ files, then the
+# row; a held one is settled first; resumed the next day from sweep/state.json), 03:17 UTC.
+# Cloudflare docs "Cron Triggers" (developers.cloudflare.com/workers/configuration/cron-triggers/, updated 2026-11-18):
+# UTC; test locally with `wrangler dev` and a request to /cdn-cgi/local/scheduled. "Limits" (…/workers/platform/limits/,
+# updated 2026-11-19; read again 2026-12-10): Workers Free allows 5 Cron Triggers per account, 10 ms CPU per invocation,
+# 50 subrequests to the outside (Supabase) and 1,000 to Cloudflare's own services (R2) per invocation; Workers Paid
+# 30 s CPU by default and 10,000 subrequests. The clean-up stays inside them with its budget per run: SWEEP_R2_OPS
+# (R2 calls, default 400: Free's 10 ms CPU) and SWEEP_SETTLES (held projects settled, default 10, 1–3 Supabase calls each); on Workers
+# Paid both may be raised (as [vars]; not set here = the defaults):
+# with the other steps' 5 and the sweep's up to 30 (~35) the run stays under Free's 50 at the default. No separate charge is listed
+# (…/workers/platform/pricing/, 2026-11-18).
+# The second trigger, every hour at :07 UTC, runs the deletion notice (src/notice.js: one mail per project 72 hours before
+# its deletion, via Resend with RESEND_API_KEY / WAITLIST_FROM / CONTACT_TO; off while one is missing). It counts as one
+# more of the account's 5 Cron Triggers on Free. Its budget per run: NOTICE_R2_OPS (R2 calls, default 400), NOTICE_CALLS
+# (calls outside: Supabase notice_to + Resend, default 40 of Free's 50), NOTICE_PER_RUN (mails, default 10) and
+# NOTICE_PER_DAY (mails a UTC day, default 30: well under the mail provider's daily quota, which the sign-in mails share;
+# the numbers are in the operator's runbook); as [vars] to change (not set here = the defaults). src/index.js jobOf picks
+# the job by the trigger's schedule: change both together.
+[triggers]
+crons = ["17 3 * * *", "7 * * * *"]
+
+# Set each with `npx wrangler secret put <NAME>`; `wrangler deploy` refuses to run while one is missing.
+# POLAR_WEBHOOK_SECRET is put the same way once that account exists; it
+# is not required so the first deploy runs on free pages only (without it the webhook
+# answers 503 "payments are not set up yet").
+# OPENING_SOON_ALLOW (not required): read only by a build with "opening soon" on (build_info.py --opening-soon,
+# src/soon.js; RUNBOOK §6a): the sign-in service's user ids that may use the service meanwhile (the operator, testers,
+# the payment provider's reviewers), separated by commas; missing = nobody. Not a var: the repo names no account.
+[secrets]
+required = [
+  "R2_ACCESS_KEY_ID",
+  "R2_SECRET_ACCESS_KEY",
+  "SUPABASE_SERVICE_KEY",
+  "MODAL_KEY",
+  "MODAL_SECRET",
+  "FREE_GUARD_KEY",
+]

@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- The page for AI agents, served at /connect: AGENTS.md (the repository's root) as HTML, English only. The sentence
+     the 🤖 My AI Agent panel and ⚙ Settings → Agent connection give the user to copy points an agent here. The part
+     between the AGENTS.md markers is AGENTS.md as HTML, written from it and checked against it by the operator's
+     build tools (not published); edit AGENTS.md, never that part. No script; the <style> block is the security
+     page's, allowed by its hash (deploy/make_release.py). It names no relay host, key, folder or address of a real
+     user. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Willtoon · Connect your AI agent</title>
+<meta name="description" content="How an AI agent connects itself to Willtoon over MCP: a willtoon.com address, or the Willtoon app on your own computer.">
+<!-- the share card (the picture a link shows in chats and social apps): web/og.png, 1200 x 630 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Willtoon">
+<meta property="og:title" content="Willtoon · Connect your AI agent">
+<meta property="og:description" content="How an AI agent connects itself to Willtoon over MCP: a willtoon.com address, or the Willtoon app on your own computer.">
+<meta property="og:url" content="https://willtoon.com/connect">
+<meta property="og:image" content="https://willtoon.com/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Korean comic page above and the same page translated into English by Willtoon below, beside the words “Translate comics into many languages”.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Willtoon · Connect your AI agent">
+<meta name="twitter:description" content="How an AI agent connects itself to Willtoon over MCP: a willtoon.com address, or the Willtoon app on your own computer.">
+<meta name="twitter:image" content="https://willtoon.com/og.png">
+<meta name="twitter:image:alt" content="A Korean comic page above and the same page translated into English by Willtoon below, beside the words “Translate comics into many languages”.">
+<style>body{margin:0;background:#0f1115;color:#e7e9ee;font:15px/1.65 system-ui,-apple-system,"Segoe UI","Noto Sans KR","Noto Sans JP",sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 18px 60px}a{color:#7dd3fc}h1{font-size:22px}h2{font-size:18px;margin-top:40px;border-top:1px solid #2a303b;padding-top:20px}
+nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}table{border-collapse:collapse;font-size:13.5px}td,th{border:1px solid #2a303b;padding:6px 8px;vertical-align:top;text-align:left}
+.tw{overflow-x:auto}code{background:#1e222b;padding:1px 4px;border-radius:4px}nav.langs a.on{font-weight:bold;color:#e7e9ee;text-decoration:none}.note{color:#aab1bd;font-size:13.5px}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overflow-wrap:break-word}@media (max-width:960px){body{text-wrap-style:pretty}}h1,nav,:lang(ko){word-break:keep-all}:lang(ja){line-break:strict}</style>
+<link rel="stylesheet" href="/static/uifonts.css" integrity="sha384-sE/9qoL3mUUnnfKVsSjTh9ZbWb4t1dLAMDLw5LShrXWt0eu4pCAB9ohdKURyhCfq" crossorigin="anonymous">
+<link rel="stylesheet" href="landing.css" integrity="sha384-E48IGt2oPdyC0BP3vS/Uwv4XqI5qwcyDTUOUQF3rxXYzcdVcbZi2j/zCwIQAzgFf" crossorigin="anonymous">
+</head>
+<body class="sec-page connect-page">
+<main>
+<nav><a href="./">← Willtoon</a> <a href="security">Security</a></nav>
+<section id="en" lang="en">
+<!-- AGENTS.md -->
+<h1>AGENTS.md: connect yourself to Willtoon</h1>
+<p>You are an AI agent, and your user asked you to connect to Willtoon, a comic translation app that speaks MCP (the Model Context Protocol). Ask your user before you install anything or change a setting they did not ask for. Never print, log or commit a key or a connection address.</p>
+<h2>A. Your user gave you a willtoon.com address</h2>
+<p>It looks like <code>https://&lt;relay host&gt;/mcp/wtl1.…</code> (81 characters after <code>/mcp/</code>). It is a remote MCP server (Streamable HTTP). The address itself is the key, so there is nothing else to log in to. Keep it out of shared files (project-scoped settings, a repository) and out of logs. It works while your user's Willtoon tab is open.</p>
+<p>Add it to yourself, user scope:</p>
+<ul><li>Claude Code: <code>claude mcp add --scope user --transport http willtoon &lt;address&gt;</code></li><li>Codex: <code>codex mcp add willtoon --url &lt;address&gt;</code></li><li>Gemini CLI: <code>gemini mcp add -s user --transport http willtoon &lt;address&gt;</code></li><li>VS Code: <code>code --add-mcp '{"name":"willtoon","type":"http","url":"&lt;address&gt;"}'</code></li><li>Other apps: a remote MCP server with that URL, or the URL up to <code>/mcp</code> plus the header <code>Authorization: Bearer &lt;the part after /mcp/&gt;</code>.</li></ul>
+<p>Cannot change your own settings (a chat app)? Tell your user where to paste the address:</p>
+<ul><li>Claude (claude.ai and the desktop app): Customize → Connectors → Add → Add custom connector, paste the address, then Add.</li><li>ChatGPT (Business, Enterprise and Edu, on the web): Plugins → + → Add custom MCP server, paste the address as its URL.</li><li>ChatGPT desktop app: Settings → MCP servers → Add server, paste the address as its URL, Save, then Restart.</li></ul>
+<h2>B. Willtoon on this computer</h2>
+<ol><li>Find it: the folder that holds <code>mcp/willtoon_mcp.mjs</code> and <code>transapp/</code> (the one-line install names it <code>willtoon</code>). If your user told you the folder, use it. Not installed? Ask your user first, then follow "Quick start" in Willtoon's README.md (one line: <code>bootstrap.sh</code> on Linux, <code>bootstrap.ps1</code> on Windows).</li><li>Its port: <code>port</code> under <code>[server]</code> in <code>&lt;folder&gt;/config.toml</code> (8190 when it is not set). Check: <code>GET http://127.0.0.1:&lt;port&gt;/api/info</code> answers JSON with <code>"version"</code>; a 401 means the app has an access key (step 5). Nothing answers: start it with <code>&lt;folder&gt;/start.sh</code> (Windows: <code>start.bat</code>).</li><li>Node.js 18 or newer on the PATH (<code>node --version</code>). The bridge needs nothing else.</li><li>Add the bridge to yourself (stdio), with absolute paths (a path with a space goes in quotes):<ul><li>Claude Code: <code>claude mcp add --scope user --transport stdio willtoon -- node &lt;folder&gt;/mcp/willtoon_mcp.mjs --server http://127.0.0.1:&lt;port&gt;</code></li><li>Codex (the ChatGPT desktop app shares its setup): <code>codex mcp add willtoon -- node &lt;folder&gt;/mcp/willtoon_mcp.mjs --server http://127.0.0.1:&lt;port&gt;</code></li><li>Gemini CLI: <code>gemini mcp add -s user willtoon node &lt;folder&gt;/mcp/willtoon_mcp.mjs -- --server http://127.0.0.1:&lt;port&gt;</code></li><li>VS Code: <code>code --add-mcp '{"name":"willtoon","type":"stdio","command":"node","args":["&lt;folder&gt;/mcp/willtoon_mcp.mjs","--server","http://127.0.0.1:&lt;port&gt;"]}'</code></li><li>Apps that take a JSON block (Claude Desktop: Settings → Developer → Edit Config; Cursor: <code>~/.cursor/mcp.json</code>): <code>{"mcpServers":{"willtoon":{"command":"node","args":["&lt;folder&gt;/mcp/willtoon_mcp.mjs","--server","http://127.0.0.1:&lt;port&gt;"]}}}</code></li></ul></li><li>Access key: if the app has one (<code>token</code> or <code>token_file</code> under <code>[server]</code> in <code>config.toml</code>, or the environment variable <code>TRANSAPP_SERVER_TOKEN</code>), give it to the bridge as the environment variable <code>WILLTOON_TOKEN</code> (Claude Code and Codex: <code>--env WILLTOON_TOKEN=&lt;key&gt;</code>; a JSON block: <code>"env": {"WILLTOON_TOKEN": "&lt;key&gt;"}</code>). Read it where it is; never echo it.</li><li>Test: once your app has loaded the server (a new session, or its MCP reload), call <code>get_app_info</code>, then <code>list_projects</code>. Tell your user it worked; Willtoon's 🤖 My AI Agent button then shows Connected.</li></ol>
+<h2>What you can do there</h2>
+<p>Read and edit a project the way your user does (lines, names, lettering, frames, fill and brush, undo and redo); on this computer also start, stop and export projects. Everything you read also goes to the AI service that runs you, under its terms. The tools and their limits: <code>docs/MCP.md</code> in Willtoon's repository.</p>
+<!-- /AGENTS.md -->
+</section>
+</main>
+</body>
+</html>

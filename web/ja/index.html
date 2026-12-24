@@ -1,0 +1,420 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Willtoon landing page (日本語): plain text a search engine or an AI assistant can read without running a script.
+     One page per language (/en/, /ja/, /ko/, /es/, /pt/, /de/, /ru/, /zh-hans/, /zh-hant/, /fr/, /id/, /it/, /vi/, always in that order), joined by hreflang links; docs/SEO.md says how.
+     No script runs here and no style attribute is used (the site's Content-Security-Policy, web/_headers). The JSON-LD
+     block is a data block, not a script: the HTML standard's "prepare the script element" stops at its type before the
+     CSP check, so script-src 'self' neither blocks nor needs a hash for it. Its FAQ = the FAQ on this page (tests/test_seo.py).
+     https://willtoon.com = the site's address, no slash at the end (filled at release: web/seo_placeholders.txt); https://willtoon.com/source,
+     윌스튜디오 (Will Studio), contact@willtoon.com = the operator's values. Wording: deploy/PRIVACY_DESIGN.md §1 (never "we can never
+     see", never "end-to-end encrypted" for the processing, never "zero-knowledge"); numbers from deploy/worker/src/limits.js.
+     Languages: transapp/langs.py (SRC_LANGS = LANGS, each read and written; pairs() = every direction). -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- the icon: the Willtoon mark without its letters (favicon.svg; the PNGs for browsers and phones without SVG icons) -->
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Willtoon · 多くの言語に対応したマンガ翻訳</title>
+<meta name="description" content="マンガやウェブトゥーンのページを多くの言語のあいだで、どの向きにも翻訳します。吹き出しを読み取り、元の文字を消して、翻訳を写植し直します。日本語と繁体字中国語は縦書き。コードは公開しています。">
+<link rel="canonical" href="https://willtoon.com/ja/">
+<link rel="alternate" hreflang="en" href="https://willtoon.com/en/">
+<link rel="alternate" hreflang="de" href="https://willtoon.com/de/">
+<link rel="alternate" hreflang="es" href="https://willtoon.com/es/">
+<link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/">
+<link rel="alternate" hreflang="id" href="https://willtoon.com/id/">
+<link rel="alternate" hreflang="it" href="https://willtoon.com/it/">
+<link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/">
+<link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/">
+<link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/">
+<link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/">
+<link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/">
+<link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/">
+<link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/">
+<link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/">
+<link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/">
+<link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Willtoon">
+<meta property="og:title" content="Willtoon · 多くの言語に対応したマンガ翻訳">
+<meta property="og:description" content="マンガやウェブトゥーンのページを多くの言語のあいだで、どの向きにも翻訳します。吹き出しを読み取り、元の文字を消して、翻訳を写植し直します。日本語と繁体字中国語は縦書き。コードは公開しています。">
+<meta property="og:url" content="https://willtoon.com/ja/">
+<meta property="og:image" content="https://willtoon.com/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="上は韓国語のマンガのページ、下は Willtoon が英語に翻訳した同じページ。横に「Translate comics into many languages」の文字。">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="id_ID">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="uk_UA">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Willtoon · 多くの言語に対応したマンガ翻訳">
+<meta name="twitter:description" content="マンガやウェブトゥーンのページを多くの言語のあいだで、どの向きにも翻訳します。吹き出しを読み取り、元の文字を消して、翻訳を写植し直します。日本語と繁体字中国語は縦書き。コードは公開しています。">
+<meta name="twitter:image" content="https://willtoon.com/og.png">
+<meta name="twitter:image:alt" content="上は韓国語のマンガのページ、下は Willtoon が英語に翻訳した同じページ。横に「Translate comics into many languages」の文字。">
+<link rel="stylesheet" href="/static/uifonts.css" integrity="sha384-sE/9qoL3mUUnnfKVsSjTh9ZbWb4t1dLAMDLw5LShrXWt0eu4pCAB9ohdKURyhCfq" crossorigin="anonymous">
+<link rel="stylesheet" href="/landing.css" integrity="sha384-E48IGt2oPdyC0BP3vS/Uwv4XqI5qwcyDTUOUQF3rxXYzcdVcbZi2j/zCwIQAzgFf" crossorigin="anonymous">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://willtoon.com/#org",
+   "name": "Willtoon",
+   "url": "https://willtoon.com/",
+   "legalName": "윌스튜디오 (Will Studio)",
+   "email": "contact@willtoon.com",
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "KR"
+   },
+   "sameAs": [
+    "https://willtoon.com/source"
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://willtoon.com/#site",
+   "url": "https://willtoon.com/",
+   "name": "Willtoon",
+   "inLanguage": [
+    "en",
+    "de",
+    "es",
+    "fr",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "pl",
+    "pt",
+    "ru",
+    "uk",
+    "vi",
+    "zh-hans",
+    "zh-hant"
+   ],
+   "publisher": {
+    "@id": "https://willtoon.com/#org"
+   }
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://willtoon.com/#app",
+   "name": "Willtoon",
+   "url": "https://willtoon.com/",
+   "applicationCategory": "MultimediaApplication",
+   "operatingSystem": "Web browser",
+   "inLanguage": [
+    "en",
+    "de",
+    "es",
+    "fr",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "pl",
+    "pt",
+    "ru",
+    "uk",
+    "vi",
+    "zh-hans",
+    "zh-hant"
+   ],
+   "description": "マンガやウェブトゥーンのページを多くの言語のあいだで、どの向きにも翻訳し、同じ吹き出しに翻訳を写植するウェブアプリです。",
+   "featureList": [
+    "吹き出し、キャプション、絵の上の文字を読み取ります",
+    "吹き出しの外の文字（看板、服、画面。効果音は「効果音も翻訳する」をオンにしたときだけ）も見つけて翻訳します。ホスト型サービスでも自分のPCでも標準でオン（遅くなります。オフにもできます）",
+    "元の文字を消します",
+    "ページを見るオープンな言語モデルで翻訳します",
+    "日本語と繁体字中国語は標準で縦書き（簡体字中国語は選べば縦書き）、ほかの言語は横書きで写植します",
+    "ウェブトゥーンの縦スクロールをつなげて、切り直します",
+    "セリフの編集と、原文との並べ読み",
+    "プロジェクト全体の検索と置き換え、名前ごとに一つの書き方、文字の移動、線の描き直し",
+    "RAR・7z の書庫（.cbr・.cb7）、EPUB、TIFF、Photoshop の PSD・PSB を開きます。PDF のページはスキャンした解像度のまま",
+    "読む向きでページをめくるキー、全キーの一覧（? か H）",
+    "スマホ向けの画面：下のタブバー、スワイプやタップでページめくり",
+    "自分のPCでは、プロジェクトの ⋯ メニューの書き出しから：セリフ一覧を .csv・.tsv・.xlsx・.docx・.txt で書き出して読み戻せ、文字を消したページとマスクは .zip、写植したページはレイヤー付きの Photoshop ファイルで、プロジェクト全体でも1ページでも、横書きの吹き出しのセリフには文字を編集できるレイヤーを付けて保存できます",
+    "ページはアップロード前にブラウザで暗号化されます",
+    "コードは公開、自分のPCでも動きます",
+    "自分のPCでは、白紙や文字だけのページを読み取りから外せます。外したページは元のまま残り、「それでも翻訳する」で翻訳できます",
+    "自分の PC でもホスト版でも、ページをリーダー・実行・すべての書き出しから隠せ（もう一度表示で戻せます）、確認のうえ完全に削除もできます。エージェントも MCP ツール page_action で同じことができます"
+   ],
+   "publisher": {
+    "@id": "https://willtoon.com/#org"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://willtoon.com/ja/#faq",
+   "url": "https://willtoon.com/ja/",
+   "inLanguage": "ja",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Willtoon は無料ですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "新しいアカウントには、試せる無料クレジットがあります。現在は月300クレジットです。料金は、1ページ3クレジット · テキスト枠1個2クレジット · + プロジェクトごとに固定のセットアップ80クレジットです。クレジットパックは$2.99（900クレジット）からで、すべてのパックは購入ページに掲載しています。コードは公開しており、自分のPCで動かすアプリにはアカウントは要りません。 例：1ページにテキスト枠が6個ある20ページのプロジェクトなら、20 × 3 + 120 × 2 + 80 = 380クレジットで、いちばん小さいパックの価格で約$1.26です。毎月の無料300クレジットで、このようなプロジェクトを14ページまで1つ翻訳できます（80 + 14 × 15 = 290クレジット）。ウェブトゥーンの長い1話は170〜190ページに切り分けられることがあり、その場合は約1,100〜1,200クレジットです。無料クレジットでは、1つのプロジェクトは最大20ページまでです。購入済みのクレジットでは、最大200ページまでです。アプリはまずページを読み取り（読み取りとセットアップの分は開始時に差し引かれます）、翻訳を始める前に確定した料金を表示します。自分のPCで動かすアプリではクレジットは使いません。 翻訳後にセリフを直すと、willtoon.com では修正の料金がかかります：40クレジット＋写植し直す1ページあたり3クレジット＋そのページのテキスト枠1個あたり2クレジット（テキスト枠6個の1ページなら55クレジット）。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "どの言語に対応していますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "英語・ドイツ語・スペイン語・フランス語・インドネシア語・イタリア語・日本語・韓国語・ポーランド語・ポルトガル語・ロシア語・ウクライナ語・ベトナム語・簡体字中国語・繁体字中国語で書かれたマンガを読み取り、ほかのどの言語にも翻訳します。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "ページは保存されますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "暗号化した状態で、短い間だけ保存します。プロジェクトは開始日から14⁠日間保管され、その後はアップロードしたファイルもすべて完全に削除されます。鍵はブラウザで作られ、保存されるのは暗号化されたファイルだけです。処理中は当社のGPUジョブ（非表示・表示・削除・元に戻す・やり直すなど、ページに文字入れをしない軽い操作の場合は、同じ鍵を使う小さなCPUタスク）がメモリ内でページを開き、処理が終われば消去します。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "ページはAIの学習に使われますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "使いません。内容のログは残さず、学習にも使いません。翻訳モデル（既定の Gemma 4）は当社の GPU ジョブの中で動きます。例外は、選べる翻訳モデルの Hy4 Flashだけです。Hy4 Flashをお選びになると、ページの画像とその文字が Fireworks の API に送られ、Fireworks は当社のためだけにそれらを処理します（学習に使わない・保持しないという約束：Fireworks のプライバシーポリシー）。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "自分のPCで動かせますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "はい。コードは公開しています。グラフィックカードのあるPCで Python を使って動かします（設定例はグラフィックメモリ12 GB用）。モデルは別にダウンロードします。アカウントは要りません。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "縦書きで写植できますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "はい。日本語と繁体字中国語への翻訳では、セリフを右から左への縦書きで写植し、横に平たい枠は横書きにします。簡体字中国語は標準で横書きで、縦書きも選べます。プロジェクト全体を常に縦書き・常に横書きにすることも、セリフごとに切り替えることもできます。英語・韓国語・スペイン語・ポルトガル語・ドイツ語・ロシア語は常に横書きです。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "縦読みのウェブトゥーンにも使えますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "はい。幅の3倍より縦に長い韓国語・英語の画像は、1本の縦スクロールとして扱います。切れ端をつなげ、コマの間の何もない部分で切り直すので、吹き出しが分かれません。手動で選ぶこともできます。何もない部分がないスクロールは、絵がいちばん少ない行で切るため、絵にかかることがあります。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "どんなファイルを使えますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "画像（PNG、JPEG、WebP、BMP、GIF、AVIF）、画像の入った書庫（.zip・.cbz・.rar・.cbr・.7z・.cb7）、EPUB、PDF、TIFF、Photoshop ファイル（PDF の各ページはスキャンした解像度のままです。ただし描いたページは 300 dpi、とても大きなページは 64 メガピクセルまで下げます。重すぎるページはより低い解像度で描き直し、それでも重すぎるときだけ断ります。大きすぎる PDF は、書き出したページから測った大きさと収まる分割ページ数とともに、早めに、または上限に達した時点で止めます）です。ファイルは名前順に使います。ホスト版では画像1枚10 MB、そのほかのファイルは1つ300 MBまでです。ホスト版では、4メガピクセルを超えるページは読み取りの前に小さくされ、ダウンロードもそのサイズになります。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "翻訳の質はどのくらいですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "オープンな言語モデル（Gemma 4）による機械翻訳です。各ページを見て翻訳するので、話し手、人称、口調の手がかりになります。人による確認はありません。飾り文字や手書きの文字を読み違えることがあり、大きな手描きの効果音は、オンにしない限りそのまま残ります。どのセリフも原文と並べて確かめて直せます。共有する前にプロジェクトを確認してください。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "アカウントは必要ですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "ホスト版では必要です。メールアドレスでログインし（リンクか6桁のコード）、14歳以上であることが条件です。自分のPCで動かすアプリにはアカウントは要りません。"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<!--soon <p class="soon-line"><b>まもなくオープン</b> · 新規登録は公開日から</p> /soon-->
+<header class="top">
+<a class="brand" href="/ja/"><img class="brand-mark" src="/logo.svg" width="122" height="38" alt="Willtoon"></a>
+<span class="spacer"></span>
+<a class="btn sm" href="/?lang=ja">アプリを開く</a>
+<nav class="langs" aria-label="言語"><a href="/en/" hreflang="en" lang="en">English</a> <a href="/de/" hreflang="de" lang="de">Deutsch</a> <a href="/es/" hreflang="es" lang="es">Español</a> <a href="/fr/" hreflang="fr" lang="fr">Français</a> <a href="/id/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/" hreflang="it" lang="it">Italiano</a> <a href="/ja/" hreflang="ja" lang="ja" aria-current="page">日本語</a> <a href="/ko/" hreflang="ko" lang="ko">한국어</a> <a href="/pl/" hreflang="pl" lang="pl">Polski</a> <a href="/pt/" hreflang="pt" lang="pt">Português</a> <a href="/ru/" hreflang="ru" lang="ru">Русский</a> <a href="/uk/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/" hreflang="zh-hans" lang="zh-hans">简体中文</a> <a href="/zh-hant/" hreflang="zh-hant" lang="zh-hant">繁體中文</a>  </nav>
+</header>
+<main>
+<section id="what">
+<h1>Willtoon：マンガを多くの言語へ翻訳</h1>
+<p class="lead">Willtoon は、マンガのページを、言葉だけ別の言語にした同じページにします。吹き出しとキャプションを読み取って翻訳し、元の文字を消して、同じ吹き出しに翻訳を写植します。</p>
+<p class="hitl">すばやい下訳を、あなたが仕上げます。各セリフを原文と並べて読み、どのセリフでも直せて、ページは AI を使わずに写植し直されます。</p>
+<p><a class="btn" href="/?lang=ja">アプリを開く</a> <a class="btn ghost" href="/security">🔐 セキュリティ</a></p>
+<p class="note">ブラウザで使えます。ページはアップロード前にブラウザで暗号化されます。</p>
+<p class="note" data-fact="sources" data-sources="en de es fr id it ja ko pl pt ru uk vi zh-hans zh-hant">英語・ドイツ語・スペイン語・フランス語・インドネシア語・イタリア語・日本語・韓国語・ポーランド語・ポルトガル語・ロシア語・ウクライナ語・ベトナム語・簡体字中国語・繁体字中国語で書かれたマンガを読み、ほかのどの言語にも翻訳します。</p>
+</section>
+
+<section id="samples">
+<h2>実際のマンガで見る</h2>
+<p>パブリックドメインの古いマンガを Willtoon で翻訳したものと、Willtoon オリジナルの短いマンガです。ログインなしでアプリ内で開け、閲覧専用です。</p>
+<ul class="samples">
+<li><a class="sample" href="/?sample=s3-ko&amp;lang=ja"><img src="/showcase/s3/thumb.webp" width="72" height="98" alt="サンプル 1：原作の最初のページ（英語）" loading="lazy"><span><b>サンプル 1</b><small>英語 → 韓国語 · 6ページ</small></span></a></li>
+<li><a class="sample" href="/?sample=s3-ja&amp;lang=ja"><img src="/showcase/s3/thumb.webp" width="72" height="98" alt="サンプル 2：原作の最初のページ（英語）" loading="lazy"><span><b>サンプル 2</b><small>英語 → 日本語 · 6ページ</small></span></a></li>
+<li><a class="sample" href="/?sample=s7-en&amp;lang=ja"><img src="/showcase/s7/thumb.webp" width="72" height="98" alt="サンプル 3：原作の最初のページ（日本語）" loading="lazy"><span><b>サンプル 3</b><small>日本語 → 英語 · 6ページ</small></span></a></li>
+<li><a class="sample" href="/?sample=s7-ko&amp;lang=ja"><img src="/showcase/s7/thumb.webp" width="72" height="98" alt="サンプル 4：原作の最初のページ（日本語）" loading="lazy"><span><b>サンプル 4</b><small>日本語 → 韓国語 · 6ページ</small></span></a></li>
+<li><a class="sample" href="/?sample=s8-en&amp;lang=ja"><img src="/showcase/s8/thumb.webp" width="72" height="98" alt="サンプル 5：原作の最初のページ（韓国語）" loading="lazy"><span><b>サンプル 5</b><small>韓国語 → 英語 · 5ページ</small></span></a></li>
+<li><a class="sample" href="/?sample=s8-ja&amp;lang=ja"><img src="/showcase/s8/thumb.webp" width="72" height="98" alt="サンプル 6：原作の最初のページ（韓国語）" loading="lazy"><span><b>サンプル 6</b><small>韓国語 → 日本語 · 5ページ</small></span></a></li>
+</ul>
+<h3 class="demo-title">1ページの翻訳前と翻訳後</h3>
+<div class="demo">
+<figure><a href="/showcase/s8/src/001.webp"><img src="/demo/s8-001-ko.webp" width="480" height="679" alt="サンプル 5 の1ページ目（韓国語）：秋の夕方の公園で、若い男性がベンチのそばにいるおなかをすかせた猫を見つけ、食べ物をあげる場面。ナレーション、吹き出し2つ、効果音4つが韓国語です。" loading="lazy" decoding="async"></a><figcaption>翻訳前：韓国語の原作（サンプル 5、1ページ目）</figcaption></figure>
+<figure><a href="/showcase/s8/out/ja/001.webp"><img src="/demo/s8-001-ja.webp" width="480" height="679" alt="Willtoon で翻訳した同じページ：ナレーション、2つの吹き出し、絵に描かれた4つの効果音が日本語で写植されています。" loading="lazy" decoding="async"></a><figcaption>翻訳後：Willtoon が日本語に翻訳して写植（効果音も。「効果音も翻訳する」をオンにした場合で、標準はオフ）</figcaption></figure>
+</div>
+<p class="note">ページをクリックまたはタップすると、原寸で開きます。</p>
+</section>
+
+<section id="steps">
+<h2>しくみ</h2>
+<ol class="steps">
+<li><b>📥 プロジェクトを追加</b>ページの画像、または書庫・.pdf・.tif・.tiff・.psd・.psb ファイルを1つ。ファイルはアップロード前にブラウザで暗号化されます。</li>
+<li><b>🔎 読み取り</b>吹き出し、キャプション、文字のかたまりを見つけて読み取ります。どの言語のページでも、絵の上に直接書かれた文字（看板、画面、服）も探します。</li>
+<li><b>🧽 消去</b>元の文字を消して、訳文を入れる場所を整えます。</li>
+<li><b>🈂 翻訳</b>オープンな言語モデルがページごとに翻訳します。初期設定ではページの画像も見るので、誰が誰にどんな調子で話しているかが分かります。</li>
+<li><b>✍ 写植</b>翻訳を同じ吹き出しに、その言語の書き方で入れます。日本語と繁体字中国語は右から左への縦書き、ほかの言語は横書きです（簡体字中国語は縦書きにもできます）。絵、コマ、ページの大きさは元のままです。</li>
+<li><b>✎ 確認とダウンロード</b>どのセリフも直せます。💾 反映を押すと、AI を使わずに写植し直します（自分のPCでは1〜2秒。willtoon.com では修正として40クレジット＋1ページ3クレジット＋テキスト枠1個2クレジット）。🔍 プロジェクト全体で言葉を検索して置き換え、名前の書き方を一度で全ページにそろえ、文字をドラッグしてよい場所へ動かし、消えてしまった線をページから取った色で描き直せます。原文と並べて読み、プロジェクトを .cbz ファイルでダウンロードできます。</li>
+</ol>
+</section>
+
+<section id="more">
+<h2>もっとできること</h2>
+<h3>吹き出しの外の文字も翻訳しますか？</h3>
+<p>はい、標準で翻訳します。吹き出しとキャプションのほかに、2つ目の文字検出がページ全体を見て、絵に直接描かれた文字を探します。看板、物のラベル、服の文字、画面の文字、効果音です。見つけた部分はひとつずつ読み取り、翻訳し、キャプションと同じように写植します。効果音は「効果音も翻訳する」をオンにしない限り描かれたまま残します（標準はオフ）。絵の中の縦書きの文字も読み取ります。ホスト型サービスでも自分のPCでもオンで、⚙ 設定でオフにでき、マシン側では <code>config.toml</code> で全プロジェクトまとめてオフにできます。遅くなります。2つ目のモデルがすべてのページを見るため、1プロジェクトに約2倍の時間がかかります。とても様式化された効果音は見落とすことがあります。</p>
+<h3>.cbr・.cb7・EPUB・Photoshop ファイルも開けますか？</h3>
+<p>はい、ホスト版でも自分のPCでも開けます。画像・.zip・.cbz のほかに、.rar・.cbr と .7z・.cb7 の書庫、EPUB のマンガ、TIFF（入っている全ページ）、Photoshop の PSD・PSB ファイルを開きます。Photoshop ファイルは統合した画像として読むので、「互換性を優先」をオンにして保存してください。パスワード付きの RAR・7z 書庫、保護された EPUB、文字だけの本の EPUB、ロックされた PDF はお断りします。保護を回避することはありません。</p>
+<h3>プロジェクトのセリフ一覧を表計算ソフトや Word に書き出せますか？</h3>
+<p>自分のPCのアプリでは、書き出せます。そのための書き出しの画面があります。プロジェクトの ⋯ メニュー →「書き出し」です。セリフ一覧を .csv・.tsv・.xlsx・.docx・.txt で保存でき、写植した文字1つごとに1行（ページ、番号、原文、翻訳、フォント、サイズ、向き）です。翻訳を直してファイルを送り返すと、書き込まれるのは翻訳の列だけで、書き出したあとに変わったセリフはそのまま残して一覧で知らせます。同じ画面から、文字を消したページと文字のマスクを .zip で、レイヤー付きの Photoshop ファイルをプロジェクト全体または開いているページで保存できます。ホスト版には書き出しの画面はありません。</p>
+<h3>ページをレイヤー付きの Photoshop ファイルで受け取れますか？</h3>
+<p>自分のPCのアプリでは、受け取れます。同じ書き出しの画面から、プロジェクトの写植したページをレイヤー付きの Photoshop ファイルとして、1ページに1ファイルの .zip で、または開いているページだけを保存できます。各ファイルはページ本来の大きさで開き、レイヤーは下から順に所定の位置に入ります。原画、文字を消したページ、ページに表示されるセリフごとのグループ（仕上がった文字入り）、その上に描き込みが透明さと合成モードのまま重なります。下から順に重ねると仕上がったページになり、ファイルの合成画像もそのページなので、開くと読者が見るページがそのまま表示されます。一辺 30 000 px を超えるページは .psb で保存します。まだ文字を消していないページは外し、zip の中の MISSING.txt に名前を書きます。アプリを動かす機械に PhotoshopAPI と psd-tools のパッケージが必要で、なければどれを入れるかを画面が伝えます。ホスト版にはこの書き出しはありません。書き出しの画面では、文字を編集できる版も作れます。その版では、横書きの吹き出しに入ったセリフに、翻訳・改行・サイズ・フォント・枠を持つ編集可能な文字レイヤーが付き、写植した画像の下に隠れた状態で入ります（文字レイヤーを表示して画像を隠すと直せます）。縦書きのセリフ、吹き出しの外のキャプションや効果音、描いたままにしたセリフは画像のままです。Photoshop がアプリと同じように組み直すかどうかは、このアプリには Photoshop がないため確かめられず、そうとは言いません。</p>
+<h3>どのキーでページをめくれますか？</h3>
+<p>リーダーでは ← と → がプロジェクトの読む向きでページをめくります（右から左のマンガでは ← が次のページ）。↑ と ↓、PageUp と PageDown は、どのプロジェクトでも前と次のページです。幅に合わせるでは縦に長いページを先にスクロールし、縦スクロールではスクロールします。Home と End で最初と最後のページへ移り、? か H でキーの一覧が出ます。</p>
+<h3>スマホでも使えますか？</h3>
+<p>はい、スマホのブラウザで使えます。幅 520 px までの画面では、メニューが下のタブバーになります。リーダーでは横にスワイプするか、ページの外側4分の1をタップすると、プロジェクトの向きでページをめくります。プロジェクトの追加も1列で同じように使えます。</p>
+<h3>プロジェクト名は何文字までですか？</h3>
+<p>100 文字まで、日本語・中国語・韓国語は 50 文字までです。長い名前もプロジェクトの一覧で省略せず、折り返して全部表示します。</p>
+<h3>運営者に問い合わせるには？</h3>
+<p>運営者が設定している場合は、アプリの「お問い合わせ」から送ったメッセージが、スパム確認（Cloudflare Turnstile）のあとで運営者のメールボックスに届きます。サイトには控えを残しません。設定がなければ「お問い合わせ」はただのメールのリンクか、ありません。自分のPCのアプリには「お問い合わせ」はなく、下にある「メールで連絡」のボタンが <code>config.toml</code>（<code>[about] contact</code>）のアドレスを示します。変更するか空にしないかぎり、Willtoon自身のアドレスです。</p>
+<h3>白紙や文字だけのページを外せますか？</h3>
+<p>自分のPCのアプリでは、外せます。「このプロジェクトの詳細設定」に「白紙や文字だけのページは読み取らない」というスイッチがあります。自分でオンにしないかぎりオフで、選んだことは覚えておきます。オンにすると、読み取りの前にすべてのページを判定します。白紙のページは外し、文章だけのページはプロジェクトの大半が文章（文書）のときだけ外すので、漫画やウェブトゥーンのナレーションは残ります。外したページは元のままプロジェクトとダウンロードに残り、プロジェクトと読書モードで印が付き、「それでも翻訳する」でほかのページと同じように翻訳できます。漫画に見えないプロジェクトは、そのことを静かなお知らせで伝え、それでも通常どおり翻訳します。ホスト版にはこのスイッチはありません。</p>
+<h3>クレジットページや白紙のページを隠したり削除したりできますか？</h3>
+<p>はい。自分の PC のアプリでも、ホスト版でもできます。ページを開いて <b>⋯</b> メニューの<b>このページを隠す</b>を選ぶと、リーダー、.cbz、すべての書き出し、翻訳エージェントが読む内容から外れ、ファイルはプロジェクトに残ります。プロジェクトはそのページを<b>非表示のページ</b>に一覧し、<b>もう一度表示</b>でいつでも戻せます。そのページの履歴で非表示を元に戻すこともできます。<b>このページを完全に削除</b>は、先に確認してから、そのページ自身のファイル（原画、翻訳、セリフ、描き込み、履歴）を消します。元に戻すことはできません。プロジェクトには少なくとも 1 ページ残ります。すべて消すにはプロジェクトを削除してください。どちらもプロジェクトが作業中の間は待ちます。ホスト版では、この印はブラウザーで暗号化されたプロジェクトの中に留まります。</p>
+<h3>自分のAIエージェントでプロジェクトを編集できますか？</h3>
+<p>はい、MCP（Model Context Protocol）を通して、ホスト版でも自分のPCでも使えます。MCPに対応したAIアプリは、あなたと同じようにプロジェクトを読み、編集できます。翻訳の変更、全ページでの名前の修正、写植のサイズ変更や移動、見落としたテキスト枠の追加、塗りつぶしとブラシでのページの手直し、元に戻す・やり直しなどです。ホスト版では🤖「自分のAIエージェント」ボタンで接続します。中継が各リクエストを、あなたの鍵を持って作業する開いたWilltoonのタブに渡し、中継は何も保存しません。自分のPCでは、リポジトリにあるローカルブリッジで接続します（⚙ 設定 → エージェント接続）。エージェントが読んだ内容は、エージェントが使うAIサービスにも、そのサービスの規約に従って渡ります。</p>
+<h3>アプリの下にある「Willtoonを選ぶ理由」「使い方」「便利なツール」は何ですか？</h3>
+<p>二つのボックスと一つのページです。ホスト版にも、自分のPCのアプリにもあります。「Willtoonを選ぶ理由」は、Willtoonでできることを六つのポイントで紹介します。「使い方」では、すべての手順を説明しています。誰があなたのページを見られるか、どれくらい保管されるか、コードがどこにあるかもわかります。「便利なツール」は、他の人が作った、ウェブページの画像やページを端末に保存する汎用のオープンソースツールの一覧で、利用する権利のあるファイル向けです。保存したファイルは、そのあとWilltoonで選びます。当社はこれらのツールと提携しておらず、推奨もせず、何も受け取っていません。</p>
+
+</section>
+
+<section id="directions">
+<h2>対応言語のどれからでも、ほかのどの対応言語へも</h2>
+<ul class="pairs"><li>英語</li>
+<li>ドイツ語</li>
+<li>スペイン語</li>
+<li>フランス語</li>
+<li>インドネシア語</li>
+<li>イタリア語</li>
+<li>日本語</li>
+<li>韓国語</li>
+<li>ポーランド語</li>
+<li>ポルトガル語</li>
+<li>ロシア語</li>
+<li>ウクライナ語</li>
+<li>ベトナム語</li>
+<li>簡体字中国語</li>
+<li>繁体字中国語</li>
+</ul>
+<p class="note">プロジェクトの2つの言語は、追加するときに決めます。このうちどの言語で書かれたページも、ほかのどの言語にも翻訳できます。日本語のページは右から左に読みます。日本のマンガの韓国語版・英語版も右から左に設定できます。</p>
+</section>
+
+<section id="who">
+<h2>どんな人のためのアプリか</h2>
+<p>Willtoon は、自分のマンガを翻訳する人、または翻訳する権利のあるマンガを翻訳する人のためのアプリです。ほかの言語の読者に作品を届けたい作家や、権利者の許可を得て作業する翻訳者・チームを想定しています。</p>
+<p>翻訳する権利のあるページだけをアップロードしてください。海賊版のスキャンは禁止です（<a href="/legal/terms#s1-ja">利用規約</a>）。</p>
+</section>
+
+<section id="privacy">
+<h2>プライバシー</h2>
+<blockquote><p>原稿はアップロード前にブラウザで暗号化され、保存中も暗号化されたままです。原稿を開くのは、ご依頼の処理中だけ、Modal 上の当社自身のジョブのメモリ内のみです。開くのはGPUジョブ、または非表示・表示・削除・元に戻す・やり直すなど、ページに文字入れをしない軽い操作では同じ鍵を使う小さなCPUタスクで、処理が終われば消去します。例外は、翻訳モデルの Hy4 Flashをお選びになった場合だけです。そのときはページの画像とその文字が Fireworks の API に送られ、Fireworks は当社のためだけにそれらを処理します（学習に使わない・保持しないという約束：Fireworks のプライバシーポリシー）。内容のログは残さず、学習にも使いません。原稿を扱うコードはすべて公開しており、サーバーを信頼したくない場合は同じアプリをご自身のPCで動かせます。</p></blockquote>
+<h3>当社が主張しないこと</h3>
+<ul class="limits">
+<li>GPUジョブは、読み取り・消去・写植のためにページを見る必要があります。GPUの提供会社（Modal）は、原理的には実行中のジョブのメモリを読めます。どのコードが動いているかを外から確かめる仕組み（アテステーション）はありません。</li>
+<li>ブラウザは各処理を、ページの公開リリースに書き込まれた当社GPUジョブの鍵に向けて封をします。そのジョブの秘密鍵を持つ者（当社もそうです）が処理の写しも手にすれば、そのプロジェクトを開けます。当社のコードがそうすることはありません。</li>
+<li>ファイルの大きさ、数、時刻は当社のサーバーから見えます。</li>
+<li>鍵を失うと元に戻せません。鍵を開いたすべての端末、回復コード、パスフレーズをすべて失うと、保存したプロジェクトはもう開けず、当社が持つものでは鍵を元に戻せません。</li>
+</ul>
+<p>これらを自分で確かめる方法：<a href="/security">セキュリティのページ</a>。</p>
+</section>
+
+<section id="local">
+<h2>自分のPCで動かす</h2>
+<p>ページ、API、GPUパイプラインのコードは公開しています：<a href="https://willtoon.com/source">公開リポジトリ</a>。同じアプリを Python で自分のパソコンでも動かせます。</p>
+<p>グラフィックカードのあるPC向けに作っています（設定例はメモリ12 GBのカード用）。カードがないとプロセッサーで動くため、かなり遅くなります。読み取り・消去・翻訳のモデルは別にダウンロードします。README に一覧があります。</p>
+<p>ブラウザで <code>http://127.0.0.1:8190/</code> を開いて使います。アカウントは要りません。翻訳モデルも自分のPCで動かせば、ページはPCの外に出ません。</p>
+</section>
+
+<section id="faq">
+<h2>よくある質問</h2>
+<h3>Willtoon は無料ですか？</h3>
+<p>新しいアカウントには、試せる無料クレジットがあります。現在は月300クレジットです。料金は、1ページ3クレジット · テキスト枠1個2クレジット · + プロジェクトごとに固定のセットアップ80クレジットです。<!--sale-->クレジットパックは$2.99（900クレジット）からで、すべてのパックは購入ページに掲載しています。<!--/sale--><!--later クレジットパックはまだ販売していません。 /later-->コードは公開しており、自分のPCで動かすアプリにはアカウントは要りません。 <span data-fact="cost" data-pages="20" data-boxes="6" data-credits="380" data-free-pages="14">例：1ページにテキスト枠が6個ある20ページのプロジェクトなら、20 × 3 + 120 × 2 + 80 = 380クレジットで、いちばん小さいパックの価格で約$1.26です。毎月の無料300クレジットで、このようなプロジェクトを14ページまで1つ翻訳できます（80 + 14 × 15 = 290クレジット）。ウェブトゥーンの長い1話は170〜190ページに切り分けられることがあり、その場合は約1,100〜1,200クレジットです。無料クレジットでは、1つのプロジェクトは最大20ページまでです。購入済みのクレジットでは、最大200ページまでです。アプリはまずページを読み取り（読み取りとセットアップの分は開始時に差し引かれます）、翻訳を始める前に確定した料金を表示します。自分のPCで動かすアプリではクレジットは使いません。 翻訳後にセリフを直すと、willtoon.com では修正の料金がかかります：40クレジット＋写植し直す1ページあたり3クレジット＋そのページのテキスト枠1個あたり2クレジット（テキスト枠6個の1ページなら55クレジット）。</span></p>
+<h3>どの言語に対応していますか？</h3>
+<p>英語・ドイツ語・スペイン語・フランス語・インドネシア語・イタリア語・日本語・韓国語・ポーランド語・ポルトガル語・ロシア語・ウクライナ語・ベトナム語・簡体字中国語・繁体字中国語で書かれたマンガを読み取り、ほかのどの言語にも翻訳します。</p>
+<h3>ページは保存されますか？</h3>
+<p>暗号化した状態で、短い間だけ保存します。プロジェクトは開始日から14⁠日間保管され、その後はアップロードしたファイルもすべて完全に削除されます。鍵はブラウザで作られ、保存されるのは暗号化されたファイルだけです。処理中は当社のGPUジョブ（非表示・表示・削除・元に戻す・やり直すなど、ページに文字入れをしない軽い操作の場合は、同じ鍵を使う小さなCPUタスク）がメモリ内でページを開き、処理が終われば消去します。</p>
+<h3>ページはAIの学習に使われますか？</h3>
+<p>使いません。内容のログは残さず、学習にも使いません。翻訳モデル（既定の Gemma 4）は当社の GPU ジョブの中で動きます。例外は、選べる翻訳モデルの Hy4 Flashだけです。Hy4 Flashをお選びになると、ページの画像とその文字が Fireworks の API に送られ、Fireworks は当社のためだけにそれらを処理します（学習に使わない・保持しないという約束：<a href="https://fireworks.ai/privacy-policy" rel="noopener">Fireworks のプライバシーポリシー</a>）。</p>
+<h3>自分のPCで動かせますか？</h3>
+<p>はい。コードは公開しています。グラフィックカードのあるPCで Python を使って動かします（設定例はグラフィックメモリ12 GB用）。モデルは別にダウンロードします。アカウントは要りません。</p>
+<h3>縦書きで写植できますか？</h3>
+<p>はい。日本語と繁体字中国語への翻訳では、セリフを右から左への縦書きで写植し、横に平たい枠は横書きにします。簡体字中国語は標準で横書きで、縦書きも選べます。プロジェクト全体を常に縦書き・常に横書きにすることも、セリフごとに切り替えることもできます。英語・韓国語・スペイン語・ポルトガル語・ドイツ語・ロシア語は常に横書きです。</p>
+<h3>縦読みのウェブトゥーンにも使えますか？</h3>
+<p>はい。幅の3倍より縦に長い韓国語・英語の画像は、1本の縦スクロールとして扱います。切れ端をつなげ、コマの間の何もない部分で切り直すので、吹き出しが分かれません。手動で選ぶこともできます。何もない部分がないスクロールは、絵がいちばん少ない行で切るため、絵にかかることがあります。</p>
+<h3>どんなファイルを使えますか？</h3>
+<p>画像（PNG、JPEG、WebP、BMP、GIF、AVIF）、画像の入った書庫（.zip・.cbz・.rar・.cbr・.7z・.cb7）、EPUB、PDF、TIFF、Photoshop ファイル（PDF の各ページはスキャンした解像度のままです。ただし描いたページは 300 dpi、とても大きなページは 64 メガピクセルまで下げます。重すぎるページはより低い解像度で描き直し、それでも重すぎるときだけ断ります。大きすぎる PDF は、書き出したページから測った大きさと収まる分割ページ数とともに、早めに、または上限に達した時点で止めます）です。ファイルは名前順に使います。ホスト版では画像1枚10 MB、そのほかのファイルは1つ300 MBまでです。ホスト版では、4メガピクセルを超えるページは読み取りの前に小さくされ、ダウンロードもそのサイズになります。</p>
+<h3>翻訳の質はどのくらいですか？</h3>
+<p>オープンな言語モデル（Gemma 4）による機械翻訳です。各ページを見て翻訳するので、話し手、人称、口調の手がかりになります。人による確認はありません。飾り文字や手書きの文字を読み違えることがあり、大きな手描きの効果音は、オンにしない限りそのまま残ります。どのセリフも原文と並べて確かめて直せます。共有する前にプロジェクトを確認してください。</p>
+<h3>アカウントは必要ですか？</h3>
+<p>ホスト版では必要です。メールアドレスでログインし（リンクか6桁のコード）、14歳以上であることが条件です。自分のPCで動かすアプリにはアカウントは要りません。</p>
+</section>
+
+<section id="start">
+<h2>使ってみる</h2>
+<p>アプリを開き、メールアドレスでログインして、プロジェクトを追加してください。</p>
+<p><a class="btn" href="/?lang=ja">アプリを開く</a></p>
+</section>
+</main>
+<footer>
+<div class="in">
+<a href="/security">セキュリティ</a> <a href="/legal/privacy#s2-ja">プライバシーポリシー</a> <a href="/legal/terms#s1-ja">利用規約</a> <a href="/legal/refund#s4-ja">返金ポリシー</a> <a href="/legal/pricing#pr-ja">料金</a>
+<a href="/llms.txt">llms.txt</a>
+<span class="spacer"></span>
+<a href="/en/" hreflang="en" lang="en">English</a> <a href="/de/" hreflang="de" lang="de">Deutsch</a> <a href="/es/" hreflang="es" lang="es">Español</a> <a href="/fr/" hreflang="fr" lang="fr">Français</a> <a href="/id/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/" hreflang="it" lang="it">Italiano</a> <a href="/ja/" hreflang="ja" lang="ja" aria-current="page">日本語</a> <a href="/ko/" hreflang="ko" lang="ko">한국어</a> <a href="/pl/" hreflang="pl" lang="pl">Polski</a> <a href="/pt/" hreflang="pt" lang="pt">Português</a> <a href="/ru/" hreflang="ru" lang="ru">Русский</a> <a href="/uk/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/" hreflang="zh-hans" lang="zh-hans">简体中文</a> <a href="/zh-hant/" hreflang="zh-hant" lang="zh-hant">繁體中文</a>
+<p class="note">法的文書（プライバシー、利用規約、返金）は英語・日本語・韓国語でご用意しています。</p>
+</div>
+</footer>
+</body>
+</html>

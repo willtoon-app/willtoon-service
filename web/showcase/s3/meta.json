@@ -1,0 +1,126 @@
+{
+  "v": 1,
+  "id": "s3",
+  "n": 3,
+  "src": "en",
+  "langs": [
+    "ko",
+    "ja"
+  ],
+  "fonts": {
+    "ko": "soft_shipped"
+  },
+  "rtl": false,
+  "work": "Fenton Fox (Coo Coo Comics no. 24)",
+  "authors": [
+    {
+      "name": "Hube Karp",
+      "role": "script"
+    },
+    {
+      "name": "Owen Fitzgerald",
+      "role": "pencils and inks"
+    }
+  ],
+  "published": "Coo Coo Comics no. 24, Nedor Publishing Company, New York, cover date April 1946",
+  "licence": {
+    "kind": "pd",
+    "basis": [
+      "US: published 1946 with notice; the copyright was not renewed in 1973–74 (Catalog of Copyright Entries; Wikimedia Commons review; Online Books Page serial record).",
+      "The story's authors are named as on Wikimedia Commons."
+    ],
+    "url": null,
+    "holder": null,
+    "scope": null
+  },
+  "source": {
+    "name": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/Category:Fenton_Fox"
+  },
+  "attribution": {
+    "short": "\"Fenton Fox\", Coo Coo Comics #24 (Nedor, April 1946), script Hube Karp, art Owen Fitzgerald. Public domain (US, not renewed). Translated and relettered with Willtoon; changes made.",
+    "changes": "Text translated and relettered with Willtoon; the picture is changed only where text was replaced."
+  },
+  "pages": [
+    {
+      "p": 1,
+      "stem": "p1",
+      "label": "Page 1",
+      "url": "https://commons.wikimedia.org/wiki/File:Coo_Coo_Comics_-_Issue_24_(April_1946)_-_Fenton_Fox_-_Page_1.jpg",
+      "w": 1012,
+      "h": 1500
+    },
+    {
+      "p": 2,
+      "stem": "p2",
+      "label": "Page 2",
+      "url": "https://commons.wikimedia.org/wiki/File:Coo_Coo_Comics_-_Issue_24_(April_1946)_-_Fenton_Fox_-_Page_2.jpg",
+      "w": 1003,
+      "h": 1500
+    },
+    {
+      "p": 3,
+      "stem": "p3",
+      "label": "Page 3",
+      "url": "https://commons.wikimedia.org/wiki/File:Coo_Coo_Comics_-_Issue_24_(April_1946)_-_Fenton_Fox_-_Page_3.jpg",
+      "w": 1005,
+      "h": 1500
+    },
+    {
+      "p": 4,
+      "stem": "p4",
+      "label": "Page 4",
+      "url": "https://commons.wikimedia.org/wiki/File:Coo_Coo_Comics_-_Issue_24_(April_1946)_-_Fenton_Fox_-_Page_4.jpg",
+      "w": 1025,
+      "h": 1500
+    },
+    {
+      "p": 5,
+      "stem": "p5",
+      "label": "Page 5",
+      "url": "https://commons.wikimedia.org/wiki/File:Coo_Coo_Comics_-_Issue_24_(April_1946)_-_Fenton_Fox_-_Page_5.jpg",
+      "w": 1012,
+      "h": 1500
+    },
+    {
+      "p": 6,
+      "stem": "p6",
+      "label": "Page 6",
+      "url": "https://commons.wikimedia.org/wiki/File:Coo_Coo_Comics_-_Issue_24_(April_1946)_-_Fenton_Fox_-_Page_6.jpg",
+      "w": 1016,
+      "h": 1500
+    }
+  ],
+  "files": {
+    "lines/ja.json": "0f424811a4f7b36c17796aebf5a9871b8b3e02a43e1f531a5b6ea5f88083e29d",
+    "lines/ko.json": "afd4aec559e2caf857875fc77ef0e8dbccc94e60348b062335536b6344c8fd68",
+    "out/ja/001.webp": "0d66fe0733c1419c2d8921cf075115352d62ae0e9e4b4dc9958b1c60cbe5d6f4",
+    "out/ja/002.webp": "f26562ee20c6459358d4ddedf9d0c11a73d25be088ae23c5f783ef19dd87f0a2",
+    "out/ja/003.webp": "9301d77e30b0989a475a8d2c5ca2269c290e1faf7fdbbfea2e2baf34e807d3b2",
+    "out/ja/004.webp": "043ef9715cca5c1f31e3787872419e9b0887d9bca1338a5d6d78029151dbe57c",
+    "out/ja/005.webp": "26d9b1afbe19a3afea70477ab13eb0323f2635dd9abd7492913488c92991f253",
+    "out/ja/006.webp": "c60c1586c57ef2b83f16a71f06cba54597eba1b959696c54b2a6b2f670bc6fde",
+    "out/ko/001.webp": "07789f73af105392d9428ba77e147be7ec428a38e54e3032bd13393627f73b32",
+    "out/ko/002.webp": "bc47c3c8dee9483a2c01cd43e2c839bbddc8f8c383b4d0047d88a19c4101c260",
+    "out/ko/003.webp": "dcad8bfc7158acf3b1c382309f3806d4bfb7f963700ed5b265a735327cbb86b5",
+    "out/ko/004.webp": "f4766206dafc04eb1e131e41a146b115c2eb2380f128f17fda532c5062f28ea2",
+    "out/ko/005.webp": "2f5449946bdf7e485310e60b1455139ede0b6960c6152cb9e3428e495cc782a5",
+    "out/ko/006.webp": "843e39170bfe268c65091465935a434f9abd71f5013d7adc2a2fd1c14f647f8f",
+    "src/001.webp": "070c921d8d5e849b7c58120ea9313cfd459a18d5a5fbf8412f75c5e1d990a140",
+    "src/002.webp": "ccd9b06043821e6e0f6a7edad66013183ed453a18807488e24577cc73f1edad4",
+    "src/003.webp": "45f48bcf2f97c9f6041513250e53e624b0a9b211da2ebd311a1b35fff216bceb",
+    "src/004.webp": "64f262e2ca5fd0f0fdf645ef530bb2a0c96ce5c102869ab0b44783a944ef0fa0",
+    "src/005.webp": "83539598bd54957fc1de624e6addd419da14921b359b1677de302e7d9edf2a79",
+    "src/006.webp": "711c2ccbda3b6cfebc89b47ad73cab60f40feec9778ab039cee45f63b7c01005",
+    "thumb.webp": "0f7aa26b0b72bc7a93f02a47e5bbfac859fc9e41bdc5b61c21056b14d5f84b8e"
+  },
+  "made": {
+    "how": "Translated and lettered with Willtoon, then checked and fixed in its editor",
+    "date": "2026-12-13",
+    "fixes": {
+      "ko": 23,
+      "ja": 23
+    },
+    "placeholder": false
+  }
+}

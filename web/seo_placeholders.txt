@@ -1,0 +1,40 @@
+# Placeholders in the search / answer-engine files (docs/SEO.md). One line per file: its path under web/, then the
+# placeholders it holds. {{SITE}} = the site's https address without a slash at the end (e.g. https://willtoon.com):
+# it is written in at publish, with the operator's other blanks (deploy/RUNBOOK.md "Fill the blanks"), before
+# deploy/make_release.py hashes the files and makes release.json (make_release.py itself fills no {{SITE}}). The others are the operator's
+# values, written in by hand: {{REPO_URL}} the public repository's address, {{BUSINESS_NAME}} (the business name, never a person's name) and {{SUPPORT_EMAIL}} as
+# in web/legal/. tests/test_seo.py checks that this list names exactly the files that hold {{SITE}}.
+en/index.html	{{SITE}} {{REPO_URL}} {{BUSINESS_NAME}} {{SUPPORT_EMAIL}}
+de/index.html	{{SITE}} {{REPO_URL}} {{BUSINESS_NAME}} {{SUPPORT_EMAIL}}
+es/index.html	{{SITE}} {{REPO_URL}} {{BUSINESS_NAME}} {{SUPPORT_EMAIL}}
+fr/index.html	{{SITE}} {{REPO_URL}} {{BUSINESS_NAME}} {{SUPPORT_EMAIL}}
+id/index.html	{{SITE}} {{REPO_URL}} {{BUSINESS_NAME}} {{SUPPORT_EMAIL}}
+it/index.html	{{SITE}} {{REPO_URL}} {{BUSINESS_NAME}} {{SUPPORT_EMAIL}}
+ja/index.html	{{SITE}} {{REPO_URL}} {{BUSINESS_NAME}} {{SUPPORT_EMAIL}}
+ko/index.html	{{SITE}} {{REPO_URL}} {{BUSINESS_NAME}} {{SUPPORT_EMAIL}}
+pl/index.html	{{SITE}} {{REPO_URL}} {{BUSINESS_NAME}} {{SUPPORT_EMAIL}}
+pt/index.html	{{SITE}} {{REPO_URL}} {{BUSINESS_NAME}} {{SUPPORT_EMAIL}}
+ru/index.html	{{SITE}} {{REPO_URL}} {{BUSINESS_NAME}} {{SUPPORT_EMAIL}}
+uk/index.html	{{SITE}} {{REPO_URL}} {{BUSINESS_NAME}} {{SUPPORT_EMAIL}}
+vi/index.html	{{SITE}} {{REPO_URL}} {{BUSINESS_NAME}} {{SUPPORT_EMAIL}}
+zh-hans/index.html	{{SITE}} {{REPO_URL}} {{BUSINESS_NAME}} {{SUPPORT_EMAIL}}
+zh-hant/index.html	{{SITE}} {{REPO_URL}} {{BUSINESS_NAME}} {{SUPPORT_EMAIL}}
+en/how-to-use.html	{{SITE}}
+de/how-to-use.html	{{SITE}}
+es/how-to-use.html	{{SITE}}
+fr/how-to-use.html	{{SITE}}
+id/how-to-use.html	{{SITE}}
+it/how-to-use.html	{{SITE}}
+ja/how-to-use.html	{{SITE}}
+ko/how-to-use.html	{{SITE}}
+pl/how-to-use.html	{{SITE}}
+pt/how-to-use.html	{{SITE}}
+ru/how-to-use.html	{{SITE}}
+uk/how-to-use.html	{{SITE}}
+vi/how-to-use.html	{{SITE}}
+zh-hans/how-to-use.html	{{SITE}}
+zh-hant/how-to-use.html	{{SITE}}
+sitemap.xml	{{SITE}}
+robots.txt	{{SITE}}
+llms.txt	{{SITE}} {{REPO_URL}}
+index.html	{{SITE}} {{REPO_URL}} {{BUSINESS_NAME}} {{SUPPORT_EMAIL}}

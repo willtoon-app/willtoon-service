@@ -1,0 +1,70 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The box rule on the hosted service (web/box_cloud.js): the New project form's start lines, the open project's banner
+   and lines, the quote dialog and the Settings row of the limit. Tokens come from style.css :root. */
+
+/* ---- ✎ Edit mode's Apply with a price (web/collect.js kpLabel): the word gives way with … when the row is too narrow, the
+   pages and the price never do; on a phone the word (and the pages) stand above the price */
+.ed #mg-apply > span:has(> .ap-p) { display: inline-flex; align-items: baseline; }
+.ed #mg-apply .ap-w { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ed #mg-apply :is(.ap-s, .ap-n, .ap-p) { flex: none; white-space: pre; }
+html.ed-phone .ed-grp #mg-apply:has(.ap-p) { min-width: min-content; }
+@media (max-width: 520px) {
+  html.ed-phone .ed #mg-apply:has(.ap-p) { padding-top: 4px; }
+  html.ed-phone .ed #mg-apply > span:has(> .ap-p) { flex-direction: column; align-items: center; line-height: 1.25; }
+  html.ed-phone .ed #mg-apply .ap-w { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; max-width: 100%; white-space: normal; word-break: break-all; font-size: 12px; }
+  html.ed-phone .ed #mg-apply .ap-s { display: none; }
+  html.ed-phone .ed #mg-apply > span:has(> .ap-n):has(> .ap-p) { display: grid; grid-template-columns: minmax(0, auto) auto auto; justify-content: center; }
+  html.ed-phone .ed #mg-apply .ap-n { display: inline; font-size: 12px; }
+  html.ed-phone .ed #mg-apply .ap-n ~ .ap-p { grid-column: 1 / -1; text-align: center; }
+  html.ed-phone .ed #mg-apply .ap-p { font-size: 12.5px; font-weight: 700; }
+}
+@media (max-width: 374.98px) { html.ed-phone .ed #mg-apply .ap-p { font-size: 12px; } }
+
+/* ---- New project: what the start holds */
+.box-start { margin: 8px 0 10px; display: grid; gap: 3px; color: var(--ink2); }
+.box-start[hidden] { display: none; }
+
+/* ---- the open project: the quote's banner, the failed pages' reading, the final charge */
+.box-head { margin: 6px 0 10px; display: grid; gap: 6px; }
+.box-head[hidden] { display: none; }
+.box-head .mg-hint { margin: 0; }
+.box-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border: 1px solid var(--accent);
+  border-radius: var(--r); background: var(--accent-soft, var(--paper2)); color: var(--ink); overflow-wrap: anywhere; }
+.box-banner span { flex: 1 1 16em; min-width: 0; }
+
+/* ---- the quote dialog */
+/* never higher than what the window shows (.overlay keeps 6vh above and below), its buttons always in view */
+.box-quote-in { width: min(560px, 100%); max-height: 88vh; max-height: calc(100dvh - 12vh); overflow: auto; display: grid; gap: 10px; padding-bottom: 0; scroll-padding-bottom: 76px; }
+.box-quote-in p { margin: 0; }
+.box-quote-in .mg-hint { margin: 0; }
+.box-quote-lines { display: grid; gap: 4px; overflow-wrap: anywhere; }
+.box-quote-table { width: 100%; border-collapse: collapse; }
+.box-quote-table th, .box-quote-table td { padding: 2px 0; text-align: start; vertical-align: top; font-weight: normal; }
+.box-quote-table th { color: var(--ink2); font-size: 12px; }
+.box-quote-table th, .box-quote-table .box-quote-cr { text-align: end; white-space: nowrap; padding-inline-start: 12px;
+  font-variant-numeric: tabular-nums; }
+.box-quote-total { margin-top: 4px; font-size: 16px; }
+.box-quote-note { padding: 8px 10px; border-radius: var(--r); background: var(--warn-soft, var(--paper2)); color: var(--ink); }
+.box-quote-in .danger-text { color: var(--warn, var(--ink)); font-weight: 600; }
+.box-quote-pages summary { cursor: pointer; min-height: 32px; padding: 5px 0; }   /* (no display here: it would take the arrow away) */
+.box-quote-pages ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.box-quote-pages li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; overflow-wrap: anywhere; }
+.box-quote-limit { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.box-quote-limit label { flex-basis: 100%; }
+.box-quote-limit input, .box-set-row input { width: 9em; }
+.box-quote-limit .hint { flex-basis: 100%; margin: 0; }
+.box-quote-go { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;
+  position: sticky; bottom: 0; z-index: 1; padding: 10px 0 18px; background: var(--card); }
+
+/* ---- the price question: over the reader (55) and the drawing editor (56), under "download this project now?" (58) */
+#box-ask { z-index: 57; }
+.box-ask-in p { line-height: 1.5; overflow-wrap: anywhere; }
+.box-ask-in .box-quote-go { margin-top: 4px; }
+.box-ask-in .box-quote-go button { min-width: 0; min-height: 44px; justify-content: center; text-align: center; white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .box-ask-in .box-quote-go button { flex: 1 1 auto; } }
+
+/* ---- Settings: the limit */
+.box-set-row { margin: 10px 0 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.box-set-row[hidden] { display: none; }
+.box-set-row label { flex-basis: 100%; }
+.box-set-row .hint { flex-basis: 100%; margin: 0; }

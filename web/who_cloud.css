@@ -1,0 +1,10 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Who translates on the hosted service (web/who_cloud.js): the consent step, and in the 🤖 box the tag of an
+   address that sees only the pages its agent translates. The page's own colours and boxes (app.css .overlay-box). */
+.whoc-in { max-width: 34rem; }
+.whoc-in p { margin: 0.5rem 0; overflow-wrap: anywhere; }
+.whoc-links { display: grid; gap: 0.35rem; margin: 0.5rem 0; }
+.whoc-link { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem; min-height: 2rem; overflow-wrap: anywhere; }
+.whoc-go { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+.whoc-go button { min-height: 2.5rem; }
+.agent-pics-some { display: inline-flex; align-items: center; gap: 0.3rem; overflow-wrap: anywhere; }

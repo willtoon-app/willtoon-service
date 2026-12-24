@@ -1,0 +1,16 @@
+{
+ "v": 1,
+ "note": "What this repository leaves out of the hosted service, and why. \"served\": files the site serves that are not here (deploy/verify_site.py checks them against release.json's hashes only); \"replaced\": files whose parts are replaced in place by \"withheld: abuse-guard settings\"; \"left out\": files left out whole. The free allowance's guard is public on purpose as rules and states (deploy/worker/src/freeguard.js, schema.sql free_decide / free_first_hold / free_recheck_at and their tests), so what it keeps and how it keys the mailbox and the network (HMAC) can be checked; its live settings and lists are withheld. The network numbers in its SQL tests (deploy/worker/test/schema_pg.sql) are test inputs: they say nothing about the deployment's settings.",
+ "served": {
+  "web/legal/terms.html": "the terms page holds the seller's registration number (Korean e-commerce law); it has no code of its own: its one script is web/security.js from this repository, and deploy/verify_site.py checks its headers and integrity attributes like every page's"
+ },
+ "replaced": {
+  "deploy/worker/README.md": "the free allowance's abuse-guard settings (thresholds, which mail providers' address spellings count as one mailbox, the throwaway and relay domain lists): telling them would show how to get around them",
+  "deploy/worker/src/disposable_domains.js": "the free allowance's abuse-guard settings (thresholds, which mail providers' address spellings count as one mailbox, the throwaway and relay domain lists): telling them would show how to get around them",
+  "deploy/worker/src/freeguard.js": "the free allowance's abuse-guard settings (thresholds, which mail providers' address spellings count as one mailbox, the throwaway and relay domain lists): telling them would show how to get around them; canonicalEmail keeps Google's own Gmail rule, its part for the other mail providers is a stub here (otherMailbox: it folds none)",
+  "deploy/worker/wrangler.toml": "the free allowance's abuse-guard settings (thresholds, which mail providers' address spellings count as one mailbox, the throwaway and relay domain lists): telling them would show how to get around them"
+ },
+ "left out": {
+  "deploy/worker/test/freeguard.test.mjs": "the free allowance's abuse-guard settings (thresholds, which mail providers' address spellings count as one mailbox, the throwaway and relay domain lists): telling them would show how to get around them; this test checks them"
+ }
+}

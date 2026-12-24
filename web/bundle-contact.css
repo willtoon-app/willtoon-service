@@ -1,0 +1,205 @@
+/* /static/contact.css */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The contact box (web/contact.js): phone first; every word wraps, none is cut ("…") at any width. */
+#contact.overlay { padding: 2vh 10px 6vh; }
+.ct-box { width: min(560px, 100%); padding: 20px 16px; border-radius: 14px; gap: 10px; }
+.ct-box * { overflow-wrap: anywhere; text-overflow: clip; }
+.ct-box .overlay-head h2 { font-size: 22px; white-space: normal; }
+.ct-text { margin: 0; line-height: 1.5; }
+.ct-form { display: flex; flex-direction: column; gap: 12px; margin: 0; }
+.ct-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ct-field label, .ct-check-l { font-size: 14px; color: var(--ink2); white-space: normal; line-height: 1.4; }
+.ct-field input, .ct-field select, .ct-field textarea { width: 100%; max-width: 100%; box-sizing: border-box; font: inherit; }
+.ct-field select { white-space: normal; text-overflow: clip; }
+.ct-field textarea { resize: vertical; min-height: 7.5em; line-height: 1.5; }
+.ct-field [aria-invalid="true"] { border-color: var(--danger, #c0392b); outline-color: var(--danger, #c0392b); }
+.ct-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; }
+.ct-count { margin-left: auto; font-variant-numeric: tabular-nums; }
+.ct-err { font-size: 13.5px; color: var(--danger, #c0392b); line-height: 1.45; }
+.ct-check-wrap { width: 100%; max-width: 300px; }
+#ct-check { display: block; width: 100%; height: 65px; border: 0; background: transparent; color-scheme: normal; }
+.ct-wait { font-size: 13px; }
+.ct-status { font-size: 14px; line-height: 1.5; border-radius: 10px; padding: 8px 12px; background: var(--soft, rgba(127,127,127,.12)); }
+.ct-status.ct-ok { color: var(--ok, #1e7d4f); background: var(--ok-soft, rgba(30,125,79,.12)); }
+.ct-status.ct-bad { color: var(--warn); background: var(--warn-soft); }
+.ct-alt a { word-break: break-all; }
+#legal-foot, .si-legal, .set-links { overflow-wrap: anywhere; }
+html:lang(ko) #contact { word-break: keep-all; }
+html:lang(ja) #contact { line-break: strict; }
+@media (min-width: 641px) {
+  #contact.overlay { padding: 6vh 16px; }
+  .ct-box { padding: 28px 32px 26px; border-radius: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #contact * { transition: none !important; animation: none !important; }
+}
+/* /static/about.css */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The bottom bar, its "Useful external tools" box and the import box's tools hint (web/about.js).
+   Phone first: every word wraps, none is cut ("…") at any width; buttons are at least 40 px high on a phone. */
+
+/* ---- the bar: four buttons (2 x 2 on a phone), the address under them, a small line of links ---- */
+#legal-foot.ab-foot { text-align: center; padding: 22px 16px 26px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+@media (max-width: 360px) { #legal-foot .ab-top > a, #legal-foot .ab-top > button { padding-inline: 8px; } }
+#legal-foot .ab-top { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+#legal-foot .ab-top > a, #legal-foot .ab-top > button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px;
+  padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  font-family: var(--sans); font-size: 14.5px; font-weight: 600; line-height: 1.3; text-decoration: none; cursor: pointer;
+  white-space: normal; text-overflow: clip; }
+#legal-foot .ab-top > a:hover, #legal-foot .ab-top > button:hover { border-color: var(--ink3); }
+#legal-foot .ab-top > a:focus-visible, #legal-foot .ab-top > button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#legal-foot .ab-top > [hidden] { display: none; }
+#legal-foot .ab-top svg { width: 17px; height: 17px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round; }
+#legal-foot .ab-mail { margin-top: 12px; font-size: 14px; color: var(--ink2); }
+#legal-foot .ab-mail a { color: var(--ink2); }
+#legal-foot .ab-low { margin-top: 12px; font-size: 13px; color: var(--ink3); line-height: 1.9; display: flex; flex-wrap: wrap;
+  justify-content: center; align-items: center; }
+/* the hosted site's "Missing your language?" line right under the address: the same quiet words, a little closer */
+#legal-foot .ab-lang-ask { margin-top: 4px; font-size: 14px; line-height: 1.55; color: var(--ink2); }
+#legal-foot .ab-low[hidden], #legal-foot .ab-mail[hidden], #legal-foot .ab-group[hidden], #legal-foot .ab-lang-ask[hidden] { display: none; }
+#legal-foot .ab-group { display: contents; }
+/* the seller's details (전자상거래법 제10조: easy to find from the first screen): a Korean page only, one link to the folded
+   seller block of the Korean terms (legal/terms.html#seller; web/security.js opens it) */
+html:not(:lang(ko)) #legal-foot .ab-ko { display: none; }
+#legal-foot .ab-low a, #legal-foot .ab-low button.link { color: var(--ink3); font-size: 13px; line-height: inherit; }
+/* a dot between the small links (its own element, never part of a link); none on a phone, where the links stand apart,
+   each its own 40 px target */
+#legal-foot .ab-sep { padding: 0 7px; color: var(--ink3); }
+@media (max-width: 520px) {
+  #legal-foot .ab-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  #legal-foot .ab-top > a, #legal-foot .ab-top > button { justify-content: center; text-align: center; padding: 8px 10px; }
+  #legal-foot .ab-low { line-height: 1.5; gap: 0 18px; }
+  #legal-foot .ab-sep { display: none; }
+  #legal-foot .ab-low a, #legal-foot .ab-low button.link, #legal-foot .ab-mail a { display: inline-flex; align-items: center; min-height: 40px; }
+}
+/* hosted */
+/* the seller's line under the small links (web/seller_line.js): one line across the page, wrapped only between its items;
+   on a phone each item on its own line, the links 40 px targets. The dot belongs to the item before it */
+#legal-foot .seller-line { margin-top: 8px; font-size: 12.5px; line-height: 1.8; color: var(--ink3); }
+#legal-foot .seller-line[hidden] { display: none; }
+#legal-foot .seller-line a { color: var(--ink3); }
+#legal-foot .sl-it { display: inline-block; }
+#legal-foot .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; padding-left: 7px; }
+@media (max-width: 520px) {
+  #legal-foot .seller-line { line-height: 1.6; }
+  #legal-foot .sl-it { display: block; }
+  #legal-foot .sl-it:not(:last-child)::after { content: none; }
+  #legal-foot .seller-line a { display: inline-flex; align-items: center; min-height: 40px; }
+}
+/* /hosted */
+
+/* ---- the import box's hint ---- */
+.ab-hint { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; margin: 2px 0 0;
+  font-size: 14px; color: var(--ink2); text-align: center; overflow-wrap: anywhere; }
+.ab-hint svg { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
+.ab-hint button.link { font-size: 14px; color: var(--accent); text-decoration: underline; font-weight: 600; padding: 4px 2px;
+  min-height: 24px; white-space: normal; }
+@media (max-width: 520px) { .ab-hint button.link { min-height: 40px; } }
+
+/* ---- the box (the contact box's look) ---- */
+#ab-box.overlay { padding: 4vh 12px 6vh; }
+.ab-box { width: min(720px, 100%); }
+.ab-box * { overflow-wrap: anywhere; text-overflow: clip; }
+.ab-box .overlay-head h2 { white-space: normal; }
+.ab-doc { color: var(--ink); font-size: 15.5px; line-height: 1.55; }
+.ab-doc p { margin: 0 0 8px; }
+.ab-doc .ab-lede { color: var(--ink2); font-size: 17px; margin: 0 0 16px; }
+.ab-doc a { color: var(--accent); }
+.ab-nowrap { white-space: nowrap; }
+.ab-notice { background: var(--warn-soft); border: 1px solid var(--warn-line); color: var(--ink); border-radius: var(--r);
+  padding: 12px 14px; font-size: 14px; line-height: 1.5; margin: 0 0 16px; }
+.ab-notice b { color: var(--warn); }
+.ab-rights { font-weight: 700; color: var(--ink); background: var(--accent-faint); border: 1px solid var(--accent-line);
+  border-radius: var(--r); padding: 10px 14px; margin: 0 0 14px !important; font-size: 15px; }
+.ab-doc h3.ab-sec { font-family: var(--head); font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink3);
+  margin: 20px 0 10px; }
+.ab-tools { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ab-tool { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
+.ab-t-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.ab-t-name { font-family: var(--head); font-weight: 700; font-size: 17px; }
+.ab-t-kind { font-size: 12.5px; color: var(--ink3); text-transform: uppercase; letter-spacing: .05em; }
+.ab-doc .ab-t-line { margin: 6px 0 4px; }
+.ab-doc .ab-t-fact { font-size: 13.5px; color: var(--warn); margin: 4px 0; }
+.ab-t-meta { font-size: 13px; color: var(--ink3); display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
+.ab-t-meta a { display: inline-flex; align-items: center; min-height: 24px; }
+.ab-checked { font-size: 13px; color: var(--ink3); margin-top: 14px !important; }
+html:lang(ko) #ab-box, html:lang(ko) #legal-foot { word-break: keep-all; }
+html:lang(ja) #ab-box, html:lang(ja) #legal-foot { line-break: strict; }
+@media (max-width: 520px) {
+  #ab-box.overlay { padding: 2vh 8px 6vh; }
+  .ab-box { padding: 18px 14px; }
+  .ab-t-meta a { min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ab-box * { transition: none !important; animation: none !important; }
+}
+/* /static/showcase.css */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* 📚 Samples (web/showcase.js): the cards (the sign-in box's strip, your own PC's shelf), Samples in the bottom bar, the
+   sample's bar over the project screen, its pop-up "This is a sample", the chooser and Sources and licence */
+
+/* the cards */
+.sc-strip { border-bottom: 1px solid var(--line); padding: 4px 0 12px; }
+.sc-strip-h, .sc-shelf-h { font-family: var(--head); font-size: 16px; font-weight: 700; margin: 4px 0 2px; }
+.sc-note { color: var(--ink2); font-size: 14px; margin: 0 0 8px; }
+.sc-cards { display: flex; flex-wrap: wrap; gap: 10px; }
+.sc-card { display: flex; align-items: center; gap: 10px; flex: 1 1 220px; min-width: 0; min-height: 44px; padding: 6px 12px 6px 6px;
+  background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; text-align: start; cursor: pointer; }
+.sc-card:hover { border-color: var(--ink3); }
+.sc-card[aria-current="true"] { border-color: var(--accent); }
+.sc-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sc-thumb { width: 50px; height: 68px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); background: var(--paper2); flex: none; }
+.sc-c-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sc-c-name { font-weight: 700; }
+.sc-c-langs, .sc-c-pages { font-size: 13px; color: var(--ink2); overflow-wrap: anywhere; }
+li.sc-shelf { list-style: none; margin-top: 12px; padding: 12px 0 0; border-top: 1px solid var(--line); }
+/* in the library's grid of covers (web/style.css .mg-jobs): the whole width, a plain line above, not a cover */
+.mg-jobs li.sc-shelf { grid-column: 1 / -1; border-radius: 0; cursor: default; }
+
+/* a sample open, the hosted page signed out: the project screen shows it (also under a cover) and the box in front
+   steps aside; the left bar keeps the samples' shelf */
+/* hosted */
+body.sc-mode.signed-out main { visibility: visible; }
+body.sc-mode #signin { display: none; }
+/* /hosted */
+
+/* the sample's bar: what it is, its languages, the way to the other samples, its sources, your own pages, back */
+.sc-sbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; padding: 10px 14px;
+  background: var(--paper2); border: 1px solid var(--line); border-radius: 12px; }
+.sc-sb-tag { margin: 0; flex: 1 1 260px; min-width: 0; color: var(--ink2); overflow-wrap: anywhere; }
+.sc-sb-tag b { color: var(--ink); }
+.sc-sb-pair { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.sc-sb-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.sc-sb-acts button { min-height: 36px; }
+.sc-sb-attr, .sc-sb-ph { flex: 1 1 100%; margin: 0; font-size: 13px; color: var(--ink2); overflow-wrap: anywhere; }
+.sc-sb-ph { color: var(--warn); font-weight: 700; }
+.sc-sb-ph[hidden] { display: none; }
+.sc-sbar button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* the pop-up "This is a sample": next to what was clicked, over the reader too (55), under the app's own boxes' scrim
+   order: an app box that opens closes it (app.js ovOpen) */
+.sc-pop { position: fixed; z-index: 57; left: 0; top: 0; width: min(340px, calc(100vw - 16px)); padding: 14px 16px; background: var(--card);
+  color: var(--ink); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--sh2); }
+.sc-pop[hidden] { display: none; }
+.sc-pop-h { font-family: var(--head); font-size: 16px; font-weight: 700; margin: 0 0 4px; }
+.sc-pop-t { margin: 0 0 12px; font-size: 14px; color: var(--ink2); }
+.sc-pop-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.sc-pop-row button { min-height: 40px; }
+.sc-pop button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* the chooser and Sources and licence (app boxes: app.js ovOpen) */
+.sc-dlg { width: min(720px, 100%); }
+.sc-dlg-h { overflow-wrap: anywhere; }
+.sc-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0; }
+.sc-dl dt { font-weight: 700; color: var(--ink2); }
+.sc-dl dd { margin: 0; overflow-wrap: anywhere; }
+.sc-dl ul, .sc-dl ol { margin: 0; padding-inline-start: 20px; }
+.sc-dl a { color: var(--accent); }
+
+@media (max-width: 760px) {
+  .sc-sbar { padding: 8px 10px; }
+  .sc-sb-attr { font-size: 12px; }
+  .sc-dl { grid-template-columns: minmax(0, 1fr); }
+  .sc-dl dt { margin-top: 6px; }
+}

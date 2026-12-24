@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# The page: the files of web/ served as a Workers static-assets site (no code of ours runs on Cloudflare for it).
+# Deploy (deploy/RUNBOOK.md §6 P4): from a scratch folder outside every repo, on a clean checkout of the release tag:
+#   wrangler deploy --config <that checkout>/deploy/site/wrangler.toml
+# Its own folder: no wrangler file at the repo root (a bare `wrangler deploy` there finds nothing to publish) and none
+# inside web/ (it would be served). Sources, read 2026-12-10 (dateModified in brackets):
+#   developers.cloudflare.com/workers/static-assets/binding/ [2026-11-30] (assets.directory; no main = an assets-only Worker)
+#   developers.cloudflare.com/workers/static-assets/headers/ [2026-11-12] and …/redirects/ [2026-08-25] (web/_headers, web/_redirects)
+#   developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/ [2026-11-30]
+#   developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/ [2026-11-30]
+#   developers.cloudflare.com/workers/wrangler/configuration/ [2026-12-08] and …/observability/logs/workers-logs/ [2026-12-08]
+#   developers.cloudflare.com/workers/versions-and-deployments/preview-urls/ [2026-11-19]
+#   developers.cloudflare.com/workers/platform/limits/ [2026-11-25] (20,000 files per version on Free, 25 MiB a file)
+# Checked: tests/test_site_config.py; `wrangler deploy --dry-run` of this file (wrangler 4.167.0, no account).
+name = "willtoon"
+compatibility_date = "2026-11-01"
+
+# The address: https://willtoon.<subdomain>.workers.dev (the Supabase Site / Redirect URL, the API Worker's and the relay's
+# ALLOWED_ORIGINS, the bucket CORS origin). A custom domain later: RUNBOOK §9.
+workers_dev = true
+# Version URLs ("preview URLs", <version>-willtoon.<subdomain>.workers.dev) off: public when on, and on by default while
+# workers.dev is on. Left out, Wrangler keeps whatever the dashboard had, so the setting stays written here
+# ("If preview_urls is omitted, Wrangler does not change an existing Version URL setting").
+preview_urls = false
+
+[assets]
+# Relative to this file's folder: the repo's web/. Uploaded: every file under it except web/.assetsignore's lines
+# (dot files and dot folders) and the files Cloudflare reads itself (_headers, _redirects, .assetsignore are never
+# served). That is the list of web/release.json plus release.json itself (tests/test_site_config.py).
+directory = "../../web"
+# /security -> security.html (200); /security.html -> 307 to /security; /en -> 307 to /en/; /en/ -> en/index.html (200).
+html_handling = "auto-trailing-slash"
+# An unknown path: 404 with an empty body (the default, written out). Pages differed: with no top-level 404.html it
+# answered every unknown path with index.html and 200. "404-page" would serve the nearest 404.html with status 404:
+# web/ has none yet.
+not_found_handling = "none"
+
+# Logs off (PRIVACY_DESIGN.md §7b: no request is kept). Observability "Defaults to true for all new Workers"; requests
+# served from the assets run no Worker code, and nothing of them is to be kept either: every switch written off.
+[observability]
+enabled = false
+
+[observability.logs]
+enabled = false
+invocation_logs = false
+persist = false
+
+[observability.traces]
+enabled = false
+persist = false

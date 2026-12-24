@@ -1,0 +1,21 @@
+{
+  "note": "billedPages(bill, rate) vectors, shared by the Worker's price.js and the page's mirror (web/cloud.js). rate = per cent of one page per bucket; choose = min(agent, me).",
+  "vectors": [
+    { "bill": { "app": 0, "agent": 0, "me": 0, "choose": 0 }, "rate": { "app": 100, "agent": 100, "me": 100, "choose": 100 }, "billed": 0 },
+    { "bill": { "app": 40, "agent": 0, "me": 0, "choose": 0 }, "rate": { "app": 100, "agent": 100, "me": 100, "choose": 100 }, "billed": 40 },
+    { "bill": { "app": 30, "agent": 8, "me": 2, "choose": 0 }, "rate": { "app": 100, "agent": 100, "me": 100, "choose": 100 }, "billed": 40 },
+    { "bill": { "app": 0, "agent": 0, "me": 0, "choose": 40 }, "rate": { "app": 100, "agent": 100, "me": 100, "choose": 100 }, "billed": 40 },
+    { "bill": { "app": 30, "agent": 8, "me": 2, "choose": 0 }, "rate": { "app": 100, "agent": 50, "me": 20, "choose": 20 }, "billed": 35 },
+    { "bill": { "app": 0, "agent": 1, "me": 0, "choose": 0 }, "rate": { "app": 100, "agent": 50, "me": 20, "choose": 20 }, "billed": 1 },
+    { "bill": { "app": 0, "agent": 0, "me": 1, "choose": 0 }, "rate": { "app": 100, "agent": 50, "me": 20, "choose": 20 }, "billed": 1 },
+    { "bill": { "app": 0, "agent": 0, "me": 5, "choose": 0 }, "rate": { "app": 100, "agent": 50, "me": 20, "choose": 20 }, "billed": 1 },
+    { "bill": { "app": 0, "agent": 0, "me": 6, "choose": 0 }, "rate": { "app": 100, "agent": 50, "me": 20, "choose": 20 }, "billed": 2 },
+    { "bill": { "app": 0, "agent": 0, "me": 0, "choose": 40 }, "rate": { "app": 100, "agent": 50, "me": 20, "choose": 20 }, "billed": 8 },
+    { "bill": { "app": 3, "agent": 3, "me": 3, "choose": 3 }, "rate": { "app": 100, "agent": 33, "me": 67, "choose": 33 }, "billed": 7 },
+    { "bill": { "app": 0, "agent": 40, "me": 0, "choose": 0 }, "rate": { "app": 100, "agent": 0, "me": 100, "choose": 0 }, "billed": 0 },
+    { "bill": { "app": 1, "agent": 40, "me": 0, "choose": 9 }, "rate": { "app": 100, "agent": 0, "me": 100, "choose": 0 }, "billed": 1 },
+    { "bill": { "app": 0, "agent": 0, "me": 199, "choose": 0 }, "rate": { "app": 100, "agent": 100, "me": 1, "choose": 1 }, "billed": 2 },
+    { "bill": { "app": 0, "agent": 0, "me": 200, "choose": 0 }, "rate": { "app": 100, "agent": 100, "me": 1, "choose": 1 }, "billed": 2 },
+    { "bill": { "app": 0, "agent": 0, "me": 201, "choose": 0 }, "rate": { "app": 100, "agent": 100, "me": 1, "choose": 1 }, "billed": 3 }
+  ]
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- The site's /source page: where the code is. English only, like the security page. No script; the <style> block is
+     the security page's one (its CSP hash, deploy/make_release.py). https://github.com/willtoon-app/willtoon-service = the hosted service's public
+     repository (tools/make_service.py writes its tree), https://github.com/willtoon-app/willtoon = the app's (tools/make_oss.py writes its tree);
+     neither tool fills the blanks: both are written in at publish with the operator's other blanks
+     (deploy/RUNBOOK.md "Fill the blanks"). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Willtoon · Source code</title>
+<style>body{margin:0;background:#0f1115;color:#e7e9ee;font:15px/1.65 system-ui,-apple-system,"Segoe UI","Noto Sans KR","Noto Sans JP",sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 18px 60px}a{color:#7dd3fc}h1{font-size:22px}h2{font-size:18px;margin-top:40px;border-top:1px solid #2a303b;padding-top:20px}
+nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}table{border-collapse:collapse;font-size:13.5px}td,th{border:1px solid #2a303b;padding:6px 8px;vertical-align:top;text-align:left}
+.tw{overflow-x:auto}code{background:#1e222b;padding:1px 4px;border-radius:4px}nav.langs a.on{font-weight:bold;color:#e7e9ee;text-decoration:none}.note{color:#aab1bd;font-size:13.5px}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overflow-wrap:break-word}@media (max-width:960px){body{text-wrap-style:pretty}}h1,nav,:lang(ko){word-break:keep-all}:lang(ja){line-break:strict}</style>
+</head>
+<body>
+<main>
+<nav><a href="/">Willtoon</a><a href="/security">Security</a></nav>
+<h1>Willtoon source code</h1>
+<p>Willtoon is open source (AGPL-3.0-only), in two public repositories:</p>
+<ul>
+<li><b>The hosted service</b> (this site): <a href="https://github.com/willtoon-app/willtoon-service">https://github.com/willtoon-app/willtoon-service</a>. The pages this site serves, its API and its GPU job, with one tag for each live release. This site's <a href="/release.json">release.json</a> names the tag (<code>source</code>), and <code>deploy/verify_site.py</code> in that repository compares every file this site serves with it, byte for byte (the terms page, which the repository leaves out, by its hash).</li>
+<li><b>The app for your own computer</b>: <a href="https://github.com/willtoon-app/willtoon">https://github.com/willtoon-app/willtoon</a>. The same translator as a local web page, with no account.</li>
+</ul>
+<p>The hosted service's repository leaves out the keys and the filled-in settings, the free allowance's abuse-guard settings, and the terms page, which holds the seller's registration number (it is still checked, by its hash). Its README lists each and says why.</p>
+<p class="note">Questions: <a href="mailto:contact@willtoon.com">contact@willtoon.com</a>. Found a weakness? <code>SECURITY.md</code> in each repository says how to report it.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,60 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The translator choice on the hosted service (web/translator.js): Gemma 4 / Hy4 at New project with the
+   14-day line, the Settings row, the open project's line and the question when Hy4 cannot be reached. Tokens come from
+   style.css :root. */
+
+/* ---- the choice (New project and Settings): two buttons side by side, "Gemma 4 | Hy4 Flash" (real radios underneath:
+   arrow keys, Tab, screen readers), the chosen one's words under them. The names are short, so they never wrap; the
+   long words are plain text at weight 400 (a 500 weight shows as bold in pl / uk / vi and as mixed runs in ja). */
+.tr-form { margin: 14px 0 6px; }
+.tr-form[hidden] { display: none; }
+.tr-pick { border: 0; margin: 0; padding: 0; min-width: 0; }
+.tr-pick legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
+.tr-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; max-width: 420px; }   /* (a phone: the full width) */
+/* `.tr-seg > label.tr-opt` outweighs `.nc-card label` (web/newproject.css: small grey capitals for field titles) */
+.tr-seg > label.tr-opt { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px;
+  margin: 0; padding: 8px 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink2); cursor: pointer;
+  font-size: 15px; font-weight: 600; line-height: 1.3; letter-spacing: normal; text-transform: none; text-align: center;
+  white-space: nowrap; }
+.tr-seg > label.tr-opt:first-child { border-radius: var(--r) 0 0 var(--r); }
+.tr-seg > label.tr-opt:last-child { border-radius: 0 var(--r) var(--r) 0; margin-left: -1px; }
+.tr-seg > label.tr-opt[hidden] { display: none; }
+.tr-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.tr-seg > label.tr-opt:hover { border-color: var(--ink3); z-index: 1; }
+.tr-seg > label.tr-opt.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft, var(--paper2));
+  color: var(--accent); z-index: 1; }
+.tr-seg > label.tr-opt:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; z-index: 2; }
+/* the ring only for the keyboard where the browser can tell (a tap or click leaves no ring) */
+@supports selector(:has(*)) {
+  .tr-seg > label.tr-opt:focus-within { outline: none; }
+  .tr-seg > label.tr-opt:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; z-index: 2; }
+}
+.tr-desc { margin: 8px 0 0; color: var(--ink); font-weight: 400; overflow-wrap: break-word; }
+.tr-sends, .tr-rate, .tr-keep { margin: 6px 0 0; }
+.tr-keep { color: var(--ink2); }
+/* the side note while Gemma 4 and Hy4 Flash cost the same (Hy4's rate 100): the last line, small and grey */
+p.tr-same, div.tr-same { margin: 6px 0 0; font-size: 13px; font-weight: 400; color: var(--ink3); }
+p.tr-same[hidden] { display: none; }
+
+/* ---- Settings */
+.tr-set-row { margin: 10px 0 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.tr-set-row[hidden] { display: none; }
+.tr-set-row .tr-seg { flex: 1 1 260px; }
+.tr-set-row .tr-desc, .tr-set-row .tr-set-keep, .tr-set-row .tr-same { flex-basis: 100%; margin: 0; }
+
+/* ---- the project list: an Hy4 project's own small chip under the state (projects.js mgRenderJobs) */
+.tr-chip { display: block; width: fit-content; margin: 4px 0 0; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px;
+  font-size: 12px; line-height: 1.5; color: var(--ink2); white-space: nowrap; }
+
+/* ---- the open project: its translator, and the question when Hy4 cannot be reached */
+.tr-box { margin: 6px 0 10px; display: grid; gap: 4px; }
+.tr-box[hidden] { display: none; }
+.tr-box .mg-hint { margin: 0; }
+.tr-line-keep { color: var(--ink2); }
+.tr-down { border: 1px solid var(--accent); border-radius: var(--r); padding: 10px 12px; background: var(--accent-soft, var(--paper2));
+  display: grid; gap: 8px; }
+.tr-down-ask { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.tr-down-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.tr-down-acts .dim { opacity: .5; cursor: not-allowed; }
+/* contrast themes drop the colours above: the chosen button keeps a Highlight border */
+@media (forced-colors: active) { .tr-seg > label.tr-opt.on { border: 2px solid Highlight; color: Highlight; } }

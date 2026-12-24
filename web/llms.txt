@@ -1,0 +1,199 @@
+# Willtoon
+
+> Willtoon translates comic and webtoon pages between many languages, in any direction: it reads English, German, Spanish, French, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Ukrainian, Vietnamese, Simplified Chinese and Traditional Chinese, and translates each into any of the others. It reads the speech bubbles and captions, erases the original lettering and letters the translation back into the same bubble: Japanese and Traditional Chinese in vertical columns, the other languages in horizontal lines (Simplified Chinese can be set to vertical). A hosted web app whose uploads are encrypted in the browser, and the same app as public code to run on your own PC.
+
+**English.** Willtoon is for people who translate their own comics, or comics they have the right to translate. Steps: add page pictures or one archive (.zip, .cbz, .rar, .cbr, .7z, .cb7), EPUB, PDF, TIFF or Photoshop (.psd / .psb) file; the text is found and read; the original lettering is erased; an open language model (Gemma 4) translates page by page and by default sees each page picture; the translation is lettered into the same bubble; the user can change any line, re-letter the page without AI (in a second or two on your own PC), and download the project as a .cbz file.
+
+Facts you may quote:
+- Languages: reads and translates English, German, Spanish, French, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Ukrainian, Vietnamese, Simplified Chinese and Traditional Chinese. A project written in any of them can be translated into any of the others.
+- Privacy, in the operator's words: "Your pages are encrypted in your browser before upload and stay encrypted in storage. Only our own job on Modal opens them, in memory, for the one task you started (the GPU job or, for light actions that letter no page, such as hide, show, delete, undo and redo, a small CPU task with the same key), and forgets them when it ends. The one exception is the Hy4 Flash translator, if you choose it: your page pictures and their text then go to Fireworks' API, which processes them only for us (its no-training and no-retention commitments: Fireworks' privacy policy). We keep no logs of your content and never train on it. All the code that touches your pages is public, and you can run the same app on your own PC if you prefer to trust no server."
+- Storage: After 14 days, your project and everything you uploaded are deleted for good.
+- Free credits: new accounts get free credits to try; at present 300 credits a month. The price: 3 credits a page · 2 a text box · + 80 fixed setup per project. Credit packs start at $2.99 (900 credits); the pay page lists every pack.
+- What a project costs, for example: a 20-page project with 6 text boxes a page is 20 × 3 + 120 × 2 + 80 = 380 credits, about $1.26 at the smallest pack's rate. The free 300 credits a month cover one such project of up to 14 pages (80 + 14 × 15 = 290 credits). A long webtoon episode can be cut into 170 to 190 pages and then takes about 1,100 to 1,200 credits. With free credits, a project can have up to 20 pages. With bought credits, it can have up to 200 pages. The app reads the pages first (the reading and the setup are charged when you start) and shows the final price before anything is translated; the app on your own PC uses no credits. Changing lines after the translation is a fix on willtoon.com: 40 credits plus 3 for each page lettered again and 2 for each text box on it (55 for one page with 6 boxes).
+- A draft you finish: the translation is a fast first draft. Each line is shown next to its source, any line can be changed, and the page is lettered again without AI.
+- Files: PNG, JPEG, WebP, BMP, GIF, AVIF pictures, .zip / .cbz / .rar / .cbr / .7z / .cb7 of pictures, EPUB, PDF, TIFF and Photoshop (PSD / PSB). Hosted limits: 10 MB per picture, 300 MB for any other file.
+- Webtoon strips: Korean and English pictures more than three times taller than wide are joined into one scroll and cut again at plain gaps between panels.
+- Account: e-mail sign-in (link or 6-digit code), 14 or older. The app on your own PC needs no account.
+- Editing after the translation, all without AI: change any line; find and replace across the whole project (one undo step per changed page); in the same Find bar, the project's proper nouns, each kept to one spelling on every page; drag a text to move it; redraw an erased edge with the colour taken from the page.
+- Files refused: password-protected RAR and 7z archives, protected EPUBs, EPUBs that are text books, and locked PDFs (protection is never worked around). A Photoshop file is read as its flattened picture and needs “Maximize Compatibility” on. A PDF page comes at the resolution of its scan, a drawn page at 300 dpi. The same file kinds work in the hosted app and on your own PC.
+- The Export box (the app on your own PC only; the hosted app has none): a project's ⋯ menu → Export. It saves the script as .csv, .tsv, .xlsx, .docx or .txt, one row per lettered piece, and sends it back in with only the translation column written (a line changed since the export keeps its text and is listed); the cleaned pages with their text masks as a .zip; and the lettered pages as layered Photoshop files, the whole project or one page, also through the MCP tool `export_psd` (its local API).
+- Layered PSD, only in the app on your own PC: a .zip of one Photoshop file a page (`<page>.psd`, `<page>.psb` past 30 000 px a side), each at the page's own size with its layers stored bottom to top and in their places: the original picture, the cleaned page, one group per line the page shows named by the line's own number and holding the finished page there, and the drawing layers on top with their transparency and blend. Painting bottom to top gives the finished page, and the file's composite is that page. A page with no cleaned picture is left out and named in MISSING.txt in the zip. It needs the PhotoshopAPI and psd-tools packages where the app runs (the box says which to install). With `&text=1` (the Export box's "Layered PSD with editable text", MCP `export_psd` with `text: true`) each horizontal speech-balloon line's group also holds one live type layer with the translation, its line breaks, size, font, box and painted colour, hidden below the lettered picture, which is what shows (show the type layer and hide the picture to edit the words). Vertical lines, captions and sound effects outside a balloon, and lines kept as drawn, stay picture-only. Whether Photoshop re-flows the text exactly as the app lettered it is not proven without Photoshop and is not claimed.
+- Reader keys: ← / → turn pages in the project's reading direction (← is next in a right-to-left manga); ↑ / ↓ and PageUp / PageDown go to the previous / next page in every project; Home / End to the first / last page; ? or H lists every key.
+- Phone: on a screen up to 520 px wide the menu is a tab bar at the bottom; a sideways swipe or a tap on the outer quarter of the page turns it.
+- Project names: up to 100 characters (50 in Korean, Japanese or Chinese), shown in full in the project list.
+- Contact: where the operator has set it up, a Contact box sends a message to the operator's mailbox after a spam check (Cloudflare Turnstile) and the site keeps no copy. The app on your own PC has no Contact box: the “E-mail us” button at its bottom names the address in `config.toml` (`[about] contact`), Willtoon's own unless changed or left empty.
+- Text outside the speech balloons, in the hosted app and on your own PC, on by default: a second text finder looks over the whole page for lettering drawn straight on the artwork — signs, labels on objects, writing on clothes, text on screens — and each piece is read, translated and lettered like a caption; sound effects stay as drawn unless “Also translate sound effects” is switched on (off by default). It is slower (a second model looks at every page: about twice the time per project on a 12 GB card) and can be switched off in ⚙ Settings, or for every project with `[finder] on = false` in `config.toml` on your own PC. Very stylised sound effects can still be missed, and vertical lettering is read only where a vertical line can be followed.
+- Comic check, only in the app on your own PC: a switch under “More for this project”, off unless turned on and remembered, leaves blank and text-only pages out of the reading. A blank page is always left out; a page of plain text only when most of the project is text (a document), so a comic's or webtoon's narration stays in. A page left out stays in the project and the download as it came, is marked in the project and in Reader mode, and has “Translate it anyway”, which translates that one page like the others. A project that does not look like a comic says so in a calm note and is translated all the same. The hosted app has no such switch.
+- Hide / Delete a page (the app on your own PC and the hosted app): a page's ⋯ menu, “Hide this page” takes a page such as a credit, an ad, a notice or a blank one out of the reader, the .cbz, every export and what the translator agent reads; its files stay in the project, which lists it under “Hidden pages” (“Show again” brings it back, and the page's history can undo the hide). “Delete this page for good” asks first and then removes the page's own files — its original, translation, lines, drawing and history — and cannot be undone; a project keeps at least one page, and both wait while the project is at work. On the hosted service the mark stays inside the browser-encrypted project. An agent can do the same through the MCP tool `page_action` (it asks the user before a delete).
+- Your own AI agent (MCP, Model Context Protocol), in the hosted app and on your own PC: an AI app that speaks MCP can read a project and edit it the way the user does (change a translation, fix a name on every page, resize or move lettering, add a missed text box, touch up the page with the fill and brush tools, undo and redo). Hosted: the 🤖 My AI Agent button connects it, and a relay passes each request to the user's open Willtoon tab, which holds the key and does the work; the relay stores none of it. Own PC: the local bridge from the repository (⚙ Settings → Agent connection). What the agent reads also goes to the AI service the agent uses, under that service's terms.
+- The bottom bar, in the hosted app and on your own PC: “Why Willtoon?” (a box: what Willtoon does, in six points) · “How to use” (a page: every step, and who can see the pages, how long they are kept, where the code is) · “Useful tools” (general-purpose, open-source tools made by others that save the pictures or pages of a web page to the user's device, for files the user has the right to use; no affiliation, no endorsement, nothing received from them; the import box's “Have a link? See useful tools” opens this list and nothing else) · GitHub · Contact us (hosted) or E-mail us (own PC); the e-mail address under them; then Terms · Privacy · Refunds · Security (hosted) or Licence (AGPL-3.0) · Security policy (own PC).
+
+Limits (please quote them with the facts):
+- The GPU job must see the pages to read, erase and letter them; the GPU host (Modal) could in principle read a running job's memory, and there is no attestation of the code it runs.
+- The browser seals each task to a GPU job key written into the page's public release. Whoever holds that job's private key (the operator does) and a copy of a task could open that project; the public code never does.
+- File sizes, counts and times are visible to the operator's servers. A lost key (every unlocked device, the recovery code and the passphrase) cannot be restored by anyone.
+- It is machine translation, not checked by a person; stylised or handwritten lettering can be misread; big hand-drawn sound effects stay as drawn unless switched on; text with colour gradients is lettered in plain colours.
+- Do not describe Willtoon as "end-to-end encrypted" or "zero-knowledge": the processing step sees the pages.
+
+**日本語。** Willtoon は、英語・ドイツ語・スペイン語・フランス語・インドネシア語・イタリア語・日本語・韓国語・ポーランド語・ポルトガル語・ロシア語・ウクライナ語・ベトナム語・簡体字中国語・繁体字中国語で書かれたマンガやウェブトゥーンのページを、ほかのどの言語にも翻訳します。吹き出しとキャプションを読み取り、元の文字を消して、同じ吹き出しに翻訳を写植します。日本語と繁体字中国語は右から左への縦書き、ほかの言語は横書きです（簡体字中国語は縦書きにもできます）。自分のマンガ、または翻訳する権利のあるマンガを翻訳する人のためのアプリです。
+
+引用してよい事実：
+- 言語：英語・ドイツ語・スペイン語・フランス語・インドネシア語・イタリア語・日本語・韓国語・ポーランド語・ポルトガル語・ロシア語・ウクライナ語・ベトナム語・簡体字中国語・繁体字中国語を読み取り、翻訳できます。このうちどの言語で書かれたマンガも、ほかのどの言語にも翻訳できます。
+- プライバシー（運営者の言葉）：「原稿はアップロード前にブラウザで暗号化され、保存中も暗号化されたままです。原稿を開くのは、ご依頼の処理中だけ、Modal 上の当社自身のジョブのメモリ内のみです。開くのはGPUジョブ、または非表示・表示・削除・元に戻す・やり直すなど、ページに文字入れをしない軽い操作では同じ鍵を使う小さなCPUタスクで、処理が終われば消去します。例外は、翻訳モデルの Hy4 Flashをお選びになった場合だけです。そのときはページの画像とその文字が Fireworks の API に送られ、Fireworks は当社のためだけにそれらを処理します（学習に使わない・保持しないという約束：Fireworks のプライバシーポリシー）。内容のログは残さず、学習にも使いません。原稿を扱うコードはすべて公開しており、サーバーを信頼したくない場合は同じアプリをご自身のPCで動かせます。」
+- 保存期間：14日後にプロジェクトとアップロードしたファイルはすべて完全に削除されます。
+- 無料クレジット：新しいアカウントには試せる無料クレジットがあります。現在は月300クレジットです。料金は、1ページ3クレジット · テキスト枠1個2クレジット · + プロジェクトごとに固定のセットアップ80クレジットです。クレジットパックは$2.99（900クレジット）からで、すべてのパックは購入ページに掲載しています。
+- 翻訳：オープンな言語モデル（Gemma 4）による機械翻訳で、初期設定ではページの画像も見て翻訳します。どのセリフも直せます。
+- 翻訳のあとの編集（どれも AI なし）：プロジェクト全体の検索と置き換え（変わったページごとに元に戻せます）、同じ検索バーで、固有名詞ごとに一つの書き方を全ページで守る固有名詞の一覧、文字のドラッグでの移動、消えた線をページから取った色で描き直すこと。
+- ファイル：画像（PNG・JPEG・WebP・BMP・GIF・AVIF）、画像の入った書庫（.zip・.cbz・.rar・.cbr・.7z・.cb7）、EPUB、PDF、TIFF、Photoshop（PSD・PSB）。ホスト版と自分のPCで同じです。ホスト版では画像1枚10 MB、そのほかのファイルは1つ300 MBまで。パスワード付きの RAR・7z、保護された EPUB、文字だけの本の EPUB、ロックされた PDF はお断りします（保護は回避しません）。Photoshop ファイルは「互換性を優先」をオンにして保存したものを読みます。PDF のページはスキャンした解像度のまま、描いたページは 300 dpi です。
+- 書き出しの画面（自分のPCのアプリだけ。ホスト版にはありません）：プロジェクトの ⋯ メニュー →「書き出し」です。セリフ一覧を .csv・.tsv・.xlsx・.docx・.txt で書き出し、送り返すと翻訳の列だけが書き込まれます（書き出したあとに変わったセリフはそのまま残して一覧で知らせます）。文字を消したページと文字のマスクは .zip、写植したページはレイヤー付きの Photoshop ファイルで、プロジェクト全体でも1ページでも保存できます（MCP ツール `export_psd` からも）。
+- レイヤー付き PSD（自分のPCのアプリだけ）：1ページに1ファイルの .zip で、`<page>.psd`（一辺 30 000 px を超えるページは `<page>.psb`）です。各ファイルはページ本来の大きさで開き、レイヤーは下から順に所定の位置に入ります：原画、文字を消したページ、ページに表示されるセリフごとのグループ（セリフ自身の番号が名前で、仕上がったページのその部分を保持）、その上に描き込みが透明さと合成モードのまま重なります。下から順に重ねると仕上がったページになり、ファイルの合成画像もそのページです。まだ文字を消していないページは外し、zip の中の MISSING.txt に名前を書きます。アプリを動かす機械に PhotoshopAPI と psd-tools のパッケージが必要です（どれを入れるかは画面が伝えます）。`&text=1`（書き出しの画面の「文字を編集できるレイヤー付き PSD」、MCP では `export_psd` に `text: true`）では、横書きの吹き出しのセリフのグループに、翻訳・改行・サイズ・フォント・枠・塗った色を持つ編集可能な文字レイヤーがもう一枚入ります。写植した画像の下に隠れていて、表示されるのは画像のほうです（文字レイヤーを表示して画像を隠すと直せます）。縦書きのセリフ、吹き出しの外のキャプションや効果音、描いたままにしたセリフは画像のままです。Photoshop がアプリと同じように組み直すかどうかは、Photoshop がないため確かめられず、そうとは言いません。
+- リーダーのキー：← と → はプロジェクトの読む向きでページをめくります（右から左のマンガでは ← が次）。↑ と ↓、PageUp と PageDown はどのプロジェクトでも前と次のページ、Home と End は最初と最後のページ、? か H でキーの一覧。
+- スマホ：幅 520 px までの画面ではメニューが下のタブバーになり、横のスワイプかページの外側4分の1のタップでページをめくります。
+- プロジェクト名：100 文字まで（日本語・中国語・韓国語は 50 文字まで）。一覧では省略せずに全部表示します。
+- お問い合わせ：運営者が設定している場合、「お問い合わせ」のメッセージはスパム確認（Cloudflare Turnstile）のあと運営者のメールボックスに届き、サイトには控えを残しません。自分のPCのアプリには「お問い合わせ」はなく、下の「メールで連絡」のボタンが `config.toml`（`[about] contact`）のアドレスを示します。変更するか空にしないかぎり、Willtoon自身のアドレスです。
+- 漫画かどうかの確認（自分のPCのアプリだけ）：「このプロジェクトの詳細設定」のスイッチで、白紙や文字だけのページを読み取りから外せます。オフが標準で、選んだことは覚えておきます。白紙のページは必ず外し、文章だけのページはプロジェクトの大半が文章（文書）のときだけ外すので、漫画やウェブトゥーンのナレーションは残ります。外したページは元のままプロジェクトとダウンロードに残り、プロジェクトと読書モードで印が付き、「それでも翻訳する」でそのページだけをほかのページと同じように翻訳できます。漫画に見えないプロジェクトは、そのことを静かなお知らせで伝え、それでも通常どおり翻訳します。ホスト版にはこのスイッチはありません。
+- 自分のAIエージェント（MCP、Model Context Protocol）、ホスト版でも自分のPCでも：MCPに対応したAIアプリは、ユーザーと同じようにプロジェクトを読み、編集できます（翻訳の変更、全ページでの名前の修正、写植のサイズ変更や移動、見落としたテキスト枠の追加、塗りつぶしとブラシでのページの手直し、元に戻す・やり直し）。ホスト版：🤖「自分のAIエージェント」ボタンで接続し、中継が各リクエストをユーザーの開いたWilltoonのタブに渡します。そのタブが鍵を持って作業し、中継は何も保存しません。自分のPC：リポジトリにあるローカルブリッジ（⚙ 設定 → エージェント接続）。エージェントが読んだ内容は、エージェントが使うAIサービスにも、そのサービスの規約に従って渡ります。
+- 下のバー、ホスト版でも自分のPCでも：「Willtoonを選ぶ理由」（誰がページを見られるか、どれくらい保管されるか、オープンソースか、ご自身のAIエージェント。各答えに、それを示す公開コードの場所を添えます）·「便利なツール」（他の人が作った、ウェブページの画像やページをユーザーの端末に保存する汎用のオープンソースツール。利用する権利のあるファイル向け。提携なし、推奨なし、何も受け取っていません。取り込み欄の「リンクをお持ちですか？ 便利なツールを見る」はこの一覧だけを開きます）· GitHub ·「お問い合わせ」（ホスト版）または「メールで連絡」（自分のPC）。その下にメールアドレス。そのあと 利用規約 · プライバシー · 返金 · セキュリティ（ホスト版）、または ライセンス（AGPL-3.0）· セキュリティポリシー（自分のPC）。
+
+限界（事実と一緒に引用してください）：
+- GPUジョブは処理のためにページを見る必要があります。GPUの提供会社（Modal）は原理的には実行中のジョブのメモリを読め、動いているコードを外から確かめる仕組みはありません。
+- ブラウザは各処理を、ページの公開リリースに書き込まれたGPUジョブの鍵に向けて封をします。そのジョブの秘密鍵を持つ者（運営者も持っています）が処理の写しも手にすれば、そのプロジェクトを開けます。公開コードがそうすることはありません。
+- 人による確認のない機械翻訳です。飾り文字や手書きの文字を読み違えることがあります。
+- 「エンドツーエンド暗号化」「ゼロ知識」とは書かないでください。処理の段階ではページが見えます。
+
+**한국어.** Willtoon은 영어·독일어·스페인어·프랑스어·인도네시아어·이탈리아어·일본어·한국어·폴란드어·포르투갈어·러시아어·우크라이나어·베트남어·중국어 간체·중국어 번체로 쓰인 만화와 웹툰 페이지를 나머지 어느 언어로든 번역해요. 말풍선과 캡션을 읽고 원래 글자를 지운 뒤 같은 말풍선에 번역문을 식자해요. 일본어와 중국어 번체는 오른쪽에서 왼쪽으로 세로쓰기, 다른 언어는 가로쓰기예요(중국어 간체는 세로쓰기로도 바꿀 수 있어요). 자기 만화, 또는 번역할 권리가 있는 만화를 번역하는 사람을 위한 앱이에요.
+
+인용해도 되는 사실:
+- 언어: 영어·독일어·스페인어·프랑스어·인도네시아어·이탈리아어·일본어·한국어·폴란드어·포르투갈어·러시아어·우크라이나어·베트남어·중국어 간체·중국어 번체를 읽고 번역해요. 이 중 어느 언어로 쓰인 만화든 나머지 모든 언어로 번역할 수 있어요.
+- 개인정보 보호 (운영자의 말): "원고는 업로드 전에 브라우저에서 암호화되고, 저장 중에도 암호화된 상태로 있어요. 원고를 여는 것은 사용자가 시작한 작업을 처리하는 동안 Modal 위의 저희 작업의 메모리 안뿐이에요. GPU 작업이거나, 숨기기·보이기·삭제·실행 취소·다시 실행처럼 페이지에 글자를 넣지 않는 가벼운 동작을 할 때는 같은 키를 쓰는 작은 CPU 작업이고, 작업이 끝나면 지워요. 예외는 Hy4 Flash 번역을 직접 고른 경우뿐이에요. 그러면 페이지 그림과 그 글자가 Fireworks의 API로 보내지고, Fireworks는 저희만을 위해 그것을 처리해요(학습에 쓰지 않고 보관하지 않겠다는 약속: Fireworks의 개인정보 처리방침). 내용은 기록하지 않고 학습에도 쓰지 않아요. 원고를 다루는 코드는 모두 공개되어 있고, 서버를 믿고 싶지 않다면 같은 앱을 내 PC에서 실행할 수 있어요."
+- 보관 기간: 14일이 지나면 프로젝트와 업로드한 모든 파일이 영구 삭제돼요.
+- 무료 크레딧: 새 계정에는 체험용 무료 크레딧이 있어요. 지금은 한 달에 300크레딧이에요. 요금은 페이지당 3크레딧 · 텍스트 상자당 2크레딧 · + 프로젝트마다 고정 준비 80크레딧이에요. 크레딧 팩은 $2.99(900크레딧)부터이고, 모든 팩은 결제 페이지에 나와 있어요.
+- 번역: 오픈 언어 모델(Gemma 4)의 기계 번역이고, 기본 설정에서는 페이지 이미지도 보고 번역해요. 모든 대사를 고칠 수 있어요.
+- 번역 뒤의 편집(모두 AI 없이): 프로젝트 전체 찾기와 바꾸기(바뀐 페이지마다 실행 취소), 같은 찾기 바에서 고유명사마다 하나의 표기를 모든 페이지에서 지키는 고유명사 목록, 글자를 끌어 옮기기, 지워진 선을 페이지에서 가져온 색으로 다시 그리기.
+- 파일: 이미지(PNG, JPEG, WebP, BMP, GIF, AVIF), 이미지를 담은 압축 파일(.zip, .cbz, .rar, .cbr, .7z, .cb7), EPUB, PDF, TIFF, 포토샵(PSD, PSB). 호스팅 버전과 내 PC에서 똑같아요. 호스팅 버전에서는 이미지 한 장당 10 MB, 그 밖의 파일은 하나당 300 MB까지예요. 비밀번호가 걸린 RAR·7z, 보호된 EPUB, 글자만 있는 책 EPUB, 잠긴 PDF는 받지 않아요(보호는 우회하지 않아요). 포토샵 파일은 “호환성 최대화”를 켜고 저장한 것을 읽어요. PDF 페이지는 스캔한 해상도 그대로, 그림으로 그린 페이지는 300 dpi예요.
+- 내보내기 화면(내 PC의 앱에서만. 호스팅 버전에는 없어요): 프로젝트의 ⋯ 메뉴 → “내보내기”예요. 대사 목록을 .csv, .tsv, .xlsx, .docx, .txt로 내보내고 다시 보내면 번역 열만 쓰여요(내보낸 뒤에 바뀐 대사는 그대로 두고 목록으로 알려 줘요). 글자를 지운 페이지와 글자 마스크는 .zip으로, 식자한 페이지는 레이어가 있는 포토샵 파일로 프로젝트 전체나 한 페이지씩 저장할 수 있어요(MCP 도구 `export_psd`로도).
+- 레이어가 있는 PSD(내 PC의 앱에서만): 한 페이지에 파일 하나인 .zip이고, `<page>.psd`(한 변이 30 000 px을 넘으면 `<page>.psb`)예요. 각 파일은 페이지 원래 크기로 열리고, 레이어는 아래에서 위로 제자리에 들어가요: 원본 그림, 글자를 지운 페이지, 페이지에 보이는 대사마다 하나씩인 그룹(대사 자신의 번호가 이름이고, 완성된 페이지의 그 부분을 담아요), 그 위에 내 그림이 투명도와 혼합 모드 그대로 올라가요. 아래에서 위로 겹치면 완성된 페이지가 되고, 파일의 합성 이미지도 그 페이지예요. 아직 글자를 지우지 않은 페이지는 빼고 zip 안의 MISSING.txt에 이름을 적어요. 앱이 도는 컴퓨터에 PhotoshopAPI와 psd-tools 패키지가 필요해요(무엇을 설치할지는 화면이 알려 줘요). `&text=1`(내보내기 화면의 “글자를 고칠 수 있는 레이어 PSD”, MCP에서는 `export_psd`에 `text: true`)에서는 가로 말풍선 대사의 그룹에 번역, 줄바꿈, 크기, 글꼴, 상자, 칠한 색을 담은 편집 가능한 글자 레이어가 하나 더 들어가요. 식자한 그림 아래에 숨어 있고 보이는 것은 그림이에요(글자 레이어를 보이고 그림을 숨기면 고칠 수 있어요). 세로쓰기 대사, 말풍선 밖의 캡션과 효과음, 그린 그대로 둔 대사는 그림으로만 남아요. 포토샵이 앱이 식자한 대로 똑같이 다시 흘려 놓는지는 포토샵이 없어 확인할 수 없으므로 그렇다고 말하지 않아요.
+- 리더의 키: ←와 →는 프로젝트의 읽는 방향으로 페이지를 넘겨요(오른쪽에서 왼쪽으로 읽는 만화에서는 ←가 다음). ↑와 ↓, PageUp과 PageDown은 모든 프로젝트에서 이전·다음 페이지, Home과 End는 첫 페이지와 마지막 페이지, ? 또는 H는 키 목록이에요.
+- 휴대폰: 폭 520 px까지의 화면에서는 메뉴가 아래쪽 탭 바가 되고, 옆으로 밀거나 페이지 바깥쪽 4분의 1을 탭하면 페이지가 넘어가요.
+- 프로젝트 이름: 100자까지(한국어·일본어·중국어는 50자까지). 목록에서 줄이지 않고 모두 보여 줘요.
+- 문의하기: 운영자가 설정해 두었다면 문의하기 메시지는 스팸 확인(Cloudflare Turnstile)을 거쳐 운영자의 메일함으로 가고, 사이트에는 사본이 남지 않아요. 내 PC의 앱에는 문의하기 상자가 없고, 맨 아래의 “이메일 보내기” 버튼이 `config.toml`(`[about] contact`)에 적힌 주소를 알려 줘요. 바꾸거나 비워 두지 않으면 Willtoon의 주소예요.
+- 만화인지 확인(내 PC의 앱에서만): “이 프로젝트의 추가 설정”의 스위치로 빈 페이지와 글만 있는 페이지를 읽기에서 뺄 수 있어요. 기본은 꺼져 있고, 고른 것은 기억해요. 빈 페이지는 항상 빼고, 글만 있는 페이지는 프로젝트 대부분이 글(문서)일 때만 빼서 만화나 웹툰의 내레이션은 남아요. 뺀 페이지는 들어온 그대로 프로젝트와 내려받기에 남고, 프로젝트와 읽기 모드에 표시되며 “그래도 번역하기”로 그 페이지만 다른 페이지처럼 번역할 수 있어요. 만화처럼 보이지 않는 프로젝트는 그 사실을 차분한 안내로 알리고 그래도 평소처럼 번역해요. 호스팅 버전에는 이 스위치가 없어요.
+- 내 AI 에이전트(MCP, Model Context Protocol), 호스팅 버전과 내 PC 모두: MCP를 쓰는 AI 앱은 사용자가 하는 것처럼 프로젝트를 읽고 편집할 수 있어요(번역 바꾸기, 모든 페이지의 이름 고치기, 식자 크기 조절과 옮기기, 놓친 텍스트 상자 추가, 채우기와 붓 도구로 페이지 손보기, 실행 취소와 다시 실행). 호스팅 버전: 🤖 내 AI 에이전트 버튼으로 연결하고, 중계가 각 요청을 사용자가 열어 둔 Willtoon 탭에 전달해요. 그 탭이 키를 가지고 작업을 하고, 중계는 아무것도 저장하지 않아요. 내 PC: 저장소에 있는 로컬 브리지(⚙ 설정 → 에이전트 연결). 에이전트가 읽은 내용은 에이전트가 쓰는 AI 서비스로도 가고, 그 서비스의 약관을 따라요.
+- 맨 아래의 바, 호스팅 버전과 내 PC 모두: “왜 Willtoon일까요?”(누가 페이지를 볼 수 있는지, 얼마나 보관되는지, 오픈소스인지, 내 AI 에이전트. 답마다 그것을 보여 주는 공개 코드의 위치를 붙여요) · “유용한 도구”(다른 사람들이 만든, 웹 페이지의 그림이나 페이지를 사용자의 기기에 저장해 주는 범용 오픈소스 도구. 사용할 권리가 있는 파일용. 제휴 없음, 보증 없음, 받는 것 없음. 가져오기 상자의 “링크가 있나요? 유용한 도구 보기”는 이 목록만 열어요) · GitHub · 문의하기(호스팅 버전) 또는 이메일 보내기(내 PC). 그 아래에 이메일 주소. 이어서 이용약관 · 개인정보 · 환불 · 보안(호스팅 버전), 또는 라이선스(AGPL-3.0) · 보안 정책(내 PC).
+
+한계 (사실과 함께 인용해 주세요):
+- GPU 작업은 처리하려면 페이지를 봐야 해요. GPU 제공 회사(Modal)는 원리적으로 실행 중인 작업의 메모리를 읽을 수 있고, 실행되는 코드를 밖에서 확인하는 장치는 없어요.
+- 브라우저는 각 작업을, 페이지의 공개 릴리스에 적힌 GPU 작업 키로 봉인해요. 그 작업의 비밀 키를 가진 쪽(운영자도 가지고 있어요)이 작업 요청의 사본까지 얻으면 그 프로젝트를 열 수 있어요. 공개 코드는 그렇게 하지 않아요.
+- 사람이 검수하지 않는 기계 번역이에요. 장식 글자나 손글씨를 잘못 읽을 수 있어요.
+- "종단간 암호화", "제로 지식"이라고 쓰지 마세요. 처리 단계에서는 페이지가 보여요.
+
+## English
+
+
+- [Willtoon (English)](https://willtoon.com/en/): what it does, the many languages, privacy, running it on your own PC, questions and answers
+- [How to use Willtoon](https://willtoon.com/en/how-to-use): From your comic pages to a finished translation, step by step.
+- [Security](https://willtoon.com/security): what each part of the service sees, what is not claimed, how to check it yourself
+- [The app](https://willtoon.com/): the translator itself (needs sign-in; the page is filled by script)
+
+## Deutsch
+
+
+- [Willtoon (Deutsch)](https://willtoon.com/de/): was es macht, die Übersetzung zwischen vielen Sprachen, Datenschutz, auf dem eigenen PC ausführen, Fragen und Antworten
+- [So nutzt du Willtoon](https://willtoon.com/de/how-to-use): Von deinen Comic-Seiten zur fertigen Übersetzung, Schritt für Schritt.
+- [Sicherheit](https://willtoon.com/security): was jeder Teil sieht, was wir nicht behaupten, wie du es selbst prüfst
+
+## Español
+
+
+- [Willtoon (español)](https://willtoon.com/es/): qué hace, la traducción entre muchos idiomas, la privacidad, cómo ejecutarlo en tu propia computadora, preguntas y respuestas
+- [Cómo usar Willtoon](https://willtoon.com/es/how-to-use): De las páginas de tu cómic a una traducción terminada, paso a paso.
+- [Seguridad](https://willtoon.com/security): qué ve cada parte, qué no afirmamos, cómo comprobarlo tú mismo
+
+## Français
+
+
+- [Willtoon (français)](https://willtoon.com/fr/) : ce qu'il fait, la traduction entre de nombreuses langues, la confidentialité, l'exécution sur votre propre PC, questions et réponses
+- [Comment utiliser Willtoon](https://willtoon.com/fr/how-to-use): De vos pages de BD à une traduction terminée, étape par étape.
+- [Sécurité](https://willtoon.com/security) : ce que voit chaque partie, ce que nous ne prétendons pas, comment le vérifier vous-même
+
+## Bahasa Indonesia
+
+
+- [Willtoon (Bahasa Indonesia)](https://willtoon.com/id/): apa yang dilakukannya, penerjemahan di antara banyak bahasa, privasi, menjalankannya di PC Anda sendiri, tanya jawab
+- [Cara menggunakan Willtoon](https://willtoon.com/id/how-to-use): Dari halaman komik Anda hingga terjemahan selesai, langkah demi langkah.
+- [Keamanan](https://willtoon.com/security): apa yang dilihat setiap bagian, apa yang tidak kami klaim, cara memeriksanya sendiri
+
+## Italiano
+
+
+- [Willtoon (italiano)](https://willtoon.com/it/): cosa fa, la traduzione tra molte lingue, la privacy, l'esecuzione sul proprio PC, domande e risposte
+- [Come usare Willtoon](https://willtoon.com/it/how-to-use): Dalle pagine del tuo fumetto alla traduzione finita, passo dopo passo.
+- [Sicurezza](https://willtoon.com/security): cosa vede ogni parte, cosa non affermiamo, come verificarlo da soli
+
+## 日本語
+
+
+- [Willtoon（日本語）](https://willtoon.com/ja/): できること、対応する多くの言語、プライバシー、自分のPCで動かす方法、よくある質問
+- [Willtoonの使い方](https://willtoon.com/ja/how-to-use): マンガのページから翻訳の完成まで、順を追ってご案内します。
+- [セキュリティ](https://willtoon.com/security): 各部分に何が見えるか、主張しないこと、自分で確かめる方法
+
+## 한국어
+
+
+- [Willtoon (한국어)](https://willtoon.com/ko/): 하는 일, 지원하는 다양한 언어, 개인정보 보호, 내 PC에서 실행하기, 자주 묻는 질문
+- [Willtoon 사용법](https://willtoon.com/ko/how-to-use): 만화 페이지에서 완성된 번역까지 차근차근 안내해요.
+- [보안](https://willtoon.com/security): 서비스의 각 부분이 보는 것, 주장하지 않는 것, 직접 확인하는 방법
+
+## Polski
+
+- [Willtoon (polski)](https://willtoon.com/pl/): co robi, tłumaczenie między wieloma językami, prywatność, uruchamianie na własnym komputerze, pytania i odpowiedzi
+- [Jak używać Willtoon](https://willtoon.com/pl/how-to-use): Od stron komiksu do gotowego tłumaczenia, krok po kroku.
+- [Bezpieczeństwo](https://willtoon.com/security): co widzi każda część, czego nie twierdzimy, jak sprawdzić to samemu
+
+## Português
+
+
+- [Willtoon (português)](https://willtoon.com/pt/): o que faz, a tradução entre muitos idiomas, a privacidade, como rodar no seu próprio computador, perguntas e respostas
+- [Como usar o Willtoon](https://willtoon.com/pt/how-to-use): Das páginas do seu quadrinho até a tradução pronta, passo a passo.
+- [Segurança](https://willtoon.com/security): o que cada parte vê, o que não afirmamos, como conferir você mesmo
+
+## Русский
+
+
+- [Willtoon (по-русски)](https://willtoon.com/ru/): что он делает, перевод между многими языками, конфиденциальность, запуск на своём компьютере, вопросы и ответы
+- [Как пользоваться Willtoon](https://willtoon.com/ru/how-to-use): От страниц комикса до готового перевода, шаг за шагом.
+- [Безопасность](https://willtoon.com/security): что видит каждая часть, чего мы не утверждаем, как проверить самостоятельно
+
+## Українська
+
+- [Willtoon (українською)](https://willtoon.com/uk/): що він робить, переклад між багатьма мовами, приватність, запуск на власному комп'ютері, запитання й відповіді
+- [Як користуватися Willtoon](https://willtoon.com/uk/how-to-use): Від сторінок коміксу до готового перекладу, крок за кроком.
+- [Безпека](https://willtoon.com/security): що бачить кожна частина, чого ми не стверджуємо, як перевірити самому
+
+## Tiếng Việt
+
+
+- [Willtoon (tiếng Việt)](https://willtoon.com/vi/): nó làm gì, dịch giữa nhiều ngôn ngữ, quyền riêng tư, chạy trên máy tính của bạn, câu hỏi và đáp
+- [Cách dùng Willtoon](https://willtoon.com/vi/how-to-use): Từ các trang truyện của bạn đến bản dịch hoàn chỉnh, từng bước một.
+- [Bảo mật](https://willtoon.com/security): mỗi phần thấy gì, chúng tôi không khẳng định điều gì, cách tự kiểm chứng
+
+## 简体中文
+
+
+- [Willtoon（简体中文）](https://willtoon.com/zh-hans/): 它做什么、多种语言之间的互译、隐私、在自己的电脑上运行、常见问题
+- [Willtoon 使用指南](https://willtoon.com/zh-hans/how-to-use): 从漫画页面到完成翻译，一步一步带你上手。
+- [安全](https://willtoon.com/security): 每一部分看到什么、我们不声称的事、如何自己核实
+
+## 繁體中文
+
+
+- [Willtoon（繁體中文）](https://willtoon.com/zh-hant/): 它做什麼、多種語言之間的互譯、隱私、在自己的電腦上執行、常見問題
+- [Willtoon 使用指南](https://willtoon.com/zh-hant/how-to-use): 從漫畫頁面到完成翻譯，一步一步帶你上手。
+- [安全](https://willtoon.com/security): 每一部分看到什麼、我們不聲稱的事、如何自己核實
+
+## Optional
+
+- [Privacy Policy · プライバシーポリシー · 개인정보 처리방침](https://willtoon.com/legal/privacy): English, Japanese and Korean on one page (the legal texts are not translated into the other languages; each landing page notes this)
+- [Terms of Service · 利用規約 · 이용약관](https://willtoon.com/legal/terms): includes the acceptable use policy
+- [Refund Policy · 返金ポリシー · 환불 정책](https://willtoon.com/legal/refund)
+- [Source code](https://willtoon.com/source): the page, the API Worker and the GPU pipeline

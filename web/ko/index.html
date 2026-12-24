@@ -1,0 +1,423 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Willtoon landing page (한국어): plain text a search engine or an AI assistant can read without running a script.
+     One page per language (/en/, /ja/, /ko/, /es/, /pt/, /de/, /ru/, /zh-hans/, /zh-hant/, /fr/, /id/, /it/, /vi/, always in that order), joined by hreflang links; docs/SEO.md says how.
+     One script runs here, for the footer's last line only (the seller's details, asked from the API and in no page
+     file: web/seller_line.js); no style attribute is used (the site's Content-Security-Policy, web/_headers). The JSON-LD
+     block is a data block, not a script: the HTML standard's "prepare the script element" stops at its type before the
+     CSP check, so script-src 'self' neither blocks nor needs a hash for it. Its FAQ = the FAQ on this page (tests/test_seo.py).
+     https://willtoon.com = the site's address, no slash at the end (filled at release: web/seo_placeholders.txt); https://willtoon.com/source,
+     윌스튜디오 (Will Studio), contact@willtoon.com = the operator's values. Wording: deploy/PRIVACY_DESIGN.md §1 (never "we can never
+     see", never "end-to-end encrypted" for the processing, never "zero-knowledge"); numbers from deploy/worker/src/limits.js.
+     Languages: transapp/langs.py (SRC_LANGS = LANGS, each read and written; pairs() = every direction). -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- the icon: the Willtoon mark without its letters (favicon.svg; the PNGs for browsers and phones without SVG icons) -->
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Willtoon · 다양한 언어로 만화 번역</title>
+<meta name="description" content="만화와 웹툰 페이지를 다양한 언어 사이에서 어느 방향으로든 번역해요. 말풍선을 읽고 원래 글자를 지운 뒤 번역문을 다시 식자해요. 일본어와 중국어 번체는 세로쓰기. 코드는 공개되어 있어요.">
+<link rel="canonical" href="https://willtoon.com/ko/">
+<link rel="alternate" hreflang="en" href="https://willtoon.com/en/">
+<link rel="alternate" hreflang="de" href="https://willtoon.com/de/">
+<link rel="alternate" hreflang="es" href="https://willtoon.com/es/">
+<link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/">
+<link rel="alternate" hreflang="id" href="https://willtoon.com/id/">
+<link rel="alternate" hreflang="it" href="https://willtoon.com/it/">
+<link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/">
+<link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/">
+<link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/">
+<link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/">
+<link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/">
+<link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/">
+<link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/">
+<link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/">
+<link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/">
+<link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Willtoon">
+<meta property="og:title" content="Willtoon · 다양한 언어로 만화 번역">
+<meta property="og:description" content="만화와 웹툰 페이지를 다양한 언어 사이에서 어느 방향으로든 번역해요. 말풍선을 읽고 원래 글자를 지운 뒤 번역문을 다시 식자해요. 일본어와 중국어 번체는 세로쓰기. 코드는 공개되어 있어요.">
+<meta property="og:url" content="https://willtoon.com/ko/">
+<meta property="og:image" content="https://willtoon.com/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="위는 한국어 만화 페이지, 아래는 Willtoon이 영어로 번역한 같은 페이지예요. 옆에 “Translate comics into many languages”라는 글이 있어요.">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="id_ID">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="uk_UA">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Willtoon · 다양한 언어로 만화 번역">
+<meta name="twitter:description" content="만화와 웹툰 페이지를 다양한 언어 사이에서 어느 방향으로든 번역해요. 말풍선을 읽고 원래 글자를 지운 뒤 번역문을 다시 식자해요. 일본어와 중국어 번체는 세로쓰기. 코드는 공개되어 있어요.">
+<meta name="twitter:image" content="https://willtoon.com/og.png">
+<meta name="twitter:image:alt" content="위는 한국어 만화 페이지, 아래는 Willtoon이 영어로 번역한 같은 페이지예요. 옆에 “Translate comics into many languages”라는 글이 있어요.">
+<link rel="stylesheet" href="/static/uifonts.css" integrity="sha384-sE/9qoL3mUUnnfKVsSjTh9ZbWb4t1dLAMDLw5LShrXWt0eu4pCAB9ohdKURyhCfq" crossorigin="anonymous">
+<link rel="stylesheet" href="/landing.css" integrity="sha384-E48IGt2oPdyC0BP3vS/Uwv4XqI5qwcyDTUOUQF3rxXYzcdVcbZi2j/zCwIQAzgFf" crossorigin="anonymous">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://willtoon.com/#org",
+   "name": "Willtoon",
+   "url": "https://willtoon.com/",
+   "legalName": "윌스튜디오 (Will Studio)",
+   "email": "contact@willtoon.com",
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "KR"
+   },
+   "sameAs": [
+    "https://willtoon.com/source"
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://willtoon.com/#site",
+   "url": "https://willtoon.com/",
+   "name": "Willtoon",
+   "inLanguage": [
+    "en",
+    "de",
+    "es",
+    "fr",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "pl",
+    "pt",
+    "ru",
+    "uk",
+    "vi",
+    "zh-hans",
+    "zh-hant"
+   ],
+   "publisher": {
+    "@id": "https://willtoon.com/#org"
+   }
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://willtoon.com/#app",
+   "name": "Willtoon",
+   "url": "https://willtoon.com/",
+   "applicationCategory": "MultimediaApplication",
+   "operatingSystem": "Web browser",
+   "inLanguage": [
+    "en",
+    "de",
+    "es",
+    "fr",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "pl",
+    "pt",
+    "ru",
+    "uk",
+    "vi",
+    "zh-hans",
+    "zh-hant"
+   ],
+   "description": "만화와 웹툰 페이지를 다양한 언어 사이에서 어느 방향으로든 번역하고 같은 말풍선에 번역문을 식자하는 웹 앱이에요.",
+   "featureList": [
+    "말풍선, 캡션, 그림 위의 글자를 읽어요",
+    "말풍선 밖의 글자(간판, 옷, 화면. 효과음은 ‘효과음도 번역하기’를 켰을 때만)도 찾아서 번역해요. 호스팅 서비스와 내 PC 모두 기본으로 켜져 있어요(느려요. 끌 수 있어요)",
+    "원래 글자를 지워요",
+    "페이지를 보는 오픈 언어 모델로 번역해요",
+    "일본어와 중국어 번체는 기본 세로쓰기(중국어 간체는 고르면 세로쓰기), 다른 언어는 가로쓰기로 식자해요",
+    "웹툰 세로 스크롤을 이어 붙이고 다시 잘라요",
+    "대사 편집과 원본 나란히 보기",
+    "프로젝트 전체 찾기와 바꾸기, 이름마다 하나의 표기, 글자 옮기기, 선 다시 그리기",
+    "RAR·7z 압축 파일(.cbr·.cb7), EPUB, TIFF, 포토샵 PSD·PSB를 열어요. PDF 페이지는 스캔한 해상도 그대로",
+    "읽는 방향으로 페이지를 넘기는 키, 모든 키 목록(? 또는 H)",
+    "휴대폰 화면: 아래쪽 탭 바, 밀기나 탭으로 페이지 넘기기",
+    "내 PC에서는 프로젝트의 ⋯ 메뉴의 내보내기에서: 대사 목록을 .csv, .tsv, .xlsx, .docx, .txt로 내보내고 다시 읽어 들이고, 글자를 지운 페이지와 마스크는 .zip으로, 식자한 페이지는 레이어가 있는 포토샵 파일로 프로젝트 전체나 한 페이지씩, 가로 말풍선 대사에는 글자를 고칠 수 있는 레이어를 붙여 받아요",
+    "페이지는 올리기 전에 브라우저에서 암호화돼요",
+    "코드는 공개, 내 PC에서도 실행해요",
+    "내 PC에서는 빈 페이지와 글만 있는 페이지를 읽기에서 뺄 수 있어요. 뺀 페이지는 들어온 그대로 남고 “그래도 번역하기”로 번역할 수 있어요",
+    "내 PC와 호스팅 서비스 모두에서 페이지를 리더, 실행, 모든 내보내기에서 숨기거나(다시 표시로 되돌릴 수 있어요) 확인을 거쳐 완전히 삭제할 수 있고, 에이전트도 MCP 도구 page_action으로 똑같이 할 수 있어요"
+   ],
+   "publisher": {
+    "@id": "https://willtoon.com/#org"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://willtoon.com/ko/#faq",
+   "url": "https://willtoon.com/ko/",
+   "inLanguage": "ko",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Willtoon은 무료인가요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "새 계정에는 체험용 무료 크레딧이 있어요. 지금은 한 달에 300크레딧이에요. 요금은 페이지당 3크레딧 · 텍스트 상자당 2크레딧 · + 프로젝트마다 고정 준비 80크레딧이에요. 크레딧 팩은 $2.99(900크레딧)부터이고, 모든 팩은 결제 페이지에 나와 있어요. 코드는 공개되어 있고, 내 PC에서 실행하는 앱에는 계정이 필요 없어요. 예를 들어 페이지마다 텍스트 상자가 6개인 20페이지 프로젝트는 20 × 3 + 120 × 2 + 80 = 380크레딧으로, 가장 작은 팩 가격으로 약 $1.26이에요. 매달 무료 300크레딧으로 이런 프로젝트를 14페이지까지 하나 번역할 수 있어요(80 + 14 × 15 = 290크레딧). 분량이 긴 웹툰 한 화는 170~190페이지로 나뉠 수 있고, 그러면 약 1,100~1,200크레딧이 들어요. 무료 크레딧으로는 프로젝트 하나에 최대 20페이지까지 넣을 수 있어요. 구매 크레딧으로는 최대 200페이지까지 넣을 수 있어요. 앱은 먼저 페이지를 읽고(읽기와 준비 비용은 시작할 때 차감돼요), 번역을 시작하기 전에 확정된 요금을 보여 줘요. 내 PC에서 실행하는 앱은 크레딧을 쓰지 않아요. 번역 후에 대사를 고치면 willtoon.com에서는 수정 요금이 들어요: 40크레딧 + 다시 식자하는 페이지당 3크레딧 + 그 페이지의 텍스트 상자당 2크레딧(텍스트 상자 6개인 한 페이지면 55크레딧)."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "어떤 언어를 번역하나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "영어·독일어·스페인어·프랑스어·인도네시아어·이탈리아어·일본어·한국어·폴란드어·포르투갈어·러시아어·우크라이나어·베트남어·중국어 간체·중국어 번체로 쓰인 만화를 읽고 나머지 어느 언어로든 번역해요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "내 페이지를 보관하나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "암호화된 상태로, 짧은 기간만 보관해요. 프로젝트는 시작한 날부터 14⁠일 동안 보관되고, 그 뒤에는 업로드한 모든 파일과 함께 영구 삭제돼요. 키는 브라우저에서 만들어지고, 저장되는 것은 암호화된 파일뿐이에요. 작업하는 동안 저희 GPU 작업(숨기기·보이기·삭제·실행 취소·다시 실행처럼 페이지에 글자를 넣지 않는 가벼운 동작을 할 때는 같은 키를 쓰는 작은 CPU 작업)이 메모리 안에서 페이지를 열고, 작업이 끝나면 지워요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "내 페이지로 AI를 학습시키나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "아니요. 내용은 기록하지 않고 학습에도 쓰지 않아요. 번역 모델(기본은 Gemma 4)은 저희 GPU 작업 안에서 돌아가요. 예외는 고를 수 있는 번역 모델 Hy4 Flash뿐이에요. Hy4 Flash를 고르면 페이지 그림과 그 글자가 Fireworks의 API로 보내지고, Fireworks는 저희만을 위해 그것을 처리해요(학습에 쓰지 않고 보관하지 않겠다는 약속: Fireworks의 개인정보 처리방침)."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "내 PC에서 실행할 수 있나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "네. 코드는 공개되어 있어요. 그래픽 카드가 있는 PC에서 Python으로 실행하고 (설정 예시는 그래픽 메모리 12 GB 기준), 모델은 따로 내려받아요. 계정은 필요 없어요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "세로쓰기로 식자되나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "네. 일본어와 중국어 번체로 번역하면 대사는 오른쪽에서 왼쪽으로 세로쓰기로, 납작하고 넓은 상자는 가로쓰기로 식자해요. 중국어 간체는 기본이 가로쓰기이고 세로쓰기도 고를 수 있어요. 프로젝트 전체를 항상 세로쓰기나 항상 가로쓰기로 정하거나, 대사마다 바꿀 수도 있어요. 영어, 한국어, 스페인어, 포르투갈어, 독일어, 러시아어는 항상 가로쓰기예요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "세로 스크롤 웹툰도 되나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "네. 너비의 세 배보다 긴 한국어·영어 이미지는 하나의 세로 스크롤로 다뤄요. 조각을 이어 붙인 뒤 칸 사이의 빈 곳에서 다시 잘라서 말풍선이 나뉘지 않아요. 직접 고를 수도 있어요. 빈 곳이 전혀 없는 스크롤은 그림이 가장 적은 줄에서 잘라서 그림에 걸칠 수 있어요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "어떤 파일을 쓸 수 있나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "이미지(PNG, JPEG, WebP, BMP, GIF, AVIF), 이미지를 담은 압축 파일(.zip, .cbz, .rar, .cbr, .7z, .cb7), EPUB, PDF, TIFF, Photoshop 파일(PDF 페이지는 스캔한 해상도 그대로 들어오는데, 그림으로 그린 페이지는 300 dpi로, 아주 큰 페이지는 64메가픽셀로 낮춰서 들어와요. 너무 무거운 페이지는 더 낮은 해상도로 다시 그리고, 그래도 너무 무거울 때만 거절하고, 너무 큰 PDF는 이미 쓴 페이지에서 잰 크기와 들어가는 분할 페이지 수와 함께 일찍, 또는 한도에 닿는 때 멈춰요)이에요. 파일은 이름 순서대로 써요. 호스팅 버전에서는 이미지 한 장당 10 MB, 그 밖의 파일은 하나당 300 MB까지예요. 호스팅 버전에서는 4메가픽셀을 넘는 페이지를 읽기 전에 작게 줄이고, 내려받는 파일도 그 크기예요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "번역 품질은 어느 정도인가요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "오픈 언어 모델(Gemma 4)의 기계 번역이에요. 각 페이지를 보고 번역해서 말하는 사람, 호칭, 말투를 파악하는 데 도움이 돼요. 사람이 검수하지는 않아요. 장식 글자나 손글씨를 잘못 읽을 수 있고, 손으로 그린 큰 효과음은 켜지 않으면 그대로 남아요. 모든 대사를 원문과 나란히 확인하고 고칠 수 있어요. 공유하기 전에 프로젝트를 확인하세요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "계정이 필요한가요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "호스팅 버전에는 필요해요. 이메일 주소로 로그인하고 (링크 또는 6자리 코드), 만 14세 이상이어야 해요. 내 PC에서 실행하는 앱에는 계정이 필요 없어요."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<!--soon <p class="soon-line"><b>오픈 예정</b> · 새 계정 가입은 오픈일부터</p> /soon-->
+<header class="top">
+<a class="brand" href="/ko/"><img class="brand-mark" src="/logo.svg" width="122" height="38" alt="Willtoon"></a>
+<span class="spacer"></span>
+<a class="btn sm" href="/?lang=ko">앱 열기</a>
+<nav class="langs" aria-label="언어"><a href="/en/" hreflang="en" lang="en">English</a> <a href="/de/" hreflang="de" lang="de">Deutsch</a> <a href="/es/" hreflang="es" lang="es">Español</a> <a href="/fr/" hreflang="fr" lang="fr">Français</a> <a href="/id/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/" hreflang="it" lang="it">Italiano</a> <a href="/ja/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/" hreflang="ko" lang="ko" aria-current="page">한국어</a> <a href="/pl/" hreflang="pl" lang="pl">Polski</a> <a href="/pt/" hreflang="pt" lang="pt">Português</a> <a href="/ru/" hreflang="ru" lang="ru">Русский</a> <a href="/uk/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/" hreflang="zh-hans" lang="zh-hans">简体中文</a> <a href="/zh-hant/" hreflang="zh-hant" lang="zh-hant">繁體中文</a>  </nav>
+</header>
+<main>
+<section id="what">
+<h1>Willtoon: 만화를 다양한 언어로 번역</h1>
+<p class="lead">Willtoon은 만화 페이지를 글자만 다른 언어로 바꾼 같은 페이지로 만들어요. 말풍선과 캡션을 읽어서 번역하고, 원래 글자를 지운 뒤 같은 말풍선에 번역문을 식자해요.</p>
+<p class="hitl">빠른 초벌 번역을 내가 다듬어요. 각 대사를 원문과 나란히 읽고 어느 대사든 고치면, 페이지가 AI 없이 다시 식자돼요.</p>
+<p><a class="btn" href="/?lang=ko">앱 열기</a> <a class="btn ghost" href="/security">🔐 보안</a></p>
+<p class="note">브라우저에서 써요. 페이지는 올리기 전에 브라우저에서 암호화돼요.</p>
+<p class="note" data-fact="sources" data-sources="en de es fr id it ja ko pl pt ru uk vi zh-hans zh-hant">영어·독일어·스페인어·프랑스어·인도네시아어·이탈리아어·일본어·한국어·폴란드어·포르투갈어·러시아어·우크라이나어·베트남어·중국어 간체·중국어 번체로 쓰인 만화를 읽고 나머지 어느 언어로든 번역해요.</p>
+</section>
+
+<section id="samples">
+<h2>실제 만화로 보기</h2>
+<p>퍼블릭 도메인의 오래된 만화를 Willtoon으로 번역한 것과, 저희가 직접 만든 짧은 만화예요. 로그인 없이 앱에서 열 수 있고, 읽기 전용이에요.</p>
+<ul class="samples">
+<li><a class="sample" href="/?sample=s3-ko&amp;lang=ko"><img src="/showcase/s3/thumb.webp" width="72" height="98" alt="샘플 1: 원본의 첫 페이지(영어)" loading="lazy"><span><b>샘플 1</b><small>영어 → 한국어 · 6페이지</small></span></a></li>
+<li><a class="sample" href="/?sample=s3-ja&amp;lang=ko"><img src="/showcase/s3/thumb.webp" width="72" height="98" alt="샘플 2: 원본의 첫 페이지(영어)" loading="lazy"><span><b>샘플 2</b><small>영어 → 일본어 · 6페이지</small></span></a></li>
+<li><a class="sample" href="/?sample=s7-en&amp;lang=ko"><img src="/showcase/s7/thumb.webp" width="72" height="98" alt="샘플 3: 원본의 첫 페이지(일본어)" loading="lazy"><span><b>샘플 3</b><small>일본어 → 영어 · 6페이지</small></span></a></li>
+<li><a class="sample" href="/?sample=s7-ko&amp;lang=ko"><img src="/showcase/s7/thumb.webp" width="72" height="98" alt="샘플 4: 원본의 첫 페이지(일본어)" loading="lazy"><span><b>샘플 4</b><small>일본어 → 한국어 · 6페이지</small></span></a></li>
+<li><a class="sample" href="/?sample=s8-en&amp;lang=ko"><img src="/showcase/s8/thumb.webp" width="72" height="98" alt="샘플 5: 원본의 첫 페이지(한국어)" loading="lazy"><span><b>샘플 5</b><small>한국어 → 영어 · 5페이지</small></span></a></li>
+<li><a class="sample" href="/?sample=s8-ja&amp;lang=ko"><img src="/showcase/s8/thumb.webp" width="72" height="98" alt="샘플 6: 원본의 첫 페이지(한국어)" loading="lazy"><span><b>샘플 6</b><small>한국어 → 일본어 · 5페이지</small></span></a></li>
+</ul>
+<h3 class="demo-title">한 페이지, 번역 전과 후</h3>
+<div class="demo">
+<figure><a href="/showcase/s8/src/001.webp"><img src="/demo/s8-001-ko.webp" width="480" height="679" alt="샘플 5의 1페이지(한국어): 가을 저녁 공원에서 한 청년이 벤치 옆의 배고픈 고양이를 발견하고 먹을 것을 주는 장면이에요. 내레이션, 말풍선 두 개, 효과음 네 개가 한국어로 되어 있어요." loading="lazy" decoding="async"></a><figcaption>번역 전: 한국어 원본(샘플 5, 1페이지)</figcaption></figure>
+<figure><a href="/showcase/s8/out/en/001.webp"><img src="/demo/s8-001-en.webp" width="480" height="679" alt="Willtoon으로 번역한 같은 페이지: 내레이션, 말풍선 두 개, 그림 위에 그려진 효과음 네 개가 영어로 식자되어 있어요." loading="lazy" decoding="async"></a><figcaption>번역 후: Willtoon이 영어로 번역하고 식자(효과음까지. ‘효과음도 번역하기’를 켠 경우이며, 기본은 꺼져 있어요)</figcaption></figure>
+</div>
+<p class="note">페이지를 클릭하거나 탭하면 원래 크기로 열려요.</p>
+</section>
+
+<section id="steps">
+<h2>이렇게 작동해요</h2>
+<ol class="steps">
+<li><b>📥 프로젝트 추가</b>페이지 이미지, 또는 압축 파일·.pdf·.tif·.tiff·.psd·.psb 파일 하나. 파일은 올리기 전에 브라우저에서 암호화돼요.</li>
+<li><b>🔎 읽기</b>말풍선, 캡션, 글자 덩어리를 찾아서 읽어요. 어느 언어의 페이지든 그림 위에 바로 쓴 글자(간판, 화면, 옷)도 찾아요.</li>
+<li><b>🧽 지우기</b>원래 글자를 지우고 번역문이 들어갈 자리를 정리해요.</li>
+<li><b>🈂 번역</b>오픈 언어 모델이 페이지마다 번역해요. 기본 설정에서는 페이지 이미지도 보기 때문에 누가 누구에게 어떤 말투로 말하는지 알 수 있어요.</li>
+<li><b>✍ 식자</b>번역문을 같은 말풍선에 그 언어의 표기 방식대로 넣어요. 일본어와 중국어 번체는 오른쪽에서 왼쪽으로 세로쓰기, 다른 언어는 가로쓰기예요(중국어 간체는 세로쓰기로도 바꿀 수 있어요). 그림, 칸, 페이지 크기는 그대로예요.</li>
+<li><b>✎ 확인과 내려받기</b>어떤 대사든 고칠 수 있어요. 💾 적용을 누르면 AI 없이 다시 식자해요 (내 PC에서는 1~2초. willtoon.com에서는 수정으로 40크레딧 + 페이지당 3크레딧 + 텍스트 상자당 2크레딧). 🔍 프로젝트 전체에서 말을 찾아 바꾸고, 이름의 표기를 한 번에 모든 페이지에 맞추고, 글자를 끌어 더 좋은 자리로 옮기고, 지울 때 함께 지워진 선을 페이지에서 가져온 색으로 다시 그릴 수 있어요. 원본과 나란히 읽고, 프로젝트를 .cbz 파일로 내려받아요.</li>
+</ol>
+</section>
+
+<section id="more">
+<h2>더 할 수 있는 일</h2>
+<h3>말풍선 밖의 글자도 번역하나요?</h3>
+<p>네, 기본으로 번역해요. 말풍선과 캡션 외에, 두 번째 글자 찾기가 페이지 전체를 살펴 그림 위에 직접 그려진 글자를 찾아요. 간판, 물건의 라벨, 옷의 글자, 화면의 글자, 효과음이에요. 찾은 조각은 하나씩 읽고 번역해서 캡션처럼 식자해요. 효과음은 ‘효과음도 번역하기’를 켜지 않으면 그린 그대로 둬요(기본은 꺼져 있어요). 그림 속 세로쓰기 글자도 읽어요. 호스팅 서비스와 내 PC 모두 켜져 있고, ⚙ 설정에서 끌 수 있으며, 기기에서는 <code>config.toml</code>로 모든 프로젝트에서 한 번에 끌 수 있어요. 더 느려요. 두 번째 모델이 모든 페이지를 보기 때문에 프로젝트 하나에 약 두 배의 시간이 걸려요. 매우 양식화된 효과음은 여전히 놓칠 수 있어요.</p>
+<h3>.cbr, .cb7, EPUB, 포토샵 파일도 열 수 있나요?</h3>
+<p>네, 호스팅 버전에서도 내 PC에서도 열 수 있어요. 이미지, .zip, .cbz 말고도 .rar·.cbr과 .7z·.cb7 압축 파일, EPUB 만화, 모든 페이지가 든 TIFF, 포토샵 PSD·PSB 파일을 열어요. 포토샵 파일은 합쳐진 이미지로 읽기 때문에 “호환성 최대화”를 켜고 저장해야 해요. 비밀번호가 걸린 RAR·7z 압축 파일, 보호된 EPUB, 글자만 있는 책 EPUB, 잠긴 PDF는 받지 않아요. 보호를 우회하는 일은 없어요.</p>
+<h3>프로젝트의 대사 목록을 스프레드시트나 Word로 내보낼 수 있나요?</h3>
+<p>내 PC의 앱에서는 내보낼 수 있어요. 그런 화면이 따로 있어요. 프로젝트의 ⋯ 메뉴 → “내보내기”예요. 대사 목록을 .csv, .tsv, .xlsx, .docx, .txt로 저장할 수 있고, 식자한 글자 조각마다 한 줄(페이지, 번호, 원문, 번역, 글꼴, 크기, 방향)이에요. 번역을 고쳐 파일을 다시 보내면 번역 열만 쓰이고, 내보낸 뒤에 바뀐 대사는 그대로 두고 목록으로 알려 줘요. 같은 화면에서 글자를 지운 페이지와 글자 마스크를 .zip으로, 레이어가 있는 포토샵 파일을 프로젝트 전체나 열어 둔 페이지로 저장할 수 있어요. 호스팅 버전에는 내보내기 화면이 없어요.</p>
+<h3>페이지를 레이어가 있는 포토샵 파일로 받을 수 있나요?</h3>
+<p>내 PC의 앱에서는 받을 수 있어요. 같은 내보내기 화면에서 프로젝트의 식자한 페이지를 레이어가 있는 포토샵 파일로, 한 페이지에 파일 하나인 .zip으로, 또는 열어 둔 페이지만 저장할 수 있어요. 각 파일은 페이지 원래 크기로 열리고, 레이어는 아래에서 위로 제자리에 들어가요. 원본 그림, 글자를 지운 페이지, 페이지에 보이는 대사마다 하나씩인 그룹(완성된 글자 포함), 그 위에 내 그림이 투명도와 혼합 모드 그대로 올라가요. 아래에서 위로 겹치면 완성된 페이지가 되고, 파일의 합성 이미지도 그 페이지라서 열면 읽는 사람이 보는 페이지가 그대로 보여요. 한 변이 30 000 px을 넘는 페이지는 .psb로 저장해요. 아직 글자를 지우지 않은 페이지는 빼고 zip 안의 MISSING.txt에 이름을 적어요. 앱이 도는 컴퓨터에 PhotoshopAPI와 psd-tools 패키지가 필요하고, 없으면 무엇을 설치할지 화면이 알려 줘요. 호스팅 버전에는 이 내보내기가 없어요. 내보내기 화면에서는 글자를 고칠 수 있는 버전도 만들 수 있어요. 그 버전에서는 가로 말풍선에 들어간 대사마다 번역, 줄바꿈, 크기, 글꼴, 상자를 담은 편집 가능한 글자 레이어가 식자한 그림 아래에 숨은 채로 들어가요(글자 레이어를 보이고 그림을 숨기면 고칠 수 있어요). 세로쓰기 대사, 말풍선 밖의 캡션과 효과음, 그린 그대로 둔 대사는 그림으로만 남아요. 포토샵이 앱이 식자한 대로 똑같이 다시 흘려 놓는지는 이 앱에 포토샵이 없어 확인할 수 없으므로 그렇다고 말하지 않아요.</p>
+<h3>어떤 키로 페이지를 넘기나요?</h3>
+<p>리더에서 ←와 →는 프로젝트의 읽는 방향으로 페이지를 넘겨요(오른쪽에서 왼쪽으로 읽는 만화에서는 ←가 다음 페이지). ↑와 ↓, PageUp과 PageDown은 모든 프로젝트에서 이전·다음 페이지예요. 너비에 맞춤에서는 긴 페이지를 먼저 스크롤하고, 세로 스크롤에서는 스크롤해요. Home과 End는 첫 페이지와 마지막 페이지로 가고, ? 또는 H는 키 목록을 보여 줘요.</p>
+<h3>휴대폰에서도 쓸 수 있나요?</h3>
+<p>네, 휴대폰 브라우저에서 써요. 폭 520 px까지의 화면에서는 메뉴가 아래쪽 탭 바가 돼요. 리더에서는 옆으로 밀거나 페이지 바깥쪽 4분의 1을 탭하면 프로젝트의 방향으로 페이지가 넘어가요. 프로젝트 추가도 한 열 배치로 똑같이 돼요.</p>
+<h3>프로젝트 이름은 몇 자까지인가요?</h3>
+<p>100자까지, 한국어·일본어·중국어는 50자까지예요. 긴 이름도 프로젝트 목록에서 줄이지 않고 여러 줄로 모두 보여 줘요.</p>
+<h3>운영자에게 어떻게 문의하나요?</h3>
+<p>운영자가 설정해 두었다면, 앱의 문의하기 상자로 보낸 메시지가 스팸 확인(Cloudflare Turnstile)을 거쳐 운영자의 메일함으로 가요. 사이트에는 사본이 남지 않아요. 설정이 없으면 문의하기는 그냥 이메일 링크이거나 없어요. 내 PC의 앱에는 문의하기 상자가 없고, 맨 아래의 “이메일 보내기” 버튼이 <code>config.toml</code>(<code>[about] contact</code>)에 적힌 주소를 알려 줘요. 바꾸거나 비워 두지 않으면 Willtoon의 주소예요.</p>
+<h3>빈 페이지나 글만 있는 페이지를 뺄 수 있나요?</h3>
+<p>내 PC의 앱에서는 뺄 수 있어요. “이 프로젝트의 추가 설정”에 “빈 페이지와 글만 있는 페이지는 읽지 않기” 스위치가 있어요. 직접 켜기 전에는 꺼져 있고, 고른 것은 기억해요. 켜면 읽기 전에 모든 페이지를 판별해요. 빈 페이지는 빼고, 글만 있는 페이지는 프로젝트 대부분이 글(문서)일 때만 빼서 만화나 웹툰의 내레이션은 남아요. 뺀 페이지는 들어온 그대로 프로젝트와 내려받기에 남고, 프로젝트와 읽기 모드에 표시되며 “그래도 번역하기”로 다른 페이지처럼 번역할 수 있어요. 만화처럼 보이지 않는 프로젝트는 그 사실을 차분한 안내로 알리고 그래도 평소처럼 번역해요. 호스팅 버전에는 이 스위치가 없어요.</p>
+<h3>크레딧 페이지나 빈 페이지를 숨기거나 삭제할 수 있나요?</h3>
+<p>네. 내 PC의 앱에서도, 호스팅 서비스에서도 돼요. 페이지를 열고 <b>⋯</b> 메뉴에서 <b>이 페이지 숨기기</b>를 고르면 리더, .cbz, 모든 내보내기, 번역 에이전트가 읽는 내용에서 빠지고 파일은 프로젝트에 그대로 남아요. 프로젝트는 그 페이지를 <b>숨긴 페이지</b>에 모아 두고, <b>다시 표시</b>로 언제든 되돌릴 수 있어요. 그 페이지의 기록에서 숨기기를 되돌려도 돼요. <b>이 페이지 완전히 삭제</b>는 먼저 물어본 뒤 그 페이지의 파일(원본, 번역, 대사, 그린 것, 기록)을 지워요. 되돌릴 수 없어요. 프로젝트에는 적어도 한 페이지가 남고, 모두 지우려면 프로젝트를 삭제하세요. 둘 다 프로젝트가 작업 중이면 기다려요. 호스팅 서비스에서는 이 표시가 브라우저에서 암호화된 프로젝트 안에 남아요.</p>
+<h3>내 AI 에이전트가 프로젝트를 편집할 수 있나요?</h3>
+<p>네, MCP(Model Context Protocol)를 통해서요. 호스팅 버전에서도 내 PC에서도 돼요. MCP를 쓰는 AI 앱은 프로젝트를 읽고, 내가 하는 것처럼 편집할 수 있어요. 번역 바꾸기, 모든 페이지의 이름 고치기, 식자 크기 조절과 옮기기, 놓친 텍스트 상자 추가, 채우기와 붓 도구로 페이지 손보기, 실행 취소와 다시 실행까지요. 호스팅 버전에서는 🤖 내 AI 에이전트 버튼으로 연결해요. 중계가 각 요청을 열려 있는 내 Willtoon 탭에 전달하면, 내 키를 가진 그 탭이 작업을 하고, 중계는 아무것도 저장하지 않아요. 내 PC에서는 저장소에 있는 로컬 브리지로 연결해요(⚙ 설정 → 에이전트 연결). 에이전트가 읽은 내용은 에이전트가 쓰는 AI 서비스로도 가고, 그 서비스의 약관을 따라요.</p>
+<h3>앱 맨 아래의 “왜 Willtoon일까요?”, “사용법”, “유용한 도구”는 뭔가요?</h3>
+<p>호스팅 버전과 내 PC에 모두 있는 상자 두 개와 페이지 하나예요. “왜 Willtoon일까요?”는 Willtoon이 무엇을 해 주는지 여섯 가지로 보여 줘요. “사용법”은 모든 단계를 설명하고, 누가 내 페이지를 볼 수 있는지, 얼마나 보관되는지, 코드가 어디에 있는지도 알려 줘요. “유용한 도구”는 다른 사람들이 만든, 웹 페이지의 그림이나 페이지를 내 기기에 저장해 주는 범용 오픈소스 도구 목록이고, 사용할 권리가 있는 파일용이에요. 저장한 파일은 그다음 Willtoon에서 고르세요. 저희는 이 도구들과 제휴하지 않고, 보증하지 않으며, 이들로부터 아무것도 받지 않아요.</p>
+
+</section>
+
+<section id="directions">
+<h2>지원하는 언어끼리는 어느 방향으로든</h2>
+<ul class="pairs"><li>영어</li>
+<li>독일어</li>
+<li>스페인어</li>
+<li>프랑스어</li>
+<li>인도네시아어</li>
+<li>이탈리아어</li>
+<li>일본어</li>
+<li>한국어</li>
+<li>폴란드어</li>
+<li>포르투갈어</li>
+<li>러시아어</li>
+<li>우크라이나어</li>
+<li>베트남어</li>
+<li>중국어 간체</li>
+<li>중국어 번체</li>
+</ul>
+<p class="note">프로젝트의 두 언어는 추가할 때 정해요. 이 중 어느 언어로 쓰인 페이지든 나머지 모든 언어로 번역할 수 있어요. 일본어 페이지는 오른쪽에서 왼쪽으로 읽어요. 일본 만화의 한국어판·영어판도 오른쪽에서 왼쪽으로 설정할 수 있어요.</p>
+</section>
+
+<section id="who">
+<h2>누구를 위한 앱인가요</h2>
+<p>Willtoon은 자기 만화를 번역하는 사람, 또는 번역할 권리가 있는 만화를 번역하는 사람을 위한 앱이에요. 다른 언어의 독자에게 작품을 보여 주고 싶은 작가, 권리자의 허락을 받고 작업하는 번역가와 팀을 생각하고 만들었어요.</p>
+<p>번역할 권리가 있는 페이지만 올리세요. 불법 스캔본은 올릴 수 없어요 (<a href="/legal/terms#s1-1">이용약관</a>).</p>
+</section>
+
+<section id="privacy">
+<h2>개인정보 보호</h2>
+<blockquote><p>원고는 업로드 전에 브라우저에서 암호화되고, 저장 중에도 암호화된 상태로 있어요. 원고를 여는 것은 사용자가 시작한 작업을 처리하는 동안 Modal 위의 저희 작업의 메모리 안뿐이에요. GPU 작업이거나, 숨기기·보이기·삭제·실행 취소·다시 실행처럼 페이지에 글자를 넣지 않는 가벼운 동작을 할 때는 같은 키를 쓰는 작은 CPU 작업이고, 작업이 끝나면 지워요. 예외는 Hy4 Flash 번역을 직접 고른 경우뿐이에요. 그러면 페이지 그림과 그 글자가 Fireworks의 API로 보내지고, Fireworks는 저희만을 위해 그것을 처리해요(학습에 쓰지 않고 보관하지 않겠다는 약속: Fireworks의 개인정보 처리방침). 내용은 기록하지 않고 학습에도 쓰지 않아요. 원고를 다루는 코드는 모두 공개되어 있고, 서버를 믿고 싶지 않다면 같은 앱을 내 PC에서 실행할 수 있어요.</p></blockquote>
+<h3>저희가 주장하지 않는 것</h3>
+<ul class="limits">
+<li>GPU 작업은 글자를 읽고 지우고 식자하려면 페이지를 봐야 해요. GPU 제공 회사(Modal)는 원리적으로 실행 중인 작업의 메모리를 읽을 수 있고, 어떤 코드가 실행되는지 밖에서 확인하는 장치(어테스테이션)는 없어요.</li>
+<li>브라우저는 각 작업을, 페이지의 공개 릴리스에 적힌 저희 GPU 작업 키로 봉인해요. 그 작업의 비밀 키를 가진 쪽(저희도 가지고 있어요)이 작업 요청의 사본까지 얻으면 그 프로젝트를 열 수 있어요. 저희 코드는 그렇게 하지 않아요.</li>
+<li>파일 크기, 개수, 시각은 저희 서버에서 보여요.</li>
+<li>잃어버린 키는 되살릴 수 없어요. 키를 연 모든 기기, 복구 코드, 암호 문구를 모두 잃으면 저장된 프로젝트를 더는 열 수 없고, 저희가 가진 것으로는 키를 되살릴 수 없어요.</li>
+</ul>
+<p>이 내용을 직접 확인하는 방법: <a href="/security">보안 페이지</a>.</p>
+</section>
+
+<section id="local">
+<h2>내 PC에서 실행하기</h2>
+<p>페이지, API, GPU 파이프라인의 코드는 공개되어 있어요: <a href="https://willtoon.com/source">공개 저장소</a>. 같은 앱을 Python으로 내 컴퓨터에서 실행할 수 있어요.</p>
+<p>그래픽 카드가 있는 PC에 맞춰 만들었어요 (설정 예시는 메모리 12 GB 카드 기준). 카드가 없으면 프로세서로 돌아가서 훨씬 느려요. 읽기·지우기·번역 모델은 따로 내려받아요. README에 목록이 있어요.</p>
+<p>브라우저에서 <code>http://127.0.0.1:8190/</code> 을 열어서 써요. 계정은 필요 없고, 번역 모델도 내 PC에서 돌리면 페이지가 PC 밖으로 나가지 않아요.</p>
+</section>
+
+<section id="faq">
+<h2>자주 묻는 질문</h2>
+<h3>Willtoon은 무료인가요?</h3>
+<p>새 계정에는 체험용 무료 크레딧이 있어요. 지금은 한 달에 300크레딧이에요. 요금은 페이지당 3크레딧 · 텍스트 상자당 2크레딧 · + 프로젝트마다 고정 준비 80크레딧이에요. <!--sale-->크레딧 팩은 $2.99(900크레딧)부터이고, 모든 팩은 결제 페이지에 나와 있어요.<!--/sale--><!--later 크레딧 팩은 아직 판매하지 않아요. /later--> 코드는 공개되어 있고, 내 PC에서 실행하는 앱에는 계정이 필요 없어요. <span data-fact="cost" data-pages="20" data-boxes="6" data-credits="380" data-free-pages="14">예를 들어 페이지마다 텍스트 상자가 6개인 20페이지 프로젝트는 20 × 3 + 120 × 2 + 80 = 380크레딧으로, 가장 작은 팩 가격으로 약 $1.26이에요. 매달 무료 300크레딧으로 이런 프로젝트를 14페이지까지 하나 번역할 수 있어요(80 + 14 × 15 = 290크레딧). 분량이 긴 웹툰 한 화는 170~190페이지로 나뉠 수 있고, 그러면 약 1,100~1,200크레딧이 들어요. 무료 크레딧으로는 프로젝트 하나에 최대 20페이지까지 넣을 수 있어요. 구매 크레딧으로는 최대 200페이지까지 넣을 수 있어요. 앱은 먼저 페이지를 읽고(읽기와 준비 비용은 시작할 때 차감돼요), 번역을 시작하기 전에 확정된 요금을 보여 줘요. 내 PC에서 실행하는 앱은 크레딧을 쓰지 않아요. 번역 후에 대사를 고치면 willtoon.com에서는 수정 요금이 들어요: 40크레딧 + 다시 식자하는 페이지당 3크레딧 + 그 페이지의 텍스트 상자당 2크레딧(텍스트 상자 6개인 한 페이지면 55크레딧).</span></p>
+<h3>어떤 언어를 번역하나요?</h3>
+<p>영어·독일어·스페인어·프랑스어·인도네시아어·이탈리아어·일본어·한국어·폴란드어·포르투갈어·러시아어·우크라이나어·베트남어·중국어 간체·중국어 번체로 쓰인 만화를 읽고 나머지 어느 언어로든 번역해요.</p>
+<h3>내 페이지를 보관하나요?</h3>
+<p>암호화된 상태로, 짧은 기간만 보관해요. 프로젝트는 시작한 날부터 14⁠일 동안 보관되고, 그 뒤에는 업로드한 모든 파일과 함께 영구 삭제돼요. 키는 브라우저에서 만들어지고, 저장되는 것은 암호화된 파일뿐이에요. 작업하는 동안 저희 GPU 작업(숨기기·보이기·삭제·실행 취소·다시 실행처럼 페이지에 글자를 넣지 않는 가벼운 동작을 할 때는 같은 키를 쓰는 작은 CPU 작업)이 메모리 안에서 페이지를 열고, 작업이 끝나면 지워요.</p>
+<h3>내 페이지로 AI를 학습시키나요?</h3>
+<p>아니요. 내용은 기록하지 않고 학습에도 쓰지 않아요. 번역 모델(기본은 Gemma 4)은 저희 GPU 작업 안에서 돌아가요. 예외는 고를 수 있는 번역 모델 Hy4 Flash뿐이에요. Hy4 Flash를 고르면 페이지 그림과 그 글자가 Fireworks의 API로 보내지고, Fireworks는 저희만을 위해 그것을 처리해요(학습에 쓰지 않고 보관하지 않겠다는 약속: <a href="https://fireworks.ai/privacy-policy" rel="noopener">Fireworks의 개인정보 처리방침</a>).</p>
+<h3>내 PC에서 실행할 수 있나요?</h3>
+<p>네. 코드는 공개되어 있어요. 그래픽 카드가 있는 PC에서 Python으로 실행하고 (설정 예시는 그래픽 메모리 12 GB 기준), 모델은 따로 내려받아요. 계정은 필요 없어요.</p>
+<h3>세로쓰기로 식자되나요?</h3>
+<p>네. 일본어와 중국어 번체로 번역하면 대사는 오른쪽에서 왼쪽으로 세로쓰기로, 납작하고 넓은 상자는 가로쓰기로 식자해요. 중국어 간체는 기본이 가로쓰기이고 세로쓰기도 고를 수 있어요. 프로젝트 전체를 항상 세로쓰기나 항상 가로쓰기로 정하거나, 대사마다 바꿀 수도 있어요. 영어, 한국어, 스페인어, 포르투갈어, 독일어, 러시아어는 항상 가로쓰기예요.</p>
+<h3>세로 스크롤 웹툰도 되나요?</h3>
+<p>네. 너비의 세 배보다 긴 한국어·영어 이미지는 하나의 세로 스크롤로 다뤄요. 조각을 이어 붙인 뒤 칸 사이의 빈 곳에서 다시 잘라서 말풍선이 나뉘지 않아요. 직접 고를 수도 있어요. 빈 곳이 전혀 없는 스크롤은 그림이 가장 적은 줄에서 잘라서 그림에 걸칠 수 있어요.</p>
+<h3>어떤 파일을 쓸 수 있나요?</h3>
+<p>이미지(PNG, JPEG, WebP, BMP, GIF, AVIF), 이미지를 담은 압축 파일(.zip, .cbz, .rar, .cbr, .7z, .cb7), EPUB, PDF, TIFF, Photoshop 파일(PDF 페이지는 스캔한 해상도 그대로 들어오는데, 그림으로 그린 페이지는 300 dpi로, 아주 큰 페이지는 64메가픽셀로 낮춰서 들어와요. 너무 무거운 페이지는 더 낮은 해상도로 다시 그리고, 그래도 너무 무거울 때만 거절하고, 너무 큰 PDF는 이미 쓴 페이지에서 잰 크기와 들어가는 분할 페이지 수와 함께 일찍, 또는 한도에 닿는 때 멈춰요)이에요. 파일은 이름 순서대로 써요. 호스팅 버전에서는 이미지 한 장당 10 MB, 그 밖의 파일은 하나당 300 MB까지예요. 호스팅 버전에서는 4메가픽셀을 넘는 페이지를 읽기 전에 작게 줄이고, 내려받는 파일도 그 크기예요.</p>
+<h3>번역 품질은 어느 정도인가요?</h3>
+<p>오픈 언어 모델(Gemma 4)의 기계 번역이에요. 각 페이지를 보고 번역해서 말하는 사람, 호칭, 말투를 파악하는 데 도움이 돼요. 사람이 검수하지는 않아요. 장식 글자나 손글씨를 잘못 읽을 수 있고, 손으로 그린 큰 효과음은 켜지 않으면 그대로 남아요. 모든 대사를 원문과 나란히 확인하고 고칠 수 있어요. 공유하기 전에 프로젝트를 확인하세요.</p>
+<h3>계정이 필요한가요?</h3>
+<p>호스팅 버전에는 필요해요. 이메일 주소로 로그인하고 (링크 또는 6자리 코드), 만 14세 이상이어야 해요. 내 PC에서 실행하는 앱에는 계정이 필요 없어요.</p>
+</section>
+
+<section id="start">
+<h2>써 보기</h2>
+<p>앱을 열고 이메일 주소로 로그인한 뒤 프로젝트를 추가하세요.</p>
+<p><a class="btn" href="/?lang=ko">앱 열기</a></p>
+</section>
+</main>
+<footer>
+<div class="in">
+<a href="/security">보안</a> <a href="/legal/privacy#s2-1">개인정보 처리방침</a> <a href="/legal/terms#s1-1">이용약관</a> <a href="/legal/refund#s4-2">환불 정책</a> <a href="/legal/pricing#pr-ko">요금</a> <a href="/legal/terms#seller">사업자 정보</a>
+<a href="/llms.txt">llms.txt</a>
+<span class="spacer"></span>
+<a href="/en/" hreflang="en" lang="en">English</a> <a href="/de/" hreflang="de" lang="de">Deutsch</a> <a href="/es/" hreflang="es" lang="es">Español</a> <a href="/fr/" hreflang="fr" lang="fr">Français</a> <a href="/id/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/" hreflang="it" lang="it">Italiano</a> <a href="/ja/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/" hreflang="ko" lang="ko" aria-current="page">한국어</a> <a href="/pl/" hreflang="pl" lang="pl">Polski</a> <a href="/pt/" hreflang="pt" lang="pt">Português</a> <a href="/ru/" hreflang="ru" lang="ru">Русский</a> <a href="/uk/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/" hreflang="zh-hans" lang="zh-hans">简体中文</a> <a href="/zh-hant/" hreflang="zh-hant" lang="zh-hant">繁體中文</a>
+<p class="note">법적 문서(개인정보, 이용약관, 환불)는 영어·일본어·한국어로 제공해요.</p>
+</div>
+<div class="seller-line" id="seller-line" data-seller-line data-seller-api="https://api.willtoon.com" data-nosnippet role="group" aria-label="사업자 정보" hidden></div>
+</footer>
+<script src="/static/seller_line.js" integrity="sha384-4VfSJ/euos9GMA17/3rw+2RMNPazFqQ0iYMm/pyK63MYUN6ehZqyB0DlN5DN92Zy" crossorigin="anonymous"></script>
+</body>
+</html>

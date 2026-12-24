@@ -1,0 +1,17 @@
+# The site (Workers static assets, deploy/site/wrangler.toml): index.html loads /static/<file> as transapp/server.py
+# serves it; on the site the files sit at the root, so /static/* is served from there (status 200 = a rewrite, not a
+# redirect). Cloudflare docs "Redirects" (developers.cloudflare.com/workers/static-assets/redirects/, dateModified
+# 2026-08-25, read 2026-12-10 and 2026-12-18: rules without a "*" or ":" are matched first; only the first matching rule
+# applies, a 200 rewrite is not matched again). Not served as a file.
+# The page at / is site.html (deploy/make_release.py writes it: index.html with its scripts and style sheets joined);
+# web/.assetsignore keeps index.html itself off the site, and its old address and /site lead to /.
+/index.html / 301
+/site / 301
+/ /site 200
+/static/* /:splat 200
+# Short addresses people type or other sites link: the pricing and legal pages live under /legal/ (one address each, so
+# a 301; there are no pricing pages per language).
+/pricing /legal/pricing 301
+/refund /legal/refund 301
+/terms /legal/terms 301
+/privacy /legal/privacy 301

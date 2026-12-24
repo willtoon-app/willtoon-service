@@ -1,0 +1,131 @@
+{
+  "v": 1,
+  "id": "s7",
+  "n": 7,
+  "src": "ja",
+  "langs": [
+    "en",
+    "ko"
+  ],
+  "fonts": {
+    "en": "en_comic_light",
+    "ko": "round"
+  },
+  "rtl": true,
+  "work": "正チャンの其後",
+  "authors": [
+    {
+      "name": "小星（織田信恒）",
+      "life": "1889–1967",
+      "role": "story"
+    },
+    {
+      "name": "東風人（樺島勝一）",
+      "life": "1888–1965",
+      "role": "art"
+    }
+  ],
+  "published": "東京朝日新聞社, 1926",
+  "licence": {
+    "kind": "pd",
+    "basis": [
+      "Japan: the last author died in 1967; the term ended on 2017-12-31 and the 2018 extension revives no expired work. Marked PDM by the National Diet Library.",
+      "US: published 1926; the restored term ended on 2021-12-31.",
+      "Korea: a foreign work whose term has ended in its home country gets no Korean term (Copyright Act art. 3(4))."
+    ],
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "holder": null,
+    "scope": null
+  },
+  "source": {
+    "name": "国立国会図書館デジタルコレクション",
+    "url": "https://dl.ndl.go.jp/pid/1717943",
+    "doi": "10.11501/1717943"
+  },
+  "attribution": {
+    "short": "『正チャンの其後』小星 作・東風人（樺島勝一）絵（東京朝日新聞社, 1926）. Public domain. Source: 国立国会図書館デジタルコレクション. Translated and relettered with Willtoon; changes made.",
+    "changes": "Text translated and relettered with Willtoon; the picture is changed only where text was replaced. Not endorsed by the National Diet Library."
+  },
+  "pages": [
+    {
+      "p": 1,
+      "stem": "frame05_1R",
+      "label": "p. 2 (frame 5)",
+      "url": "https://dl.ndl.go.jp/pid/1717943/1/5",
+      "w": 1067,
+      "h": 1500
+    },
+    {
+      "p": 2,
+      "stem": "frame05_2L",
+      "label": "p. 3 (frame 5)",
+      "url": "https://dl.ndl.go.jp/pid/1717943/1/5",
+      "w": 1067,
+      "h": 1500
+    },
+    {
+      "p": 3,
+      "stem": "frame06_1R",
+      "label": "p. 4 (frame 6)",
+      "url": "https://dl.ndl.go.jp/pid/1717943/1/6",
+      "w": 1063,
+      "h": 1500
+    },
+    {
+      "p": 4,
+      "stem": "frame06_2L",
+      "label": "p. 5 (frame 6)",
+      "url": "https://dl.ndl.go.jp/pid/1717943/1/6",
+      "w": 1063,
+      "h": 1500
+    },
+    {
+      "p": 5,
+      "stem": "frame07_1R",
+      "label": "p. 6 (frame 7)",
+      "url": "https://dl.ndl.go.jp/pid/1717943/1/7",
+      "w": 1064,
+      "h": 1500
+    },
+    {
+      "p": 6,
+      "stem": "frame07_2L",
+      "label": "p. 7 (frame 7)",
+      "url": "https://dl.ndl.go.jp/pid/1717943/1/7",
+      "w": 1064,
+      "h": 1500
+    }
+  ],
+  "made": {
+    "how": "Translated and lettered with Willtoon, then checked and fixed in its editor",
+    "date": "2026-12-13",
+    "fixes": {
+      "en": 116,
+      "ko": 121
+    },
+    "placeholder": false
+  },
+  "files": {
+    "lines/en.json": "a1b65cdd6f7d73fe4b534db1c7e0ce29ab74304adfa5d48ee6c0040d36a0b383",
+    "lines/ko.json": "2829e1adffbc0b4c5d67e8fd632de2325595018922a83f3c19f3a772d7de506f",
+    "out/en/001.webp": "cb3f40c8b8531bbdc0b6674a6ce29b0d7a8b60338b58dfa4127f94950d5fe8f0",
+    "out/en/002.webp": "642b12524144d71b63cd90c2c40de7dee963bc945a545755992456104dc8fb21",
+    "out/en/003.webp": "b2aa0737313741d02272344277c82d65bec9ed4a9a39aa93ab21fcf9a05d8ec2",
+    "out/en/004.webp": "5fd257a935e662b661b53a480bf28c946eaf28080e7644fde4a8a79ea3cc610e",
+    "out/en/005.webp": "1e6c1ff439f907a3ab32b951d8732d3c930280ed839d7fe066ddc9039a023b43",
+    "out/en/006.webp": "5db7214d6f433b3110418f431c19dc62ab196efb46244b18d96bf9b418938b30",
+    "out/ko/001.webp": "8f1ac403180bc96a6d79aec50654abb77c4c4dfaad58fdf7b2ff1a4d77db1242",
+    "out/ko/002.webp": "87ccb7e8b306b6a644d9da4a1cb96424692cb678b74d482935ea0ccdd1cdfff2",
+    "out/ko/003.webp": "b25f6a63bded76303083d5eb5272b8068efc1325d6b3e0a5153cfec70406c2dd",
+    "out/ko/004.webp": "0ea4d5016237b110cf197ae42c3e1a3e353a4f79f5aca548bcd861972ffe9627",
+    "out/ko/005.webp": "eefbb29e99919705901835d2be7e926a6670ecab6600021122f806cab9b29bbb",
+    "out/ko/006.webp": "19585717d29fcc11bf2e90de94d23c4efef16db5a55b24059c9b816266cfa5d2",
+    "src/001.webp": "dd22ac9f8e27455f99b9ecafae41c3d9457a0fbf516be4915a071a49c0d09063",
+    "src/002.webp": "2d017e9791456d2c37f7bdc3e5f6712ef13a6be83c020da222a52ee05ad0453e",
+    "src/003.webp": "9943c16458279865ac889f3b189167d45b3b07169bb92aa2e4e860aa25bc1415",
+    "src/004.webp": "dc24577b4f7279b64929ba29f0eb7e9294355c197049d6c9e9a9b8de53249182",
+    "src/005.webp": "ef5c1a8bff836f1f0bdaab96008f4373cd3dc030095a8a455ecf939c0cc3b21d",
+    "src/006.webp": "318cf27c6e6798b32ad4902c01f18159ddd4f1fd2668efb9057383bf1b0cf1cb",
+    "thumb.webp": "f88cd7eeefe279a6b2b2ee76b4723576a5cef6c44b6a353b4d2f97cd13c01f7c"
+  }
+}

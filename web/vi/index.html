@@ -1,0 +1,422 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Willtoon landing page (Tiếng Việt): plain text a search engine or an AI assistant can read without running a script.
+     One page per language (/en/, /ja/, /ko/, /es/, /pt/, /de/, /ru/, /zh-hans/, /zh-hant/, /fr/, /id/, /it/, /vi/, always in that order), joined by hreflang links; docs/SEO.md says how.
+     No script runs here and no style attribute is used (the site's Content-Security-Policy, web/_headers). The JSON-LD
+     block is a data block, not a script: the HTML standard's "prepare the script element" stops at its type before the
+     CSP check, so script-src 'self' neither blocks nor needs a hash for it. Its FAQ = the FAQ on this page (tests/test_seo.py).
+     https://willtoon.com = the site's address, no slash at the end (filled at release: web/seo_placeholders.txt); https://willtoon.com/source,
+     윌스튜디오 (Will Studio), contact@willtoon.com = the operator's values. Wording: deploy/PRIVACY_DESIGN.md §1 (never "we can never
+     see", never "end-to-end encrypted" for the processing, never "zero-knowledge"); numbers from deploy/worker/src/limits.js.
+     Languages: transapp/langs.py (SRC_LANGS = LANGS, each read and written; pairs() = every direction). -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- the icon: the Willtoon mark without its letters (favicon.svg; the PNGs for browsers and phones without SVG icons) -->
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Willtoon · Trình dịch truyện tranh sang nhiều ngôn ngữ</title>
+<meta name="description" content="Dịch trang truyện tranh và webtoon giữa nhiều ngôn ngữ, theo mọi hướng: bong bóng được đọc, chữ gốc được xoá và bản dịch được đặt lại vào đúng chỗ. Mã nguồn mở.">
+<link rel="canonical" href="https://willtoon.com/vi/">
+<link rel="alternate" hreflang="en" href="https://willtoon.com/en/">
+<link rel="alternate" hreflang="de" href="https://willtoon.com/de/">
+<link rel="alternate" hreflang="es" href="https://willtoon.com/es/">
+<link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/">
+<link rel="alternate" hreflang="id" href="https://willtoon.com/id/">
+<link rel="alternate" hreflang="it" href="https://willtoon.com/it/">
+<link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/">
+<link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/">
+<link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/">
+<link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/">
+<link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/">
+<link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/">
+<link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/">
+<link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/">
+<link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/">
+<link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Willtoon">
+<meta property="og:title" content="Willtoon · Trình dịch truyện tranh sang nhiều ngôn ngữ">
+<meta property="og:description" content="Dịch trang truyện tranh và webtoon giữa nhiều ngôn ngữ, theo mọi hướng: bong bóng được đọc, chữ gốc được xoá và bản dịch được đặt lại vào đúng chỗ. Mã nguồn mở.">
+<meta property="og:url" content="https://willtoon.com/vi/">
+<meta property="og:image" content="https://willtoon.com/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Phía trên là một trang truyện tranh tiếng Hàn, phía dưới là chính trang đó được Willtoon dịch sang tiếng Anh, bên cạnh dòng chữ “Translate comics into many languages”.">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="id_ID">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="uk_UA">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Willtoon · Trình dịch truyện tranh sang nhiều ngôn ngữ">
+<meta name="twitter:description" content="Dịch trang truyện tranh và webtoon giữa nhiều ngôn ngữ, theo mọi hướng: bong bóng được đọc, chữ gốc được xoá và bản dịch được đặt lại vào đúng chỗ. Mã nguồn mở.">
+<meta name="twitter:image" content="https://willtoon.com/og.png">
+<meta name="twitter:image:alt" content="Phía trên là một trang truyện tranh tiếng Hàn, phía dưới là chính trang đó được Willtoon dịch sang tiếng Anh, bên cạnh dòng chữ “Translate comics into many languages”.">
+<link rel="stylesheet" href="/static/uifonts.css" integrity="sha384-sE/9qoL3mUUnnfKVsSjTh9ZbWb4t1dLAMDLw5LShrXWt0eu4pCAB9ohdKURyhCfq" crossorigin="anonymous">
+<link rel="stylesheet" href="/landing.css" integrity="sha384-E48IGt2oPdyC0BP3vS/Uwv4XqI5qwcyDTUOUQF3rxXYzcdVcbZi2j/zCwIQAzgFf" crossorigin="anonymous">
+<script type="application/ld+json">
+
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://willtoon.com/#org",
+   "name": "Willtoon",
+   "url": "https://willtoon.com/",
+   "legalName": "윌스튜디오 (Will Studio)",
+   "email": "contact@willtoon.com",
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "KR"
+   },
+   "sameAs": [
+    "https://willtoon.com/source"
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://willtoon.com/#site",
+   "url": "https://willtoon.com/",
+   "name": "Willtoon",
+   "inLanguage": [
+    "en",
+    "de",
+    "es",
+    "fr",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "pl",
+    "pt",
+    "ru",
+    "uk",
+    "vi",
+    "zh-hans",
+    "zh-hant"
+   ],
+   "publisher": {
+    "@id": "https://willtoon.com/#org"
+   }
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://willtoon.com/#app",
+   "name": "Willtoon",
+   "url": "https://willtoon.com/",
+   "applicationCategory": "MultimediaApplication",
+   "operatingSystem": "Web browser",
+   "inLanguage": [
+    "en",
+    "de",
+    "es",
+    "fr",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "pl",
+    "pt",
+    "ru",
+    "uk",
+    "vi",
+    "zh-hans",
+    "zh-hant"
+   ],
+   "description": "Ứng dụng web dịch trang truyện tranh và webtoon giữa nhiều ngôn ngữ, theo mọi hướng, và đặt bản dịch trở lại đúng bong bóng.",
+   "featureList": [
+    "Đọc bong bóng, chú thích và chữ vẽ trực tiếp trên hình",
+    "Tìm và dịch chữ ngoài bong bóng (biển hiệu, quần áo, màn hình; hiệu ứng âm thanh chỉ khi bật “Dịch cả hiệu ứng âm thanh”), trong dịch vụ được lưu trữ và trên PC của bạn, mặc định bật (chậm hơn; có thể tắt)",
+    "Xoá chữ gốc",
+    "Dịch bằng mô hình ngôn ngữ mở có nhìn thấy trang",
+    "Đặt chữ tiếng Nhật và tiếng Trung phồn thể theo chiều dọc mặc định (tiếng Trung giản thể nếu chọn), các ngôn ngữ khác theo chiều ngang",
+    "Nối và cắt lại các dải webtoon",
+    "Trình sửa từng dòng và trình đọc song song",
+    "Tìm và thay trong cả dự án, một cách viết cho mỗi tên, chữ di chuyển được, sửa bằng bút",
+    "Mở tệp .rar / .cbr, .7z / .cb7, EPUB, TIFF và Photoshop PSD / PSB; trang PDF ở độ phân giải của bản quét",
+    "Các phím lật trang theo chiều đọc; danh sách mọi phím (? hoặc H)",
+    "Bố cục điện thoại: thanh thẻ ở dưới, vuốt hoặc chạm để lật trang",
+    "Trên máy của bạn, hộp Xuất (menu ⋯ của dự án): kịch bản dạng .csv, .tsv, .xlsx, .docx hoặc .txt và nhập lại; các trang đã làm sạch kèm mặt nạ dạng .zip; các trang đã đặt chữ dạng tệp Photoshop có lớp, cả dự án hoặc một trang, kèm một lớp chữ sửa được trên mỗi dòng bong bóng ngang",
+    "Trên máy của bạn và trên dịch vụ lưu trữ: một trang có thể bị ẩn khỏi trình đọc, khỏi lượt chạy và mọi lần xuất (Hiện lại đưa trang trở về), hoặc bị xoá hẳn sau khi xác nhận; một tác nhân có thể làm cả hai qua công cụ MCP page_action",
+    "Trang được mã hoá trong trình duyệt trước khi tải lên",
+    "Mã công khai; chạy trên máy của bạn",
+    "Trên máy của bạn: trang trắng và trang chỉ có chữ có thể được để ngoài phần đọc; mỗi trang vẫn giữ nguyên như khi đưa vào và có “Vẫn dịch trang này”"
+   ],
+   "publisher": {
+    "@id": "https://willtoon.com/#org"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://willtoon.com/vi/#faq",
+   "url": "https://willtoon.com/vi/",
+   "inLanguage": "vi",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Willtoon có miễn phí không?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Tài khoản mới được tặng tín dụng miễn phí để thử: hiện là 300 tín dụng một tháng. Giá: 3 tín dụng mỗi trang · 2 mỗi khung chữ · + 80 chuẩn bị cố định mỗi dự án. Các gói tín dụng có giá từ $2.99 (900 tín dụng); trang thanh toán liệt kê tất cả các gói. Mã là công khai, và ứng dụng trên máy của bạn không cần tài khoản. Ví dụ, một dự án 20 trang với 6 khung chữ mỗi trang: 20 × 3 + 120 × 2 + 80 = 380 tín dụng, khoảng $1.26 theo giá của gói nhỏ nhất. 300 tín dụng miễn phí mỗi tháng đủ cho một dự án như vậy tối đa 14 trang (80 + 14 × 15 = 290 tín dụng). Một tập webtoon dài có thể được cắt thành 170 đến 190 trang và khi đó tốn khoảng 1.100 đến 1.200 tín dụng. Với tín dụng miễn phí, một dự án có thể có tối đa 20 trang. Với tín dụng trả phí, có thể có tối đa 200 trang. Ứng dụng đọc các trang trước (phí đọc và phí chuẩn bị được trừ khi bạn bắt đầu) và hiển thị giá cuối cùng trước khi dịch bất cứ thứ gì; ứng dụng trên máy của bạn không dùng tín dụng. Sửa dòng sau khi dịch trên willtoon.com là một lần sửa: 40 tín dụng cộng 3 cho mỗi trang được đặt chữ lại và 2 cho mỗi khung chữ trên trang đó (55 cho một trang có 6 khung)."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Nó dịch những ngôn ngữ nào?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Nó đọc truyện tranh viết bằng nhiều ngôn ngữ (Anh, Đức, Tây Ban Nha, Pháp, Indonesia, Ý, Nhật, Hàn, Ba Lan, Bồ Đào Nha, Nga, Ukraina, Việt, Trung giản thể và Trung phồn thể) rồi dịch sang bất kỳ ngôn ngữ nào còn lại."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Willtoon có giữ trang của tôi không?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Chỉ ở dạng mã hoá, và chỉ trong thời gian ngắn. Dự án của bạn được lưu trong 14 ngày kể từ ngày bạn bắt đầu; sau đó, dự án cùng mọi thứ bạn đã tải lên sẽ bị xóa vĩnh viễn. Khoá được tạo trong trình duyệt của bạn; kho lưu của chúng tôi chỉ chứa tệp đã mã hoá. Trong lúc chạy, tác vụ GPU (hoặc, với các thao tác nhẹ không chèn chữ lên trang nào, như ẩn, hiện, xóa, hoàn tác và làm lại, một tác vụ CPU nhỏ dùng cùng một khóa) mở các trang trong bộ nhớ rồi quên chúng khi xong."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Trang của tôi có bị dùng để huấn luyện AI không?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Không. Chúng tôi không giữ nhật ký nội dung của bạn và không bao giờ dùng nó để huấn luyện. Mô hình dịch (mặc định là Gemma 4) chạy trong tác vụ GPU của chính chúng tôi. Ngoại lệ duy nhất là Hy4 Flash, trình dịch bạn có thể chọn: khi đó ảnh các trang của bạn và chữ trên đó được gửi đến API của Fireworks, nơi chỉ xử lý chúng cho chúng tôi (cam kết không huấn luyện và không lưu giữ của họ: chính sách quyền riêng tư của Fireworks)."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Tôi có thể chạy nó trên máy của mình không?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Có. Mã là công khai. Nó chạy với Python trên máy có card đồ hoạ (cấu hình mẫu dành cho 12 GB bộ nhớ đồ hoạ), với các mô hình tải riêng, và không cần tài khoản."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Nó có đặt chữ theo chiều dọc không?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Có, với tiếng Nhật và tiếng Trung phồn thể: lời thoại được đặt chữ theo cột dọc từ phải sang trái, còn bong bóng dẹt rộng thì đặt ngang. Tiếng Trung giản thể được đặt ngang trừ khi bạn chọn dọc. Bạn có thể đặt một dự án luôn dọc hoặc luôn ngang, hay đổi từng dòng. Tiếng Anh, Hàn, Tây Ban Nha, Bồ Đào Nha, Đức và Nga luôn ngang."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Nó có xử lý được dải webtoon không?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Có. Ảnh tiếng Hàn và tiếng Anh cao hơn chiều rộng quá ba lần được coi là một cuộn dọc: các lát được nối lại rồi cắt lại ở những khoảng trống giữa các khung, nên không bong bóng nào bị chia đôi. Bạn cũng có thể tự chọn điều này. Cuộn không có khoảng trống nào sẽ bị cắt ở hàng ít hình vẽ nhất, và vẫn có thể cắt ngang một hình."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Tôi thêm được những tệp nào?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Ảnh (PNG, JPEG, WebP, BMP, GIF, AVIF), một tệp nén ảnh (.zip, .cbz, .rar, .cbr, .7z, .cb7), một EPUB, một PDF, một TIFF hay một tệp Photoshop (mỗi trang PDF đến ở độ phân giải của bản quét, trừ việc trang vẽ đến ở 300 dpi và trang rất lớn bị hạ xuống 64 megapixel; trang quá nặng để giữ được hiển thị lại ở độ phân giải thấp hơn, và chỉ bị từ chối nếu như thế vẫn quá nặng; PDF quá lớn để nhập bị dừng sớm, hoặc dừng ở mức trần, với kích thước đo từ các trang đã ghi và một cỡ phần vừa đủ). Tệp được dùng theo thứ tự tên. Trong ứng dụng trực tuyến, một ảnh tối đa 10 MB và mọi tệp khác tối đa 300 MB. Trong ứng dụng được lưu trữ, các trang trên 4 megapixel được thu nhỏ trước khi đọc, và bản tải về có kích thước đó."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Bản dịch tốt đến đâu?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Đây là bản dịch máy của một mô hình ngôn ngữ mở (Gemma 4) có nhìn thấy từng trang, điều này giúp với việc ai đang nói, đại từ và giọng điệu. Không có người kiểm tra. Nó có thể đọc sai chữ cách điệu hay chữ viết tay, và những hiệu ứng âm thanh lớn vẽ tay vẫn giữ như đã vẽ trừ khi bạn bật chúng. Mỗi dòng đều đọc được bên cạnh bản gốc và sửa được; hãy kiểm tra một dự án trước khi chia sẻ."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Tôi có cần tài khoản không?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Với ứng dụng trực tuyến, có: bạn đăng nhập bằng địa chỉ thư điện tử (một liên kết hoặc mã 6 chữ số), và bạn phải từ 14 tuổi trở lên. Ứng dụng trên máy của bạn không cần tài khoản."
+     }
+    }
+   ]
+  }
+ ]
+}
+
+</script>
+</head>
+<body>
+<!--soon <p class="soon-line"><b>Sắp ra mắt</b> · Tài khoản mới từ ngày ra mắt</p> /soon-->
+<header class="top">
+<a class="brand" href="/en/"><img class="brand-mark" src="/logo.svg" width="122" height="38" alt="Willtoon"></a>
+<span class="spacer"></span>
+<a class="btn sm" href="/?lang=vi">Mở ứng dụng</a>
+<nav class="langs" aria-label="Ngôn ngữ"><a href="/en/" hreflang="en" lang="en">English</a> <a href="/de/" hreflang="de" lang="de">Deutsch</a> <a href="/es/" hreflang="es" lang="es">Español</a> <a href="/fr/" hreflang="fr" lang="fr">Français</a> <a href="/id/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/" hreflang="it" lang="it">Italiano</a> <a href="/ja/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/" hreflang="ko" lang="ko">한국어</a> <a href="/pl/" hreflang="pl" lang="pl">Polski</a> <a href="/pt/" hreflang="pt" lang="pt">Português</a> <a href="/ru/" hreflang="ru" lang="ru">Русский</a> <a href="/uk/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/" hreflang="vi" lang="vi" aria-current="page">Tiếng Việt</a> <a href="/zh-hans/" hreflang="zh-hans" lang="zh-hans">简体中文</a> <a href="/zh-hant/" hreflang="zh-hant" lang="zh-hant">繁體中文</a>  </nav>
+</header>
+<main>
+<section id="what">
+<h1>Willtoon: dịch truyện tranh sang nhiều ngôn ngữ</h1>
+<p class="lead">Willtoon biến các trang truyện tranh thành chính những trang đó với lời thoại bằng ngôn ngữ khác. Nó đọc bong bóng thoại và chú thích, dịch chúng, xoá chữ gốc rồi đặt bản dịch vào đúng bong bóng ấy.</p>
+<p class="hitl">Một bản nháp nhanh vẫn là của bạn: đọc từng dòng cạnh bản gốc, sửa bất kỳ dòng nào, và trang được đặt chữ lại, không cần AI.</p>
+<p><a class="btn" href="/?lang=vi">Mở ứng dụng</a> <a class="btn ghost" href="/security">🔐 Bảo mật</a></p>
+<p class="note">Chạy trong trình duyệt của bạn. Trang của bạn được mã hoá ngay tại đó trước khi tải lên.</p>
+<p class="note" data-fact="sources" data-sources="en de es fr id it ja ko pl pt ru uk vi zh-hans zh-hant">Đọc truyện tranh viết bằng tiếng Anh, Đức, Tây Ban Nha, Pháp, Indonesia, Ý, Nhật, Hàn, Ba Lan, Bồ Đào Nha, Nga, Ukraina, Việt, Trung giản thể hoặc Trung phồn thể, rồi dịch sang bất kỳ ngôn ngữ nào còn lại.</p>
+</section>
+
+<section id="samples">
+<h2>Xem trên truyện tranh thật</h2>
+<p>Truyện tranh cũ thuộc phạm vi công cộng được dịch bằng Willtoon, cùng một truyện tranh ngắn do chúng tôi tự sáng tác. Chúng mở ngay trong ứng dụng mà không cần đăng nhập, chỉ để đọc.</p>
+<ul class="samples">
+<li><a class="sample" href="/?sample=s3-ko&amp;lang=vi"><img src="/showcase/s3/thumb.webp" width="72" height="98" alt="Bản mẫu 1: trang đầu tiên của bản gốc, tiếng Anh" loading="lazy"><span><b>Bản mẫu 1</b><small>Tiếng Anh → Tiếng Hàn · 6 trang</small></span></a></li>
+<li><a class="sample" href="/?sample=s3-ja&amp;lang=vi"><img src="/showcase/s3/thumb.webp" width="72" height="98" alt="Bản mẫu 2: trang đầu tiên của bản gốc, tiếng Anh" loading="lazy"><span><b>Bản mẫu 2</b><small>Tiếng Anh → Tiếng Nhật · 6 trang</small></span></a></li>
+<li><a class="sample" href="/?sample=s7-en&amp;lang=vi"><img src="/showcase/s7/thumb.webp" width="72" height="98" alt="Bản mẫu 3: trang đầu tiên của bản gốc, tiếng Nhật" loading="lazy"><span><b>Bản mẫu 3</b><small>Tiếng Nhật → Tiếng Anh · 6 trang</small></span></a></li>
+<li><a class="sample" href="/?sample=s7-ko&amp;lang=vi"><img src="/showcase/s7/thumb.webp" width="72" height="98" alt="Bản mẫu 4: trang đầu tiên của bản gốc, tiếng Nhật" loading="lazy"><span><b>Bản mẫu 4</b><small>Tiếng Nhật → Tiếng Hàn · 6 trang</small></span></a></li>
+<li><a class="sample" href="/?sample=s8-en&amp;lang=vi"><img src="/showcase/s8/thumb.webp" width="72" height="98" alt="Bản mẫu 5: trang đầu tiên của bản gốc, tiếng Hàn" loading="lazy"><span><b>Bản mẫu 5</b><small>Tiếng Hàn → Tiếng Anh · 5 trang</small></span></a></li>
+<li><a class="sample" href="/?sample=s8-ja&amp;lang=vi"><img src="/showcase/s8/thumb.webp" width="72" height="98" alt="Bản mẫu 6: trang đầu tiên của bản gốc, tiếng Hàn" loading="lazy"><span><b>Bản mẫu 6</b><small>Tiếng Hàn → Tiếng Nhật · 5 trang</small></span></a></li>
+</ul>
+<h3 class="demo-title">Một trang, trước và sau</h3>
+<div class="demo">
+<figure><a href="/showcase/s8/src/001.webp"><img src="/demo/s8-001-ko.webp" width="480" height="679" alt="Bản mẫu 5, trang 1, tiếng Hàn: một chiều thu trong công viên, một chàng trai thấy một chú mèo đói cạnh băng ghế và cho nó ăn; lời dẫn, hai bong bóng thoại và bốn hiệu ứng âm thanh đều bằng tiếng Hàn." loading="lazy" decoding="async"></a><figcaption>Trước: bản gốc tiếng Hàn (Bản mẫu 5, trang 1)</figcaption></figure>
+<figure><a href="/showcase/s8/out/en/001.webp"><img src="/demo/s8-001-en.webp" width="480" height="679" alt="Chính trang đó sau Willtoon: lời dẫn, hai bong bóng thoại và bốn hiệu ứng âm thanh vẽ trên tranh giờ được xếp chữ bằng tiếng Anh." loading="lazy" decoding="async"></a><figcaption>Sau: được Willtoon dịch sang tiếng Anh và xếp chữ, kể cả hiệu ứng âm thanh (khi bật “Dịch cả hiệu ứng âm thanh”; mặc định tắt)</figcaption></figure>
+</div>
+<p class="note">Bấm hoặc chạm vào một trang để mở ở kích thước đầy đủ.</p>
+</section>
+
+<section id="steps">
+<h2>Cách hoạt động</h2>
+<ol class="steps">
+<li><b>📥 Thêm dự án</b>Ảnh của các trang, hoặc một tệp nén, .pdf, .tif, .tiff, .psd hay .psb. Trình duyệt mã hoá tệp trước khi tải lên.</li>
+<li><b>🔎 Đọc</b>Bong bóng, chú thích và khối chữ được tìm thấy và đọc. Chữ vẽ trực tiếp trên hình (biển hiệu, màn hình, quần áo) cũng được tìm thấy, trên trang ở mọi ngôn ngữ.</li>
+<li><b>🧽 Xoá</b>Chữ gốc được xoá và chỗ đó được làm sạch để đặt bản dịch.</li>
+<li><b>🈂 Dịch</b>Một mô hình ngôn ngữ mở dịch dự án theo từng trang. Mặc định nó cũng nhìn thấy ảnh của từng trang, nên biết ai nói với ai và bằng giọng nào.</li>
+<li><b>✍ Đặt chữ</b>Bản dịch được đặt vào đúng bong bóng đó, theo cách ngôn ngữ ấy được viết: tiếng Nhật và tiếng Trung phồn thể theo cột dọc từ phải sang trái, các ngôn ngữ khác theo dòng ngang (tiếng Trung giản thể cũng có thể đặt dọc). Hình vẽ, khung và khổ trang giữ nguyên như cũ.</li>
+<li><b>✎ Kiểm tra và tải về</b>Sửa bất kỳ dòng nào rồi nhấn 💾 Áp dụng: trang được đặt chữ lại, không cần AI (trên máy của bạn chỉ trong một hai giây; trên willtoon.com đây là một lần sửa: 40 tín dụng + 3 mỗi trang + 2 mỗi khung chữ). 🔍 Tìm và thay một từ trong cả dự án, đặt cách viết cho mỗi tên một lần cho mọi trang, kéo chữ đến chỗ hợp hơn, và vẽ lại bằng bút một mép mà bước xoá đã làm mất, với màu lấy từ chính trang. Đọc song song với bản gốc, rồi tải dự án về dưới dạng tệp .cbz.</li>
+</ol>
+</section>
+
+<section id="more">
+<h2>Những gì nó còn làm</h2>
+<h3>Chữ ngoài bong bóng có được dịch không?</h3>
+<p>Có, theo mặc định. Ngoài các bong bóng thoại và lời dẫn, một bộ tìm chữ thứ hai quét cả trang để tìm chữ được vẽ thẳng vào tranh: biển hiệu, nhãn trên đồ vật, chữ trên quần áo, chữ trên màn hình và hiệu ứng âm thanh. Mỗi mẩu tìm được sẽ được đọc, dịch và xếp như một lời dẫn. Hiệu ứng âm thanh được giữ nguyên như vẽ, trừ khi bạn bật “Dịch cả hiệu ứng âm thanh” (mặc định tắt). Chữ dọc trong tranh cũng được đọc. Tính năng này bật trong dịch vụ được lưu trữ và trên PC của bạn; bạn có thể tắt trong ⚙ Cài đặt, và một máy có thể tắt cho mọi dự án trong <code>config.toml</code>. Nó chậm hơn: một mô hình thứ hai xem từng trang, nên một dự án mất gấp khoảng hai lần thời gian. Hiệu ứng âm thanh được cách điệu rất mạnh vẫn có thể bị bỏ sót.</p>
+<h3>Nó có mở được tệp .cbr, .cb7, EPUB và Photoshop không?</h3>
+<p>Có, trong ứng dụng trực tuyến và trên máy của bạn: ngoài ảnh, .zip và .cbz, nó mở tệp nén .rar / .cbr và .7z / .cb7, truyện tranh EPUB, tệp TIFF với đủ các trang và tệp Photoshop PSD / PSB. Tệp Photoshop được đọc như ảnh đã dẹp lớp, nên phải lưu với “Maximize Compatibility” bật. Tệp nén RAR và 7z có mật khẩu, EPUB có bảo vệ, EPUB là sách chữ và PDF bị khoá đều bị từ chối; không bao giờ vòng qua bảo vệ.</p>
+<h3>Tôi có thể đưa kịch bản của một dự án ra bảng tính hay Word không?</h3>
+<p>Trong ứng dụng trên máy của bạn, có, và nó có một hộp riêng: menu ⋯ của dự án → Xuất. Ở đó, kịch bản lưu được dưới dạng .csv, .tsv, .xlsx, .docx hoặc .txt, mỗi dòng một mẩu đã đặt chữ (trang, số, bản gốc, bản dịch, phông, cỡ, hướng). Sửa bản dịch rồi gửi lại tệp: chỉ cột bản dịch được ghi, và dòng đã đổi kể từ lần xuất vẫn giữ chữ của nó và được liệt kê. Cùng hộp đó lưu các trang đã làm sạch kèm mặt nạ chữ dạng .zip, và tệp Photoshop có lớp của cả dự án hoặc của trang đang mở. Ứng dụng trực tuyến không có hộp Xuất.</p>
+<h3>Tôi có thể nhận một trang dưới dạng tệp Photoshop có lớp không?</h3>
+<p>Trong ứng dụng trên máy của bạn, có: cùng hộp Xuất đó lưu các trang đã đặt chữ của một dự án thành tệp Photoshop có lớp, dạng .zip mỗi trang một tệp, hoặc chỉ trang đang mở. Mỗi tệp mở ra đúng khổ của trang, các lớp đúng chỗ, từ dưới lên: ảnh gốc, trang đã làm sạch, một nhóm cho mỗi dòng mà trang hiển thị kèm chữ hoàn chỉnh, và các nét vẽ của bạn ở trên cùng với độ trong và cách hoà trộn. Xếp chồng các lớp từ dưới lên sẽ ra trang hoàn chỉnh, và ảnh hợp của tệp chính là trang đó, nên mở ra là thấy trang như người đọc thấy. Trang quá 30 000 px mỗi cạnh được lưu thành .psb. Trang chưa có ảnh làm sạch sẽ bị bỏ ra và được ghi tên trong MISSING.txt bên trong tệp zip. Nó cần các gói PhotoshopAPI và psd-tools ở nơi ứng dụng chạy; thiếu chúng thì hộp nói rõ cần cài gì. Ứng dụng trực tuyến không có kiểu xuất này. Hộp đó cũng tạo một bản có chữ sửa được: trong đó, mỗi dòng đặt trong bong bóng thoại ngang còn có thêm một lớp chữ sống, gồm bản dịch, chỗ ngắt dòng, cỡ, phông và khung, nằm ẩn dưới ảnh đã đặt chữ (hiện lớp đó và ẩn ảnh đi để sửa lời). Dòng dọc, chú thích và hiệu ứng âm thanh ngoài bong bóng, và những dòng giữ nguyên như đã vẽ, vẫn chỉ là hình. Việc Photoshop có dàn lại chữ đúng y như ứng dụng đã đặt hay không thì ứng dụng này không kiểm được nếu không có Photoshop, nên nó không khẳng định điều đó.</p>
+<h3>Phím nào lật trang?</h3>
+<p>Trong trình đọc, ← và → lật trang theo chiều đọc của dự án (với truyện tranh đọc từ phải sang trái, ← là trang tiếp theo). ↑ và ↓, PageUp và PageDown đi đến trang trước và trang sau trong mọi dự án; ở chế độ Vừa chiều rộng, chúng cuộn trang cao trước, còn ở chế độ dải thì chúng cuộn. Home và End đi đến trang đầu và trang cuối, và ? hoặc H hiện mọi phím.</p>
+<h3>Nó có chạy trên điện thoại không?</h3>
+<p>Có, trong trình duyệt của điện thoại. Trên màn hình rộng đến 520 px, menu trở thành thanh thẻ ở dưới. Trong trình đọc, vuốt ngang hoặc chạm vào một phần tư mép ngoài của trang sẽ lật trang theo chiều của dự án. Thêm dự án cũng vậy, trong một cột.</p>
+<h3>Tên dự án dài được bao nhiêu?</h3>
+<p>Tối đa 100 ký tự, hoặc 50 với tiếng Hàn, tiếng Nhật hay tiếng Trung. Tên dài được hiện đầy đủ trong danh sách dự án, trên vài dòng.</p>
+<h3>Tôi liên hệ người vận hành thế nào?</h3>
+<p>Ở nơi người vận hành đã thiết lập, hộp Liên hệ của ứng dụng gửi thư của bạn đến hộp thư của họ sau một bước kiểm tra thư rác (Cloudflare Turnstile); trang không giữ bản sao. Nếu không, Liên hệ chỉ là một liên kết thư điện tử, hoặc không có. Ứng dụng trên máy của bạn không có hộp Liên hệ: nút “Gửi thư cho chúng tôi” ở cuối cho biết địa chỉ trong <code>config.toml</code> (<code>[about] contact</code>), mặc định là địa chỉ của chính Willtoon, trừ khi bạn đổi hoặc để trống.</p>
+<h3>Nó có thể bỏ qua trang trắng và trang chỉ có chữ không?</h3>
+<p>Trong ứng dụng trên máy của bạn, có. Dưới “Thêm cho dự án này” có một công tắc, “Để trang trắng và trang chỉ có chữ ra ngoài phần đọc”. Nó tắt cho đến khi bạn bật, và lựa chọn được ghi nhớ. Khi bật, mỗi trang được kiểm trước: trang trắng bị bỏ ra, và trang chỉ có chữ chỉ bị bỏ khi phần lớn dự án là chữ (một tài liệu), nhờ vậy lời dẫn của truyện tranh hay webtoon vẫn được giữ. Trang bị bỏ ra vẫn ở trong dự án và trong bản tải về đúng như khi đưa vào, được đánh dấu trong dự án và trong chế độ Trình đọc, và có “Vẫn dịch trang này”, dịch trang đó như các trang khác. Dự án trông không giống truyện tranh sẽ nói điều đó trong một ghi chú nhẹ nhàng và vẫn được dịch. Ứng dụng trực tuyến không có công tắc này.</p>
+<h3>Tôi có thể ẩn hay xoá một trang, như trang ghi công hay trang trắng không?</h3>
+<p>Có, trong ứng dụng trên máy của bạn và trên dịch vụ trực tuyến. Mở trang rồi chọn <b>Ẩn trang này</b> trong <b>⋯</b> menu: trang rời khỏi trình đọc, khỏi .cbz, khỏi mọi lần xuất và khỏi phần mà tác nhân dịch đọc, trong khi tệp của nó vẫn ở trong dự án. Dự án sau đó liệt kê nó dưới <b>Trang bị ẩn</b>, nơi <b>Hiện lại</b> đưa nó trở về, và lịch sử của trang đó cũng có thể hoàn tác việc ẩn. <b>Xoá hẳn trang này</b> hỏi trước rồi xoá các tệp của riêng trang (bản gốc, bản dịch, các dòng, nét vẽ và lịch sử); không thể hoàn tác. Một dự án giữ ít nhất một trang — muốn bỏ hết thì xoá cả dự án. Cả hai đều chờ khi dự án đang xử lý, và trên dịch vụ trực tuyến dấu đó nằm bên trong dự án đã được trình duyệt mã hoá.</p>
+<h3>Tác nhân AI của riêng tôi có thể chỉnh sửa dự án của tôi không?</h3>
+<p>Có, thông qua MCP (Model Context Protocol), trong ứng dụng được lưu trữ và trên máy tính của riêng bạn. Một ứng dụng AI nói được MCP có thể đọc một dự án và chỉnh sửa nó như bạn: đổi một bản dịch, sửa một cái tên trên mọi trang, đổi cỡ hoặc dời phần chữ đã xếp, thêm một khung chữ bị sót, chỉnh lại trang bằng công cụ Tô kín và Cọ, hoàn tác và làm lại. Trong ứng dụng được lưu trữ, bạn kết nối nó bằng nút 🤖 Tác nhân AI của tôi: một bộ chuyển tiếp chuyển từng yêu cầu đến tab Willtoon đang mở của bạn, nơi giữ khóa của bạn và làm việc, còn bộ chuyển tiếp không lưu gì trong đó. Trên máy tính của riêng bạn, cầu nối cục bộ trong kho mã kết nối nó (⚙ Cài đặt → Kết nối tác nhân). Những gì tác nhân của bạn đọc cũng đến dịch vụ AI mà tác nhân của bạn dùng, theo điều khoản của dịch vụ đó.</p>
+<h3>“Vì sao chọn Willtoon?”, “Cách dùng” và “Công cụ hữu ích” ở cuối ứng dụng là gì?</h3>
+<p>Hai hộp và một trang, trong ứng dụng được lưu trữ và trên máy tính của riêng bạn. “Vì sao chọn Willtoon?” cho thấy Willtoon làm được gì qua sáu điểm. “Cách dùng” giải thích từng bước, đồng thời cho biết ai có thể xem các trang của bạn, chúng được giữ bao lâu và mã nguồn nằm ở đâu. “Công cụ hữu ích” liệt kê các công cụ mã nguồn mở đa dụng, do người khác làm, giúp lưu ảnh hoặc các trang của một trang web về thiết bị của bạn, dành cho các tệp bạn có quyền sử dụng; sau đó bạn chọn các tệp đó trong Willtoon. Chúng tôi không liên kết với các công cụ này, không bảo chứng cho chúng và không nhận gì từ chúng.</p>
+
+</section>
+
+<section id="directions">
+<h2>Từ bất kỳ ngôn ngữ nào ở đây sang mọi ngôn ngữ còn lại</h2>
+<ul class="pairs"><li>Tiếng Anh</li>
+<li>Tiếng Đức</li>
+<li>Tiếng Tây Ban Nha</li>
+<li>Tiếng Pháp</li>
+<li>Tiếng Indonesia</li>
+<li>Tiếng Ý</li>
+<li>Tiếng Nhật</li>
+<li>Tiếng Hàn</li>
+<li>Tiếng Ba Lan</li>
+<li>Tiếng Bồ Đào Nha</li>
+<li>Tiếng Nga</li>
+<li>Tiếng Ukraina</li>
+<li>Tiếng Việt</li>
+<li>Tiếng Trung giản thể</li>
+<li>Tiếng Trung phồn thể</li>
+</ul>
+<p class="note">Bạn đặt hai ngôn ngữ của một dự án khi thêm nó: trang viết bằng bất kỳ ngôn ngữ nào ở đây đều dịch được sang bất kỳ ngôn ngữ nào còn lại. Trang tiếng Nhật đọc từ phải sang trái; bản tiếng Hàn hay tiếng Anh của một truyện tranh Nhật cũng có thể đặt đọc từ phải sang trái.</p>
+</section>
+
+<section id="who">
+<h2>Dành cho ai</h2>
+<p>Willtoon dành cho những người dịch truyện tranh của chính mình, hoặc truyện mà họ có quyền dịch: tác giả muốn có người đọc ở ngôn ngữ khác, cùng những người dịch và nhóm làm việc với sự cho phép của chủ sở hữu bản quyền.</p>
+<p>Chỉ tải lên những trang bạn có quyền dịch. Bản quét lậu không được phép (<a href="/legal/terms#s1-2">Điều khoản</a>).</p>
+</section>
+
+<section id="privacy">
+<h2>Quyền riêng tư</h2>
+<blockquote><p>Các trang của bạn được mã hóa trong trình duyệt trước khi tải lên và vẫn mã hóa trong kho. Chỉ tác vụ của chính chúng tôi trên Modal mở chúng, trong bộ nhớ, cho tác vụ bạn đã bắt đầu (tác vụ GPU, hoặc, với các thao tác nhẹ không chèn chữ lên trang nào, như ẩn, hiện, xóa, hoàn tác và làm lại, một tác vụ CPU nhỏ dùng cùng một khóa), và quên chúng khi xong. Ngoại lệ duy nhất là trình dịch Hy4 Flash, nếu bạn chọn nó: khi đó ảnh các trang của bạn và chữ trên đó được gửi đến API của Fireworks, nơi chỉ xử lý chúng cho chúng tôi (cam kết không huấn luyện và không lưu giữ của họ: chính sách quyền riêng tư của Fireworks). Chúng tôi không giữ nhật ký nội dung của bạn và không bao giờ huấn luyện trên nó. Toàn bộ mã chạm đến trang của bạn là công khai, và bạn có thể chạy cùng ứng dụng trên PC của mình nếu muốn không tin máy chủ nào.</p></blockquote>
+<h3>Những gì chúng tôi không khẳng định</h3>
+<ul class="limits">
+<li>Tác vụ GPU phải nhìn thấy các trang để đọc, xoá và đặt chữ. Nhà cung cấp GPU của chúng tôi (Modal) về nguyên tắc có thể đọc bộ nhớ của một tác vụ đang chạy, và không ai bên ngoài xác minh được nó chạy đoạn mã nào: không có chứng thực.</li>
+<li>Trình duyệt của bạn niêm mỗi tác vụ bằng khoá của tác vụ GPU của chúng tôi, khoá này được ghi trong bản phát hành công khai của trang. Ai giữ khoá riêng của tác vụ đó, như chúng tôi, cùng một bản sao của một tác vụ thì có thể mở dự án ấy; mã của chúng tôi không bao giờ làm vậy.</li>
+<li>Kích thước, số lượng và thời điểm các tệp của bạn thì máy chủ chúng tôi thấy được.</li>
+<li>Khoá đã mất thì không khôi phục được: nếu bạn mất mọi thiết bị đã mở khoá, mã khôi phục và cụm mật khẩu, bạn không mở được các dự án đã lưu nữa, và không gì chúng tôi giữ khôi phục được khoá của bạn.</li>
+</ul>
+<p>Cách tự kiểm tra mọi điều này: <a href="/security">trang Bảo mật</a>.</p>
+</section>
+
+<section id="local">
+<h2>Chạy trên máy của bạn</h2>
+<p>Trang, API và chuỗi xử lý GPU đều là mã công khai: <a href="https://willtoon.com/source">kho mã công khai</a>. Cùng ứng dụng đó chạy trên máy của bạn với Python.</p>
+<p>Nó được viết cho máy có card đồ hoạ (cấu hình mẫu dành cho card 12 GB bộ nhớ); không có card thì nó chuyển sang dùng bộ xử lý, chậm hơn nhiều. Các mô hình đọc, xoá và dịch được tải riêng; README liệt kê chúng.</p>
+<p>Bạn dùng nó trong trình duyệt tại <code>http://127.0.0.1:8190/</code>. Nó không cần tài khoản, và khi mô hình dịch cũng ở trên máy bạn, trang của bạn không rời khỏi đó.</p>
+</section>
+
+<section id="faq">
+<h2>Câu hỏi và trả lời</h2>
+<h3>Willtoon có miễn phí không?</h3>
+<p>Tài khoản mới được tặng tín dụng miễn phí để thử: hiện là 300 tín dụng một tháng. Giá: 3 tín dụng mỗi trang · 2 mỗi khung chữ · + 80 chuẩn bị cố định mỗi dự án. <!--sale-->Các gói tín dụng có giá từ $2.99 (900 tín dụng); trang thanh toán liệt kê tất cả các gói.<!--/sale--><!--later Các gói tín dụng hiện chưa được bán. /later--> Mã là công khai, và ứng dụng trên máy của bạn không cần tài khoản. <span data-fact="cost" data-pages="20" data-boxes="6" data-credits="380" data-free-pages="14">Ví dụ, một dự án 20 trang với 6 khung chữ mỗi trang: 20 × 3 + 120 × 2 + 80 = 380 tín dụng, khoảng $1.26 theo giá của gói nhỏ nhất. 300 tín dụng miễn phí mỗi tháng đủ cho một dự án như vậy tối đa 14 trang (80 + 14 × 15 = 290 tín dụng). Một tập webtoon dài có thể được cắt thành 170 đến 190 trang và khi đó tốn khoảng 1.100 đến 1.200 tín dụng. Với tín dụng miễn phí, một dự án có thể có tối đa 20 trang. Với tín dụng trả phí, có thể có tối đa 200 trang. Ứng dụng đọc các trang trước (phí đọc và phí chuẩn bị được trừ khi bạn bắt đầu) và hiển thị giá cuối cùng trước khi dịch bất cứ thứ gì; ứng dụng trên máy của bạn không dùng tín dụng. Sửa dòng sau khi dịch trên willtoon.com là một lần sửa: 40 tín dụng cộng 3 cho mỗi trang được đặt chữ lại và 2 cho mỗi khung chữ trên trang đó (55 cho một trang có 6 khung).</span></p>
+<h3>Nó dịch những ngôn ngữ nào?</h3>
+<p>Nó đọc truyện tranh viết bằng nhiều ngôn ngữ (Anh, Đức, Tây Ban Nha, Pháp, Indonesia, Ý, Nhật, Hàn, Ba Lan, Bồ Đào Nha, Nga, Ukraina, Việt, Trung giản thể và Trung phồn thể) rồi dịch sang bất kỳ ngôn ngữ nào còn lại.</p>
+<h3>Willtoon có giữ trang của tôi không?</h3>
+<p>Chỉ ở dạng mã hoá, và chỉ trong thời gian ngắn. Dự án của bạn được lưu trong 14 ngày kể từ ngày bạn bắt đầu; sau đó, dự án cùng mọi thứ bạn đã tải lên sẽ bị xóa vĩnh viễn. Khoá được tạo trong trình duyệt của bạn; kho lưu của chúng tôi chỉ chứa tệp đã mã hoá. Trong lúc chạy, tác vụ GPU (hoặc, với các thao tác nhẹ không chèn chữ lên trang nào, như ẩn, hiện, xóa, hoàn tác và làm lại, một tác vụ CPU nhỏ dùng cùng một khóa) mở các trang trong bộ nhớ rồi quên chúng khi xong.</p>
+<h3>Trang của tôi có bị dùng để huấn luyện AI không?</h3>
+<p>Không. Chúng tôi không giữ nhật ký nội dung của bạn và không bao giờ dùng nó để huấn luyện. Mô hình dịch (mặc định là Gemma 4) chạy trong tác vụ GPU của chính chúng tôi. Ngoại lệ duy nhất là Hy4 Flash, trình dịch bạn có thể chọn: khi đó ảnh các trang của bạn và chữ trên đó được gửi đến API của Fireworks, nơi chỉ xử lý chúng cho chúng tôi (cam kết không huấn luyện và không lưu giữ của họ: <a href="https://fireworks.ai/privacy-policy" rel="noopener">chính sách quyền riêng tư của Fireworks</a>).</p>
+<h3>Tôi có thể chạy nó trên máy của mình không?</h3>
+<p>Có. Mã là công khai. Nó chạy với Python trên máy có card đồ hoạ (cấu hình mẫu dành cho 12 GB bộ nhớ đồ hoạ), với các mô hình tải riêng, và không cần tài khoản.</p>
+<h3>Nó có đặt chữ theo chiều dọc không?</h3>
+<p>Có, với tiếng Nhật và tiếng Trung phồn thể: lời thoại được đặt chữ theo cột dọc từ phải sang trái, còn bong bóng dẹt rộng thì đặt ngang. Tiếng Trung giản thể được đặt ngang trừ khi bạn chọn dọc. Bạn có thể đặt một dự án luôn dọc hoặc luôn ngang, hay đổi từng dòng. Tiếng Anh, Hàn, Tây Ban Nha, Bồ Đào Nha, Đức và Nga luôn ngang.</p>
+<h3>Nó có xử lý được dải webtoon không?</h3>
+<p>Có. Ảnh tiếng Hàn và tiếng Anh cao hơn chiều rộng quá ba lần được coi là một cuộn dọc: các lát được nối lại rồi cắt lại ở những khoảng trống giữa các khung, nên không bong bóng nào bị chia đôi. Bạn cũng có thể tự chọn điều này. Cuộn không có khoảng trống nào sẽ bị cắt ở hàng ít hình vẽ nhất, và vẫn có thể cắt ngang một hình.</p>
+<h3>Tôi thêm được những tệp nào?</h3>
+<p>Ảnh (PNG, JPEG, WebP, BMP, GIF, AVIF), một tệp nén ảnh (.zip, .cbz, .rar, .cbr, .7z, .cb7), một EPUB, một PDF, một TIFF hay một tệp Photoshop (mỗi trang PDF đến ở độ phân giải của bản quét, trừ việc trang vẽ đến ở 300 dpi và trang rất lớn bị hạ xuống 64 megapixel; trang quá nặng để giữ được hiển thị lại ở độ phân giải thấp hơn, và chỉ bị từ chối nếu như thế vẫn quá nặng; PDF quá lớn để nhập bị dừng sớm, hoặc dừng ở mức trần, với kích thước đo từ các trang đã ghi và một cỡ phần vừa đủ). Tệp được dùng theo thứ tự tên. Trong ứng dụng trực tuyến, một ảnh tối đa 10 MB và mọi tệp khác tối đa 300 MB. Trong ứng dụng được lưu trữ, các trang trên 4 megapixel được thu nhỏ trước khi đọc, và bản tải về có kích thước đó.</p>
+<h3>Bản dịch tốt đến đâu?</h3>
+<p>Đây là bản dịch máy của một mô hình ngôn ngữ mở (Gemma 4) có nhìn thấy từng trang, điều này giúp với việc ai đang nói, đại từ và giọng điệu. Không có người kiểm tra. Nó có thể đọc sai chữ cách điệu hay chữ viết tay, và những hiệu ứng âm thanh lớn vẽ tay vẫn giữ như đã vẽ trừ khi bạn bật chúng. Mỗi dòng đều đọc được bên cạnh bản gốc và sửa được; hãy kiểm tra một dự án trước khi chia sẻ.</p>
+<h3>Tôi có cần tài khoản không?</h3>
+<p>Với ứng dụng trực tuyến, có: bạn đăng nhập bằng địa chỉ thư điện tử (một liên kết hoặc mã 6 chữ số), và bạn phải từ 14 tuổi trở lên. Ứng dụng trên máy của bạn không cần tài khoản.</p>
+</section>
+
+<section id="start">
+<h2>Thử xem</h2>
+<p>Mở ứng dụng, đăng nhập bằng địa chỉ thư điện tử của bạn rồi thêm một dự án.</p>
+<p><a class="btn" href="/?lang=vi">Mở ứng dụng</a></p>
+</section>
+</main>
+<footer>
+<div class="in">
+<a href="/security">Bảo mật</a> <a href="/legal/privacy#s2-2">Quyền riêng tư</a> <a href="/legal/terms#s1-2">Điều khoản</a> <a href="/legal/refund#s4-3">Hoàn tiền</a> <a href="/legal/pricing#pr-en">Bảng giá</a>
+<a href="/llms.txt">llms.txt</a>
+<span class="spacer"></span>
+<a href="/en/" hreflang="en" lang="en">English</a> <a href="/de/" hreflang="de" lang="de">Deutsch</a> <a href="/es/" hreflang="es" lang="es">Español</a> <a href="/fr/" hreflang="fr" lang="fr">Français</a> <a href="/id/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/" hreflang="it" lang="it">Italiano</a> <a href="/ja/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/" hreflang="ko" lang="ko">한국어</a> <a href="/pl/" hreflang="pl" lang="pl">Polski</a> <a href="/pt/" hreflang="pt" lang="pt">Português</a> <a href="/ru/" hreflang="ru" lang="ru">Русский</a> <a href="/uk/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/" hreflang="vi" lang="vi" aria-current="page">Tiếng Việt</a> <a href="/zh-hans/" hreflang="zh-hans" lang="zh-hans">简体中文</a> <a href="/zh-hant/" hreflang="zh-hant" lang="zh-hant">繁體中文</a>
+<p class="note">Các văn bản pháp lý (quyền riêng tư, điều khoản, hoàn tiền) có bằng tiếng Anh, tiếng Nhật và tiếng Hàn.</p>
+</div>
+</footer>
+</body>
+</html>

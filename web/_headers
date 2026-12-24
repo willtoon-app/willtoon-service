@@ -1,0 +1,49 @@
+# Cloudflare Workers static-assets response headers (developers.cloudflare.com/workers/static-assets/headers/,
+# dateModified 2026-11-12, read 2026-12-10; the site config: deploy/site/wrangler.toml).
+# Written by deploy/make_release.py from its TEMPLATE: change the template there, then run the script; never edit by hand.
+# {{API_ORIGIN}} {{SIGNIN_ORIGIN}} {{STORAGE_ORIGIN}} {{RELAY_ORIGIN}} {{MEDIA_ORIGIN}} are deployment values the script
+# fills in at release time (deploy/make_release.py --api … --signin … --storage … --relay …|--no-relay [--media …]) and
+# writes into release.json.
+# This file is not served; deploy/verify_site.py compares the headers the site sends with it and those origins.
+/*
+  Strict-Transport-Security: max-age=31536000
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'sha256-35TwaQdJXbqS38diRbKxJE6f067yNkhMQ0Z2GAlZg6k=' 'sha256-vQ/ZbYpByOhDYhyIZ9e97y+I+pidtuVQmnEQePM8Tj8='; img-src 'self' blob: data: https://willtoon-media.pages.dev; font-src 'self' https://api.willtoon.com; connect-src 'self' https://api.willtoon.com https://rnoqgugjojkodgmifiug.supabase.co https://9fb88547e0c956ff97bbc50ecc75686c.r2.cloudflarestorage.com wss://willtoon-mcp.willtoon.workers.dev; media-src 'none'; object-src 'none'; frame-src https://api.willtoon.com/api/contact/check https://api.willtoon.com/api/signin/check https://api.willtoon.com/api/waitlist/check; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), magnetometer=(), microphone=(), midi=(), payment=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=(), browsing-topics=(), fullscreen=(self), clipboard-write=(self)
+
+/release.json
+  Cache-Control: no-cache
+
+/pipeline_keys.json
+  Cache-Control: no-cache
+
+/static/pipeline_keys.json
+  Cache-Control: no-cache
+
+# A sample's pictures (showcase/<folder>/src/<page>.webp, out/<language>/<page>.webp; read 2026-12-18): the page asks for
+# each with "?v=" and the start of its sha256 from the folder's meta.json (web/showcase.js scPicUrl, web/sample_boot.js),
+# so a changed picture has a new address, and a browser may keep one an hour without asking again. An hour, not longer
+# and not "immutable": the site answers by path and ignores "?v=", so a load that meets a publish half rolled out can get
+# the old picture, or a 404 for a new one, under the new address; that copy is asked for again after an hour at most.
+# No other rule may set Cache-Control on these paths (two values would be joined into one header).
+/showcase/:d/out/:l/:f
+  Cache-Control: public, max-age=3600
+
+/showcase/:d/src/:f
+  Cache-Control: public, max-age=3600
+
+/static/showcase/:d/out/:l/:f
+  Cache-Control: public, max-age=3600
+
+/static/showcase/:d/src/:f
+  Cache-Control: public, max-age=3600
+
+# The hosted page's joined scripts and style sheets (web/bundle-*.js / .css, written with web/site.html by
+# deploy/make_release.py) have no rule here, on purpose: the site's default applies (asked again on every load, answered
+# 304 while unchanged), as for every other file of the page. site.html asks for each with "?v=" and the start of its
+# sha256, but the site answers by path and ignores "?v=": a long or "immutable" rule would let a load that meets a
+# publish half rolled out keep an old joined file (or a 404) under the new address, refused by its integrity, until the
+# browser's cache is cleared.

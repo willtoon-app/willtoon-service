@@ -1,0 +1,101 @@
+{
+  "v": 1,
+  "id": "s8",
+  "n": 8,
+  "src": "ko",
+  "langs": [
+    "en",
+    "ja"
+  ],
+  "rtl": false,
+  "work": "Mr. Will, episode 1",
+  "authors": [
+    {
+      "name": "Will Studio",
+      "role": "story and art"
+    }
+  ],
+  "published": "2026, first published as this sample",
+  "licence": {
+    "kind": "own",
+    "basis": null,
+    "url": null,
+    "holder": "Will Studio",
+    "scope": "all rights reserved; included only as a sample of this app"
+  },
+  "attribution": {
+    "short": "Mr. Will, episode 1 · © Will Studio · Willtoon's own work. All rights reserved.",
+    "changes": "The Korean pages are the original; the English and Japanese pages are its translations, lettered in the same balloons."
+  },
+  "pages": [
+    {
+      "p": 1,
+      "stem": "page1",
+      "label": "p. 1",
+      "url": null,
+      "w": 1060,
+      "h": 1500
+    },
+    {
+      "p": 2,
+      "stem": "page2",
+      "label": "p. 2",
+      "url": null,
+      "w": 1060,
+      "h": 1500
+    },
+    {
+      "p": 3,
+      "stem": "page3",
+      "label": "p. 3",
+      "url": null,
+      "w": 1060,
+      "h": 1500
+    },
+    {
+      "p": 4,
+      "stem": "page4",
+      "label": "p. 4",
+      "url": null,
+      "w": 1060,
+      "h": 1500
+    },
+    {
+      "p": 5,
+      "stem": "page5",
+      "label": "p. 5",
+      "url": null,
+      "w": 1060,
+      "h": 1500
+    }
+  ],
+  "files": {
+    "lines/en.json": "71ea2ce5db2b71cb624b11f5242d976a5819d5a2d7ac486656f5d64b6f87a9cc",
+    "lines/ja.json": "6c6e5dda55f702991528c77b1be69b577b25e637835a7af6820e0083728157cd",
+    "out/en/001.webp": "6dfda8a1454ad2d7af8b0610c7d77de2139b5e13a1abde286c74f49e694a8d43",
+    "out/en/002.webp": "40177e4564060bd3d24d4383df3d8682899f533318d9de407bc8304e68d7bb1c",
+    "out/en/003.webp": "1b4c29b288f011af844ee06530f4758915261ecf9facf18df7cb387ec331c253",
+    "out/en/004.webp": "0f574167addbfb339e15df8ed1910a9a42c70023bc219ae4b772814e05da3c79",
+    "out/en/005.webp": "ade58cbb987bd8a9df9070cf0f3ac4862d893d6c0fbf6d6df5679323fde6c1c4",
+    "out/ja/001.webp": "7303431bf10dee7d98ad3e70899141d28db9015ae5c246599498093b1c4e6482",
+    "out/ja/002.webp": "a370e574a15f8c19120366fdf565c6e1d3bc7295b8ffd2c9e54cf47c194ce770",
+    "out/ja/003.webp": "26801e3e18c3df61e34f717fd23177147d0df73620142d9fa5cdce9ca6723f0e",
+    "out/ja/004.webp": "16e48b507976956c0f585f02be8bf64d591d1d5fa21c285f9cf35803faa7cec6",
+    "out/ja/005.webp": "420668e4b9d649bcb773b2166d827b7f1c45b4800a05db35d04bc1b41cc65f1d",
+    "src/001.webp": "c26830a1c546fe1bdd9058d60a6db81a92e90d020f765a7039ba2edf627dc0ad",
+    "src/002.webp": "9ec46bfb29fa4e87fa90be5666ed10935c0363c097bb706eefa9c419d9841ff2",
+    "src/003.webp": "f8147cd076a3404bf1acb152d8abee130a656504b67b0bcdd8fa1c5a50f78396",
+    "src/004.webp": "37bd2b7f2526b129727b9193c5e7a6abcf775bd8278dbac175c2fec2a70130e3",
+    "src/005.webp": "c99185166438ed0a057edf2417f3f296f493b18fe322d46051cfc526da7eb003",
+    "thumb.webp": "e51968ed5c8008a46c78f0a221d8c3e7c56fe98022aa0de61b001cf32d7b2719"
+  },
+  "made": {
+    "how": "Our own work: story and characters by Will Studio",
+    "date": "2026-12-18",
+    "fixes": {
+      "en": 0,
+      "ja": 0
+    },
+    "placeholder": false
+  }
+}

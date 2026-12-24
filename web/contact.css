@@ -1,0 +1,34 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The contact box (web/contact.js): phone first; every word wraps, none is cut ("…") at any width. */
+#contact.overlay { padding: 2vh 10px 6vh; }
+.ct-box { width: min(560px, 100%); padding: 20px 16px; border-radius: 14px; gap: 10px; }
+.ct-box * { overflow-wrap: anywhere; text-overflow: clip; }
+.ct-box .overlay-head h2 { font-size: 22px; white-space: normal; }
+.ct-text { margin: 0; line-height: 1.5; }
+.ct-form { display: flex; flex-direction: column; gap: 12px; margin: 0; }
+.ct-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ct-field label, .ct-check-l { font-size: 14px; color: var(--ink2); white-space: normal; line-height: 1.4; }
+.ct-field input, .ct-field select, .ct-field textarea { width: 100%; max-width: 100%; box-sizing: border-box; font: inherit; }
+.ct-field select { white-space: normal; text-overflow: clip; }
+.ct-field textarea { resize: vertical; min-height: 7.5em; line-height: 1.5; }
+.ct-field [aria-invalid="true"] { border-color: var(--danger, #c0392b); outline-color: var(--danger, #c0392b); }
+.ct-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; }
+.ct-count { margin-left: auto; font-variant-numeric: tabular-nums; }
+.ct-err { font-size: 13.5px; color: var(--danger, #c0392b); line-height: 1.45; }
+.ct-check-wrap { width: 100%; max-width: 300px; }
+#ct-check { display: block; width: 100%; height: 65px; border: 0; background: transparent; color-scheme: normal; }
+.ct-wait { font-size: 13px; }
+.ct-status { font-size: 14px; line-height: 1.5; border-radius: 10px; padding: 8px 12px; background: var(--soft, rgba(127,127,127,.12)); }
+.ct-status.ct-ok { color: var(--ok, #1e7d4f); background: var(--ok-soft, rgba(30,125,79,.12)); }
+.ct-status.ct-bad { color: var(--warn); background: var(--warn-soft); }
+.ct-alt a { word-break: break-all; }
+#legal-foot, .si-legal, .set-links { overflow-wrap: anywhere; }
+html:lang(ko) #contact { word-break: keep-all; }
+html:lang(ja) #contact { line-break: strict; }
+@media (min-width: 641px) {
+  #contact.overlay { padding: 6vh 16px; }
+  .ct-box { padding: 28px 32px 26px; border-radius: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #contact * { transition: none !important; animation: none !important; }
+}

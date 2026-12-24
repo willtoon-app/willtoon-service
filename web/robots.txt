@@ -1,0 +1,28 @@
+# Willtoon: every crawler may read every page (docs/SEO.md). https://willtoon.com is filled at release (web/seo_placeholders.txt).
+User-agent: *
+Allow: /
+
+# AI answer engines and assistants, named so the operator's wish is explicit: read the site and quote it. Tokens as each
+# company's crawler page described them on 2026-11-24. A crawler that finds its own name here follows this group only,
+# so each group repeats "Allow: /". To keep a company's search but not its model training, change only the training
+# token's line to "Disallow: /" (each token is independent, per the same pages).
+# Search / answers: OpenAI (ChatGPT search; user-asked visits), Anthropic (Claude search; user-asked visits),
+# Perplexity (search; user-asked visits), Apple (Siri, Spotlight, Safari)
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Applebot
+Allow: /
+
+# Model training and Gemini answers: OpenAI GPTBot, Anthropic ClaudeBot, Google-Extended (Gemini training and grounding;
+# no effect on Google Search), Applebot-Extended (Apple model training; crawls nothing itself)
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://willtoon.com/sitemap.xml

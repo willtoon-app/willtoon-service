@@ -1,0 +1,2752 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Comic translation app: the cloud mode (the site of deploy/site + the Worker of deploy/worker; GET /api/info features.cloud).
+// The hosted service speaks only the sealed dialect (docs/CONTRACT.md §5.2, deploy/PRIVACY_DESIGN.md): everything the user
+// uploads is sealed here with the project's key before it leaves the browser, titles and the project's detail are opened
+// here, pictures are fetched as sealed bytes, opened and shown from memory (blob: addresses), and every task goes out as
+// an envelope sealed to the GPU job. The keys: web/keys.js (WTCrypto of web/crypto.js). Also: sign-in with Supabase Auth
+// by plain fetch (no vendor script), polling instead of live events, the account (credits, free pages, buy buttons), the
+// legal footer, and the .cbz zipped in the page. Loaded after app.js; on a local server cloudStart() returns at once.
+"use strict";
+// epoch: +1 each time an account leaves the page (cloudWipe); user: the account whose things the page shows;
+// pics: path -> {wait, url (blob:), used} (opened pictures); links: path -> {url, until} (presigned links of sealed files);
+// det: {id, rev, det} the open project's opened detail; gpuBuild: the GPU job's release last seen (status.json build);
+// pageDrops: "id|page" -> {rev, upd, at, seen} the 🗑 page deletes this tab sent whose drawing is still to remove (cloudPageAct);
+// keep: {id, more, busy} the project the "download now?" box asks about, and the others it speaks for; keepSeen: "user|id" answered in this visit (keepMark);
+// keepCd: the one timer of the deletion countdowns (keepPaint)
+const CLOUD = { on: false, f: {}, sess: null, acct: null, refreshing: null, timer: null, poll: null, pics: new Map(),
+  picQ: new Map(), links: new Map(), det: null, active: new Set(), msg: null, wired: false, epoch: 0, user: "", gpuBuild: "", pinKid: "",
+  pageDrops: new Map(), keep: null, keepSeen: new Set(), keepT: null, keepCd: null,
+  open: new Map(), begun: null };   // tasks sent without an answer (cloudSend), a project's start among them (cloudUpload)
+const SESS_KEY = "transapp_session_v1";
+const SI_VIA_KEY = "transapp_signin_via";   // sessionStorage (this tab): the provider a sign-in went to (siProvider, sessLoad)
+// the sign-ins this browser started: a provider's in this tab {verifier, until} (PKCE; sessionStorage, read once at
+// the next load); the e-mail's in this browser, a short list [{email, nonce, until}] (localStorage: its link opens in a new
+// tab; one per address, newest last), all gone once signed in, by any way (CLOUD.siPend: the one this tab asked for, kept
+// over a reload by its address in SI_TAB_KEY: its address filled in; the 6-digit code counts for the started one typed)
+const SI_PKCE_KEY = "transapp_signin_pkce", SI_PEND_KEY = "transapp_signin_pending", SI_TAB_KEY = "transapp_signin_tab";
+const SI_PEND_S = 3600;   // = the e-mail's code and link (Email OTP Expiration, deploy/RUNBOOK.md E4)
+const SI_PEND_N = 5;      // started e-mail sign-ins kept (two addresses in one browser: both work)
+// 📏 the hosted GPU job's size line in megapixels (= deploy/modal_app.py READ_PAGE_MP; tests/test_size_line.py keeps
+// the two the same): the upload hint #mg-size-note says it
+const SIZE_LINE_MP = 4;
+// the box with the Buy buttons, in Korean only: a purchase by a person under 19 without a parent's consent can be
+// cancelled (민법 제5조). Korean law, so no other language has the line, and it is not in the language packs.
+const BUY_MINOR_KO = "19세 미만이 보호자 동의 없이 결제하면 본인이나 보호자가 취소할 수 있어요.";
+const real =(v) => typeof v === "string" && !!v.trim() && !/^YOUR-/i.test(v.trim());   // a placeholder counts as no value
+
+// ---------------------------------------------------------------- Supabase Auth (REST, /auth/v1). Supabase docs read
+// 2026-11-24: the publishable key goes in the "apikey" header (guides/api/api-keys); POST /otp {email, create_user} sends a
+// magic link that also carries a 6-digit code ({{ .Token }} in the e-mail template; guides/auth/auth-email-passwordless);
+// POST /verify {type: "email", email, token}, POST /token?grant_type=refresh_token {refresh_token} -> a session
+// {access_token, refresh_token, expires_in, token_type, user}. Sign-in safety (supabase/auth internal/api/verify.go,
+// pkce.go, token.go, models/user.go, read 2026-12-18): a session in the URL fragment (#access_token=…, the implicit flow)
+// is never taken: anyone can put one in a link (a forwarded e-mail link or a made-up address would sign the visitor in
+// to someone else's account). The e-mail's link (deploy/EMAIL_TEMPLATES.md) is this page with
+// #token_hash={{ .TokenHash }}&type=email: POST /verify {type: "email", token_hash} gives the session, sent only when this
+// browser started an e-mail sign-in, and kept only for an address it asked for; anywhere else nothing is sent, so the link and its
+// 6-digit code stay good for the browser that asked (the service's own link, GET /verify, would use both up wherever it
+// is opened: user.Confirm / user.Recover clear the one token behind them). Providers: PKCE, /authorize carries
+// code_challenge + code_challenge_method "s256", the way back ?code=, which POST /token?grant_type=pkce {auth_code,
+// code_verifier} turns into a session only with this tab's code_verifier (within 5 minutes).
+const authBase = () => String(CLOUD.f.signin?.url || "").replace(/\/+$/, "") + "/auth/v1";
+async function authCall(path, body, bearer, method = "POST") {
+  const headers = { apikey: CLOUD.f.signin?.key || "", "Content-Type": "application/json" };
+  if (bearer) headers.Authorization = "Bearer " + bearer;
+  let r;
+  try { r = await fetch(authBase() + path, { method, headers, body: JSON.stringify(body || {}) }); }
+  catch (e) { const n = new Error(t("toast.netFail")); n.net = true; throw n; }
+  let d = null; try { d = await r.json(); } catch (e) { d = null; }
+  if (!r.ok) {
+    const e = new Error((d && (d.error_description || d.msg || d.message || d.error)) || String(r.status));
+    e.status = r.status; e.code = (d && (d.error_code || (typeof d.error === "string" ? d.error : ""))) || ""; throw e;
+  }
+  return d;
+}
+// the sign-in service's refusals in the page's own words, with what to do; its English text never shows.
+// what: "send" (the e-mail), "code" (the 6-digit code), "link" (back from the e-mail link or a sign-in service)
+function authErrText(e, what) {
+  const code = String(e?.code || ""), msg = String(e?.message || ""), st = Number(e?.status || 0);
+  if (e?.net) return t("toast.netFail");
+  // "opening soon": the sign-in service took no new account (its sign-ups are off), by e-mail or with Google
+  if (soonOn() && SOON_REFUSED.test(code + " " + msg)) return soonT("signup");
+  // back from a sign-in with Google (siProvider marked this tab): no e-mail link and no code was used, whatever the
+  // service's words say (a cancel at Google: access_denied; a sign-in that took too long: bad_oauth_state, "… expired")
+  if (what === "link" && e?.via) return t("cloud.codeFail");
+  if (st === 429 || /rate_limit|rate limit/i.test(code + " " + msg)) return t("cloud.sendLimit");
+  // the sign-in service's captcha (Supabase Auth: captcha_failed) refused the check's token: a new check, then again
+  if (what === "send" && /captcha/i.test(code + " " + msg)) return fgT("cloud.siCheckFail");
+  if (what === "send") return t("cloud.sendFail");
+  if (code === "elsewhere") return t("cloud.linkElsewhere");   // an e-mail link opened where no sign-in was started (sessLoad)
+  if (code === "otp_expired" || /expired|invalid/i.test(msg)) return t(what === "link" ? "cloud.linkBad" : "cloud.codeBad");
+  return t("cloud.codeFail");
+}
+function jwtClaims(tok) {
+  try { return JSON.parse(decodeURIComponent(escape(atob(String(tok).split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))))); }
+  catch (e) { return {}; }
+}
+// PKCE (RFC 7636): the verifier = 64 characters of [A-Za-z0-9_-] (48 random bytes); its challenge = base64url(SHA-256)
+const pkceB64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const pkceVerifier = () => pkceB64(crypto.getRandomValues(new Uint8Array(48)));
+const pkceChallenge = async (v) => pkceB64(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)));
+const mailOf = (s) => String(s?.user?.email || jwtClaims(s?.access_token).email || "").trim().toLowerCase();
+// this tab's provider sign-in {verifier, until}, taken (removed) as it is read; null when absent, unreadable or past its time
+function siPkceTake() {
+  let p = null;
+  try { p = JSON.parse(sessionStorage.getItem(SI_PKCE_KEY) || "null"); sessionStorage.removeItem(SI_PKCE_KEY); } catch (e) { p = null; }
+  return p && typeof p.verifier === "string" && Number(p.until) > Date.now() / 1000 ? p : null;
+}
+// this browser's started e-mail sign-ins in their time {live: [{email, nonce, until}], past: one ran out (removed now)}
+function siPendList() {
+  let l = [];
+  try { l = JSON.parse(localStorage.getItem(SI_PEND_KEY) || "[]"); } catch (e) { l = []; }
+  if (!Array.isArray(l)) l = l && typeof l === "object" ? [l] : [];
+  const now = Date.now() / 1000, ok = l.filter((p) => typeof p?.email === "string" && typeof p.nonce === "string");
+  const live = ok.filter((p) => Number(p.until) > now);
+  if (live.length !== l.length) siPendPut(live);
+  return { live, past: live.length < ok.length };
+}
+function siPendPut(l) {
+  try { if (l.length) localStorage.setItem(SI_PEND_KEY, JSON.stringify(l.slice(-SI_PEND_N))); else localStorage.removeItem(SI_PEND_KEY); }
+  catch (e) { /* storage blocked: the code only, in this tab */ }
+}
+// signed in (by the link, the code or a provider): nothing of the started e-mail sign-ins is left (this tab, this browser)
+function siPendClear() {
+  CLOUD.siPend = null;
+  try { localStorage.removeItem(SI_PEND_KEY); } catch (e) { /* ignore */ }
+  try { sessionStorage.removeItem(SI_TAB_KEY); } catch (e) { /* ignore */ }
+}
+// signed out at the load, with a started e-mail sign-in of this browser: its 6-digit code can be typed here (a reloaded
+// tab, or one opened again after "check your e-mail": the note and the e-mails say to type the code there). The code row
+// shows; the address is filled in only in the tab that asked (SI_TAB_KEY, kept over its reload): another tab may be
+// another person on a shared browser (S9-1), who types the address (siVerify takes the started sign-in it names). The box
+// still opens only on Sign in / what needs an account
+function siRestore() {
+  if (CLOUD.siPend) return;
+  const l = siPendList().live;
+  if (!l.length) return;
+  let mine = "";
+  try { mine = sessionStorage.getItem(SI_TAB_KEY) || ""; } catch (e) { mine = ""; }
+  CLOUD.siPend = l.find((p) => p.email === mine) || null;
+  if (CLOUD.siPend) $("#si-email").value = CLOUD.siPend.email;
+  $("#si-code-row").hidden = false;
+}
+const cloudToken = () => CLOUD.sess?.access_token || "";
+const cloudUser = () => jwtClaims(cloudToken()).sub || "";
+// lang: the interface language the sign-in service holds for this account (user_metadata.lang, read by the sign-in
+// e-mails only): from the session's user when the answer carries it, else from the token, else what this page last set
+const metaLangOf = (m) => (m && typeof m === "object" && typeof m.lang === "string" ? m.lang : null);
+function sessSave(s) {
+  const now = Date.now() / 1000, c = jwtClaims(s.access_token);
+  const same = !!CLOUD.sess && jwtClaims(CLOUD.sess.access_token).sub === c.sub;
+  const lang = metaLangOf(s.user?.user_metadata) ?? metaLangOf(c.user_metadata) ?? (same ? CLOUD.sess.lang : null) ?? (typeof s.lang === "string" ? s.lang : "");
+  CLOUD.sess = { access_token: s.access_token, refresh_token: s.refresh_token || CLOUD.sess?.refresh_token || "",
+    expires_at: Number(s.expires_at) || (s.expires_in ? now + Number(s.expires_in) : c.exp || now + 3600), email: s.user?.email || c.email || "", lang };
+  try { localStorage.setItem(SESS_KEY, JSON.stringify(CLOUD.sess)); } catch (e) { /* storage blocked: this visit only */ }
+  clearTimeout(CLOUD.timer);   // refreshed a minute before it runs out (also when nothing is asked meanwhile)
+  CLOUD.timer = setTimeout(() => cloudRefresh(), Math.max(5, CLOUD.sess.expires_at - now - 60) * 1000);
+}
+function sessClear() {
+  CLOUD.sess = null; clearTimeout(CLOUD.timer);
+  try { localStorage.removeItem(SESS_KEY); } catch (e) { /* ignore */ }
+}
+function sessLoad() {
+  try { const s = JSON.parse(localStorage.getItem(SESS_KEY) || "null"); if (s?.access_token) CLOUD.sess = s; } catch (e) { CLOUD.sess = null; }
+  // back from Polar's checkout (its success URL is this site): Polar adds ?customer_session_token=, a session of its
+  // customer portal for the buyer (orders, billing details, payment methods; polar.sh/docs/features/customer-portal,
+  // read 2026-12-10). Out of the address bar and this page's history entry at once; the rest of the address is kept
+  const q = new URLSearchParams(location.search);
+  if (q.has("customer_session_token")) {
+    q.delete("customer_session_token");
+    const rest = String(q);
+    history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+  }
+  // back from the e-mail link (#token_hash=: siCodeBack) or an OAuth provider (?code=, PKCE: siCodeBack), or an error in
+  // the fragment (and the query). via: this tab went to a provider (siProvider); read once, whatever comes back (a
+  // sign-in, an error, or the browser's Back), as the tab's code_verifier
+  let via = "";
+  try { via = sessionStorage.getItem(SI_VIA_KEY) || ""; sessionStorage.removeItem(SI_VIA_KEY); } catch (e) { via = ""; }
+  const pk = siPkceTake(), pl = siPendList();   // (the e-mail's: kept in their time, a past one goes)
+  const h = new URLSearchParams(location.hash.replace(/^#/, ""));
+  const q2 = new URLSearchParams(location.search);
+  const hasErr = (p) => !!(p.get("error_description") || p.get("error") || p.get("error_code"));
+  // an error's words: the fragment's (an e-mail link's; a provider's too), else, after a provider, the query's (the
+  // sign-in service puts a provider's error in both and means to drop the fragment's: supabase/auth
+  // internal/api/external.go redirectErrors, "TODO: deprecate returning error details in the query fragment")
+  // a session in the fragment is never taken: only taken out of the address bar
+  const tok = h.has("access_token") || h.has("refresh_token");
+  const src = tok ? null : hasErr(h) ? h : via && hasErr(q2) ? q2 : null;
+  const code = src ? "" : q2.get("code") || "", hash = tok || src ? "" : h.get("token_hash") || "";
+  if (src) CLOUD.msg = { code: src.get("error_code") || src.get("error") || "", message: src.get("error_description") || "", via };
+  // the e-mail's link: sent (siCodeBack) only with an e-mail sign-in this browser started (kept until signed in: a link
+  // that is not of their addresses does not end them). None: not sent (the link and its code stay good where they were
+  // asked for), the box says so; past its time: the link ran out with it
+  else if (hash) {
+    if (pl.live.length) CLOUD.back = { hash, emails: pl.live.map((p) => p.email), via: "" };
+    else CLOUD.msg = { code: pl.past ? "otp_expired" : "elsewhere", message: "", via: "" };
+  }
+  // ?code=: exchanged (siCodeBack) only after a provider, with this tab's code_verifier. Else: dropped, nothing sent or saved
+  else if (code && via && pk) CLOUD.back = { code, verifier: pk.verifier, via };
+  if (tok || src || hash || q2.has("code")) {
+    // out of the address bar: the fragment, the code and the query's error words; the rest of the query is kept
+    if (src) for (const k of ["error", "error_code", "error_description"]) q2.delete(k);
+    q2.delete("code");
+    const rest = String(q2);
+    history.replaceState(null, "", location.pathname + (rest ? "?" + rest : ""));
+  }
+}
+// back with the e-mail's #token_hash= or a provider's ?code= (sessLoad): one POST /verify {type: "email", token_hash}, or
+// one exchange with the tab's code_verifier; the e-mail's must give a session of an address this browser asked for (else
+// that session ends at once). Refused: said on the sign-in box (the link's words); the e-mail's sign-ins stay for their own
+// links and codes
+async function siCodeBack() {
+  const b = CLOUD.back; CLOUD.back = null;
+  if (!b) return;
+  try {
+    const s = b.hash ? await authCall("/verify", { type: "email", token_hash: b.hash })
+      : await authCall("/token?grant_type=pkce", { auth_code: b.code, code_verifier: b.verifier });
+    if (b.hash && !b.emails.includes(mailOf(s))) {
+      authCall("/logout?scope=local", {}, s.access_token).catch(() => {});
+      throw Object.assign(new Error("not the address asked for"), { code: "email_mismatch" });
+    }
+    siPendClear();   // (a provider's sign-in too)
+    sessSave(s);
+  } catch (e) { CLOUD.msg = { code: e.code || "", message: e.message || "", status: e.status, net: e.net, via: b.via }; }
+}
+// one refresh at a time; false = no new token: refused, the sign-in is gone (CLOUD.sess is null, the sign-in box opens), or
+// the sign-in service has trouble (no answer, 5xx, 429, 408, 402 = its quota is used up): the session stays and the next
+// request tries again
+function cloudRefresh() {
+  if (!CLOUD.sess?.refresh_token) return Promise.resolve(false);
+  if (!CLOUD.refreshing) {
+    CLOUD.refreshing = authCall("/token?grant_type=refresh_token", { refresh_token: CLOUD.sess.refresh_token })
+      .then((s) => { sessSave(s); return true; }, (e) => { if (e.status >= 400 && e.status < 500 && ![402, 408, 429].includes(e.status)) sessClear(); return false; })
+      .finally(() => { CLOUD.refreshing = null; });
+  }
+  return CLOUD.refreshing;
+}
+async function cloudFresh() {
+  if (CLOUD.sess && CLOUD.sess.expires_at - Date.now() / 1000 < 60) await cloudRefresh();
+}
+const redirectTo = () => location.origin + location.pathname;
+function siBoxesOk() {
+  if ($("#si-age").checked && $("#si-terms").checked) return true;
+  siMsg(() => t("cloud.needBoxes"), true); return false;
+}
+// text: a recipe (web/i18n.js tSay: a new page language words it again), or a sentence that stays as it came
+function siMsg(text, err = false) { const m = $("#si-msg"); m.hidden = !tSay(m, text || ""); m.classList.toggle("err", err); }
+// ---------------------------------------------------------------- the sign-in's check (free-credit abuse guards)
+// While GET /api/info features.signin_check is true, "Send me a sign-in link" needs a Cloudflare Turnstile token: the
+// sign-in service (Supabase Auth's captcha setting) checks it before it sends a mail. The check runs in a frame of the
+// API's own origin (GET /api/signin/check; deploy/worker/src/signin_check.js), never in this page, as the contact box's
+// (web/contact.js): the frame hands the token by postMessage to this page's origin only. A token is good for one send;
+// the frame is loaded again after each. Never a frame of this page's own origin (the frame keeps allow-same-origin for
+// Turnstile): then no check, and the send goes without a token (the service refuses it while its captcha is on).
+// The Google button needs no check: the sign-in service checks none on its redirect.
+// FG_EN: these texts in English until the language packs word them (web/i18n.js; fgT takes a pack's words first)
+const FG_EN = {
+  "cloud.siCheckWait": "Loading a quick check…",
+  "cloud.siCheckNeed": "Please finish the quick check above first.",
+  "cloud.siCheckLoad": "The check could not load. Please reload the page and try again.",
+  "cloud.siCheckFail": "The check did not pass. Please do the check again, then send again.",
+  "acct.freeBlock.mailbox": "No free credits on this account: free credits were already used by another account with this e-mail address. Bought credits work as usual.",
+  "acct.freeBlock.disposable": "No free credits on this account: free credits are not given to addresses of throwaway or forwarding e-mail services. Bought credits work as usual.",
+  "acct.freeBlock.ip": "No free credits on this account for now: several new accounts got free credits from the same network in the last few days. We look again once a day. Bought credits work as usual.",
+  "acct.freeBlock.no_mail": "No free credits on this account: it has no e-mail address. Bought credits work as usual.",
+  "acct.refused": "This account cannot be used. If you think this is a mistake, please write to contact@willtoon.com.",
+  "cloud.gpuWait": "Waiting for a free GPU",
+};
+const fgT = (k, vars) => (I18N.en && k in I18N.en ? t(k, vars) : FG_EN[k] || k);
+// the account's block on buying in words ("" for none): {why: "refunds", until} or {why: "dispute", days} (days: the
+// most it lasts when the reseller tells no end, from the Worker; a whole number of days, else the notice is not shown)
+const PAY_BLOCK_UNTIL_RE = /^\d{4}-\d{2}-\d{2}T/;
+function payBlockText(b) {
+  if (!b || typeof b !== "object") return "";
+  if (b.why === "dispute" && Number.isInteger(b.days) && b.days > 0 && b.days < 10000) return t("acct.payBlock.dispute", { days: fmtN(b.days) });
+  if (b.why === "refunds" && PAY_BLOCK_UNTIL_RE.test(String(b.until || ""))) return t("acct.payBlock.refunds", { date: fmtDay(b.until) });
+  return "";
+}
+const SI = { on: false, origin: "", token: "", ready: false, timer: 0 };
+const SI_TOKEN_RE = /^[\x21-\x7e]{1,2048}$/;
+function siCheckSay(text) { const w = $("#si-check-wait"); if (w) w.hidden = !tSay(w, text || ""); }
+function siCheckLoad() {
+  const row = $("#si-check-row"), f = $("#si-check");
+  if (!row || !f) return;
+  clearTimeout(SI.timer);
+  SI.token = ""; SI.ready = false;
+  let o = "";
+  try { o = new URL(apiUrl("/api/signin/check"), location.href).origin; } catch (e) { o = ""; }
+  SI.on = !!CLOUD.f?.signin_check && !!o && o !== "null" && o !== location.origin;
+  SI.origin = SI.on ? o : "";
+  row.hidden = !SI.on;
+  if (!SI.on) { f.setAttribute("src", "about:blank"); siCheckSay(""); return; }
+  const theme = document.documentElement.getAttribute("data-theme")
+    || (typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  f.style.height = "";
+  siCheckSay(() => fgT("cloud.siCheckWait"));
+  f.src = apiUrl("/api/signin/check") + "?" + new URLSearchParams({ origin: location.origin, lang: uiLang(), theme }).toString();
+  SI.timer = setTimeout(() => { if (!SI.ready && !$("#signin").hidden) siCheckSay(() => fgT("cloud.siCheckLoad")); }, 20000);
+}
+function siCheckStop() {
+  clearTimeout(SI.timer);
+  SI.token = ""; SI.ready = false;
+  const f = $("#si-check"); if (f) f.setAttribute("src", "about:blank");
+}
+window.addEventListener("message", (e) => {
+  const f = $("#si-check");
+  if (!f || !SI.origin || e.source !== f.contentWindow || e.origin !== SI.origin) return;
+  const d = e.data;
+  if (!d || typeof d !== "object" || d.wt !== "signin-check") return;
+  if (typeof d.token === "string") {
+    if (SI_TOKEN_RE.test(d.token)) { SI.token = d.token; if ($("#si-msg").classList.contains("err")) siMsg(""); }
+    return;
+  }
+  if (d.state === "ready") {
+    SI.ready = true; clearTimeout(SI.timer); siCheckSay("");
+    const h = Number(d.h);
+    if (h >= 50 && h <= 200) f.style.height = h + "px";
+  } else if (d.state === "expired") {
+    SI.token = "";
+  } else if (d.state === "error") {
+    SI.token = ""; siCheckSay(() => fgT(SI.ready ? "cloud.siCheckFail" : "cloud.siCheckLoad"));
+  }
+});
+async function siSend() {
+  const email = $("#si-email").value.trim();
+  if (!siBoxesOk()) return;
+  if (!/^\S+@\S+\.\S+$/.test(email)) { siMsg(() => t("cloud.needEmail"), true); $("#si-email").focus(); return; }
+  if (SI.on && !SI.token) { siMsg(() => fgT("cloud.siCheckNeed"), true); return; }
+  $("#si-send").disabled = true;
+  const token = SI.token;
+  try {
+    // data: kept with a new account as user_metadata (the sign-in e-mails are written in this language; one of the page's 15)
+    // gotrue_meta_security.captcha_token: the check's token, which the sign-in service verifies with Cloudflare
+    await authCall("/otp?redirect_to=" + encodeURIComponent(redirectTo()), { email, create_user: true, data: { lang: uiLang() },
+      ...(token ? { gotrue_meta_security: { captcha_token: token } } : {}) });
+    // the started sign-in: its link and its 6-digit code count in this browser (sessLoad, siVerify; the code in this
+    // tab, also after a reload: siRestore), for this address only; an older one of another address stays (one per address)
+    const p = { email: email.toLowerCase(), nonce: pkceVerifier().slice(0, 22), until: Date.now() / 1000 + SI_PEND_S };
+    CLOUD.siPend = p;
+    siPendPut([...siPendList().live.filter((x) => x.email !== p.email), p]);
+    try { sessionStorage.setItem(SI_TAB_KEY, p.email); } catch (e) { /* storage blocked: the code only, in this tab */ }
+    siMsg(() => t("cloud.sent", { email }));
+    $("#si-code-row").hidden = false; $("#si-code").focus();
+  } catch (e) { siMsg(() => authErrText(e, "send"), true); }
+  finally {
+    $("#si-send").disabled = false;
+    if (SI.on) siCheckLoad();   // a token is good for one send
+  }
+}
+async function siVerify() {
+  const token = $("#si-code").value.trim(), typed = $("#si-email").value.trim().toLowerCase();
+  if (!token) { $("#si-code").focus(); return; }
+  if (!typed) { siMsg(() => t("cloud.needEmail"), true); $("#si-email").focus(); return; }
+  // only for a sign-in this browser started (siSend), in its time, for the address in the field as it is now (S9-2; this
+  // tab's own one also with storage blocked); none: not sent. The session must be of that address
+  const m = CLOUD.siPend;
+  const p = siPendList().live.find((x) => x.email === typed) || (m && m.email === typed && m.until > Date.now() / 1000 ? m : null);
+  if (!p) { siMsg(() => t("cloud.codeBad"), true); return; }
+  let s;
+  try { s = await authCall("/verify", { type: "email", email: p.email, token }); }
+  catch (e) { siMsg(() => authErrText(e, "code"), true); $("#si-code").select(); return; }
+  if (mailOf(s) !== p.email) { authCall("/logout?scope=local", {}, s.access_token).catch(() => {}); siMsg(() => t("cloud.codeFail"), true); return; }
+  sessSave(s);   // (cloudSignedIn: the started sign-ins go)
+  await cloudSignedIn();
+}
+async function siProvider(p) {
+  if (!siBoxesOk()) return;
+  // code_challenge (PKCE): the way back carries a code only this tab can use (its code_verifier, kept in this tab
+  // until the next load)
+  let verifier = "", challenge = "";
+  try { verifier = pkceVerifier(); challenge = await pkceChallenge(verifier); }
+  catch (e) { siMsg(() => t("cloud.codeFail"), true); return; }   // no WebCrypto (not https): no sign-in that could be bound
+  try {
+    sessionStorage.setItem(SI_VIA_KEY, p);
+    sessionStorage.setItem(SI_PKCE_KEY, JSON.stringify({ verifier, until: Date.now() / 1000 + SI_PEND_S }));
+  } catch (e) {   // storage blocked: the way back could not be taken (nor a session kept): said here, the page stays
+    try { sessionStorage.removeItem(SI_VIA_KEY); } catch (e2) { /* ignore */ }
+    siMsg(() => t("cloud.codeFail"), true); return;
+  }
+  location.href = `${authBase()}/authorize?provider=${encodeURIComponent(p)}&redirect_to=${encodeURIComponent(redirectTo())}`
+    + `&code_challenge=${challenge}&code_challenge_method=s256`;
+}
+const PROVIDER_NAMES = { google: "Google", kakao: "Kakao", github: "GitHub", apple: "Apple", discord: "Discord" };
+
+// ---------------------------------------------------------------- "Opening soon" (GET /api/info features.opening_soon)
+// A service built "opening soon" (deploy/worker/build_info.py --opening-soon): the site is public while new accounts
+// wait for the opening day. A visitor without an account lands on the usual project screen, as it is, with three small
+// additions: an "Opening soon" mark in the bar where the account's credits show once signed in (it shows the pop-up
+// too); a small pop-up next to what was pressed (with the opening alert's e-mail field when the Worker has it set up) when it would start a project (Translate, the drop zone, Choose files,
+// New project, files dropped on the page) or ask the service for anything else (nothing leaves the page:
+// soonGuestApi); and a quiet "Sign in with an invited account" line in the bottom bar, which opens the usual sign-in
+// box (the accounts on the service's list). The samples open as usual.
+// The Worker and the sign-in service decide, never this page: the service makes no new account (its sign-ups are off;
+// the box says so), the Worker refuses an account not on its list (403 opening_soon, deploy/worker/src/soon.js; signed
+// out, the page says why). The one place for the look: SOON_WORDS, soonGuest, soonPop* and account.css "opening soon".
+// The quiet line's box closes like the usual one (✕, Esc, a click beside it): back on this screen (soonBack).
+// Preview switches in the address: ?preview=launch the page as from the opening day (signed out: the main screen, Sign
+// in in the top bar, what needs an account opens the usual sign-in box: siOut), ?soon=off the page as without the switch
+// (the same look).
+// SOON_WORDS: every UI language (web/i18n.js and web/i18n/<code>.js). The mark and the opening-day words follow the landing
+// pages' (web/<code>/index.html "soon-line"; Spanish: two words, so the mark can take two lines on a phone); sign in,
+// account and the way a language speaks to the reader as in its UI pack (cloud.verify, key.delAcct); ok closes the
+// box. A language missing here, or a key missing in it, shows the English words
+// (soonT). The opening alert's words (SOON_WL_WORDS) stay English, Korean and Japanese only; its pop-up's OK with them.
+const SOON_WORDS = {
+  en: { mark: "Opening soon", pop: "Opening soon. Thanks for waiting.",
+    ok: "OK", invite: "Sign in with an invited account",
+    signup: "New accounts open on the opening day. Until then, only invited accounts can sign in.",
+    account: "This account can be used from the opening day." },
+  ko: { mark: "오픈 예정", pop: "곧 오픈합니다. 조금만 기다려 주세요.",
+    ok: "확인", invite: "초대받은 계정으로 로그인",
+    signup: "새 계정은 오픈일부터 만들 수 있어요. 그때까지는 초대받은 계정만 로그인할 수 있어요.",
+    account: "이 계정은 오픈일부터 사용할 수 있어요." },
+  ja: { mark: "まもなくオープン", pop: "まもなくオープンします。もう少しお待ちください。",
+    ok: "閉じる", invite: "招待されたアカウントでログイン",
+    signup: "新しいアカウントは公開日から作成できます。それまでは招待されたアカウントのみログインできます。",
+    account: "このアカウントは公開日からご利用いただけます。" },
+  de: { mark: "Bald verfügbar", pop: "Bald verfügbar. Danke fürs Warten.",
+    ok: "Verstanden", invite: "Mit einem eingeladenen Konto anmelden",
+    signup: "Neue Konten gibt es ab dem Eröffnungstag. Bis dahin können sich nur eingeladene Konten anmelden.",
+    account: "Dieses Konto kannst du ab dem Eröffnungstag nutzen." },
+  es: { mark: "Abrimos pronto", pop: "Abrimos pronto. Gracias por esperar.",
+    ok: "Entendido", invite: "Iniciar sesión con una cuenta invitada",
+    signup: "Las cuentas nuevas se abren el día de apertura. Hasta entonces, solo las cuentas invitadas pueden iniciar sesión.",
+    account: "Podrás usar esta cuenta desde el día de apertura." },
+  fr: { mark: "Ouverture prochaine", pop: "Ouverture prochaine. Merci de votre patience.",
+    ok: "Compris", invite: "Se connecter avec un compte invité",
+    signup: "Nouveaux comptes dès le jour d'ouverture. D'ici là, seuls les comptes invités peuvent se connecter.",
+    account: "Vous pourrez utiliser ce compte dès le jour d'ouverture." },
+  id: { mark: "Segera dibuka", pop: "Segera dibuka. Terima kasih sudah menunggu.",
+    ok: "Mengerti", invite: "Masuk dengan akun undangan",
+    signup: "Akun baru dibuka mulai hari pembukaan. Sampai saat itu, hanya akun undangan yang dapat masuk.",
+    account: "Akun ini dapat digunakan mulai hari pembukaan." },
+  it: { mark: "Apertura a breve", pop: "Apertura a breve. Grazie per l'attesa.",
+    ok: "Ho capito", invite: "Accedi con un account invitato",
+    signup: "Nuovi account dal giorno di apertura. Fino ad allora possono accedere solo gli account invitati.",
+    account: "Potrai usare questo account dal giorno di apertura." },
+  pl: { mark: "Wkrótce otwarcie", pop: "Wkrótce otwarcie. Dziękujemy za cierpliwość.",
+    ok: "Rozumiem", invite: "Zaloguj się na zaproszone konto",
+    signup: "Nowe konta od dnia otwarcia. Do tego czasu mogą się logować tylko zaproszone konta.",
+    account: "Z tego konta można korzystać od dnia otwarcia." },
+  pt: { mark: "Em breve", pop: "Em breve. Obrigado pela espera.",
+    ok: "Entendi", invite: "Entrar com uma conta convidada",
+    signup: "Novas contas a partir do dia de abertura. Até lá, só contas convidadas podem entrar.",
+    account: "Você poderá usar esta conta a partir do dia de abertura." },
+  ru: { mark: "Скоро открытие", pop: "Скоро открытие. Спасибо, что ждёте.",
+    ok: "Понятно", invite: "Войти в приглашённый аккаунт",
+    signup: "Новые аккаунты — со дня открытия. До тех пор войти могут только приглашённые аккаунты.",
+    account: "Этим аккаунтом можно пользоваться со дня открытия." },
+  uk: { mark: "Незабаром відкриття", pop: "Незабаром відкриття. Дякуємо, що чекаєте.",
+    ok: "Зрозуміло", invite: "Увійти в запрошений обліковий запис",
+    signup: "Нові облікові записи — з дня відкриття. До того часу увійти можуть лише запрошені облікові записи.",
+    account: "Цим обліковим записом можна користуватися з дня відкриття." },
+  vi: { mark: "Sắp ra mắt", pop: "Sắp ra mắt. Cảm ơn bạn đã chờ đợi.",
+    ok: "Đã hiểu", invite: "Đăng nhập bằng tài khoản được mời",
+    signup: "Tài khoản mới được mở từ ngày ra mắt. Trước đó, chỉ tài khoản được mời mới có thể đăng nhập.",
+    account: "Bạn có thể dùng tài khoản này từ ngày ra mắt." },
+  "zh-hans": { mark: "即将上线", pop: "即将上线。感谢你的耐心等待。",
+    ok: "知道了", invite: "用受邀账户登录",
+    signup: "新账户自上线之日起开放注册。在此之前，只有受邀账户可以登录。",
+    account: "此账户自上线之日起可用。" },
+  "zh-hant": { mark: "即將上線", pop: "即將上線。感謝你的耐心等候。",
+    ok: "知道了", invite: "用受邀帳戶登入",
+    signup: "新帳戶自上線之日起開放註冊。在此之前，只有受邀帳戶可以登入。",
+    account: "此帳戶自上線之日起可用。" },
+};
+const soonOn =() => CLOUD.f?.opening_soon === true;
+// the preview switches in the address (above): the page as from the opening day
+const soonPreview = () => { const q = new URLSearchParams(location.search); return q.get("preview") === "launch" || q.get("soon") === "off"; };
+const soonT = (k) => (SOON_WORDS[uiLang()] || SOON_WORDS.en)[k] || SOON_WORDS.en[k];
+// the sign-in service's answer to a new account while its sign-ups are off (Supabase Auth: signup_disabled after a
+// provider, otp_disabled "Signups not allowed for otp" for an e-mail address it does not know)
+const SOON_REFUSED = /signup_disabled|otp_disabled|signups? not allowed/i;
+const SOON_MARK = "transapp_soon";   // one-shot, through the reload of a refused account's sign-out
+// what starts a project on the project screen (projects.js, newproject.js; the bar's New project), and Settings' Save (the
+// defaults are the account's)
+const SOON_STARTS = '#mg-go, #mg-drop, #nc-pick, #mg-new, .topnav a[href="#manga"], #set-save';
+/** a visitor without an account (cloudStart): the project screen as it is, the mark, the sign-in line; held = an account
+    not on the list was just signed out (soonHold): the pop-up says why */
+function soonGuest(held) {
+  CLOUD.guest = true;
+  document.body.classList.add("soon-guest");
+  if (!$("#soon-mark")) {
+    // (in the bar's tools, just before the account's credits: on a narrow screen it stays in the bar, the tools go behind ⋯)
+    const m = document.createElement("button"); m.type = "button"; m.id = "soon-mark"; m.className = "soon-mark";
+    m.onclick = () => soonPop(m);
+    $("#top-menu")?.before(m);
+    const row = document.createElement("div"); row.className = "ab-low soon-in";
+    row.innerHTML = '<button class="link" type="button" id="soon-in"></button>';
+    $("#legal-foot")?.append(row);
+    $("#soon-in").onclick = soonSignIn;
+  }
+  tSay($("#soon-mark"), () => soonT("mark"));
+  tSay($("#soon-in"), () => soonT("invite"));
+  if (held) setTimeout(() => soonPop($("#soon-mark"), () => soonT("account"), false), 0);
+}
+// the quiet line: the usual sign-in box (its sign-in then starts this page again, as an account: cloudSignedIn); closed
+// (✕, Esc, a click beside it: siClose) the page is back on this screen (soonBack)
+function soonSignIn() {
+  soonPopClose(false);
+  CLOUD.guest = false; CLOUD.guestWas = true;
+  document.body.classList.remove("soon-guest");
+  siShow("");
+}
+function soonBack() {
+  CLOUD.guest = true;
+  document.body.classList.remove("signed-out"); document.body.classList.add("soon-guest");
+  $("#soon-in")?.focus({ preventScroll: true });
+}
+// a visitor without an account asks the service nothing: the service's info is the one read at the start, the project
+// list is empty, every other read is quiet (e.stale: its callers say nothing), every change shows the pop-up next to
+// what was pressed (app.js api / apiUpload)
+function soonGuestApi(path, opts = {}) {
+  const m = String(opts.method || "GET").toUpperCase();
+  if (m === "GET" && /^\/api\/info(\?|$)/.test(path)) return Promise.resolve(APP.info);
+  if (m === "GET" && /^\/api\/projects(\?|$)/.test(path)) return Promise.resolve({ jobs: [] });
+  if (m !== "GET") { const a = document.activeElement; soonPop(a && a !== document.body ? a : null); }
+  const e = new Error(soonT("pop")); e.stale = true; e.soon = true;
+  return Promise.reject(e);
+}
+window.soonGuestApi = soonGuestApi;
+// pressed on the project screen: the pop-up in place of what it would start (the keyboard: Enter / Space on the drop zone;
+// a button's Enter comes as a click)
+document.addEventListener("click", (e) => {
+  const el = CLOUD.guest ? e.target.closest?.(SOON_STARTS) : null;
+  if (!el) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  soonPop(el);
+}, true);
+document.addEventListener("keydown", (e) => {
+  const el = CLOUD.guest && (e.key === "Enter" || e.key === " ") ? e.target.closest?.("#mg-drop") : null;
+  if (!el) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  soonPop(el);
+}, true);
+document.addEventListener("drop", (e) => {
+  if (!CLOUD.guest || ![...(e.dataTransfer?.types || [])].includes("Files")) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  soonPop($("#mg-drop"));
+}, true);
+// ---- the opening alert in the pop-up (GET /api/info features.waitlist; deploy/worker/src/waitlist.js): the e-mail field
+// and its button in one row, the required 14+ box under it (the button waits for it; the Worker refuses without it), the
+// approved line under them, word for word; then "check your inbox". The Worker's check (Cloudflare Turnstile) runs in a
+// frame of the API's own origin (GET /api/waitlist/check), out of sight unless Cloudflare asks for a tick; it hands
+// its token to this page's origin only (collapsed, never display: none, while it may run: the check needs its page laid
+// out). POST /api/waitlist answers the same for a new, a waiting and a confirmed address.
+// (English, Korean and Japanese only: every other page language shows the English words)
+const SOON_WL_WORDS = {
+  en: { go: "Notify me", note: "We'll send one confirmation email and one when we open, then delete your address.",
+    privacy: "Privacy Policy ›", doneT: "Check your inbox", close: "Close", field: "Email", ph: "you@example.com",
+    need: "Type your email address first.", checkNeed: "Please finish the quick check first.",
+    bad: "That email address doesn't look right. Please check it.",
+    failed: "The check did not pass. Please try again.",
+    busy: "Too many tries. Please wait a minute and try again.",
+    down: "We can't take your address right now. Please try again later.",
+    done: "We sent a confirmation email to {email}. Press “Confirm” in it, and we'll write to you once when Willtoon opens." },
+  ko: { go: "알림 받기",
+    note: "확인 메일과 오픈 안내 메일(광고성 정보)을 한 번씩만 보내고 주소는 삭제해요. 메일은 해외의 Resend를 통해 발송되며, 주소가 국외로 이전돼요.",
+    privacy: "개인정보 처리방침 ›", doneT: "메일함을 확인해 주세요", close: "닫기", field: "이메일", ph: "you@example.com",
+    need: "이메일 주소를 먼저 입력해 주세요.", checkNeed: "먼저 간단한 확인을 마쳐 주세요.",
+    bad: "이메일 주소가 올바르지 않아요. 다시 확인해 주세요.",
+    failed: "확인을 통과하지 못했어요. 다시 시도해 주세요.",
+    busy: "시도가 너무 많아요. 1분 뒤에 다시 시도해 주세요.",
+    down: "지금은 주소를 받을 수 없어요. 잠시 뒤에 다시 시도해 주세요.",
+    done: "{email} 주소로 확인 메일을 보냈어요. 메일의 ‘신청 확인하기’ 버튼을 누르면, 오픈할 때 한 번 알려 드릴게요." },
+  ja: { go: "通知を受け取る", note: "確認メールとオープンのお知らせを1通ずつお送りしたあと、アドレスは削除します。",
+    privacy: "プライバシーポリシー ›", doneT: "メールをご確認ください", close: "閉じる", field: "メールアドレス", ph: "you@example.com",
+    need: "先にメールアドレスを入力してください。", checkNeed: "先に確認を済ませてください。",
+    bad: "メールアドレスが正しくないようです。ご確認ください。",
+    failed: "確認できませんでした。もう一度お試しください。",
+    busy: "試行回数が多すぎます。1分ほどおいてから、もう一度お試しください。",
+    down: "現在アドレスを受け付けられません。しばらくしてからもう一度お試しください。",
+    done: "{email} に確認メールをお送りしました。メール内の「確認する」を押すと、オープン時に一度だけお知らせします。" },
+};
+const soonWlLang = () => (SOON_WL_WORDS[uiLang()] ? uiLang() : "en");
+const soonWlT = (k, email) => (SOON_WL_WORDS[soonWlLang()][k] || SOON_WL_WORDS.en[k]).replace("{email}", email || "");
+// the sign-in box's "I am 14 or older" (web/i18n.js cloud.age) in the pop-up's three languages
+const soonWlAge = () => (I18N[soonWlLang()] || {})["cloud.age"] || I18N.en["cloud.age"];
+const SOON_WL_PRIV = { en: "s2-2", ko: "s2-1", ja: "s2-ja" };
+const SOON_WL = { token: "", origin: "", sending: false, waits: [], said: "" };
+// the Worker's refusals -> the words said under the row
+const SOON_WL_SAY = { waitlist_bad_email: "bad", waitlist_age: "bad", waitlist_no_check: "failed", waitlist_check_failed: "failed",
+  rate_limited_waitlist: "busy", rate_limited: "busy" };
+const soonWlOn = () => CLOUD.f?.waitlist === true;
+function soonWlBuild(p) {
+  p.className = "soon-pop wl";
+  p.innerHTML = '<div class="soon-wl-head"><p id="soon-pop-t"></p><button class="ghost sm soon-x" type="button" id="soon-pop-x">✕</button></div>'
+    + '<form class="soon-wl-form" id="soon-wl-form" novalidate><div class="soon-wl-row">'
+    + '<input type="email" id="soon-wl-email" autocomplete="email" maxlength="254">'
+    + '<button class="primary sm" type="submit" id="soon-wl-go" disabled></button></div>'
+    + '<label class="soon-wl-age"><input type="checkbox" id="soon-wl-age"> <span id="soon-wl-age-t"></span></label>'
+    + '<iframe id="soon-wl-check" class="quiet" title="Check" referrerpolicy="no-referrer" aria-hidden="true"></iframe>'
+    + '<div class="soon-wl-err" id="soon-wl-err" role="alert" hidden></div>'
+    + '<p class="soon-wl-note"><span id="soon-wl-note"></span><a id="soon-wl-priv" target="_blank" rel="noopener"></a></p></form>'
+    + '<div class="soon-wl-done" id="soon-wl-done" hidden><p id="soon-wl-done-p"></p>'
+    + '<div class="soon-pop-row"><button class="primary sm" type="button" id="soon-pop-ok"></button></div></div>';
+  $("#soon-wl-priv").href = "legal/privacy.html#" + SOON_WL_PRIV[soonWlLang()];
+  tSay($("#soon-wl-note"), () => soonWlT("note"));
+  if (soonWlLang() !== "ja") $("#soon-wl-note").after(" ");   // (the approved Japanese line has no space before the link)
+  tSay($("#soon-wl-priv"), () => soonWlT("privacy"));
+  tSay($("#soon-wl-go"), () => soonWlT("go"));
+  tSay($("#soon-wl-age-t"), soonWlAge);
+  const x = $("#soon-pop-x"); x.setAttribute("aria-label", soonWlT("close")); x.onclick = () => soonPopClose(true);
+  const f = $("#soon-wl-email");
+  f.placeholder = soonWlT("ph"); f.setAttribute("aria-label", soonWlT("field"));
+  const age = $("#soon-wl-age");
+  age.onchange = () => { $("#soon-wl-go").disabled = !age.checked || SOON_WL.sending; };
+  $("#soon-wl-form").onsubmit = (e) => { e.preventDefault(); soonWlSend(); };
+  soonWlCheck();
+}
+// the check's frame (loaded again after each send: a token is good once)
+function soonWlCheck() {
+  const fr = $("#soon-wl-check");
+  if (!fr) return;
+  SOON_WL.token = "";
+  soonWlQuiet(fr, true);
+  let o = "";
+  try { o = new URL(apiUrl("/api/waitlist/check"), location.href).origin; } catch (err) { o = ""; }
+  SOON_WL.origin = o && o !== "null" && o !== location.origin ? o : "";
+  fr.hidden = !SOON_WL.origin;
+  if (!SOON_WL.origin) { fr.setAttribute("src", "about:blank"); return; }
+  const theme = document.documentElement.getAttribute("data-theme")
+    || (typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  fr.src = apiUrl("/api/waitlist/check") + "?" + new URLSearchParams({ origin: location.origin, lang: uiLang(), theme }).toString();
+}
+// the frame out of sight (collapsed) or shown at the height Cloudflare's tick needs
+function soonWlQuiet(fr, quiet, h) {
+  fr.classList.toggle("quiet", quiet);
+  fr.style.height = quiet ? "" : (h >= 50 && h <= 200 ? h : 65) + "px";
+  if (quiet) fr.setAttribute("aria-hidden", "true"); else fr.removeAttribute("aria-hidden");
+  soonPopPlace();
+}
+// key: which words (SOON_WL_WORDS) are said; "" = none
+function soonWlSay(key) {
+  const el = $("#soon-wl-err"); if (!el) return;
+  SOON_WL.said = key || "";
+  el.hidden = !key; tSay(el, key ? () => soonWlT(key) : "");
+  soonPopPlace();
+}
+// the token, when the frame has it (or a tick it asked for is still to do: the frame shows)
+function soonWlToken(ms) {
+  if (SOON_WL.token) return Promise.resolve(SOON_WL.token);
+  return new Promise((done) => {
+    const w = { done, timer: setTimeout(() => { SOON_WL.waits = SOON_WL.waits.filter((x) => x !== w); done(""); }, ms) };
+    SOON_WL.waits.push(w);
+  });
+}
+async function soonWlSend() {
+  const f = $("#soon-wl-email"), go = $("#soon-wl-go"), age = $("#soon-wl-age"), email = f.value.trim();
+  if (SOON_WL.sending || !age.checked) return;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { soonWlSay("need"); f.setAttribute("aria-invalid", "true"); f.focus(); return; }
+  f.removeAttribute("aria-invalid");
+  soonWlSay("");
+  SOON_WL.sending = true; go.disabled = true; go.setAttribute("aria-busy", "true");
+  let code = "";
+  try {
+    const fr = $("#soon-wl-check");
+    const token = await soonWlToken(fr && !fr.hidden && !fr.classList.contains("quiet") ? 120000 : 10000);
+    if (!token) code = SOON_WL.origin ? "check" : "waitlist_off";
+    else {
+      SOON_WL.token = "";
+      const lang = soonWlLang();
+      const r = await fetch(apiUrl("/api/waitlist"), { method: "POST", credentials: "omit", cache: "no-store",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, lang, age14: true, turnstile: token }) });
+      let b = null;
+      try { b = await r.json(); } catch (e) { b = null; }
+      code = r.ok && b?.ok ? "" : String(b?.code || r.status);
+    }
+  } catch (e) { code = "network"; }
+  SOON_WL.sending = false; go.removeAttribute("aria-busy"); go.disabled = !age.checked;
+  if (!code) return soonWlDone(email);
+  soonWlCheck();
+  soonWlSay(code === "check" ? "checkNeed" : SOON_WL_SAY[code] || "down");
+  if (code === "waitlist_bad_email") { f.setAttribute("aria-invalid", "true"); f.focus(); }
+}
+function soonWlDone(email) {
+  $("#soon-wl-form").hidden = true;
+  $("#soon-wl-done").hidden = false;
+  const fr = $("#soon-wl-check"); if (fr) fr.setAttribute("src", "about:blank");
+  tSay($("#soon-pop-t"), () => soonWlT("doneT"));
+  tSay($("#soon-wl-done-p"), () => soonWlT("done", email));
+  tSay($("#soon-pop-ok"), () => SOON_WORDS[soonWlLang()].ok);   // (the OK in the words' own language: one language per pop-up)
+  $("#soon-pop-ok").onclick = () => soonPopClose(true);
+  soonPopPlace();
+  $("#soon-pop-ok").focus({ preventScroll: true });
+}
+window.addEventListener("message", (e) => {
+  const fr = $("#soon-wl-check");
+  if (!fr || !SOON_WL.origin || e.source !== fr.contentWindow || e.origin !== SOON_WL.origin) return;
+  const d = e.data;
+  if (!d || typeof d !== "object" || d.wt !== "waitlist-check") return;
+  if (typeof d.token === "string") {
+    if (!SI_TOKEN_RE.test(d.token)) return;
+    SOON_WL.token = d.token;
+    if (SOON_WL.said === "checkNeed") soonWlSay("");   // (a refusal's words stay until the next send)
+    for (const w of SOON_WL.waits.splice(0)) { clearTimeout(w.timer); w.done(d.token); }
+    return;
+  }
+  if (d.state === "interactive") soonWlQuiet(fr, false, Number(d.h));   // Cloudflare asks for a tick: the frame shows
+  else if (d.state === "quiet") soonWlQuiet(fr, true);
+  else if (d.state === "expired") SOON_WL.token = "";
+  else if (d.state === "error") { SOON_WL.token = ""; soonWlQuiet(fr, true); }
+});
+// form = the opening alert (features.waitlist; not for an account's own words); its title in the alert's own language,
+// as the rest of it (one language per pop-up)
+function soonPop(anchor, say = null, form = soonWlOn()) {
+  say = say || (form ? () => SOON_WORDS[soonWlLang()].pop : () => soonT("pop"));
+  let p = $("#soon-pop");
+  if (!p) {
+    p = document.createElement("div"); p.id = "soon-pop"; p.className = "soon-pop"; p.hidden = true;
+    p.setAttribute("role", "dialog"); p.setAttribute("aria-labelledby", "soon-pop-t");
+    document.body.append(p);
+    p.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); soonPopClose(true); } });
+    // a press anywhere else closes it (what was pressed then goes on as usual; not while an address is typed in it); it
+    // follows its anchor while the page moves
+    document.addEventListener("pointerdown", (e) => {
+      const typed = $("#soon-wl-form") && !$("#soon-wl-form").hidden && $("#soon-wl-email").value.trim();
+      if (!p.hidden && !p.contains(e.target) && !typed) soonPopClose(false);
+    }, true);
+    document.addEventListener("scroll", soonPopPlace, true);
+    window.addEventListener("resize", soonPopPlace);
+  }
+  // (open again while the form waits for its answer, or with an address typed in it: as it is)
+  const keep = form && !p.hidden && $("#soon-wl-form") && !$("#soon-wl-form").hidden;
+  if (keep) { CLOUD.soonPop = { anchor }; soonPopPlace(); return; }
+  if (form) soonWlBuild(p);
+  else {
+    p.className = "soon-pop";
+    p.innerHTML = '<p id="soon-pop-t"></p><div class="soon-pop-row"><button class="primary sm" type="button" id="soon-pop-ok"></button></div>';
+    $("#soon-pop-ok").onclick = () => soonPopClose(true);
+    tSay($("#soon-pop-ok"), () => soonT("ok"));
+  }
+  tSay($("#soon-pop-t"), say);
+  CLOUD.soonPop = { anchor };
+  p.hidden = false;
+  soonPopPlace();
+  // (the opening alert: the focus on the pop-up itself, so Tab goes on to the field and Esc closes it; nothing looks pressed)
+  if (form) { p.tabIndex = -1; p.focus({ preventScroll: true }); }
+  else $("#soon-pop-ok").focus({ preventScroll: true });
+}
+/** next to what was pressed: under it, else over it, inside the window (as a sample's pop-up, web/showcase.js) */
+function soonPopPlace() {
+  const p = $("#soon-pop"), a = CLOUD.soonPop?.anchor;
+  if (!p || p.hidden) return;
+  const r = a && a.getClientRects().length ? a.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 3, bottom: innerHeight / 3, width: 0 };
+  const pw = p.offsetWidth, ph = p.offsetHeight, m = 8;
+  let x = r.left + r.width / 2 - pw / 2, y = r.bottom + m;
+  if (y + ph > innerHeight - m) y = r.top - ph - m;
+  if (y < m) y = Math.max(m, Math.min(innerHeight - ph - m, r.top + m));
+  x = Math.max(m, Math.min(innerWidth - pw - m, x));
+  p.style.setProperty("left", Math.round(x) + "px");
+  p.style.setProperty("top", Math.round(y) + "px");
+}
+function soonPopClose(focusBack) {
+  const p = $("#soon-pop"), a = CLOUD.soonPop?.anchor;
+  CLOUD.soonPop = null;
+  if (!p || p.hidden) return;
+  const had = p.contains(document.activeElement);
+  p.hidden = true;
+  if (had) document.activeElement.blur();
+  if (focusBack && a && document.contains(a) && a.getClientRects().length) a.focus({ preventScroll: true });
+}
+// signed in while the switch is on: the Worker's word on this account first (GET /api/account; 403 opening_soon = not
+// on the list) -> false when it is refused (signed out; the page says why)
+async function soonCheck() {
+  if (!soonOn()) return true;
+  try { await api("/api/account"); }
+  catch (e) { if (!e.stale && e.body?.code === "opening_soon") { soonHold(); return false; } }
+  return true;
+}
+function soonHold() {
+  try { sessionStorage.setItem(SOON_MARK, "1"); } catch (e) { /* the page then says nothing */ }
+  cloudSignOut(false);
+}
+function siRender() {
+  const ck = $("#si-check"); if (ck) ck.title = cT("checkTitle");   // the check's name for a screen reader (web/contact_i18n.js)
+  $("#si-providers").innerHTML = (CLOUD.f.signin?.providers || []).map((p) =>
+    `<button class="ghost sm" data-provider="${esc(p)}">${esc(t("cloud.with", { name: PROVIDER_NAMES[p] || p }))}</button>`).join("");
+  $$("#si-providers [data-provider]").forEach((b) => b.onclick = () => siProvider(b.dataset.provider));
+  $("#si-legal").innerHTML = CLOUD.f.legal ? legalLinks() : "";
+  $("#si-what-is").href = `/${uiLang()}/`;   // the landing page in the page's language (web/en|ja|ko/)
+  $("#si-prices").href = `/${uiLang()}/#faq`;   // its prices and credits
+  $("#si-packs").classList.toggle("no-packs", !cloudPacks().length);   // no pack on sale: its sentence on them is not shown
+  // "new here": signing in makes the account; only while the box can make one (not while "opening soon" lets in only
+  // invited accounts; the preview switches show the opening day's box)
+  const nh = $("#si-new");
+  nh.hidden = soonOn() && !soonPreview();
+  tSay(nh, () => siWhole(t("si.new")));
+  // its title: "Log in / Sign up to Willtoon"; while "opening soon" lets in only invited accounts, the log-in title of
+  // before (the preview switches: the opening day's)
+  siSayPieces($("#si-h2"), soonOn() && !soonPreview() ? t("cloud.siH2") : t("si.title"));
+  siOpenSay();
+  // the line above it and where the account is stored ("e-mail", "sign-in e-mails", "Anmelde-E-Mails" whole, as above)
+  tSay($(".si-sub"), () => siWhole(t("si.sub")));
+  tSay($(".si-where .si-data"), () => siWhole(t("cloud.dataNote")));
+}
+// the box's words with a word kept whole on a line at its hyphen ("e-mail", "E-Mail", "sign-in": a word joiner after a
+// hyphen between letters) and French's space before ? ! : ; » no-break (never a "?" alone at a line's start)
+const siWhole = (s) => {
+  s = s.replace(/(?<=\p{L})-(?=\p{L})/gu, "-⁠");
+  return uiLang() === "fr" ? s.replace(/ ([?!:;»])/g, " $1") : s;
+};
+// the bar's button: "Log in / Sign up" (with "opening soon" the log-in word of before: the box can only log in then)
+function siOpenSay() { siSayPieces($("#si-open"), CLOUD.f && soonOn() && !soonPreview() ? t("cloud.verify") : t("si.open")); }
+// the box's title and the bar's button in whole pieces, a line breaking only between them: never inside a word (Japanese
+// "ログイン", "新規登録"), never before " /" (it ends its piece), never "Willtoon" alone on a line (a long half splits
+// off "Willtoon" with its neighbour: "to Willtoon", "Bei Willtoon", "w Willtoon"); the words themselves stay as they are
+function siPieces(s) {
+  const sides = String(s).split(" / "), out = [];
+  sides.forEach((side, i) => {
+    const w = side.split(" "), k = w.indexOf("Willtoon");
+    let parts = [side];
+    if (side.length > 18 && k >= 0 && w.length > 2) {
+      const a = k === 0 ? 0 : k - 1, b = k === 0 ? 2 : k + 1;
+      parts = [w.slice(0, a), w.slice(a, b), w.slice(b)].map((x) => x.join(" ")).filter(Boolean);
+    }
+    if (i < sides.length - 1) parts[parts.length - 1] += " /";
+    out.push(...parts);
+  });
+  return out;
+}
+// (in one inner span: a button lays its children out as flex items, which would drop the spaces between the pieces)
+function siSayPieces(el, s) {
+  if (!el) return;
+  const all = document.createElement("span");
+  all.append(...siPieces(s).flatMap((x, i) => {
+    const sp = document.createElement("span"); sp.className = "si-nb"; sp.textContent = x;
+    return i ? [document.createTextNode(" "), sp] : [sp];
+  }));
+  el.replaceChildren(all);
+}
+// the refunds page is about purchases: named only while pages can be bought or bought ones are left; with it, the refund
+// claim of a deleted account (no sign-in: also on the sign-in box)
+const cloudRefundOn = () => cloudPacks().length > 0 || Number(CLOUD.acct?.credits || 0) > 0;
+const legalLinks = () => ["terms", "privacy", "refund"].filter((k) => k !== "refund" || cloudRefundOn()).map((k) =>
+  `<a href="legal/${k}.html" target="_blank" rel="noopener">${esc(t("cloud." + k))}</a>`).join(" · ")
+  + (cloudRefundOn() ? ` · <button class="link" type="button" data-claim>${esc(t("claim.link"))}</button>` : "")
+  + (window.contactLinkHtml ? window.contactLinkHtml() : "");   // web/contact.js: Contact, as GET /api/info says (else nothing)
+function legalRender() { $("#legal-refund").hidden = !cloudRefundOn(); if (!$("#signin").hidden) $("#si-legal").innerHTML = CLOUD.f.legal ? legalLinks() : ""; }
+// signed out without the box (the arrival): Sign in in the top bar; what needs an account opens the box (siBoxWire)
+function siOut() { siOpenSay(); document.body.classList.add("signed-out"); $("#acct-chip").hidden = true; }
+function siShow(msg, err = !!msg) {
+  siRender();
+  // nothing else to say, this tab's own started e-mail sign-in in its time (its code row shown): where its link and code
+  // went (another tab says no address: S9-1)
+  const p = CLOUD.siPend, live = !msg && !!p && p.until > Date.now() / 1000 && !$("#si-code-row").hidden;
+  siMsg(live ? () => t("cloud.sent", { email: p.email }) : msg || "", live ? false : err);
+  if ($("#signin").hidden || !SI.token) siCheckLoad();
+  $("#keys").hidden = true; document.body.classList.remove("key-wait");
+  $("#signin").hidden = false; ovClose("refund", false); ovClose("acct", false); ovClose("settings", false); ovClose("about", false);
+  document.body.classList.add("signed-out"); $("#acct-chip").hidden = true;
+  document.body.classList.toggle("si-cover", !!CLOUD.wasIn);   // a session was on this page (not "opening soon"'s guest)
+  setTimeout(() => (live ? $("#si-code") : $("#si-email")).focus(), 0);
+}
+// The sign-in box lies over the main screen, which stays in sight; ✕, Esc or a click beside the box closes it (still signed
+// out: Sign in in the top bar opens it again). Signed out, what needs an account opens it: Sign in, Settings, the drop zone,
+// Choose files, New project, Translate (a click, Enter or Space) and a dropped file. After a session on this page
+// (CLOUD.wasIn: signed in here, or at the load; then signed out in another tab, a 401) it covers the page as before and
+// cannot be closed (body.si-cover). "Opening soon"'s quiet line opens it too: closed, the page is back on that screen.
+const siCover = () => document.body.classList.contains("si-cover");
+function siClose() {
+  if (siCover()) return;
+  $("#signin").hidden = true;
+  if (CLOUD.guestWas && !CLOUD.sess) soonBack();
+}
+(function siBoxWire() {
+  $("#si-close").onclick = siClose;
+  $("#signin").addEventListener("click", (e) => { if (e.target === $("#signin")) siClose(); });
+  // Esc: only when no other box lies over the sign-in box (the refund claim's Esc closes the claim alone)
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !$("#signin").hidden && !document.querySelector(".overlay:not([hidden]):not(#signin)")) siClose();
+  });
+  const NEEDS = "#si-open, #btn-settings, #mg-drop, #nc-pick, #mg-go, #mg-new";
+  const out = () => document.body.classList.contains("signed-out");
+  const open = (e) => { e.preventDefault(); e.stopImmediatePropagation(); siShow(); };
+  document.addEventListener("click", (e) => { if (out() && e.target.closest?.(NEEDS)) open(e); }, true);
+  document.addEventListener("keydown", (e) => { if (out() && (e.key === "Enter" || e.key === " ") && e.target.closest?.(NEEDS)) open(e); }, true);
+  document.addEventListener("drop", (e) => { if (out()) open(e); }, true);
+})();
+// The account leaves the page (its session ended, or another account signs in): everything of it goes before anything of
+// the next one shows: projects.js mgWipe (project, pictures, lines, list, timers), every key object, opened
+// picture, opened detail and title (keys.js keysWipe, cloudPicsDrop), the picture links, the account box, stars and own
+// order, open boxes and toasts. Answers still on their way are dropped (app.js api: epoch).
+function cloudWipe() {
+  CLOUD.epoch++;
+  window.mgWipe?.();
+  window.keysWipe?.();
+  window.agentWipe?.();   // agent.js: the agent links, the relay socket, the activity list
+  window.drawCloudWipe?.();   // draw_cloud.js: the drawing's revs, its queue and opened layers (draw.js drWipe: the rest)
+  window.histCloudWipe?.();   // history_cloud.js: the history tasks on their way, the clock's offset
+  window.workLeft?.wipe();   // work_cloud.js: how far each project's work was seen
+  window.marksCloudWipe?.();   // marks_cloud.js: the marked lines in memory, their unwritten changes, the watched tasks
+  try { window.AgentPresence?.wipe(); } catch (e) { /* agent_presence.js not loaded */ }
+  cloudPicsDrop(); CLOUD.links.clear(); CLOUD.det = null; CLOUD.pageDrops.clear(); CLOUD.keepSeen.clear();
+  clearTimeout(CLOUD.keepCd); CLOUD.keepCd = null;
+  clearTimeout(CLOUD.away); CLOUD.away = null;
+  CLOUD.active = new Set(); CLOUD.acct = null; CLOUD.need = null; CLOUD.refused = false;
+  CLOUD.open.forEach((rec) => clearTimeout(rec.timer)); CLOUD.open.clear(); CLOUD.begun = null;
+  window.mgPagesLine?.();
+  keepBanner(false); keepAckShow();   // (the banner and the first project's box: nothing of this account)
+  FAV = { projects: {} }; favLoaded = null; ORD = { projects: [] }; ordLoaded = null;
+  ovClose("refund", false); ovClose("acct", false); ovClose("settings", false); ovClose("about", false); ovClose("keep-ask", false); ovClose("box-ask", false); $("#so-ask").hidden = true;
+  $("#keep-name").textContent = $("#keep-text").textContent = $("#keep-more").textContent = "";   // (its box keeps the last project's name when it closes)
+  CLOUD.rf = null; $("#rf-body").innerHTML = ""; $("#acct-refund-row").hidden = true;
+  $("#acct-chip").hidden = true; $("#acct-chip-n").textContent = ""; $("#acct-chip-n").dataset.s = ""; acctWait(false);
+  $("#acct-chip").title = ""; $("#acct-chip").removeAttribute("aria-label"); $$(".acct-av").forEach((e) => { e.dataset.l = ""; });
+  ["#acct-body", "#acct-msg", "#acct-buy"].forEach((s) => { $(s).innerHTML = ""; });
+  $("#acct-who").textContent = ""; $("#acct-plan").textContent = ""; $("#toast").innerHTML = "";
+}
+// a 401 the refresh could not mend (app.js api): the sign-in box over an emptied page; msg = why (a recipe, see siMsg), when the API said
+// (a closed account), else "Please sign in again."
+function cloudSignedOut(msg = "") {
+  sessClear();
+  cloudWipe();
+  if ($("#signin").hidden || msg) siShow(msg || (() => t("cloud.again")));
+}
+async function cloudSignedIn() {
+  if (CLOUD.guestWas) { location.reload(); return; }   // ("opening soon": the page starts again, as this account)
+  CLOUD.wasIn = true;   // a session on this page: a later sign-out covers it (siShow)
+  const u = cloudUser();
+  if (CLOUD.user && CLOUD.user !== u) cloudWipe();   // another account: nothing of the one before (also with no session end seen)
+  CLOUD.user = u; CLOUD.held = false;
+  $("#signin").hidden = true; document.body.classList.remove("signed-out");
+  $("#si-code-row").hidden = true; $("#si-code").value = "";
+  siPendClear();   // signed in: nothing of the started e-mail sign-ins is left
+  siCheckStop();
+  toast(tLater(t, "cloud.signedIn"));
+  await cloudAfterSignIn();
+}
+// the account's key first (keys.js: the first-run step or unlock on this device), then the page of this account
+async function cloudAfterSignIn() {
+  const epoch = CLOUD.epoch;
+  cloudLangSync();   // (the sign-in service only: nothing of the account's content)
+  if (!(await soonCheck()) || CLOUD.epoch !== epoch) return;   // "opening soon": an account not on the list stops here
+  if (!(await keysEnsure()) || CLOUD.epoch !== epoch) return;
+  if (!APP.started) await appRest();
+  else {   // the page ran before: this account's settings, list and top project (cloudWipe emptied the last one's)
+    await settingsLoad(); window.mgFormDefaults?.();
+    await window.mgShow?.();
+  }
+  cloudAcctLoad();
+}
+// The service's e-mails follow the page's language: when the account's user_metadata.lang differs from it, it is set with
+// PUT /auth/v1/user {data: {lang}} (Supabase merges data into user_metadata). This also covers accounts made before, and
+// accounts made through a sign-in service (no /otp). The page never takes its own language from there. Once per change:
+// the new value is noted before the call, and put back when the call fails (tried again at the next sign-in or switch).
+// Any of the page's 15 languages: the deletion notice is written in all of them (deploy/worker/src/notice_mail.js); the
+// sign-in mails too (deploy/EMAIL_TEMPLATES.md). -> true when a PUT was sent
+async function cloudLangSync() {
+  const tok = cloudToken(), lang = uiLang(), s = CLOUD.sess;
+  if (!CLOUD.on || !tok || !s || s.lang === lang || !Object.hasOwn(UI_LANG_NAMES, lang)) return false;
+  const before = s.lang;
+  s.lang = lang;
+  try { localStorage.setItem(SESS_KEY, JSON.stringify(s)); } catch (e) { /* storage blocked: this visit only */ }
+  try { await authCall("/user", { data: { lang } }, tok, "PUT"); }
+  catch (e) { if (CLOUD.sess === s && s.lang === lang) s.lang = before; return false; }
+  return true;
+}
+window.cloudLangSync = cloudLangSync;
+// forget = the key leaves this browser too (a shared device); kept by default (the sign-out box asks)
+// The sign-out ends this browser's session only (scope=local; Supabase Auth's default would end every device's session,
+// and another device would lose its unsaved edits at its next refresh).
+async function cloudSignOut(forget = false) {
+  if (!mgLeaveOk()) return;
+  const tok = cloudToken(), user = cloudUser();
+  if (forget && user) { try { await WTCrypto.forgetAccountKey({ user }); } catch (e) { /* this browser kept none */ } }
+  if (tok) { try { await authCall("/logout?scope=local", {}, tok); } catch (e) { /* signed out here anyway */ } }
+  try { await agentLinksForget(); } catch (e) { /* (agent.js) no links kept */ }
+  sessClear();
+  location.reload();   // a clean page: nothing of this account stays on the screen
+}
+// The agent links table (IndexedDB "willtoon_agent_v1", agent.js) is emptied before that reload. agent.js loads after the
+// page start (app.js agentLoad; on a link to a sample after its first pictures): a sign-out before it ran deletes the
+// table here (nothing holds it open then; the table is all agent.js keeps, its links and its own two settings).
+async function agentLinksForget() {
+  if (typeof window.agentForget === "function") return window.agentForget();
+  await new Promise((ok) => {
+    let r;
+    try { r = indexedDB.deleteDatabase("willtoon_agent_v1"); } catch (e) { ok(); return; }
+    r.onsuccess = r.onerror = () => ok();
+    r.onblocked = () => setTimeout(ok, 2000);   // (agent.js came in meanwhile: its open closes after each step)
+  });
+}
+// unsaved edits on the page: asked once (the page's own words) before a reload that drops them; yes = no second question
+// from the browser
+function mgLeaveOk() {
+  if (typeof MG === "undefined" || !MG.dirty?.size) return true;
+  if (!confirm(kpLeaveWords())) return false;
+  MG.dirty.clear();
+  return true;
+}
+
+// ---------------------------------------------------------------- start (app.js appStart, after GET /api/info)
+// -> true when the visitor is signed out (the sign-in box is shown; app.js waits), false to go on
+async function cloudStart() {
+  const f = APP.info?.features || {};
+  if (!f.cloud) return false;
+  CLOUD.on = true; CLOUD.f = f;
+  // what someone typed into the own PC's key box, which could open here by mistake until release 111: forgotten
+  for (const s of ["sessionStorage", "localStorage"]) { try { window[s].removeItem(TOKEN_KEY); } catch (e) { /* storage blocked */ } }
+  // 🎨 the drawing's store: sealed layers through upload links (draw_cloud.js), not the local server's routes
+  if (window.drawCloudStore) window.drawStore = window.drawCloudStore;
+  // ↶ ↷ the page's history: the GPU job's text steps and this tab's drawing steps, one list (history_cloud.js)
+  if (window.historyCloudSource) window.historySource = window.historyCloudSource;
+  // ☑ marked lines: one object sealed in this tab (marks_cloud.js), not the local server's routes
+  if (window.marksCloudStore) window.markStore = window.marksCloudStore;
+  document.body.classList.add("cloud");
+  cloudWire();
+  $("#mg-upload-note").hidden = false;
+  // 📏 the size line, said where the pages are dropped: only here (the hosted GPU job makes pages above it smaller before
+  // they are read, and the downloads are that size); the app on your own PC keeps every page's size and shows nothing
+  const sizeNote = $("#mg-size-note");
+  if (sizeNote) { tSay(sizeNote, () => t("cloud.sizeLine", { mp: fmtN(SIZE_LINE_MP) })); sizeNote.hidden = false; }
+  // the bottom bar (web/about.js barRender, below) shows in both versions; its legal pages line only with features.legal
+  // 🔗 AGPL §13: the settings row's source-code link rides with the legal pages (the hosted page is the one served from the
+  // network); on the app on your own PC it stays hidden, where https://willtoon.com/source is a blank
+  const src = $("#set-source"); if (src) src.hidden = !f.legal;
+  legalRender();
+  window.contactRender?.();   // web/contact.js: the Contact entries (none without features.contact)
+  window.barRender?.();       // web/about.js: the bottom bar, as the hosted site (its "Or write to:" line uses the contact address)
+  sessLoad();
+  await siCodeBack();   // the e-mail's #token_hash= / a provider's ?code= of a sign-in this browser started
+  // the e-mail's link put in this tab's address bar changes only the fragment, which loads nothing: a new load reads it
+  addEventListener("hashchange", () => { if (/^#(.*&)?token_hash=/.test(location.hash)) location.reload(); else aboutAt(); });
+  // (the sign-in service in trouble: the session stays, keysEnsure asks until there is an answer)
+  if (CLOUD.sess && CLOUD.sess.expires_at - Date.now() / 1000 < 60 && !(await cloudRefresh()) && !CLOUD.sess?.refresh_token) sessClear();
+  // just deleted (keys.js kDelAccount sets the one-shot mark before its reload), or refused while "opening soon"
+  // (soonHold): said on the sign-in box
+  let deleted = false, held = false;
+  try { deleted = sessionStorage.getItem("transapp_deleted") === "1"; sessionStorage.removeItem("transapp_deleted"); } catch (e) { deleted = false; }
+  try { held = sessionStorage.getItem(SOON_MARK) === "1"; sessionStorage.removeItem(SOON_MARK); } catch (e) { held = false; }
+  if (!CLOUD.sess) {
+    // a started e-mail sign-in: its code row, for when the box opens (siRestore; no box on arrival)
+    siRestore();
+    const m = CLOUD.msg;
+    if (deleted) siShow(() => t("cloud.deleted"), false);
+    // "opening soon": the project screen without an account (a sign-in that came back refused: the sign-in box says why);
+    // the preview switches (section "Opening soon"): ?preview=launch and ?soon=off take the opening day's siOut below
+    else if (!m && soonOn() && !soonPreview()) {
+      soonGuest(held);
+      return false;
+    }
+    // signed out: the app screen at once, no box; the box only when there is something to say
+    else if (m) siShow(() => authErrText(m, "link"));
+    else siOut();
+    return true;
+  }
+  sessSave(CLOUD.sess);   // (the refresh timer)
+  CLOUD.user = cloudUser(); CLOUD.wasIn = true;   // (a session on this page: siShow)
+  document.body.classList.remove("signed-out");
+  cloudAfterSignIn();   // the key, then app.js appRest (not before: nothing of the account shows without its key)
+  return true;
+}
+function cloudWire() {
+  if (CLOUD.wired) return;
+  CLOUD.wired = true;
+  $("#si-send").onclick = siSend; $("#si-verify").onclick = siVerify;
+  $("#si-email").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); siSend(); } };
+  $("#si-code").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); siVerify(); } };
+  $("#acct-chip").onclick = () => ($("#acct").hidden ? acctShow() : acctHide());   // (the bar stays above the page: pressed again, it closes)
+  $("header .topnav").addEventListener("click", () => ovClose("acct", false));   // (the bar's tabs lead to the page under it)
+  $("#acct-close").onclick = () => acctHide();
+  $("#acct").onclick = (e) => { if (e.target.id === "acct") acctHide(); };
+  // 🚪 asks first what happens to the key in this browser (keep: the first button)
+  $("#acct-signout").onclick = () => { $("#so-ask").hidden = false; $("#so-keep").focus(); };
+  $("#so-keep").onclick = () => cloudSignOut(false);
+  $("#so-forget").onclick = () => cloudSignOut(true);
+  $("#acct-hist").onclick = cloudHistory;
+  // 🗑 from the account screen: Settings opens at your key and asks the Worker first what a deletion would do (keys.js)
+  $("#acct-del").onclick = () => {
+    if (typeof settingsOpen !== "function" || typeof kDelAsk !== "function") return;
+    ovClose("acct", false); settingsOpen(); kDelAsk();
+  };
+  // 💳 refund without deleting (over the account box), and the refund claim of a deleted account (footer, sign-in box)
+  $("#acct-refund").onclick = rfAsk;
+  $("#rf-go").onclick = rfGo;
+  $("#rf-close").onclick = $("#rf-cancel").onclick = () => ovClose("refund");
+  $("#refund").onclick = (e) => { if (e.target.id === "refund") ovClose("refund"); };
+  $("#rf-body").onchange = (e) => { if (e.target.matches?.("[data-order]")) rfTotal(); };
+  $("#foot-claim").onclick = claimShow;
+  $("#si-legal").addEventListener("click", (e) => { if (e.target.closest?.("[data-claim]")) { e.preventDefault(); claimShow(); } });
+  $("#cl-go").onclick = claimSend;
+  $("#cl-order").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); claimSend(); } };
+  $("#cl-close").onclick = () => ovClose("claim");
+  $("#claim").onclick = (e) => { if (e.target.id === "claim") ovClose("claim"); };
+  $("#about-close").onclick = () => ovClose("about");
+  $("#about").onclick = (e) => { if (e.target.id === "about") ovClose("about"); };
+  keysWire();
+  // another tab of this browser signed out, or in as another account: this one starts clean (nothing of the last account);
+  // the same account's refreshed session is taken over (its refresh token changes with every refresh)
+  // With unsaved edits on this page (lines, frames), the page is not reloaded: the sign-in box covers it, and the same
+  // account signing in again (here or in another tab) finds the edits as they were; another account empties the page.
+  window.addEventListener("storage", (e) => {
+    if (!CLOUD.on || e.key !== SESS_KEY) return;
+    let s = null; try { s = JSON.parse(e.newValue || "null"); } catch (err) { s = null; }
+    const u = s?.access_token ? jwtClaims(s.access_token).sub || "" : "";
+    if (CLOUD.held) {   // covered: only this account's own new session uncovers the page
+      if (u && u === CLOUD.user) { CLOUD.held = false; sessSave(s); $("#signin").hidden = true; document.body.classList.remove("signed-out"); $("#acct-chip").hidden = false; }
+      return;
+    }
+    if (u !== CLOUD.user) {
+      if (typeof MG !== "undefined" && MG.dirty?.size) {
+        CLOUD.held = true; CLOUD.sess = null; clearTimeout(CLOUD.timer);   // (the stored session is the other tab's now: left alone)
+        siShow(() => t("cloud.elsewhere")); return;
+      }
+      location.reload(); return;
+    }
+    if (s && CLOUD.sess) {
+      CLOUD.sess = s; clearTimeout(CLOUD.timer);
+      CLOUD.timer = setTimeout(() => cloudRefresh(), Math.max(5, s.expires_at - Date.now() / 1000 - 60) * 1000);
+    }
+  });
+  // 📥 the .cbz: zipped here from the pictures (the cloud has no server-side download); the same pages as a plain .zip
+  $("#mg-download").addEventListener("click", (e) => { if (!CLOUD.on) return; e.preventDefault(); cloudZip(); });
+  $("#mg-download-zip").addEventListener("click", () => { if (CLOUD.on) cloudZip(MG.job, $("#mg-download-zip"), "zip"); });
+  $("#mg-pdf").addEventListener("click", () => { if (CLOUD.on) cloudPdf(MG.job, $("#mg-pdf")); });
+  // ⬇ "download this project now?": Download now (.cbz) / Pages as pictures (.zip) / Later; Esc = Later. While it is open no
+  // key but Tab (app.js keeps the focus inside it) reaches the page behind it: the reader's arrows and Esc, the drawing's
+  // Ctrl+Z listen on document and window. (A button's own Enter / Space still works: nothing is prevented but Esc.)
+  $("#keep-dl").onclick = () => keepDownload("cbz");
+  $("#keep-zip").onclick = () => keepDownload("zip");
+  $("#keep-pdf").onclick = () => keepDownload("pdf");
+  $("#keep-later").onclick = keepAnswer;
+  window.addEventListener("keydown", (e) => {
+    if (!CLOUD.keep || $("#keep-ask").hidden || e.key === "Tab") return;
+    if (e.key === "Escape") { e.preventDefault(); keepAnswer(); }
+    e.stopPropagation();
+  }, true);
+  // an opened picture whose memory copy was released while it still showed: opened again, without a reload
+  document.addEventListener("error", (e) => {
+    const im = e.target; if (!(im instanceof HTMLImageElement) || !CLOUD.on) return;
+    const path = im.dataset.pic; if (!path || !im.src.startsWith("blob:")) return;
+    if (CLOUD.retried?.[path] && Date.now() - CLOUD.retried[path] < 10000) return;   // not again and again
+    CLOUD.retried = { ...(CLOUD.retried || {}), [path]: Date.now() };
+    const c = CLOUD.pics.get(path); if (c?.url === im.src) CLOUD.pics.delete(path);
+    im.src = blankFor(path);
+    cloudPicOpen(im, path);
+  }, true);
+  // pictures load when they come into view (a 200-page strip never opens 200 pictures at once): every blank picture the
+  // page draws is watched
+  new MutationObserver(() => { if (CLOUD.on) cloudPicsWatch(); }).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("visibilitychange", () => {   // back on the tab: catch up at once
+    if (CLOUD.on) cloudAway();   // (hidden: once a minute from now on; shown: no more)
+    if (!CLOUD.on || document.hidden || !APP.started || !CLOUD.sess) return;
+    window.mgNowSyncSoon?.(0); if (MG.job) mgRefresh(); cloudAcctLoad();
+  });
+  // the deletion countdowns: their timer stops while the tab is hidden and catches up at once when it is shown again
+  document.addEventListener("visibilitychange", () => {
+    if (!CLOUD.on) return;
+    if (document.hidden) { clearTimeout(CLOUD.keepCd); CLOUD.keepCd = null; } else keepPaint();
+  });
+}
+
+// ---------------------------------------------------------------- progress: polling (no /api/events in the cloud)
+// The open project is asked for every 2 s by projects.js (mgOpen); here the list every 2 s while any project is active.
+// While the tab is hidden only the open project is asked for (cloudAway); a project that ended brings the credits up to date.
+function cloudPollStart() {
+  clearInterval(CLOUD.poll);
+  CLOUD.poll = setInterval(() => {
+    if (document.hidden || !APP.started || typeof MG === "undefined" || !CLOUD.sess) return;
+    const now = new Set(MG.jobs.filter(mgJobActive).map((j) => j.id));
+    if ([...CLOUD.active].some((id) => !now.has(id))) cloudAcctLoad();
+    CLOUD.active = now;
+    if (now.size) mgNowSyncSoon(0);
+  }, 2000);
+}
+
+// The tab is hidden and the open project at work: it alone is asked for, once a minute, so the browser's tab says how far it
+// is, then "Done" (projects.js prTitle). None once it has ended, is closed, or nobody is signed in; without an answer the
+// wait doubles, up to a quarter of an hour. Back on the tab everything is asked for at once (visibilitychange, above).
+const AWAY_MS = 60000, AWAY_MAX = 15 * 60000;
+function cloudAway(wait = AWAY_MS) {
+  clearTimeout(CLOUD.away); CLOUD.away = null;
+  const goes = () => CLOUD.on && document.hidden && !!CLOUD.sess && !!MG.job && !MG.job.sample && (mgJobActive(MG.job) || mgSentFor(MG.job.id));
+  if (!goes()) return;
+  CLOUD.away = setTimeout(async () => {
+    CLOUD.away = null;
+    if (!goes()) return;
+    const came = (await mgRefresh(true)) !== false;
+    if (came && document.hidden && !mgJobActive(MG.job)) return;   // (it has ended, an edit sent from here too: read whole when the tab is shown)
+    cloudAway(came ? AWAY_MS : Math.min(AWAY_MAX, wait * 2));
+  }, wait);
+}
+
+// ---------------------------------------------------------------- pictures: sealed bytes, opened here, shown from memory
+// GET …/file/… with "Accept: application/json" answers {url, expires} (a presigned link: no token in an address); the
+// bytes behind it are a sealed file (CRYPTO_FORMAT §8) opened with the project's key and shown through a blob: address.
+// Until then an <img> shows a blank picture whose address names the file (#pic=…, after the # of a data: address); it is
+// opened when it comes into view and swapped in. Pictures no longer shown are released (cloudPicsPrune).
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const blankFor = (path) => BLANK + "#pic=" + encodeURIComponent(path);
+const picOfBlank = (src) => { const i = String(src || "").indexOf("#pic="); return src?.startsWith(BLANK) && i > 0 ? decodeURIComponent(src.slice(i + 5)) : ""; };
+function cloudPicUrl(path) {
+  const c = CLOUD.pics.get(path);
+  if (c?.url) { c.used = Date.now(); return c.url; }
+  return blankFor(path);   // (cloudPicsWatch opens it when it comes into view)
+}
+// a file address of the page -> the project, the sealed object's name (CONTRACT §5.2) and the picture type
+function cloudObjOf(path) {
+  const m = String(path).match(/^\/api\/projects\/([^/?]+)\/file\/(src|out|clean)\/([^?]+)/);
+  if (!m) return null;
+  const job = decodeURIComponent(m[1]), kind = m[2], name = decodeURIComponent(m[3]);
+  const obj = kind === "src" ? `src/${name}` : `${kind}/${name.replace(/\.[^.]*$/, "")}.png`;
+  const ext = (obj.match(/\.(\w+)$/) || ["", "png"])[1].toLowerCase();
+  return { job, obj, type: { jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", avif: "image/avif", bmp: "image/bmp" }[ext] || "image/png" };
+}
+// the presigned link of a file (kept until shortly before it runs out); fresh = ask again (the store refused the old one)
+async function cloudLink(path, fresh = false) {
+  const l = CLOUD.links.get(path);
+  if (!fresh && l && l.until > Date.now()) return l.url;
+  const r = await api(path, { headers: { Accept: "application/json" } });
+  CLOUD.links.set(path, { url: r.url, until: Date.now() + Math.max(60, Number(r.expires || 3600) - 300) * 1000 });
+  return r.url;
+}
+const staleErr = () => { const e = new Error(t("cloud.again")); e.stale = true; return e; };
+// the file store's fetch: a network failure in the page's words (not the browser's English "Failed to fetch").
+// no-cache: a file's address stays the same for half an hour (the Worker's r2.js getUrl) while its bytes change under it (a
+// lettered page, the sealed detail), and the store names no time to keep: without it a browser shows the old bytes of a file
+// written some hours ago, by its own guess. Asked with the ETag each time: an unchanged file comes from the cache (304)
+async function storeFetch(url) {
+  try { return await fetch(url, { cache: "no-cache" }); } catch (err) { const e = new Error(t("toast.netFail")); e.net = true; throw e; }
+}
+// a project file's bytes, fetched sealed and opened (CryptError when they do not open)
+async function cloudOpenFile(path) {
+  const o = cloudObjOf(path), epoch = CLOUD.epoch;
+  if (!o) throw new Error("no such file");
+  let r = await storeFetch(await cloudLink(path));
+  if (!r.ok) r = await storeFetch(await cloudLink(path, true));   // the link ran out meanwhile (the store said so)
+  if (!r.ok) throw new Error(t("cloud.fileFail", { status: r.status }));
+  const sealed = new Uint8Array(await r.arrayBuffer());
+  if (CLOUD.epoch !== epoch) throw staleErr();
+  const { ck } = await keyCk(o.job, MG.job?.id === o.job ? MG.job.key : null);
+  const bytes = await WTCrypto.decryptBytes(ck, sealed, { job: o.job, name: o.obj });
+  if (CLOUD.epoch !== epoch) throw staleErr();
+  return bytes;
+}
+function cloudPicLoad(path) {
+  const have = CLOUD.pics.get(path);
+  if (have?.url) { have.used = Date.now(); return Promise.resolve(have.url); }
+  if (have?.wait) return have.wait;
+  const c = { wait: null, url: "", used: Date.now() }, epoch = CLOUD.epoch;
+  CLOUD.pics.set(path, c);
+  c.wait = cloudOpenFile(path).then((bytes) => {
+    if (CLOUD.epoch !== epoch || CLOUD.pics.get(path) !== c) throw staleErr();
+    c.url = URL.createObjectURL(new Blob([bytes], { type: cloudObjOf(path).type })); c.wait = null; c.used = Date.now();
+    const mark = blankFor(path);
+    $$("img").forEach((im) => { if (im.getAttribute("src") === mark && im.dataset.away !== "1") { im.dataset.pic = path; im.src = c.url; } });
+    cloudPicsPrune();
+    return c.url;
+  }, (e) => { if (CLOUD.pics.get(path) === c) CLOUD.pics.delete(path); throw e; });
+  c.wait.catch((e) => {   // a picture that does not open: said once in a while, in plain words
+    if (e.stale || CLOUD.epoch !== epoch || e.status === 429) return;   // ("too many requests": it comes by itself, cloudPicOpen)
+    if (Date.now() - (CLOUD.picToast || 0) > 15000) { CLOUD.picToast = Date.now(); toast(() => (e instanceof WTCrypto.CryptError ? cryptText(e) : e.message), true, 7000); }
+  });
+  return c.wait;
+}
+// A blank picture on the page, opened. Pages can come faster than the service answers requests (a strip scrolled through
+// fast, side by side): one refused as "too many requests" (429), or cut off, is watched again after ten seconds, so it opens
+// by itself while it is near the view, or when it comes back there, and no page stays white for good.
+const PIC_AGAIN = { ms: 10000 };
+function cloudPicOpen(im, path) { if (picBig()) { CLOUD.picQ.set(im, path); picNext(); } else cloudPicGet(im, path); }
+function cloudPicGet(im, path) {
+  cloudPicLoad(path).catch((e) => {
+    if (e.status === 429 && CLOUD.picRoom) CLOUD.picRoom.n = -PIC_AGAIN.ms / PIC_BIG.every;   // (a big project's others wait too)
+    if (e.stale || !(e.status === 429 || e.net || e instanceof TypeError)) return;
+    setTimeout(() => { if (im.isConnected && picOfBlank(im.getAttribute("src")) === path) { delete im.dataset.watch; cloudPicsWatch(); } }, PIC_AGAIN.ms);
+  });
+}
+// A project of more than 200 pages: its strip, all of it opened, fills the memory of a phone, and scrolled through it asks
+// for so many links that the service has no answer left for the rest of the page (saving, Apply, how far a run is). There
+// - a picture near the view waits for its turn, the one nearest to the middle first: PIC_BIG.burst at once, then one every
+//   PIC_BIG.every ms (never more than 200 of the 300 a minute). One the view has left before its turn is not asked for;
+// - a page of the strip far from the view goes back to its blank and leaves memory; it opens again when the view comes back.
+// Up to 200 pages a picture is opened as soon as it comes near, and stays while the strip is open.
+const PIC_BIG = { pages: 200, burst: 80, every: 500, far: "600% 0px" };
+const picBig = () => (MG.job?.pages?.length || 0) > PIC_BIG.pages;
+// a request for one more link now? spare: only while more turns than that are left (a page fetched ahead)
+function picTurn(spare = 0) {
+  const now = Date.now(), k = CLOUD.picRoom ||= { n: PIC_BIG.burst, at: now };
+  k.n = Math.min(PIC_BIG.burst, k.n + (now - k.at) / PIC_BIG.every); k.at = now;
+  if (k.n < 1 + spare) return false;
+  k.n -= 1;
+  return true;
+}
+const picHeld = (path) => CLOUD.pics.has(path) || CLOUD.links.get(path)?.until > Date.now();   // (needs no request)
+function picNext() {
+  clearTimeout(CLOUD.picT);
+  const h = innerHeight, wait = [];
+  for (const [im, path] of CLOUD.picQ) {
+    if (!im.isConnected || picOfBlank(im.getAttribute("src")) !== path) { CLOUD.picQ.delete(im); continue; }   // (drawn anew meanwhile)
+    const r = im.getBoundingClientRect();
+    wait.push([Math.abs((r.top + r.bottom - h) / 2), im, path]);
+  }
+  wait.sort((a, b) => a[0] - b[0]);
+  for (const [, im, path] of wait) {
+    const have = CLOUD.pics.get(path);
+    if (have?.url) { have.used = Date.now(); CLOUD.picQ.delete(im); im.dataset.pic = path; im.src = have.url; continue; }
+    if (!picHeld(path) && !picTurn()) { CLOUD.picT = setTimeout(picNext, PIC_BIG.every); break; }
+    CLOUD.picQ.delete(im);
+    cloudPicGet(im, path);
+  }
+}
+// the strip's pages, near or far (600 % = six windows up and down): a far one goes back to its blank
+function picFar(ents) {
+  for (const { target: im, isIntersecting } of ents) {
+    im.dataset.away = isIntersecting ? "0" : "1";
+    const src = im.getAttribute("src");
+    if (isIntersecting || !src?.startsWith("blob:")) continue;
+    const path = [...CLOUD.pics].find(([, c]) => c.url === src)?.[0];
+    if (path) im.src = blankFor(path);
+  }
+  cloudPicsWatch();
+}
+// the Reader's next and previous page, fetched ahead (projects.js mgPreload)
+function cloudPicAhead(path) { if (!picBig() || picHeld(path) || picTurn(PIC_BIG.burst / 2)) cloudPicLoad(path).catch(() => {}); }
+// the blank pictures on the page: opened when they come near the view (the reader's strip scrolls inside #mgr-stage)
+function cloudPicsWatch() {
+  if (CLOUD.watchSoon) return;
+  CLOUD.watchSoon = true;
+  queueMicrotask(() => {
+    CLOUD.watchSoon = false;
+    // (a large project's strip stays watched, its pages come and go; every other picture until it is seen)
+    const seen = (ents, io) => ents.forEach((en) => {
+      const im = en.target, stays = io === CLOUD.ioStrip && picBig();
+      if (stays) im.dataset.near = en.isIntersecting ? "1" : "0";
+      if (!en.isIntersecting) { if (stays) CLOUD.picQ.delete(im); return; }
+      if (!stays) io.unobserve(im);
+      const p = picOfBlank(im.getAttribute("src")); if (p) cloudPicOpen(im, p);
+    });
+    CLOUD.io ||= new IntersectionObserver(seen, { rootMargin: "600px" });
+    const st = $("#mgr-stage");
+    if (CLOUD.ioRoot !== st) { CLOUD.ioRoot = st; CLOUD.ioStrip = new IntersectionObserver(seen, { root: st, rootMargin: "150% 0px" });
+      CLOUD.ioFar = new IntersectionObserver(picFar, { root: st, rootMargin: PIC_BIG.far }); }
+    if (st && picBig()) st.querySelectorAll(".mgr-strip-page img:not([data-away])").forEach((im) => { im.dataset.away = "0"; CLOUD.ioFar.observe(im); });
+    $$('img[src^="data:image/gif"]').forEach((im) => {
+      const src = im.getAttribute("src");
+      if (im.dataset.watch === src || !picOfBlank(src)) return;
+      im.dataset.watch = src;
+      if (im.dataset.near === "1") cloudPicOpen(im, picOfBlank(src));   // (still there: the watcher has nothing new to say)
+      else (st && st.contains(im) ? CLOUD.ioStrip : CLOUD.io).observe(im);
+    });
+    cloudPicsPrune();
+  });
+}
+// opened pictures that no page shows any more leave memory (a few recent ones stay for turning back and forth)
+function cloudPicsPrune() {
+  if (CLOUD.pruneT && picBig()) return;   // (not put off again and again while the strip is scrolled)
+  clearTimeout(CLOUD.pruneT);
+  CLOUD.pruneT = setTimeout(() => {
+    CLOUD.pruneT = 0;
+    const shown = new Set($$("img").map((im) => im.getAttribute("src")));
+    const idle = [...CLOUD.pics.entries()].filter(([, c]) => c.url && !shown.has(c.url)).sort((a, b) => b[1].used - a[1].used);
+    idle.slice(6).forEach(([p, c]) => { URL.revokeObjectURL(c.url); CLOUD.pics.delete(p); });
+  }, 1500);
+}
+// every opened picture leaves memory (cloudWipe)
+function cloudPicsDrop() {
+  CLOUD.pics.forEach((c) => { if (c.url) URL.revokeObjectURL(c.url); });
+  CLOUD.pics.clear(); CLOUD.picQ.clear();
+}
+
+// ---------------------------------------------------------------- a project, opened (projects.js mgOpen / mgRefresh)
+// GET /api/projects/{id} = the clear status.json + {id, created, options, title_enc, reader, key, detail: {url} | null}.
+// The sealed detail.enc (every page and line) is fetched and opened only when `rev` changed; a run writes it anew after each
+// page, and above 200 pages it is megabytes: while such a run goes on every ten seconds, and at its end. Until then the
+// project keeps the rev its pages were read with (poll: only for the open project's regular refresh, projects.js
+// mgRefresh; whoever else asks gets the newest). -> the project as the page
+// knows it (CONTRACT §5 GET /api/projects/{id}), with the codes kept for the page's own sentences; `lock` = a CryptError
+// code when the project's key does not open (made with another key)
+// 🈯 a project whose pages turned out to speak another language than the one chosen (web/lang_ask.js, "Change to …"): only
+// its sealed detail names that language, the service's own record keeps the start's. -> what the opened project takes from
+// the detail: the language, and the reading direction that came with it unless a person has turned it (reader.turned)
+function cloudSpoken(head, d) {
+  const o = d.options, src = d.lang_answer && o && typeof o.src === "string" ? o.src : "";
+  if (!src || src === head.options.src) return {};
+  const rtl = !!o.rtl;
+  return { options: { ...head.options, src, rtl }, reader: head.reader.turned ? head.reader : { ...head.reader, rtl } };
+}
+async function cloudJob(id, poll = false) {
+  const epoch = CLOUD.epoch;
+  const s = await api(`/api/projects/${encodeURIComponent(id)}`);
+  if (s.build) CLOUD.gpuBuild = s.build;
+  const head = { id: s.id || id, created: s.created, options: s.options || {}, reader: s.reader || { rtl: false, strip: false },
+    key: s.key || null, title_enc: s.title_enc || null, state: s.state, progress: s.progress || null, n_pages: s.n_pages || 0,
+    n_done: s.n_done || 0, note_code: s.note_code || "", error_code: s.error_code || "", rev: s.rev || 0, updated: s.updated || 0,
+    build: s.build || "", since: s.since || 0,   // (⏳ Now's clock: newproject.js mgNowSince)
+    // 🤖 ✍ who translates: the clear numbers the price line counts with (there only when the GPU job wrote them)
+    ...(s.who_n ? { who_n: s.who_n } : {}), ...(s.bill ? { bill: s.bill } : {}),
+    ...(s.agent_done !== undefined ? { agent_done: s.agent_done } : {}), ...(s.me_done !== undefined ? { me_done: s.me_done } : {}),
+    // Gemma 4 / Hy4 (web/translator.js): the pages Hy4 translated (a project switched to Gemma 4 keeps its count)
+    ...(s.tr_hy4 !== undefined ? { tr_hy4: s.tr_hy4 } : {}),
+    // the box rule's numbers (the Worker's view, box.js; web/box_cloud.js): only for a project under the box rule
+    ...(s.box ? { box: s.box } : {}) };
+  const tt = await keyTitle(id, s.title_enc);
+  let det = null, lock = "";
+  const prev = CLOUD.det?.id === id ? CLOUD.det : null;
+  if (s.key) {
+    try {
+      const { ck } = await keyCk(id, s.key);
+      if (poll && prev && head.n_pages > PIC_BIG.pages && mgActive(head.state) && Date.now() - prev.at < 10000) head.rev = prev.rev;
+      if (prev && prev.rev === head.rev) det = prev.det;
+      else if (s.detail?.url) {
+        const r = await storeFetch(s.detail.url);
+        if (!r.ok) throw new Error(t("cloud.fileFail", { status: r.status }));
+        const opened = await WTCrypto.decryptJSON(ck, new Uint8Array(await r.arrayBuffer()), { job: id, name: "detail.enc" });
+        if (CLOUD.epoch !== epoch) throw staleErr();
+        // the rev sealed inside the detail, never lower than one this browser already opened (keys.js keyRevCheck)
+        await keyRevCheck(id, opened?.rev);
+        if (CLOUD.epoch !== epoch) throw staleErr();
+        det = opened;
+        CLOUD.det = { id, rev: head.rev, det, at: Date.now() };
+      }
+    } catch (e) {
+      if (e.stale) throw e;
+      if (e instanceof WTCrypto.CryptError && e.code === "wrong_key") lock = e.code;
+      else if (Date.now() - (CLOUD.detToast || 0) > 15000) { CLOUD.detToast = Date.now(); toast(() => (e instanceof WTCrypto.CryptError ? cryptText(e) : e.message), true, 7000); }
+      det = prev?.det || null;   // the last opened detail stays until the next poll brings a good one
+    }
+  }
+  if (CLOUD.epoch !== epoch) throw staleErr();
+  const d = det || {};
+  const job = { urls: [], uploads: [], timings: {}, redo: [], glossary: {}, ...d, pages: Array.isArray(d.pages) ? d.pages : [], ...head,
+    title: tt.title || "", locked: !!tt.locked, lock, note: d.note || "", error: d.error || "", ...cloudSpoken(head, d) };
+  // (the style note is the person's text: it lives in the sealed detail's options, never in the clear ones)
+  if (typeof d.options?.style_note === "string" && d.options.style_note) job.options = { ...job.options, style_note: d.options.style_note };
+  window.histCloudAgain?.(job);   // ↶ ↷ (a step whose page has no saved copy goes out once more by itself)
+  job.work = window.workLeft?.of(job) || null;   // how much of its work is done: {pct, readable} (web/work_cloud.js)
+  if (det) await cloudDropsSettle(job);
+  return job;
+}
+// 🙈 🗑 a page action on the hosted service (CONTRACT §5.2): an edit task whose sealed fields are {page, page_action:
+// "hide" | "show" | "delete", confirm (a delete), who ("agent": the agent tools)}; the Worker sees an edit task only.
+// o.job: the project as the caller knows it (else the open one). A delete leaves the page's drawing (draw/, the browser's
+// own objects, which the GPU job never touches): it is remembered here and removed by cloudDropsSettle once the task ended
+// with the page gone.
+async function cloudPageAct(id, page, what, o = {}) {
+  const r = await cloudTask(id, "edit", { page, page_action: what, ...(what === "delete" ? { confirm: true } : {}),
+    ...(o.who === "agent" ? { who: "agent" } : {}) });
+  if (what === "delete") {
+    const j = o.job?.id === id ? o.job : MG.job?.id === id ? MG.job : null;
+    CLOUD.pageDrops.set(id + "|" + page, { rev: j ? Number(j.rev || 0) : Infinity, upd: j ? Number(j.updated || 0) : Infinity, at: Date.now(), seen: false });
+  }
+  return r;
+}
+// the deletes of this project settled as history_cloud.js hcSettle: once the project was at work and is not any more (or
+// moved on, or two minutes passed), a page no longer in the opened detail has its drawing removed through POST
+// …/draw/links (names only: the Worker allows it for a page whose picture is gone); a refused delete leaves it as it is
+async function cloudDropsSettle(job) {
+  for (const [k, s] of [...CLOUD.pageDrops]) {
+    const cut = k.indexOf("|"), id = k.slice(0, cut), page = k.slice(cut + 1);
+    if (id !== job.id) continue;
+    if (mgActive(job.state)) { s.seen = true; continue; }
+    const moved = s.seen || Number(job.rev || 0) > s.rev || Number(job.updated || 0) > s.upd;
+    if (!moved && Date.now() - s.at < 120000) continue;   // not taken up yet
+    CLOUD.pageDrops.delete(k);
+    if (job.pages.some((p) => p && p.name === page)) continue;
+    try {
+      const base = `/api/projects/${encodeURIComponent(id)}/draw`;
+      const parts = (await api(base)).pages?.[page];
+      if (Array.isArray(parts) && parts.length) await postJSON(`${base}/links`, { page, del: parts.slice(0, 100) });
+    } catch (e) { if (e.stale) throw e; }   // (left in storage: the project's delete removes it)
+  }
+}
+// the list's rows: their titles opened (one that does not open: "Locked · <id>", never an error)
+async function cloudRows(rows) {
+  await Promise.all(rows.map(async (j) => { const r = await keyTitle(j.id, j.title_enc); j.title = r.title || ""; j.locked = !!r.locked;
+    // 🈯 the language its question was answered with (cloudSpoken); while it still asks: the one of its start
+    const src = j.note_code === "other_lang" ? "" : await keySrc(j.id, j.src_enc);
+    if (src && j.options) j.options = { ...j.options, src }; }));
+  // (the open project's number comes from its own reading, which knows more than a row: projects.js mgRowSync)
+  rows.forEach((j) => { j.work = (MG.job?.id === j.id && MG.job.state === j.state && MG.job.work) || window.workLeft?.of(j) || null; });
+  return rows;
+}
+// a project's note / error code (status.json) in the page's words; for a refused file the opened detail's own sentence
+// (it names the file, translated by srvText)
+const CLOUD_FILE_ERRS = ["bad_zip", "bad_pdf", "bad_picture", "bad_files", "too_big", "too_many_pages"];
+const CLOUD_USELESS = ["too_many_pages", "bad_zip", "bad_pdf", "bad_picture", "bad_files", "too_big", "no_pages", "no_reader", "bad_manifest",
+  "no_uploads", "upload_incomplete", "plain_fields", "bad_task", "bad_options", "setup"];
+// 🤖 ✍ who translates: a page that is this app's already (a who change), a feature switched off on this service
+const CLOUD_OWN_WORDS = ["who_translated", "not_available"];
+// ↶ ↷ a step that did not go through although nothing of the project stands against it: free, and nothing changed
+const CLOUD_STEP_WORDS = ["move_letters", "undo_paused"];
+// a project file that did not open while its tab was away (else projfile.js pfWhy says it, in the same words)
+const CLOUD_OPEN_WORDS = { bad_project_file: "pf.badDamaged", newer_file: "pf.badNewer", open_timeout: "pf.badSlow" };
+// 🈯 an answer that met no question: nothing to say beside the project as it is (the question again, where it still asks)
+const CLOUD_NO_WORDS = ["no_question"];
+function cloudErrText(j) {
+  const c = j.error_code || "";
+  if (!c || CLOUD_NO_WORDS.includes(c)) return j.lock ? cryptText(cryptErr(j.lock)) : "";
+  const bx = typeof window.boxErrText === "function" ? window.boxErrText(j) : "";   // the box rule's own words (box_cloud.js)
+  if (bx) return bx;
+  // a code whose own words hold in every state says what was refused, a finished project too (never "Apply" or "Continue")
+  if (CLOUD_OWN_WORDS.includes(c) && tHas("err." + c)) return t("err." + c);
+  if (CLOUD_STEP_WORDS.includes(c)) return t("code." + c);
+  if (CLOUD_OPEN_WORDS[c]) return t(CLOUD_OPEN_WORDS[c], { name: j.title || "" });
+  // a finished project whose last 💾 Apply or 🈂 / 🔎 failed: it is as it was before (the GPU job left it finished)
+  if (j.state === "done") return t(j.note_code === "redo_failed" ? "err.redoFailed" : "err.editFailed", { code: c });
+  if (CLOUD_FILE_ERRS.includes(c) && j.error) return srvText(j.error);
+  if (tHas("err." + c)) return t("err." + c);
+  return c.startsWith("envelope_") ? t("err.envelope") : t("err.unknown", { code: c });
+}
+const cloudNoteText = (j) => (j.note_code && tHas("note." + j.note_code) ? t("note." + j.note_code) : "");
+// ⏳ a task that waits for a free GPU (the Worker's note_code "gpu_wait", deploy/worker/src/projects.js gpuWaits): the
+// state's words say so in place of "Waiting in line" (no place in line: nothing tells it truly); "" for any other
+const cloudStateWord = (j) => (!j ? "" : j.state === "queued" && j.note_code === "gpu_wait" ? fgT("cloud.gpuWait")
+  : j.state === "awaiting" && j.note_code === "quote" ? t("box.quoteWaits") : "");
+const cloudUseless = (j) => (j.state !== "done" && CLOUD_USELESS.includes(j.error_code || "")) || !!j.lock;
+// a task sealed to the GPU job (CRYPTO_FORMAT §9.2): start, ▶ Continue (route "resume"), edit, redo; only ever to a key this
+// page's release pins (keys.js keySeal). An envelope the Worker finds too old / too new is sealed again once; one whose
+// answer was lost never is (cloudSend). One sealed to a key the Worker no longer has: /api/info is asked which key is current, and the task is
+// sealed again only if this page pins that one too; otherwise CryptError unpinned_key ("reload the page"), nothing sent.
+// An edit's fields: {page, units, panels?} (💾 Apply: no `who`, the page history labels it the user's), {page, history:
+// "undo" | "redo"} (↶ ↷, history_cloud.js), {page, page_action, confirm?} (🙈 🗑, cloudPageAct), {page, addbox: {box,
+// src?, tr?, kind?}} (➕ + Text box, missed.js msCardAddCloud; only with features.addbox), and `who: "agent"` on what an
+// agent tool sends (agent_backend.js).
+// 🤖 ✍ who translates (who_cloud.js): a continue may be a who change (sealed {who_pages}) or "finish the rest"
+// (sealed {finish: "app"}); `clear` = what travels beside the envelope with it, numbers only ({who_n: {app, agent, me}}
+// | {finish_rest: true}: the Worker holds pages by them, the GPU job checks them against the sealed field). An edit may
+// be the agent's lettering ({letter: {pages}, who: "agent"}) or the style note alone ({style_note}). A task that would
+// ask this app's translator for a page that is not this app's is settled first (cloudWhoGate: offered as a who change,
+// or refused with the reason; the GPU job would refuse it).
+const ACTION_OF = { start: "start", resume: "continue", edit: "edit", redo: "redo" };
+// 🪶 a page action (🙈 🗑), the style note alone or a change of the names list alone (the multi-page edit with no page in
+// it: "Not a name", a name no line uses) runs no model: marked `light: 1` beside the envelope, so the service
+// runs it on a processor-only container instead of the GPU (deploy/modal_app.py spawn_target). It picks the machine only:
+// the Worker takes it on an edit that holds nothing (no fix / extra / quote), the job checks the sealed kind itself
+const cloudNamesOnly = (fields) => Array.isArray(fields.edits) && !fields.edits.length && !!fields.names;
+const cloudLight = (route, fields, clear) => route === "edit" && !!fields && ("page_action" in fields || "style_note" in fields || cloudNamesOnly(fields))
+  && !["fix", "extra", "quote"].some((k) => clear && clear[k] !== undefined && clear[k] !== null) ? { light: 1 } : {};
+// ↶ ↷ a ↶ / ↷ is free: marked `move: 1` beside the envelope, so it is one of the day's free changes, not of its tasks (the
+// Worker counts them apart: deploy/worker/src/projects.js moveOf / boxTask, on price list v2 only; the GPU job checks
+// the sealed kind, move_kind). A page without a saved copy: move_letters, sent again by itself (history_cloud.js
+// histCloudAgain)
+const cloudMove = (route, fields, clear) => route === "edit" && !!fields && "history" in fields
+  && !["fix", "extra", "quote"].some((k) => clear && clear[k] !== undefined && clear[k] !== null) ? { move: 1 } : {};
+// ☑ ➖ "Undo this change" and taking added boxes away are free too, marked `free: <the pages they letter>`: the Worker counts them
+// among the day's free changes as well, and refuses one the day has no pages left for (projects.js freeOf, ownTake: undo_paused;
+// the GPU job checks the sealed kind, free_kind). They letter their pages, so no light mark
+const cloudBack = (route, fields, clear) => route === "edit" && !!fields && ("back" in fields || (typeof boxOnlyOut === "function" && boxOnlyOut(fields)))
+  && !["fix", "extra", "quote"].some((k) => clear && clear[k] !== undefined && clear[k] !== null) ? { free: Array.isArray(fields.edits) ? fields.edits.length : 1 } : {};
+// A task whose answer is lost on its way (the network drops, the connection is cut) may have been taken, held and paid. So
+// it is never sealed anew: the same envelope goes out again, and the Worker, which knows the envelopes it took, says so
+// (409 envelope_reused with sent 1: deploy/worker/src/projects.js sentBefore); the page then goes on as after the first
+// answer. While no answer comes at all, the task stays in CLOUD.open {route, sig, body, at, taken}: the same change
+// pressed again sends the same envelope (no second price question), another change first asks what became of this one, and
+// the page asks by itself once the network is back (cloudAsk). Kept in memory only: after a reload the project's own
+// state, read from the service, says what runs.
+const CLOUD_AGAIN_MS = [1000, 2000, 4000, 8000];     // the waits before the same envelope is sent again
+const CLOUD_ASK_MS = [15000, 30000, 60000];          // ... and before the page asks by itself (the last one repeats)
+const CLOUD_OPEN_MS = 600000;                        // the page stops asking then (an envelope's own age, blobs.js)
+const CLOUD_WAIT = { one: 15000, all: 40000 };       // a try that hangs so long counts as lost; no further try after `all`
+// 🈯 a start or a plain ▶ Continue says that this page can put the question on the page language (web/lang_ask.js): only
+// then does the GPU job ask it (deploy/worker/src/projects.js mayAsk)
+const cloudMayAsk = (route, clear) => typeof window.langqOf === "function" && (route === "start" || (route === "resume"
+  && !["quote", "translator", "lang", "who_n", "finish_rest"].some((k) => clear && clear[k] !== undefined && clear[k] !== null))) ? { may_ask: 1 } : {};
+// the project's state a change was first sent on, {rev, updated} by its fields (lines.js mgSentAdd): the same change pressed
+// again after its answer was lost may be done by then, and the page may have read the project with it already
+const CLOUD_SENT_ON = new WeakMap();
+const cloudTaskUrl = (id, route) => `/api/projects/${encodeURIComponent(id)}/${route}`;
+// an answer that does not say whether the task was taken: none, one cut short, the service's own fault; lost = an answer
+// was missing before: then also a refusal from before the envelope was looked at (sign-in, rate limit, the network's own page)
+function cloudNoWord(e, lost) {
+  const s = Number(e.status || 0), c = typeof e.body?.code === "string" ? e.body.code : "";
+  if (!s) return true;
+  if (s >= 500) return lost || !c || c === "server_error";
+  return lost && (!c || s === 401 || s === 403 || c.startsWith("rate_limited"));
+}
+// one try. A request that hangs is left alone, not cut off (the service may be at work on it, and cutting the line can stop
+// it halfway); the page only stops waiting: the same envelope sent again is known there
+function cloudPost(id, route, body) {
+  let timer;
+  const end = new Promise((ok, no) => { timer = setTimeout(() => no(Object.assign(new Error(t("toast.netFail")), { net: true })), CLOUD_WAIT.one); });
+  return Promise.race([postJSON(cloudTaskUrl(id, route), body), end]).finally(() => clearTimeout(timer));
+}
+const cloudNoAnswer = () => { const e = new Error(t("cloud.noAnswer")); e.open = e.net = true; return e; };
+function cloudSend(id, rec) {   // (rec.going: it is being tried now; cloudOpenFirst waits for it)
+  const p = cloudSendOn(id, rec).finally(() => { if (rec.going === p) rec.going = null; });
+  return (rec.going = p);
+}
+async function cloudSendOn(id, rec) {
+  const epoch = CLOUD.epoch, off = navigator.onLine === false, t0 = Date.now();
+  const keep = () => { CLOUD.open.set(id, rec); cloudAskSoon(id, rec, 0); };
+  const known = () => { if (CLOUD.open.get(id) === rec) CLOUD.open.delete(id); };   // (what became of it is known)
+  clearTimeout(rec.timer);
+  for (let k = 0, lost = !!rec.at; ; k++) {
+    try {
+      const r = rec.taken ? { queued: 1, again: 1 } : await cloudPost(id, rec.route, rec.body);
+      known();
+      return r;
+    } catch (e) {
+      if (CLOUD.epoch !== epoch) throw e.stale ? e : staleErr();   // (another account: cloudWipe took all of it)
+      if (e.stale) { if (lost) keep(); throw e; }                  // (signed out in another tab only: CLOUD.held)
+      const reused = e.body?.code === "envelope_reused";
+      if (reused && e.body.sent) { known(); return { queued: 1, again: 1 }; }
+      // (reused without `sent`: the first one is on its way to the GPU job at this moment, which can be slow to start)
+      if (!reused && !cloudNoWord(e, lost)) { known(); throw e; }
+      const first = !lost;
+      lost = true;
+      rec.at = rec.at || Date.now();
+      CLOUD.open.set(id, rec);
+      if ((k >= CLOUD_AGAIN_MS.length && !reused) || Date.now() - t0 > CLOUD_WAIT.all || (off && !k)) {   // (no network when it was pressed: said at once)
+        keep();
+        throw first && e.net ? Object.assign(e, { open: true }) : cloudNoAnswer();
+      }
+      await new Promise((ok) => setTimeout(ok, CLOUD_AGAIN_MS[Math.min(k, CLOUD_AGAIN_MS.length - 1)]));
+      if (CLOUD.epoch !== epoch) throw staleErr();
+    }
+  }
+}
+/** Was this task taken? Asked with its own envelope, the date taken off: the Worker knows it or refuses it as too old, and
+ * never takes it. -> true, false; null = it was on its way when it was last heard of. Throws when no answer comes. */
+async function cloudTaken(id, rec) {
+  if (rec.taken) return true;
+  try { await cloudPost(id, rec.route, { envelope: { ...rec.body.envelope, t: 0 } }); }
+  catch (e) {
+    if (e.stale) throw e;
+    if (e.body?.code === "envelope_reused") return e.body.sent ? (rec.taken = true) : null;
+    if (cloudNoWord(e, true)) throw cloudNoAnswer();
+    return false;
+  }
+  return null;
+}
+// the page asks by itself what became of a task without an answer, and says when it did arrive; one that did not is sent
+// by the next press
+function cloudAskSoon(id, rec, k) {
+  clearTimeout(rec.timer);
+  if (Date.now() - rec.at < CLOUD_OPEN_MS) rec.timer = setTimeout(() => cloudAsk(id, rec, k), CLOUD_ASK_MS[Math.min(k, CLOUD_ASK_MS.length - 1)]);
+}
+async function cloudAsk(id, rec, k = 0) {
+  const open = () => CLOUD.open.get(id) === rec;
+  if (!open() || rec.taken || rec.asking || rec.going) return;
+  rec.asking = true;
+  try {
+    const was = await cloudTaken(id, rec);
+    if (!open() || was === false) return;
+    if (was === null) { cloudAskSoon(id, rec, k + 1); return; }
+    rec.told = Date.now();
+    toast(tLater(t, "cloud.didArrive"), false, 9000);
+    await mgLoad();
+    if (MG.job?.id === id) { if (MG.dirty.size) await mgRefresh(); else await mgOpen(id, true); }
+  } catch (e) { if (!e.stale && open() && !rec.taken) cloudAskSoon(id, rec, k + 1); }
+  finally { rec.asking = false; }
+}
+window.addEventListener("online", () => CLOUD.open.forEach((rec, id) => cloudAsk(id, rec)));
+// an open task that did arrive, before another change is sent: the page goes on as after its answer (its lines as sent or
+// lettered, web/lines.js); what was changed by hand since stays over them, unsaved, and what it saved is no change any more
+async function cloudCaughtUp(id, rec) {
+  const f = rec.fields || {}, agent = f.who === "agent";
+  const p = !agent && rec.from && MG.job?.id === id && (f.units || f.addbox) ? MG.job.pages.find((x) => x.name === f.page) : null;
+  if (p) mgSentAdd({ id, ...rec.from }, p, f);
+  if (rec.from && MG.job?.id === id && KP_TASKS.has(f)) kpCaught(id, rec.from, f);   // (💾 Apply: web/collect.js)
+  await mgLoad();
+  if (MG.job?.id !== id) return;
+  if (agent) await mgRefresh(); else { await mgOpen(id, true); mgSavedGone(); }
+}
+// a task of this project without an answer, before another one is sent. -> the answer to go on with (the same change), or
+// null (nothing is open any more: the new task is sent)
+async function cloudOpenFirst(id, sig, fields) {
+  let rec = CLOUD.open.get(id);
+  if (rec?.going) {   // (it is being tried at this moment: the same press again is that one, another one waits for its end)
+    const now = rec, r = await now.going.catch(() => null);
+    if (r && now.sig === sig) { CLOUD_SENT_ON.set(fields, now.from); return r; }
+    rec = CLOUD.open.get(id);
+  }
+  if (!rec) return null;
+  const shut = () => { clearTimeout(rec.timer); if (CLOUD.open.get(id) === rec) CLOUD.open.delete(id); return null; };
+  // (said that it did arrive, and the project was read again: the same lines, the same start are done; another reading,
+  // translation or step is a new wish, and so is anything long after)
+  const once = rec.route === "start" || ["units", "edits", "addbox", "letter"].some((k) => k in fields);
+  if (rec.told && (!once || Date.now() - rec.told > CLOUD_OPEN_MS)) return shut();
+  if (rec.sig === sig) {
+    try { const r = await cloudSend(id, rec); CLOUD_SENT_ON.set(fields, rec.from); return r; }
+    catch (e) {   // it was never taken, and its date or its price is of the past: asked and sealed anew
+      if (["envelope_expired", "envelope_future", "envelope_key", "quote_changed", "hold_changed"].includes(e.body?.code)) return null;
+      throw e;
+    }
+  }
+  const told = rec.told, was = await cloudTaken(id, rec);
+  if (was === null) throw cloudNoAnswer();
+  shut();
+  if (was && !told) {   // it changed the project since this page last read it: the person looks first
+    await cloudCaughtUp(id, rec).catch(() => {});
+    throw new Error(t("cloud.arrivedFirst"));
+  }
+  return null;
+}
+// A paid edit or redo is made on the project as this page shows it. Another tab, device or agent may have changed it since,
+// maybe with this very change: so the task carries the state it was made on (`base`, the project's rev), and the Worker
+// refuses an outdated one before anything is taken or held (409 project_moved). The project is then read again. Its pages
+// are as they were (only others changed, or this tab's own last change of the page is done by now) = the task goes on;
+// else the page shows the newest version, what is saved by now is no change any more, and the person sends what is left
+// (its price asked anew). ▶ Continue and a quote need no base: the Worker compares their numbers with the project as it is;
+// ↶ ↷ read the project anew before every step and name the step they move.
+const cloudPaid = (route, fields, clear) => (route === "edit" || route === "redo") && !("history" in fields) && !!(clear && (clear.fix || clear.extra));
+/** The project as the change was made on it: {rev, page(name), job}, null when this page has not read it. The open page's
+ * rows, drawn before the project was last read (it is not drawn again while lines are unsaved), count as they were drawn
+ * when its lines read otherwise by now. */
+function cloudBasis(id, fields) {
+  const det = CLOUD.det?.id === id ? CLOUD.det : null;
+  const job = MG.job?.id === id && fields.who !== "agent" ? MG.job : det ? mgClean({ ...det.det, rev: det.rev }) : null;
+  if (!job || !Array.isArray(job.pages)) return null;
+  const many = KP_TASKS.has(fields) && fields.edits, at = MG.drawn?.page;   // (an Apply of several pages, web/collect.js)
+  const cur = fields.units || (many && many.some((e) => e.page === at)) ? job.pages.find((p) => p.name === (fields.units ? fields.page : at)) : null;
+  const d = cur && job === MG.job && MG.drawn?.job === id && MG.drawn.page === cur.name && !cloudSameLines(MG.drawn.p, cur) ? MG.drawn : null;
+  return { rev: Math.min(Number(job.rev || 0), d ? d.rev : Infinity), job,
+    page: (n) => (d && n === cur.name ? d.p : [...job.pages, ...(job.pages_hidden || [])].find((p) => p.name === n)) };
+}
+function cloudSameLines(a, b) {
+  const s = (v) => String(v || "").replace(/\s+/g, " ").trim();
+  // (the font its letters stand in: a lettering by numbers of its own names one, and the line's stored one can stay as it was)
+  const own = (u) => u.lettering === "agent" && u.look?.spec?.font, at = (u, k) => (k === "font" ? own(u) || u.font : u[k]);
+  const of = (p) => JSON.stringify([(p.units || []).map((u) => [u.id, s(u.src), s(u.tr), !!u.lettering, ...["keep", "scale", "font", "dir", "box"].map((k) => mgNorm(k, at(u, k)))]), p.panels || null]);
+  return of(a) === of(b);
+}
+/** After project_moved: the project read again. -> the state to send the task on with (its pages are as they were), or null
+ * (the newest version is on the page now). */
+async function cloudMoved(id, fields, was) {
+  const now = mgClean(await cloudJob(id)), all = (j) => [...j.pages, ...(j.pages_hidden || [])];
+  if (CLOUD.det?.id === id && CLOUD.det.rev === now.rev) {   // (else its newest version could not be opened)
+    const names = fields.page ? [fields.page] : Array.isArray(fields.edits) ? fields.edits.map((e) => e.page) : [...new Set([was.job, now].flatMap(all).map((p) => p.name))];
+    // (new wording over lines that read as they did, or this tab's own change of the page done by now: the lines alone count)
+    const us = Array.isArray(fields.units) ? fields.units : KP_TASKS.has(fields) ? fields.edits.flatMap((e) => e.units) : null;
+    const lines = !!us && !us.some((u) => u.retranslate || u.look);
+    const mine = (n) => [...MG_SENT.values()].some((s) => s.job === id && s.page === n);
+    const same = names.every((n) => { const a = was.page(n), b = all(now).find((p) => p.name === n);
+      return !!a && !!b && (JSON.stringify(a) === JSON.stringify(b) || ((lines || mine(n)) && cloudSameLines(a, b))); });
+    const terms = (j) => JSON.stringify([j.glossary || null, j.names || null]);
+    if (same && (!("names" in fields) || terms(was.job) === terms(now))) return { ...was, rev: now.rev, updated: now.updated };
+  }
+  if (MG.job?.id === id && fields.who !== "agent") { await mgOpen(id, true); mgSavedGone(); }
+  return null;
+}
+async function cloudTask(id, route, fields = {}, wrapped = null, clear = null) {
+  const made = fields;
+  let on = cloudBasis(id, fields), from = MG.job?.id === id ? { rev: MG.job.rev, updated: MG.job.updated } : null;
+  const moved = async (e) => {
+    if (!on || e.body?.code !== "project_moved" || !(on = await cloudMoved(id, made, on))) return false;
+    if (from) from = { rev: on.rev, updated: on.updated };
+    return true;
+  };
+  const gate = typeof window.cloudWhoGate === "function" ? await window.cloudWhoGate(id, route, fields) : null;
+  if (gate) return gate.value;
+  const sig = JSON.stringify([route, fields, clear]);
+  const before = await cloudOpenFirst(id, sig, fields).catch(async (e) => { if (await moved(e)) return null; throw e; });
+  if (before) return before;
+  const w = wrapped || KEYS.cks.get(id)?.wrapped || (MG.job?.id === id ? MG.job.key : null);
+  await keyCk(id, w);   // (a project made with another key: said plainly, nothing sent)
+  // the box rule (web/box_cloud.js): ▶ Continue's hold as the page showed it, a paid edit's price (asked first; Cancel
+  // throws, nothing sent); a hold or a price that moved since is asked again with the Worker's numbers of now (twice at most)
+  if (typeof window.boxTaskAdd === "function") ({ fields, clear } = await window.boxTaskAdd(id, route, fields, clear));
+  if (!on) on = cloudBasis(id, made);   // (a project that is not the open one: read just now, for its price)
+  for (let k = 0, again = 0, late = 0; ; k++) {
+    const envelope = await keySeal(id, w, ACTION_OF[route], fields);
+    const body = { envelope, ...(clear || {}), ...(clear?.lang ? { src_enc: await keySealSrc(id, fields.page_lang) } : {}),
+      ...(on && cloudPaid(route, fields, clear) ? { base: on.rev } : {}), ...cloudLight(route, fields, clear), ...cloudMove(route, fields, clear), ...cloudBack(route, fields, clear), ...cloudMayAsk(route, clear) };
+    try {
+      const r = await cloudSend(id, { route, sig, body, from, fields: made }); CLOUD_SENT_ON.set(made, from);
+      if (MG.job?.id !== id && CLOUD.det?.id === id) CLOUD.det = null;   // (what was read of it is outdated by this very task: the next one reads it anew)
+      return r;
+    }
+    catch (e) {
+      if (e.open) throw e;   // nobody knows whether it was taken: never sealed anew
+      const c = e.body?.code || "";
+      if (late++ < 3 && await moved(e)) { k = -1; continue; }
+      const re = again < 2 && typeof window.boxTaskAgain === "function" ? await window.boxTaskAgain(id, route, fields, clear, e) : null;
+      if (re) { ({ fields, clear } = re); again++; k = -1; continue; }
+      if (k > 0 || !["envelope_expired", "envelope_future", "envelope_key"].includes(c)) throw e;
+      if (c === "envelope_key") {
+        try { APP.info = await api("/api/info"); } catch (err) { throw e; }
+        await keyPipe();   // an unpinned current key: refused here, before anything is sealed
+      }
+    }
+  }
+}
+// 🏷 a new name, sealed (the Worker stores only title_enc) -> {title}
+// The name cap (web/namecap.js) is applied here, before the name is sealed: the Worker sees only the sealed size. Also the
+// MCP tools' rename on the hosted service (agent_backend.js) comes through here.
+async function cloudRename(id, title) {
+  title = NameCap.clean(title);
+  if (!title) throw new Error(t("srv.giveName"));
+  const long = mgNameTooLong(title);
+  if (long) throw new Error(long);
+  const enc = await keySealTitle(id, title);
+  await postJSON(`/api/projects/${encodeURIComponent(id)}/rename`, { title_enc: enc });
+  KEYS.titles.set(id + "|" + enc, { title });
+  if (MG.job?.id === id) MG.job.title_enc = enc;
+  const row = MG.jobs.find((j) => j.id === id); if (row) row.title_enc = enc;
+  return { title };
+}
+
+// ---------------------------------------------------------------- the page's release and the GPU job's
+// the page's release: web/release.json "commit" when the site has one (deploy/make_release.py), else info's build
+// and the GPU job's key that tasks are sealed to: one of those pinned in this page's release (keys.js keyPinNow)
+function aboutRender() {
+  const c = CLOUD.f.crypto || {};
+  $("#about-body").innerHTML = [t("about.page", { build: CLOUD.release || c.build || "?" }),
+    CLOUD.gpuBuild ? t("about.gpu", { build: CLOUD.gpuBuild }) : t("about.gpuNone"),
+    CLOUD.pinKid ? t("about.key", { kid: CLOUD.pinKid }) : t("about.keyNone")].map((s) => `<div class="acct-line">${esc(s)}</div>`).join("");
+}
+function aboutShow() {
+  if (CLOUD.release === undefined) {
+    CLOUD.release = "";
+    fetch("release.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      CLOUD.source = j?.source;   // the public repository and tag of this release's files (web/about.js checks it)
+      CLOUD.release = typeof j?.commit === "string" ? j.commit.slice(0, 64) : ""; if (!$("#about").hidden) aboutRender(); }, () => {});
+  }
+  keyPinNow().then((kid) => { CLOUD.pinKid = kid; if (!$("#about").hidden) aboutRender(); });
+  aboutRender(); ovOpen("about");
+}
+// the window's own address, linked from the Security page (web/security.html): it opens once the page knows it is the hosted
+// one, also signed out and over the key step; not over another open box. Closed, the address is the plain one again.
+const ABOUT_AT = "#release";
+function aboutAt() {
+  if (!CLOUD.on || location.hash !== ABOUT_AT || OV.open) return;
+  // (hidden until its language is loaded, web/i18n.js: a hidden page takes no focus)
+  if (document.documentElement.style.visibility === "hidden") setTimeout(aboutAt, 50); else aboutShow();
+}
+OV.onClose.about = () => { if (location.hash === ABOUT_AT) history.replaceState(history.state, "", location.pathname + location.search); };
+
+// ---------------------------------------------------------------- the account: credits, free pages, buy buttons
+async function cloudAcctLoad() {
+  if (!CLOUD.on || !CLOUD.sess) return;
+  acctWait(!CLOUD.acct && !CLOUD.refused);
+  try { CLOUD.acct = await api("/api/account"); } catch (e) {
+    acctWait(false);
+    // an account the operator refused (403 account_refused: deploy/worker/src/freeguard.js): the box says so
+    if (!e.stale && e.body?.code === "account_refused") { CLOUD.refused = true; CLOUD.acct = null; acctRender(); }
+    if (!e.stale && e.body?.code === "opening_soon") soonHold();   // ("opening soon": not on the list)
+    return;
+  }
+  CLOUD.refused = false;
+  if (CLOUD.acct.key && KEYS.ak) KEYS.acct = { id: CLOUD.acct.key.id || null, box: !!CLOUD.acct.key.box };
+  acctRender();
+  keepAckShow();   // (the first project's box: asked when the account says ack_at null)
+}
+const fmtN = (n) => Number(n || 0).toLocaleString(uiLang());
+// a text with counts in it: counts = {name: the number} of the {name}s that count something ("1 page", "2 pages"). When
+// some are 1, the key's form for that (web/account_i18n.js: the key + "One" + those names, e.g. "exp.lineOneNDays")
+// if the dictionary has it, else the key itself
+function tCount(key, vars, counts) {
+  const ones = Object.keys(counts || {}).filter((k) => Number(counts[k]) === 1);
+  const one = ones.length ? key + "One" + ones.map((k) => k[0].toUpperCase() + k.slice(1)).join("") : "";
+  return t(one && tHas(one) ? one : key, vars);
+}
+window.tCount = tCount;
+const fmtDay = (iso) => { try { return new Date(iso).toLocaleDateString(uiLang(), { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }); } catch (e) { return iso; } };
+// the packs that have their value in info (features.pay); none = no buy button anywhere
+// Polar: an https Checkout Link.
+function cloudPacks() {
+  const p = CLOUD.f.pay || {}, out = [];
+  (p.polar?.packs || []).filter((k) => real(k.link) && /^https:\/\//.test(k.link)).forEach((k) => out.push({ ...k, via: "polar" }));
+  return out;
+}
+// the account button: the letter and the number are drawn by the style sheet (data-l, data-s), so its text is its words
+function acctChip(words, short, danger) {
+  const chip = $("#acct-chip"), mail = CLOUD.sess?.email || "", n = $("#acct-chip-n");
+  acctWait(false);
+  chip.hidden = !CLOUD.sess; n.textContent = words; n.dataset.s = short; chip.classList.toggle("danger", danger);
+  $$(".acct-av").forEach((e) => { e.dataset.l = ([...mail.trim()][0] || "•").toUpperCase(); });
+  chip.title = [words, mail ? t("cloud.who", { email: mail }) : ""].filter(Boolean).join(" · ");
+  chip.setAttribute("aria-label", chip.title);
+}
+// before the first answer: the button's place in the bar is kept, as wide as this month's free credits, nothing shown
+function acctWait(on) {
+  if (on && $("#acct-chip").hidden) {
+    const free = Number(CLOUD.f.box_billing?.free || 0), n = $("#acct-chip-n");
+    n.textContent = window.boxChip ? window.boxChip(free) : ""; n.dataset.s = fmtN(free);
+  }
+  document.body.classList.toggle("acct-wait", on && $("#acct-chip").hidden);
+}
+// a sentence with one part marked: put(t(key, {n: ACCT_AT}), part) = the escaped sentence with the part in <b>
+const ACCT_AT = "\u0001", acctPut = (text, part) => esc(text).replace(ACCT_AT, () => `<b>${esc(part)}</b>`);
+// who is signed in, and the plan ("" while the account's answer is not here)
+function acctWho(plan) {
+  $("#acct-who").innerHTML = CLOUD.sess?.email ? acctPut(t("cloud.who", { email: ACCT_AT }), CLOUD.sess.email) : "";
+  $("#acct-plan").textContent = plan;
+}
+const FREE_BLOCKS = ["mailbox", "disposable", "ip", "no_mail"];
+function acctRender() {
+  window.mgPagesLine?.();   // the new project form's line: pages a project (web/newproject.js)
+  if (CLOUD.refused) { acctRefusedRender(); return; }
+  const a = CLOUD.acct; if (!a) return;
+  const packs = cloudPacks(), bought = packs.length > 0 || Number(a.credits || 0) > 0;
+  // bought pages that lapse within 30 days (soonest first): a quiet chip beside the bought pages and one line
+  const ex = (Array.isArray(a.expiring) ? a.expiring : []).find((e) => e && e.on && Number(e.credits) > 0);
+  // the box rule (web/box_cloud.js): the same box in credits; null = the page rule below
+  const bx = typeof window.boxAcct === "function" ? window.boxAcct(a, { bought, ex }) : null;
+  acctChip(bx ? bx.chip : t(Number(a.available) === 1 ? "cloud.chipOne" : "cloud.chip", { n: fmtN(a.available) }), fmtN(a.available), a.available < 1);
+  acctWho(t("cloud.plan", { plan: t(a.plan === "paid" ? "cloud.planPaid" : "cloud.planFree") }));
+  const max = a.limits?.free_pages_per_month ?? 0;
+  // bought pages = the paid credits (GET /api/account paid_credits; `credits` also counts free ones); free credits apart
+  const paid = a.paid_credits ?? a.credits, freeCr = Number(a.free_credits || 0);
+  const exVars = ex ? { n: fmtN(ex.credits), date: fmtDay(ex.on), days: fmtN(ex.days) } : null;
+  // an account refused the free allowance (GET /api/account free_block; deploy/worker/src/freeguard.js): why, as the last line (the box styles its first two)
+  const fb = FREE_BLOCKS.includes(a.free_block) ? `<span class="acct-free-block" id="acct-free-block">${esc(fgT("acct.freeBlock." + a.free_block))}</span>` : "";
+  // a block on buying (GET /api/account pay_block; deploy/worker/src/ledger.js blockOf): after two refunds of used
+  // credits within 12 months (until a date: no buying, no free credits, no new work) or while a chargeback is open
+  const pbText = payBlockText(a.pay_block);
+  const pb = pbText ? `<span class="acct-pay-block err" id="acct-pay-block">${esc(pbText)}</span>` : "";
+  // the number; the bar (free: this month's rest and the extra free ones; bought) with its words beside it, so that no
+  // colour is needed to read it; then the rest in words. Nothing bought and nothing to buy: no "bought" anywhere
+  const v = bx || { num: acctPut(t("cloud.available", { n: ACCT_AT }), fmtN(a.available)),
+    free: t("cloud.free", { n: fmtN(a.free_left), max: fmtN(max) }),
+    bought: bought ? esc(t("cloud.credits", { n: fmtN(paid) })) + (ex ? ` <span class="chip exp-chip" id="acct-exp-chip">${esc(tCount("exp.chip", exVars, { n: ex.credits }))}</span>` : "") : "",
+    lines: [
+      ex ? `<span class="exp-line">${esc(tCount(Number(ex.days) === 0 ? "exp.lineToday" : "exp.line", exVars, { n: ex.credits, days: ex.days }))}</span>` : "",
+      // (once: while the box says why it opened, the date is in that message)
+      a.free_back && max && !CLOUD.need ? esc(tCount("cloud.freeBack", { max: fmtN(max), date: fmtDay(a.free_back) }, { max })) : "",
+      esc(tCount("cloud.perProject", { n: fmtN(a.limits?.pages_per_job), mb: a.limits?.page_mb }, { n: a.limits?.pages_per_job })),
+    ] };
+  const key = (c, html) => (html ? `<span class="acct-k ${c}">${html}</span>` : "");
+  $("#acct-body").innerHTML = `<div class="acct-num">${v.num}</div><div class="acct-bar" aria-hidden="true"><i class="f"></i><i class="b"></i></div><div class="acct-keys">`
+    + key("f", esc(v.free)) + key("f", freeCr > 0 ? esc(t("cloud.freeCredits", { n: fmtN(freeCr) })) : "") + key("b", v.bought) + `</div><div class="acct-lines">`
+    + [...v.lines, fb, pb].filter(Boolean).map((s) => `<div class="acct-line">${s}</div>`).join("") + "</div>";
+  // (the shares are set through the CSSOM: no inline style; a share of 0 has no piece)
+  [["f", Number(a.free_left || 0) + freeCr], ["b", Number(paid || 0)]].forEach(([c, n]) => {
+    const i = $(`#acct-body .acct-bar .${c}`); i.hidden = !(n > 0); i.style.flexGrow = String(Math.max(0, n)); });
+  $("#acct-refund-row").hidden = !(Number(a.paid_credits || 0) > 0);
+  legalRender();
+  const buy = $("#acct-buy");
+  buy.hidden = !packs.length;
+  // the refund rules in two lines above the Buy buttons, seen before Polar opens (one text for every
+  // buyer, the page does not know the billing country; no checkbox) + the refund page (web/legal/refund.html)
+  const terms = `<div class="acct-terms" id="acct-terms"><div>${esc(t("cloud.buyTerms1"))}</div><div>${esc(t("cloud.buyTerms2"))}`
+    + (CLOUD.f.legal ? ` <a href="legal/refund.html" target="_blank" rel="noopener" id="acct-terms-link">${esc(t("cloud.buyTermsLink"))}</a>` : "")
+    + `</div>${uiLang() === "ko" ? `<div id="acct-minor">${esc(BUY_MINOR_KO)}</div>` : ""}</div>`;
+  // (blocked: the same words in place of the packs; the Worker refuses a purchase anyway: 403 purchase_blocked)
+  buy.innerHTML = packs.length && pbText ? `<b>${esc(bx ? bx.buyH : t("cloud.buyH"))}</b><div class="hint acct-note err" id="acct-buy-blocked">${esc(pbText)}</div>`
+    : packs.length ? `<b>${esc(bx ? bx.buyH : t("cloud.buyH"))}</b>${terms}<div class="acct-packs">` + packs.map((k, i) =>
+    `<button class="primary sm acct-pack" data-pack="${i}"><span class="acct-pack-n">${esc(bx ? bx.pack(k) : tCount("cloud.pack", { n: fmtN(k.credits) }, { n: k.credits }))}</span>${k.label ? `<span class="acct-pack-sep"> · </span><span class="acct-pack-l">${esc(k.label)}</span>` : ""} <small>${esc(t("cloud.once"))}</small></button>`).join("")
+    + `</div><div class="hint acct-note">${esc(bx ? bx.buyNote : t("cloud.buyNote"))}</div>` : "";
+  $$("#acct-buy [data-pack]").forEach((b) => b.onclick = () => cloudBuy(packs[+b.dataset.pack]));
+  // delete account: offered once the key is here (the question and its answer live in Settings → your key)
+  $("#acct-del-row").hidden = !(CLOUD.sess && typeof KEYS !== "undefined" && KEYS.ak && $("#set-key"));
+  acctMsgRender();
+}
+// an account the operator refused (GET /api/account: 403 account_refused): one line with the address to write to; no
+// counts and no Buy buttons (the Worker refuses its writes); deleting the account stays offered
+function acctRefusedRender() {
+  const line = fgT("acct.refused");
+  acctChip("!", "!", true); $("#acct-chip").title = line; $("#acct-chip").setAttribute("aria-label", line); acctWho("");
+  $("#acct-body").innerHTML = `<div class="acct-line"><span class="acct-free-block" id="acct-refused">${esc(line)}</span></div>`;
+  $("#acct-buy").innerHTML = ""; $("#acct-buy").hidden = true; $("#acct-refund-row").hidden = true;
+  $("#acct-del-row").hidden = !(CLOUD.sess && typeof KEYS !== "undefined" && KEYS.ak && $("#set-key"));
+  acctMsgRender();
+}
+
+// ---------------------------------------------------------------- money and purchases (the refund line)
+// An amount in the currency's minor unit (cents, whole won, whole yen), written the page's language's way
+function fmtMoney(minor, cur) {
+  try {
+    const f = new Intl.NumberFormat(uiLang(), { style: "currency", currency: cur });
+    return f.format(Number(minor || 0) / 10 ** f.resolvedOptions().maximumFractionDigits);
+  } catch (e) { return `${fmtN(minor)} ${String(cur || "")}`.trim(); }
+}
+window.fmtMoney = fmtMoney;
+// The refund rules' numbers when an answer lacks them (= the Worker's limits.js; the dry answers send fee_percent,
+// full_refund_days, refund_days, kr_refund_years): a purchase not made in Korea is refundable until 120 days after it
+// (code past_12_months: no money, still usable), a Korean one for 5 years.
+const REFUND_DEFAULTS = { fee_percent: 10, full_refund_days: 14, refund_days: 120, kr_refund_years: 5 };
+window.REFUND_DEFAULTS = REFUND_DEFAULTS;
+// a purchase that gives no money back: bought in Japan (billing country JP, or yen without a country) while Japan's
+// switch is on, or (not Korean) more than 120 days old
+const LOT_NO_MONEY = ["jp_restricted", "past_12_months"];
+window.LOT_NO_MONEY = LOT_NO_MONEY;
+const lotRefundable = (l) => !LOT_NO_MONEY.includes(l.code);
+const lotPriced = (l) => lotRefundable(l) && l.code !== "price_unknown" && l.amount_minor !== null && l.amount_minor !== undefined && !!l.currency;
+const unusedWith = (lots, code) => lots.filter((l) => l.code === code).reduce((s, l) => s + Number(l.unused || 0), 0);
+// what one purchase gives back: the amount and full / the server's percent (lot_answer), or why there is no amount
+function lotRefundText(l) {
+  const kind = Number(l.percent) === 100 ? t("lot.full") : t("lot.fee", { pct: fmtN(l.percent) });
+  if (l.code === "past_12_months") return t("lot.past12", { rdays: fmtN(REFUND_DEFAULTS.refund_days) });
+  if (!lotRefundable(l)) return t("lot.jp");
+  if (!lotPriced(l)) return t("lot.priceUnknown", { kind });
+  return t("lot.amount", { amount: fmtMoney(l.amount_minor, l.currency), kind });
+}
+// one purchase with unused bought pages (a lot, oldest first): the day and order number, then what it gives back; tick =
+// a checkbox for the refund list (ticked; a purchase that cannot be refunded has none)
+function lotHtml(l, tick = false) {
+  const head = `${esc(fmtDay(l.day))} · ${esc(t("lot.order"))} <code translate="no">${esc(l.order)}</code>`;
+  const body = `${esc(tCount("lot.unused", { n: fmtN(l.unused), of: fmtN(l.credits) }, { of: l.credits }))} → ${esc(lotRefundText(l))}`;
+  if (!tick) return `<li class="lot"><div>${head}</div><div class="hint">${body}</div></li>`;
+  const box = lotRefundable(l) ? `<input type="checkbox" data-order="${esc(l.order)}" checked>` : `<input type="checkbox" disabled>`;
+  return `<li class="lot"><label class="lot-tick">${box}<span><span class="lot-head">${head}</span><span class="hint">${body}</span></span></label></li>`;
+}
+window.lotHtml = lotHtml;
+// [{currency, amount_minor}] -> "$9.31 · ₩9,405" ("" for none)
+const totalsText = (totals) => (totals || []).filter((x) => x && x.currency).map((x) => fmtMoney(x.amount_minor, x.currency)).join(" · ");
+window.totalsText = totalsText;
+// the priced, refundable lots summed per currency (sorted by currency, like the Worker's totals)
+function lotsTotals(lots) {
+  const m = new Map();
+  lots.filter(lotPriced).forEach((l) => m.set(l.currency, (m.get(l.currency) || 0) + Number(l.amount_minor || 0)));
+  return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([currency, amount_minor]) => ({ currency, amount_minor }));
+}
+window.lotsTotals = lotsTotals;
+// the lines under a list of lots: the total per currency, and why a purchase has no amount. past12 = false leaves out
+// the note on purchases past the refund days (the delete box warns that deleting forfeits them instead: del.forfeit)
+function lotNotes(lots, totals, past12 = true) {
+  const out = [];
+  const tt = totalsText(totals);
+  if (tt) out.push(t("lot.total", { amounts: tt }));
+  if (lots.some((l) => lotRefundable(l) && !lotPriced(l))) out.push(t("lot.unknownNote"));
+  const jp = unusedWith(lots, "jp_restricted"), old = unusedWith(lots, "past_12_months");
+  if (old > 0 && past12) out.push(tCount("lot.past12Note", { n: fmtN(old), rdays: fmtN(REFUND_DEFAULTS.refund_days) }, { n: old }));
+  if (jp > 0) out.push(tCount("lot.jpNote", { n: fmtN(jp) }, { n: jp }));
+  return out;
+}
+window.lotNotes = lotNotes;
+
+// ---------------------------------------------------------------- 💳 a refund without deleting the account
+// The dry call lists the purchases with unused bought pages (all ticked); Confirm sends the ticked order numbers; the
+// answer (pages taken off, amounts owed, 3 business days) replaces the list and the balance follows.
+async function rfAsk() {
+  if (CLOUD.rfBusy) return;
+  CLOUD.rfBusy = true;
+  const epoch = CLOUD.epoch;
+  try { CLOUD.rf = { dry: await postJSON("/api/account/refund?dry=1", {}), done: null, err: "" }; }
+  catch (e) { if (!e.stale) toast(e.message, true, 8000); return; }
+  finally { CLOUD.rfBusy = false; }
+  if (CLOUD.epoch !== epoch) return;
+  rfRender();
+  ovOpen("refund", true);
+  ($("#rf-body input[data-order]") || $("#rf-cancel")).focus();
+}
+function rfRender() {
+  const r = CLOUD.rf; if (!r) return;
+  const msg = $("#rf-msg");
+  if (r.done) {   // the answer of the real call
+    const d = r.done, lines = [];
+    const owed = totalsText(d.totals);
+    lines.push(tCount("rf.done", { n: fmtN(d.credits_taken) }, { n: d.credits_taken }));
+    if (owed) lines.push(t("rf.owed", { amounts: owed, days: fmtN(d.payout_business_days || 3) }));
+    if ((d.refunded || []).some((l) => !lotPriced(l))) lines.push(t("lot.unknownNote"));
+    (d.skipped || []).forEach((s) => lines.push(t("rf.skip_" + (["not_found", "nothing_unused", "past_12_months", "jp_restricted"].includes(s.code) ? s.code : "not_found"),
+      { order: s.order, rdays: fmtN(REFUND_DEFAULTS.refund_days) })));
+    lines.push(t("rf.balance", { n: fmtN(d.paid_credits) }));
+    $("#rf-body").innerHTML = (d.refunded?.length ? `<ul class="lots">${d.refunded.map((l) => lotHtml(l)).join("")}</ul>` : "")
+      + lines.map((s) => `<div class="acct-line">${esc(s)}</div>`).join("");
+    $("#rf-go").hidden = true; $("#rf-cancel").hidden = true;
+    msg.hidden = true; msg.textContent = "";
+    return;
+  }
+  const d = r.dry, lots = Array.isArray(d.lots) ? d.lots : [];
+  const pct = Number(d.fee_percent ?? REFUND_DEFAULTS.fee_percent);
+  const fee = { fee: fmtN(pct), back: fmtN(100 - pct), days: fmtN(d.full_refund_days ?? REFUND_DEFAULTS.full_refund_days),
+    rdays: fmtN(d.refund_days ?? REFUND_DEFAULTS.refund_days), years: fmtN(d.kr_refund_years ?? REFUND_DEFAULTS.kr_refund_years) };
+  const head = [tCount("rf.intro", { n: fmtN(d.paid_credits) }, { n: d.paid_credits }), t("rf.fee", fee)];
+  $("#rf-body").innerHTML = head.map((s) => `<div class="acct-line">${esc(s)}</div>`).join("")
+    + (lots.length ? `<ul class="lots rf-lots">${lots.map((l) => lotHtml(l, true)).join("")}</ul>` : `<div class="acct-line">${esc(t("rf.none"))}</div>`)
+    + `<div id="rf-sum"></div>`
+    + `<div class="acct-line">${esc(t("rf.payout", { days: fmtN(d.payout_business_days ?? 3) }))}</div>`
+    + (d.busy ? `<div class="acct-line err">${esc(t("rf.busy"))}</div>` : "");
+  $("#rf-go").hidden = false; $("#rf-cancel").hidden = false;
+  msg.hidden = !r.err; msg.textContent = r.err || ""; msg.classList.toggle("err", !!r.err);
+  rfTotal();
+}
+const rfTicked = () => $$("#rf-body input[data-order]:checked").map((b) => b.dataset.order);
+function rfTotal() {
+  const r = CLOUD.rf; if (!r || r.done) return;
+  const all = r.dry.lots || [], on = new Set(rfTicked()), lots = all.filter((l) => on.has(l.order));
+  // the ticked purchases' total (or "tick one" while some can be ticked), then why the others give nothing back
+  const notes = [...(on.size ? lotNotes(lots, lotsTotals(lots)) : all.some(lotRefundable) ? [t("rf.tickOne")] : []),
+    ...lotNotes(all.filter((l) => !lotRefundable(l)), [])];
+  const sum = $("#rf-sum"); if (sum) sum.innerHTML = notes.map((s) => `<div class="acct-line rf-total">${esc(s)}</div>`).join("");
+  $("#rf-go").disabled = !on.size || !!r.dry.busy || !!CLOUD.rfBusy;
+}
+async function rfGo() {
+  const r = CLOUD.rf; if (!r || r.done || CLOUD.rfBusy) return;
+  const orders = rfTicked(); if (!orders.length) return;
+  CLOUD.rfBusy = true; $("#rf-go").disabled = true;
+  const epoch = CLOUD.epoch;
+  try {
+    const d = await postJSON("/api/account/refund", { orders });
+    if (CLOUD.epoch !== epoch || CLOUD.rf !== r) return;
+    r.done = d; r.err = "";
+  } catch (e) {
+    if (e.stale || CLOUD.rf !== r) return;
+    r.err = e.message;
+    if (e.body?.code === "account_busy") r.dry = { ...r.dry, busy: true };
+  } finally { CLOUD.rfBusy = false; }
+  rfRender();
+  if (r.done) { $("#rf-close").focus(); cloudAcctLoad(); }
+}
+OV.onClose.refund = () => { CLOUD.rf = null; $("#rf-body").innerHTML = ""; $("#rf-msg").hidden = true; };
+
+// ---------------------------------------------------------------- a refund claim after the account was deleted (no sign-in)
+// The answer is the same whether or not the order exists (the Worker's fixed claim_received): said in the page's words.
+const CLAIM_RE = /^[A-Za-z0-9_.:-]{1,100}$/;
+function claimMsg(text, err = false) { const m = $("#cl-msg"); m.hidden = !tSay(m, text || ""); m.classList.toggle("err", !!err); }   // (text: as siMsg)
+function claimShow() {
+  claimMsg(""); $("#cl-order").value = "";
+  ovOpen("claim", !!OV.open);
+  $("#cl-order").focus();
+}
+async function claimSend() {
+  if (CLOUD.claimBusy) return;
+  const order = $("#cl-order").value.trim();
+  if (!CLAIM_RE.test(order)) { claimMsg(() => t("code.bad_order"), true); $("#cl-order").focus(); return; }
+  CLOUD.claimBusy = true; $("#cl-go").disabled = true;
+  try {
+    await postJSON("/api/refund/claim", { order });   // (always {code: "claim_received"}: nothing about the order)
+    claimMsg(() => t("claim.received"));
+    $("#cl-order").value = "";
+  } catch (e) { claimMsg(e.stale ? () => t("cloud.again") : e.message, true); }
+  finally { CLOUD.claimBusy = false; $("#cl-go").disabled = false; }
+}
+// ⬇ the user's own credit history (GET /api/account/history?format=csv, CONTRACT §5.2) saved as a file: asked with the
+// sign-in header like every call, then handed to the browser as a blob link (no token in any address)
+async function cloudHistory() {
+  try {
+    const csv = await api("/api/account/history?format=csv");
+    const a = document.createElement("a"), url = URL.createObjectURL(new Blob([String(csv)], { type: "text/csv" }));
+    a.href = url; a.download = `willtoon-credits-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}.csv`;   // (the Worker's own name)
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  } catch (e) { if (!e.stale) toast(tLater(t, "hist.fail", { msg: e.message }), true, 8000); }
+}
+window.cloudHistory = cloudHistory;
+function acctShow(need = null) {   // need = {n, left} | {none: true}: why the box opened ("not enough pages")
+  CLOUD.need = need; acctRender(); acctMsgRender();
+  document.body.classList.add("acct-open");   // (account.css: the top bar stays above the page)
+  ovOpen("acct");   // (app.js: focus inside, Tab kept in the box, Esc closes)
+}
+function acctHide() { ovClose("acct"); }
+OV.onClose.acct = () => { document.body.classList.remove("acct-open"); CLOUD.need = null; $("#so-ask").hidden = true; acctRender(); };   // (✕, a click beside the box, Esc)
+// "not enough pages" in plain words: how many are left, when the free ones come back, and what can be done
+function acctMsgRender() {
+  const m = $("#acct-msg"), need = CLOUD.need, a = CLOUD.acct || {};
+  m.hidden = !need; if (!need) { m.innerHTML = ""; return; }
+  const max = a.limits?.free_pages_per_month ?? 0;
+  const bxl = typeof window.boxAcctMsg === "function" ? window.boxAcctMsg(need, a) : null;   // the box rule: in credits (box_cloud.js)
+  const lines = bxl || [need.none || !(need.n > 0) ? t("cloud.noneLeft") : tCount("cloud.fewLeft", { n: fmtN(need.n), left: fmtN(need.left ?? a.available) }, { n: need.n })];
+  if (!bxl && a.free_back && max) lines.push(tCount("cloud.freeBack", { max: fmtN(max), date: fmtDay(a.free_back) }, { max }));
+  if (!bxl) lines.push(t(cloudPacks().length ? "cloud.buyOr" : "cloud.buySoon"));
+  m.innerHTML = lines.map((s) => `<div>${esc(s)}</div>`).join("");
+}
+async function cloudBuy(k) {
+  const user = cloudUser();
+  if (!user) { cloudSignedOut(); return; }
+  // no outside script is ever loaded into this page: the checkout opens in a new window (Polar: its Checkout
+  // Link), and the credits arrive through the provider's webhook to the Worker
+  if (!cloudPacks().length) return;
+  // The reseller gets only a random order reference, never the account id (the privacy page): the Worker makes it and
+  // keeps it with the account (POST /api/pay/polar; schema.sql pay_refs), and its webhook reads the
+  // account back from it. No e-mail is passed (legal draft §0.2); locale = the checkout's language. The window is opened
+  // empty inside the click (a window opened after the request's await is a pop-up the browser blocks), cut from this
+  // page (opener = null) before it goes to the reseller, and sent there once the Worker has answered.
+  let w = null;
+  try { w = window.open("", "_blank"); if (w) w.opener = null; } catch (e) { w = null; }
+  if (!w) { toast(tLater(t, "cloud.payFail", { msg: "pop-up blocked" }), true, 8000); return; }
+  try {
+    // Polar docs read 2026-11-24, again 2026-12-10 (polar.sh/docs/features/checkout/links): a Checkout Link takes
+    // ?reference_id= (saved in the checkout's metadata, copied to the order: the Worker's pay_polar.js reads it)
+    const d = await postJSON("/api/pay/polar", {});
+    const ref = String(d?.reference_id || "");
+    if (!/^wo_[0-9a-f]{32}$/.test(ref)) throw new Error(t("code.unknown", { code: "pay_answer" }));
+    const u = new URL(k.link);
+    // the empty window is still this page's origin: only an https address may go there (never javascript: or data:)
+    if (u.protocol !== "https:") throw new Error(t("code.unknown", { code: "pay_link" }));
+    u.searchParams.set("reference_id", ref);
+    u.searchParams.set("locale", uiLang());
+    w.location.replace(u.toString());   // (back on this tab, the account box asks again: visibilitychange)
+  } catch (e) {
+    try { w.close(); } catch (er) { /* already closed by the person */ }
+    toast(tLater(t, "cloud.payFail", { msg: e.message }), true, 8000);
+  }
+}
+
+// ---------------------------------------------------------------- new project: limits first, then direct uploads
+const KIND = (name) => (/\.(png|jpe?g|webp|bmp|gif|avif)$/i.test(name) ? "page" : "archive");
+const cloudLimits = () => CLOUD.acct?.limits || APP.info?.limits || {};
+// the largest file in MB for this name (a picture; or any other kind the page takes, newproject.js MG_FILE_KINDS: an archive, a
+// .pdf, a master file, each with the archive limit as on the server); 0 = unknown
+const cloudMaxMB = (name) => +(KIND(name) === "page" ? cloudLimits().page_mb : cloudLimits().archive_mb) || 0;
+// null = fine; else the reason, in the page's words (the Worker checks everything again); true = the account box opened
+// with the reason and what to do (projects.js mgStart shows no toast then)
+function cloudCheckFiles(files) {
+  if (keepAckCheck()) return true;   // the first project: its box not ticked (its own line says so; keepAckCheck)
+  const L = cloudLimits(), pics = files.filter((f) => KIND(f.name) === "page").length;
+  const big = files.find((f) => cloudMaxMB(f.name) && f.size > cloudMaxMB(f.name) * 1048576 && !window.bigTakes?.(f));   // (web/bigpics.js: being compressed)
+  if (big) return t("srv.largerThan", { name: big.name, mb: cloudMaxMB(big.name) });
+  if (L.pages_per_job && pics > L.pages_per_job) return t("srv.perPlan", { n: pics, max: L.pages_per_job });
+  // the box rule (web/box_cloud.js): the reading's credits of the pages the Worker can count, not one credit a page
+  const bx = typeof window.boxCheckFiles === "function" ? window.boxCheckFiles(files) : null;
+  if (bx !== null) return bx || null;
+  const a = CLOUD.acct;
+  if (a && a.available < 1) { acctShow({ none: true }); return true; }
+  if (a && pics > a.available) { acctShow({ n: pics, left: a.available }); return true; }
+  return null;
+}
+// a sealed file's size (CRYPTO_FORMAT §8): header 20 bytes + the plaintext + a 16-byte tag per 1 MiB chunk (at least one)
+const sealedSize = (p) => 20 + p + 16 * Math.max(1, Math.ceil(p / WTCrypto.CHUNK));
+// the pictures inside a .zip / .cbz, read from its central directory only (the end of the file; nothing is unpacked):
+// the page's own count for the hold (CONTRACT §5.2 "pages"); 0 = unknown
+async function zipPictures(f) {
+  try {
+    const tailLen = Math.min(f.size, 65557), tail = new DataView(await f.slice(f.size - tailLen).arrayBuffer());
+    let e = -1;
+    for (let i = tailLen - 22; i >= 0; i--) if (tail.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) return 0;
+    const n = tail.getUint16(e + 10, true), size = tail.getUint32(e + 12, true), off = tail.getUint32(e + 16, true);
+    if (off === 0xffffffff || size > 16777216 || off + size > f.size) return 0;
+    const cd = new Uint8Array(await f.slice(off, off + size).arrayBuffer()), v = new DataView(cd.buffer), dec = new TextDecoder();
+    let p = 0, pics = 0;
+    for (let k = 0; k < n && p + 46 <= cd.length && v.getUint32(p, true) === 0x02014b50; k++) {
+      const nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true);
+      const name = dec.decode(cd.subarray(p + 46, p + 46 + nl));
+      if (/\.(png|jpe?g|webp|bmp|gif|avif)$/i.test(name) && !/(^|\/)(__MACOSX|\.)/.test(name)) pics++;
+      p += 46 + nl + xl + cl;
+    }
+    return pics;
+  } catch (e) { return 0; }
+}
+// no name typed: the local server's rule (transapp/jobs.py): an archive's own name cut to the name cap at a word boundary,
+// else the pair and the time
+function cloudDefaultName(files, o) {
+  const arch = files.map((f) => f.name).filter((n) => /\.(zip|cbz|rar|cbr|7z|cb7|epub|pdf)$/i.test(n)).map((n) => NameCap.cut(n.replace(/\.[^.]*$/, ""))).filter(Boolean);
+  if (arch.length) return arch[0];
+  const d = new Date(), p = (n) => String(n).padStart(2, "0");
+  return `${String(o.src).toUpperCase()}→${String(o.dst).toUpperCase()} ${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+// A new project, sealed end to end (CONTRACT §5.2): POST /api/projects with object names that say nothing (f001 … in name
+// order, a manifest) and sealed sizes -> the project key, made here, wrapped, with the sealed title (PUT …/key) -> each file
+// sealed chunk by chunk and PUT to its presigned link (a failed file is tried twice more) -> the sealed manifest (the real
+// file names, their order, the title) -> POST …/start with an envelope. Anything refused removes the new project again
+// (nothing is left half-made). A start whose answer was lost (cloudSend) may run: its project stays, and the same form sent
+// again goes on with it, so one press more never makes and pays a second project (cloudBegin). -> {id}
+async function cloudBegin(p) {
+  try {
+    const bx = p.bx, r = await cloudTask(p.id, "start", p.fields, p.wrapped, bx ? bx.clear : null).catch(async (e) => {
+      if (e.body?.code !== "started_already") throw e;
+      // it had begun: an earlier try got through, its answer was lost, and by the next one its envelope was too old and was
+      // sealed again. It runs, so it is kept and opened, as after its first answer. The same word comes when that try was cut
+      // short in the service after its credits were set aside and before anything was sent: the project still waits for its
+      // start then and never runs. It goes (its credits come back) and the form stays. (No answer here: kept)
+      const j = await api(`/api/projects/${encodeURIComponent(p.id)}`).catch((x) => { if (x.stale) throw x; return null; });
+      if (j?.note_code === "waiting_uploads" || j?.error_code === "upload_incomplete") throw new Error(t("code.server_error"));
+      return { again: 1 };
+    });
+    CLOUD.begun = null;
+    // (r.again: the first answer, with its numbers, never came)
+    const said = bx && !r.again && typeof window.boxStarted === "function" ? window.boxStarted(r, bx) : "";
+    if (said) toast(said, false, 8000);
+    if (p.grant) { try { await p.grant.apply(p.id); } catch (e) { /* the address stays as it was: the person adds the project in the 🤖 box */ } }
+  } catch (e) {
+    const open = CLOUD.open.has(p.id);   // (nobody knows whether it was taken)
+    CLOUD.begun = open ? p : null;
+    if (!open && !e.stale) await p.drop();
+    if (!open) KEYS.cks.delete(p.id);
+    throw e;
+  }
+  return { id: p.id };
+}
+async function cloudUpload(title, options, files, onPct) {
+  // (a picture compressed here counts as the file the person chose: web/bigpics.js)
+  const sig = JSON.stringify([title, options, [...files].map((f) => [f.name, window.bigWas?.(f) ?? f.size, f.lastModified])]), was = CLOUD.begun;
+  if (was) {
+    const rec = CLOUD.open.get(was.id), old = !rec || (rec.told && Date.now() - rec.told > CLOUD_OPEN_MS);
+    if (!old && was.sig === sig) return cloudBegin(was);
+    const told = rec?.told, ran = old || await cloudTaken(was.id, rec);
+    CLOUD.begun = null;
+    if (rec) { clearTimeout(rec.timer); CLOUD.open.delete(was.id); }
+    if (ran === false) await was.drop();   // (it never began: this one takes its place)
+    else if (!old && !told) { mgLoad().catch(() => {}); throw new Error(t("cloud.arrivedFirst")); }   // (it runs: seen first, then this one)
+  }
+  const epoch = CLOUD.epoch, user = KEYS.user;   // the account left the page meanwhile (cloudWipe): stop, show nothing more of it
+  const gone = () => { if (CLOUD.epoch !== epoch) throw staleErr(); };
+  if (!KEYS.ak) throw new Error(t("crypt.bad_args"));
+  title = NameCap.clean(title);   // a typed name past the cap: refused before anything is sent
+  const long = title && mgNameTooLong(title);
+  if (long) throw new Error(long);
+  await keyPipe();   // the start task could not be sealed to a pinned key: refused before anything is sent
+  await keepAckSend();   // the first project: the box's tick to the account first (refused = nothing is sent)
+  gone();
+  // 🤖 ✍ who translates (who_cloud.js): the style note is sealed into the start task, never a clear option; a project
+  // the person's AI agent translates begins with the consent step (cancelled = nothing is made)
+  // (a page without who_cloud.js: the note is dropped, it never becomes a clear option)
+  const who = typeof window.cloudWhoStart === "function" ? window.cloudWhoStart(options) : { clear: (({ style_note, ...o }) => o)(options || {}), sealed: {} };
+  options = who.clear;
+  const asks = options.who === "agent" && typeof window.cloudWhoConsent === "function";
+  const grant = asks ? await window.cloudWhoConsent(null) : null;
+  if (asks && !grant) throw new Error(t("whoc.cancelled"));
+  gone();
+  // the pages run in the order of their names (001, 002 … ; page2 before page10), as on the local server
+  const list = [...files].sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
+  const objs = list.map((f, i) => "f" + String(i + 1).padStart(3, "0"));
+  const name = title || cloudDefaultName(list, options);
+  const manifest = new TextEncoder().encode(JSON.stringify({ v: 1, title: name, files: list.map((f, i) => ({ obj: objs[i], name: f.name, size: f.size })) }));
+  let pages = 0;
+  for (const f of list) pages += KIND(f.name) === "page" ? 1 : /\.(zip|cbz)$/i.test(f.name) ? Math.max(1, await zipPictures(f)) : 1;
+  gone();
+  const c = await postJSON("/api/projects", { options, pages,
+    files: [...list.map((f, i) => ({ obj: objs[i], size: sealedSize(f.size), kind: /\.pdf$/i.test(f.name) ? "pdf" : KIND(f.name) })),
+      { obj: "manifest", size: sealedSize(manifest.length), kind: "manifest" }] });
+  const drop = () => postJSON(`/api/projects/${encodeURIComponent(c.id)}/delete`, {}).catch(() => {});
+  let begin = null;
+  try {
+    // the box rule (web/box_cloud.js): what the start holds, asked again when the Worker's numbers are not the form's;
+    // the limit sealed and in the clear. null = not a box project
+    const bx = typeof window.boxStart === "function" ? await window.boxStart(c, list, options) : null;
+    const { ck, wrapped } = await WTCrypto.makeProjectKey(KEYS.ak, { user, job: c.id });
+    KEYS.cks.set(c.id, { ck, wrapped });
+    gone();
+    await putJSON(`/api/projects/${encodeURIComponent(c.id)}/key`, { key: wrapped, title_enc: await keySealTitle(c.id, name) });
+    const link = new Map(c.uploads.map((u) => [u.obj, u]));
+    const total = list.reduce((s, f) => s + sealedSize(f.size), 0) || 1, sent = new Array(list.length).fill(0);
+    const show = (i, key, pct) => {
+      if (CLOUD.epoch !== epoch) return;
+      $("#mg-files").textContent = t(key, { name: list[i].name, pct, i: i + 1, n: list.length });
+      onPct?.(Math.min(99, Math.floor((100 * sent.reduce((s, x) => s + x, 0)) / total)));
+    };
+    for (let i = 0; i < list.length; i++) {
+      const f = list[i], u = link.get(objs[i]);
+      // each 1 MiB piece goes into the browser's blob store as soon as it is sealed (encryptFile's chunk hand-over), and the
+      // file is read slice by slice: a 300 MB archive is never held twice in memory
+      const parts = [];
+      await WTCrypto.encryptFile(ck, f, { job: c.id, name: objs[i], onChunk: (b) => { parts.push(new Blob([b])); },
+        onProgress: (n, of) => show(i, "cloud.sealFile", Math.floor((100 * n) / (of || 1))) });
+      gone();
+      const blob = new Blob(parts, { type: "application/octet-stream" }); parts.length = 0;
+      await cloudPut(u, blob, (n) => { sent[i] = n; show(i, "cloud.upFile", Math.floor((100 * n) / (blob.size || 1))); }, gone, f.name);
+    }
+    const sm = await WTCrypto.encryptBytes(ck, manifest, { job: c.id, name: "manifest" });
+    await cloudPut(link.get("manifest"), new Blob([sm], { type: "application/octet-stream" }), () => {}, gone, "manifest");
+    gone();
+    onPct?.(100);
+    begin = { id: c.id, sig, fields: { title: name, ...who.sealed, ...(bx ? bx.sealed : {}) }, wrapped, bx, grant, drop };
+  } catch (e) {
+    if (!e.stale) await drop();
+    KEYS.cks.delete(c.id);
+    throw e;
+  }
+  return cloudBegin(begin);
+}
+async function cloudPut(u, blob, onBytes, gone, label) {   // three tries
+  for (let k = 0; k < 3; k++) {
+    gone();
+    try { await putFile(u, blob, onBytes); return; } catch (e) { onBytes(0); }
+  }
+  throw new Error(t("cloud.upFail", { name: label }));
+}
+// (the last lock on the way out: only a sealed file leaves, CRYPTO_FORMAT §8: it begins with WTN1)
+const SEALED = "WTN1";
+async function putFile(u, f, onBytes) {
+  if (new TextDecoder("latin1").decode(await f.slice(0, SEALED.length).arrayBuffer()) !== SEALED) throw new Error("not sealed");
+  return new Promise((ok, bad) => {
+    const x = new XMLHttpRequest();
+    x.open("PUT", u.url);
+    Object.entries(u.headers || {}).forEach(([k, v]) => x.setRequestHeader(k, v));
+    x.upload.onprogress = (e) => onBytes(e.loaded);
+    x.onerror = () => bad(new Error("network"));
+    x.onload = () => (x.status >= 200 && x.status < 300 ? (onBytes(f.size), ok()) : bad(new Error(String(x.status))));
+    x.send(f);
+  });
+}
+// a refused upload / start: "not enough pages" opens the account box with the reason; the rest as a toast. -> handled?
+function cloudStartFailed(e) {
+  if (e.status === 402) {
+    const b = e.body || {};
+    acctShow(b.code === "not_enough_pages" && b.pages > 0 ? { n: +b.pages, left: +b.available }
+      : b.code === "not_enough_credits" && b.credits > 0 ? { credits: +b.credits, left: +b.available } : { none: true });
+    cloudAcctLoad();
+    return true;
+  }
+  toast(() => t("toast.startFail", { msg: e instanceof WTCrypto.CryptError ? cryptText(e) : e.message }), true, 9000);
+  return true;
+}
+
+// ---------------------------------------------------------------- 📥 the .cbz, zipped in the page (store-only ZIP), or the
+// same pages as a plain .zip ("pages as pictures": the same entries, another name and type)
+const CRC_T = (() => { const a = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; a[n] = c >>> 0; } return a; })();
+function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+// [{name, bytes: Uint8Array} | {name, blob, crc, size}] -> Blob (ZIP, method 0 = stored, UTF-8 names; comic readers open a
+// .cbz of PNG pages) of the given type. Past 4 GB (500 scanned pages) the places are ZIP64 numbers; below it nothing of them
+function zipStore(files, type = "application/vnd.comicbook+zip") {
+  const enc = new TextEncoder(), parts = [], dir = [], BIG = 0xffffffff;
+  const long = (v, o, n) => v.setBigUint64(o, BigInt(n), true);
+  let off = 0;
+  const d = new Date(), time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = f.blob ? f.crc : crc32(f.bytes), n = f.blob ? f.size : f.bytes.length;
+    const h = new DataView(new ArrayBuffer(30));
+    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, time, 2], [12, date, 2], [14, crc, 4], [18, n, 4], [22, n, 4], [26, name.length, 2], [28, 0, 2]]
+      .forEach(([o, v, s]) => (s === 4 ? h.setUint32(o, v, true) : h.setUint16(o, v, true)));
+    const c = new DataView(new ArrayBuffer(46)), far = off >= BIG;
+    [[0, 0x02014b50, 4], [4, far ? 45 : 20, 2], [6, far ? 45 : 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, time, 2], [14, date, 2], [16, crc, 4], [20, n, 4], [24, n, 4],
+      [28, name.length, 2], [30, far ? 12 : 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, far ? BIG : off, 4]]
+      .forEach(([o, v, s]) => (s === 4 ? c.setUint32(o, v, true) : c.setUint16(o, v, true)));
+    parts.push(h, name, f.blob || f.bytes); dir.push(c, name);
+    if (far) { const x = new DataView(new ArrayBuffer(12)); x.setUint16(0, 1, true); x.setUint16(2, 8, true); long(x, 4, off); dir.push(x); }
+    off += 30 + name.length + n;
+  }
+  const size = dir.reduce((s, x) => s + x.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+  if (off >= BIG) {   // the ZIP64 end record and the place it stands at
+    const z = new DataView(new ArrayBuffer(76));
+    z.setUint32(0, 0x06064b50, true); long(z, 4, 44); z.setUint16(12, 45, true); z.setUint16(14, 45, true);
+    long(z, 24, files.length); long(z, 32, files.length); long(z, 40, size); long(z, 48, off);
+    z.setUint32(56, 0x07064b50, true); long(z, 64, off + size); z.setUint32(72, 1, true);
+    dir.push(z);
+  }
+  [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, files.length, 2], [10, files.length, 2], [12, size, 4], [16, Math.min(off, BIG), 4], [20, 0, 2]]
+    .forEach(([o, v, s]) => (s === 4 ? e.setUint32(o, v, true) : e.setUint16(o, v, true)));
+  return new Blob([...parts, ...dir, e], { type });
+}
+const ZIP_KINDS = { cbz: { ext: "cbz", type: "application/vnd.comicbook+zip", comic: true },
+                     zip: { ext: "zip", type: "application/zip" } };
+// One step of a download (a page fetched, its drawing). The service answers so many requests a minute and no more, and a
+// project of more than 300 pages can ask faster than that: refused as "too many requests" (429), the step waits and is done
+// again, for two minutes without an answer at most; after a connection that dropped, three times. The button goes on
+// showing the page. Anything else goes to the caller as it came.
+const DL_WAIT = { busy: [10000, 12], net: [1500, 3] };
+async function cloudGoOn(step) {
+  const epoch = CLOUD.epoch, n = { busy: 0, net: 0 };
+  for (;;) {
+    try { return await step(); } catch (e) {
+      const why = e.status === 429 ? "busy" : e.net || e instanceof TypeError ? "net" : "";   // (TypeError: cut off in the middle of a file)
+      if (!why || e.stale || ++n[why] > DL_WAIT[why][1]) throw e;
+      await new Promise((r) => setTimeout(r, DL_WAIT[why][0]));
+      if (CLOUD.epoch !== epoch) throw staleErr();
+    }
+  }
+}
+// a lettered page as a download has it: opened, with its saved drawing in it when it has one
+async function cloudDlPage(j, p, drawn) {
+  const bytes = await cloudGoOn(() => cloudOpenFile(`/api/projects/${encodeURIComponent(j.id)}/file/out/${encodeURIComponent(p.name + ".png")}?v=${p.v || 0}`));
+  return drawn.has(p.name) ? cloudGoOn(() => window.drawCloudFlatten(j.id, p.name, bytes)) : bytes;
+}
+const cloudDrawn = (j) => (window.drawStore?.hosted && window.drawCloudFlatten ? cloudGoOn(() => window.drawStore.list(j.id)) : new Map());
+// j: the project (the open one by default; the "download now?" box passes the one it asks about); btn: the button that shows
+// the progress; kind: "cbz" or "zip" (ZIP_KINDS). -> true once the file was handed to the browser
+async function cloudZip(j = MG.job, btn = $("#mg-download"), kind = "cbz") {
+  const zk = ZIP_KINDS[kind];
+  if (!j || !zk) return false;
+  // never a dead button: a download already packing, or no lettered page to pack, is said
+  if (CLOUD.zipping) { toast(tLater(t, "cloud.zipBusy"), true, 6000); return false; }
+  // (a page hidden by "Hide this page" is no part of any download: projects.js mgClean keeps it out of j.pages, and the
+  // .cbz asks it again here, so a detail read another way cannot bring it in)
+  const pages = (j.pages || []).filter((p) => p.done && p.hidden !== true);
+  if (!pages.length) { toast(tLater(t, "cloud.zipNone"), true, 6000); return false; }
+  CLOUD.zipping = true;
+  const label = btn.textContent;
+  try {
+    // each lettered page fetched sealed and opened here, then moved into the blob store at once (not kept twice in memory);
+    // a page with a saved drawing goes in flattened (draw_cloud.js drawCloudFlatten: the page × mul, top, frames)
+    const files = [], drawn = await cloudDrawn(j);
+    for (let i = 0; i < pages.length; i++) {
+      btn.textContent = t("cloud.zipping", { i: i + 1, n: pages.length });
+      const p = pages[i], bytes = await cloudDlPage(j, p, drawn);
+      files.push({ name: `${p.name}.png`, crc: crc32(bytes), size: bytes.length, blob: new Blob([bytes]) });
+    }
+    // a .cbz carries ComicInfo.xml so a comic reader opens a manga project right-to-left (the same bytes the app's
+    // server writes: web/comicinfo.js is the page's copy of transapp/comicinfo.py). A .zip of pictures gets none: it is
+    // not a comic archive, and a reader would not look inside it for one.
+    if (zk.comic) files.push({ name: "ComicInfo.xml", bytes: new TextEncoder().encode(window.ComicInfo.xml(
+      pages.length, !!j.reader?.rtl, j.options?.dst || j.options?.lang || null)) });
+    const a = document.createElement("a"), url = URL.createObjectURL(zipStore(files, zk.type));
+    a.href = url; a.download = `${String(mgName(j)).replace(/[\\/:*?"<>|]+/g, "_").slice(0, 100)}.${zk.ext}`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return true;
+  } catch (e) { if (!e.stale) toast(() => t("cloud.zipFail", { msg: e instanceof WTCrypto.CryptError ? cryptText(e) : e.message }), true, 8000); return false; }
+  finally { CLOUD.zipping = false; btn.textContent = label; }
+}
+
+// ---------------------------------------------------------------- 📕 the same pages as one PDF (made here, no server)
+// The hosted PDF: each lettered page fetched sealed and opened in this page (cloudOpenFile), then written into one PDF by
+// pdfwrite.js — the same lossless writer transapp/pdfout.py is, so the service never sees a page it can read and stores
+// nothing new. Each page is written before the next one is fetched, so one page at a time stands in memory. A page with a
+// saved drawing goes in flattened, exactly as the .cbz has it. `/Direction /R2L` comes from the project's own reader
+// setting, `/Lang` from its target language.
+// A page over the pixel limit (`limits.max_page_mp`, the server's own `download.page_megapixels`; the hosted Worker
+// sends no pixel limit, so 64 — the server's default — is used there) is refused
+// by name BEFORE it is encoded: a 30 000 x 30 000 page is a 3.6 GB picture and the page would hold it twice.
+// The check is on the picture's own size, read from its header.
+async function cloudPdf(j = MG.job, btn = $("#mg-pdf")) {
+  if (!j) return false;
+  if (CLOUD.zipping) { toast(tLater(t, "cloud.zipBusy"), true, 6000); return false; }
+  const pages = (j.pages || []).filter((p) => p.done && p.hidden !== true);
+  if (!pages.length) { toast(tLater(t, "cloud.zipNone"), true, 6000); return false; }
+  if (!window.PdfWrite) { toast(tLater(t, "cloud.pdfFail", { msg: "pdfwrite.js" }), true, 8000); return false; }
+  CLOUD.zipping = true;
+  const label = btn ? btn.textContent : "";
+  try {
+    // the page's pixel limit: the account's or the app's own (`limits.max_page_mp`), else 64 — the server's own default
+    // (transapp/download.py PAGE_MP), which is what a hosted project is held to as well
+    const cap = +(cloudLimits().max_page_mp || 64);
+    const drawn = await cloudDrawn(j);
+    const pdf = window.PdfWrite.pdfWriter({ rtl: !!j.reader?.rtl, lang: j.options?.dst || j.options?.lang || null });
+    for (let i = 0; i < pages.length; i++) {
+      if (btn) btn.textContent = t("cloud.zipping", { i: i + 1, n: pages.length });
+      const p = pages[i], bytes = await cloudDlPage(j, p, drawn);
+      const [w, h] = pngSize(bytes) || [];
+      if (!w || !h || w * h > cap * 1e6)
+        throw new Error(t("cloud.pdfPageBig", { page: p.name, w: w || "?", h: h || "?", mp: cap }));
+      await pdf.add(bytes);
+    }
+    const a = document.createElement("a"), url = URL.createObjectURL(pdf.end());
+    a.href = url; a.download = `${String(mgName(j)).replace(/[\\/:*?"<>|]+/g, "_").slice(0, 100)}.pdf`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return true;
+  } catch (e) {
+    if (!e.stale) toast(() => t("cloud.pdfFail", { msg: e instanceof WTCrypto.CryptError ? cryptText(e) : e.message }), true, 8000);
+    return false;
+  } finally { CLOUD.zipping = false; if (btn) btn.textContent = label; }
+}
+
+// the width and height a PNG's IHDR gives -> [w, h], or null when the bytes are not a PNG
+function pngSize(bytes) {
+  if (!bytes || bytes.length < 24 || bytes[0] !== 0x89 || bytes[1] !== 0x50) return null;
+  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  return [v.getUint32(16), v.getUint32(20)];
+}
+
+// ---------------------------------------------------------------- ⬇ "download this project now?" and the deletion date
+// A project's files stay in the store keep_days (GET /api/info features.keep_days = the Worker's limits.js keepDays) from
+// its creation: the ch/ lifecycle rule counts each file from its last write and the project's key.json is written at its
+// creation, so created + keep_days is the earliest moment its results can go (an edit does not move it; the Worker's list
+// drops the row a day later). The page has no number of its own: without the Worker's, or without a creation time, it
+// claims no date (keep.soon, keep.cardSoon).
+// A project that finished (state done) asks once per browser whether to download it now
+// (.cbz, or the same pages as a .zip), over any box that is open. Several at once (a new device; more than one ended while the
+// tab was away): one question, for the one that is deleted first (keepUntil; without a date: last); its box says how many more there are, and its answer
+// counts for all of them. Asked again at the next list load until it was answered (a download handed to the browser, Later, Esc; a box closed any other way comes
+// back) and while this browser cannot keep the mark (storage blocked: CLOUD.keepSeen holds it for this visit only). Kept per account:
+// localStorage willtoon.keep.v1 = {<user id>: [project ids]} (ids only, never a title), pruned to the projects in the list.
+const KEEP_KEY = "willtoon.keep.v1", KEEP_USERS = 8;
+function keepUntil(j) {
+  const d = Number(APP.info?.features?.keep_days), c = Number(j?.created);
+  if (!(Number.isFinite(d) && d > 0 && Number.isFinite(c) && c > 0)) return null;
+  const at = new Date((c + d * 86400) * 1000);
+  return Number.isFinite(at.getTime()) ? at : null;   // (an out-of-range sum: no date rather than "Invalid Date")
+}
+// ONE format for the box and the card: in the page's language and this browser's time zone, to the minute (the seconds are
+// dropped, never rounded up); "" when it cannot be written (the callers then say "limited time")
+function keepFmt(at) {
+  if (!(at instanceof Date) || !Number.isFinite(at.getTime())) return "";
+  try { return new Intl.DateTimeFormat(uiLang(), { dateStyle: "medium", timeStyle: "short" }).format(at); }
+  catch (e) { try { return at.toLocaleString(); } catch (e2) { return ""; } }
+}
+const keepDue = (j) => !!j && !mgJobActive(j) && j.state === "done";
+// The countdown to the deletion ("13 days, 12 days, 11 days …", then the last days and "getting deleted"; red marks
+// in the last 72 hours, with the e-mail sent then, deploy/worker/src/notice.js). The moment D =
+// keepUntil (created + keep_days days, to the second). Left = D - now:
+//   more than 72 hours: whole days, rounded DOWN (never more time than is left): "Deleted in {n} days" (n >= 3);
+//   72 hours or less (from the very moment the mail becomes due: now >= D - 72 h): red, by CALENDAR days in this browser's
+//     time zone, the zone of the card's date (keepFmt): the date of D minus today's date = 3 or more -> "Deleted in 3 days",
+//     2 -> "Deleted in 2 days", 1 -> "Deleted tomorrow", 0 -> "Deleted today" (on the day the tooltip's date names; at
+//     the 72-hour mark the date of D is 3 days ahead, so the card says what the mail says; more than 3 only when a clock change
+//     falls in between: then still "3 days");
+//   none left: "Being deleted" (red; the project stays in the list until the service drops it a day later, so a browser
+//     clock that runs fast never hides a project that can still be downloaded).
+// The exact moment stays in the tooltip (keep.card). The earlier hours and minutes steps (keep.inHours, keep.inMinutes,
+// amber "warn") are no longer reached: the last 72 hours speak in days. -> {key, n, lvl: "" | "crit"}
+const KEEP_MIN = 60000, KEEP_HOUR = 3600000, KEEP_DAY = 86400000, KEEP_RED = 72 * KEEP_HOUR;
+const KEEP_BADGE = ["keep.badge0", "keep.badge1", "keep.badge2", "keep.badge3"];   // (the calendar days left: 0 … 3)
+// the calendar days from now's date to at's date in this browser's time zone (0 = the same day; never below 0)
+function keepDayGap(atMs, nowMs) {
+  const a = new Date(atMs), b = new Date(nowMs);
+  const gap = Math.round((Date.UTC(a.getFullYear(), a.getMonth(), a.getDate()) - Date.UTC(b.getFullYear(), b.getMonth(), b.getDate())) / KEEP_DAY);
+  return Number.isFinite(gap) ? Math.max(0, gap) : 0;
+}
+function keepLeft(atMs, nowMs) {
+  const left = atMs - nowMs;
+  if (!(left > 0)) return { key: "keep.inNow", n: 0, lvl: "crit" };
+  if (left > KEEP_RED) return { key: "keep.inDays", n: Math.floor(left / KEEP_DAY), lvl: "" };
+  return { key: KEEP_BADGE[Math.min(3, keepDayGap(atMs, nowMs))], n: 0, lvl: "crit" };
+}
+const keepWords = (c) => (c.n ? tn(c.key, c.n) : t(c.key));
+// the countdown line: on a finished project's cover in the list (projects.js mgRenderJobs, class mg-j-keep) and in the open
+// project's box under its state (mgRenderHead, class mg-keep-head; mg-keep is lines.js's keep box); its tooltip = the exact date and time (keepFmt). keepPaint
+// rewrites it every minute from data-keep-at (ms). Without a date (no keep_days, no creation time): the old "limited time"
+// line, no countdown.
+function keepLine(j, cls) {
+  if (!CLOUD.on || !keepDue(j)) return "";
+  const at = keepUntil(j), s = at ? keepFmt(at) : "";
+  if (!s) return `<div class="${cls}">${esc(t("keep.cardSoon"))}</div>`;
+  const c = keepLeft(at.getTime(), Date.now());
+  return `<div class="${cls} keep-cd${c.lvl ? " keep-" + c.lvl : ""}" data-keep-at="${at.getTime()}" title="${esc(t("keep.card", { date: s }))}">${esc(keepWords(c))}</div>`;
+}
+function cloudKeepCard(j) { return keepLine(j, "mg-j-keep"); }
+function cloudKeepHead(j) { return keepLine(j, "mg-keep-head"); }
+// the open project's download (no new button): its 📥 .cbz item, the ⋯ that holds it (seen with the menu closed) and the
+// "download now?" box's Download now, red in the last 72 hours (the same level as its line)
+function keepLevel(j) {
+  const at = keepDue(j) ? keepUntil(j) : null;
+  return at ? keepLeft(at.getTime(), Date.now()).lvl : "";
+}
+function keepMarkBtns(sels, lvl) {
+  for (const s of sels) {
+    const b = $(s); if (!b) continue;
+    b.classList.toggle("keep-warn", lvl === "warn");
+    b.classList.toggle("keep-crit", lvl === "crit");
+  }
+}
+// the banner above the project list (#keep-banner, index.html): shown while at least one project in the list is red (no
+// number, no name), so a reader who came from the mail sees at once which projects it meant
+function keepBanner(on) {
+  const b = $("#keep-banner"); if (!b) return;
+  if (b.hidden === !on) return;
+  b.hidden = !on;
+}
+// ONE timer for every countdown on the page: each run rewrites the lines, the download marks and the banner (no request),
+// then waits for the nearest line's next whole minute (at most 60 s; a day's change at midnight is seen within a minute).
+// It stops while the tab is hidden (visibilitychange starts it again at once), when no countdown is on the page, and at
+// sign-out (cloudWipe).
+function keepPaint() {
+  clearTimeout(CLOUD.keepCd); CLOUD.keepCd = null;
+  if (!CLOUD.on) { keepBanner(false); return; }
+  const now = Date.now();
+  let wait = KEEP_MIN, any = false, red = false;
+  for (const el of $$("[data-keep-at]")) {
+    const at = Number(el.dataset.keepAt); if (!Number.isFinite(at)) continue;
+    const c = keepLeft(at, now), w = keepWords(c);
+    if (el.textContent !== w) el.textContent = w;
+    el.classList.toggle("keep-warn", c.lvl === "warn");
+    el.classList.toggle("keep-crit", c.lvl === "crit");
+    if (c.lvl === "crit" && el.closest("#mg-jobs")) red = true;
+    any = true;
+    const left = at - now; if (left > 0) wait = Math.min(wait, left % KEEP_MIN || KEEP_MIN);
+  }
+  keepBanner(red);
+  const open = typeof MG !== "undefined" && MG.job && !$("#mg-download")?.hidden ? MG.job : null;
+  keepMarkBtns(["#mg-download", "#rd-more"], open ? keepLevel(open) : "");
+  const box = CLOUD.keep && keepJob(CLOUD.keep.id);
+  keepMarkBtns(["#keep-dl"], box ? keepLevel(box) : "");
+  keepAckShow();
+  if (any && !document.hidden) CLOUD.keepCd = setTimeout(keepPaint, wait + 25);   // (+25 ms: past the minute, not just before)
+}
+window.cloudKeepPaint = keepPaint;
+// ---------------------------------------------------------------- ☑ the first project's acknowledgement
+// On the start screen of an account's FIRST project only: a required box "each project is deleted for good 14 days after
+// I start it …" (keep.ack); Start with it unticked says keep.ackErr under it and starts nothing. The tick's time is kept
+// on the account (POST /api/account/ack, schema.sql account_ack; GET /api/account ack_at), so no other device asks
+// again. Asked only when: the cloud is on, the account says ack_at null (a service without the column says nothing: no
+// box), and the account has no project in its list (an account with projects is never asked; one whose projects all
+// ended is asked once, as a new one). The
+// box is the page's own gate; the service keeps the time and nothing else.
+const keepAckNeeded = () => !!(CLOUD.on && CLOUD.acct && Object.hasOwn(CLOUD.acct, "ack_at") && CLOUD.acct.ack_at === null
+  && typeof MG !== "undefined" && MG.info && Array.isArray(MG.jobs) && !MG.jobs.length);   // (MG.info: the list has loaded)
+function keepAckShow() {
+  const row = $("#keep-ack-row"); if (!row) return;
+  const box = $("#keep-ack"), err = $("#keep-ack-err");
+  if (box && !box.onchange) box.onchange = () => { if (box.checked && err) err.hidden = true; };   // (ticked: its line goes)
+  const need = keepAckNeeded();
+  if (row.hidden === !need) return;
+  row.hidden = !need;
+  if (!need && err) err.hidden = true;
+}
+window.cloudKeepAckShow = keepAckShow;
+// Start pressed: null = go on; true = the box is not ticked (its line shown, the box focused; nothing else said)
+function keepAckCheck() {
+  if (!keepAckNeeded()) return null;
+  const box = $("#keep-ack"), err = $("#keep-ack-err");
+  if (box && box.checked) { if (err) err.hidden = true; return null; }
+  if (err) err.hidden = false;
+  box?.focus();
+  return true;
+}
+// before the first project's upload: the tick's time to the account (once; a failure stops the start with its reason).
+// Sent only while the box IS ticked (unticked meanwhile: refused with its line, nothing sent): never a tick not given.
+async function keepAckSend() {
+  if (!keepAckNeeded()) return;
+  if (keepAckCheck()) throw new Error(t("keep.ackErr"));
+  const r = await api("/api/account/ack", { method: "POST" });
+  if (CLOUD.acct && r && typeof r.ack_at === "string") CLOUD.acct.ack_at = r.ack_at;
+}
+// -> {<user>: [ids]}; null when this browser's storage cannot be read (then nothing counts as answered)
+function keepStore() {
+  let s; try { s = localStorage.getItem(KEEP_KEY); } catch (e) { return null; }
+  try { const o = JSON.parse(s || "{}"); if (o && typeof o === "object" && !Array.isArray(o)) return o; } catch (e) { /* damaged: begun again */ }
+  return {};
+}
+function keepSave(all) { try { localStorage.setItem(KEEP_KEY, JSON.stringify(all)); } catch (e) { /* storage blocked: this visit only */ } }
+// an account deleted in this browser (keys.js kDelAccount): its marks go with it, the other accounts' stay (Privacy
+// Policy §8: after a deletion only display choices and the one-time note stay in the browser)
+function keepForget(u) {
+  const all = keepStore();
+  if (!all || !u || !Object.hasOwn(all, u)) return;
+  delete all[u];
+  if (Object.keys(all).length) keepSave(all); else { try { localStorage.removeItem(KEEP_KEY); } catch (e) { /* storage blocked */ } }
+}
+window.cloudKeepForget = keepForget;
+const keepIds = (all, u) => (all && Array.isArray(all[u]) ? all[u].filter((x) => typeof x === "string") : []);
+function keepMark(...marked) {
+  const u = CLOUD.user;
+  marked.forEach((id) => CLOUD.keepSeen.add(u + "|" + id));
+  const all = keepStore(); if (!all) return;
+  const ids = keepIds(all, u).filter((x) => !marked.includes(x) && MG.jobs.some((j) => j.id === x));
+  delete all[u]; all[u] = [...ids, ...marked];   // (this account last: the marks of accounts not seen for long go first)
+  Object.keys(all).slice(0, -KEEP_USERS).forEach((k) => { delete all[k]; });
+  keepSave(all);
+}
+// after every drawing of the list (projects.js mgRenderJobs): the projects due and not answered get the box
+function keepCheck() {
+  if (!CLOUD.on || !CLOUD.user || typeof MG === "undefined" || !MG.info) return;
+  // the box's project left the list (deleted, expired): closed with a note, not marked
+  if (CLOUD.keep) {
+    if (!MG.jobs.some((x) => x.id === CLOUD.keep.id)) { toast(tLater(t, "code.no_project"), true, 6000); ovClose("keep-ask"); }
+    return;
+  }
+  // the sign-in box, the key step or the release window over the page: asked again once it is gone (no list drawing may come before then)
+  if (!$("#signin").hidden || !$("#keys").hidden || !$("#about").hidden) { clearTimeout(CLOUD.keepT); CLOUD.keepT = setTimeout(keepCheck, 2000); return; }
+  const u = CLOUD.user, all = keepStore(), ids = keepIds(all, u), live = ids.filter((x) => MG.jobs.some((j) => j.id === x));
+  if (all && live.length !== ids.length) { if (live.length) all[u] = live; else delete all[u]; keepSave(all); }   // projects gone
+  const end = (x) => keepUntil(x)?.getTime() ?? Infinity;
+  const due = MG.jobs.filter((x) => keepDue(x) && !live.includes(x.id) && !CLOUD.keepSeen.has(u + "|" + x.id)).sort((a, b) => end(a) - end(b) || 0);
+  if (due.length) keepShow(due[0], due.slice(1));
+}
+window.cloudKeepCheck = keepCheck;
+const keepJob = (id) => (MG.job?.id === id ? MG.job : MG.jobs.find((x) => x.id === id)) || null;
+function keepShow(j, more = []) {
+  CLOUD.keep = { id: j.id, more: more.map((x) => x.id), busy: false };
+  keepRender();
+  ovOpen("keep-ask", true);   // (over a box that is open: that one comes back when this one closes)
+}
+function keepRender() {
+  const j = CLOUD.keep && keepJob(CLOUD.keep.id); if (!j) return;
+  $("#keep-name").textContent = mgName(j);
+  const at = keepUntil(j), s = at && at.getTime() > Date.now() ? keepFmt(at) : "";
+  $("#keep-text").textContent = s ? t("keep.until", { date: s }) : t("keep.soon");
+  const n = CLOUD.keep.more.length;
+  $("#keep-more").textContent = n ? tn("keep.more", n) : "";
+  $("#keep-more").hidden = !n;
+  keepPaint();   // its Download now: amber / red as the project's line
+}
+// Later, Esc, or Download now once the .cbz was handed over: answered in this browser, for every project the box spoke of
+function keepAnswer() {
+  const k = CLOUD.keep; if (!k) return;
+  keepMark(k.id, ...k.more);
+  ovClose("keep-ask");
+}
+// closed any way at all: what is still due (one that ended meanwhile; the same again, when it was not answered) at once
+OV.onClose["keep-ask"] = () => { CLOUD.keep = null; setTimeout(keepCheck, 0); };
+// Download now (.cbz) / Pages as pictures (.zip): the same file as the project's 📥 / its .zip item, for this project (read
+// first when it is not the open one); a failure is said (cloudZip's toast) and the box stays
+async function keepDownload(kind) {
+  const k = CLOUD.keep; if (!k || k.busy) return;
+  k.busy = true;
+  const epoch = CLOUD.epoch;
+  try {
+    const j = MG.job?.id === k.id ? MG.job : await mgFetch(k.id);
+    if (CLOUD.epoch !== epoch) return;
+    const ok = kind === "pdf" ? await cloudPdf(j, $("#keep-pdf")) : await cloudZip(j, $(kind === "zip" ? "#keep-zip" : "#keep-dl"), kind);
+    if (ok && CLOUD.keep === k) keepAnswer();
+  } catch (e) { if (!e.stale) toast(() => t("cloud.zipFail", { msg: e instanceof WTCrypto.CryptError ? cryptText(e) : e.message }), true, 8000); }
+  finally { k.busy = false; }
+}
+
+// ---------------------------------------------------------------- 🌐 a new page language (app.js uiRelang)
+window.cloudRelang = () => {
+  if (!CLOUD.on) return;
+  if (CLOUD.sess && $("#signin").hidden) cloudLangSync();   // the sign-in e-mails follow the new language
+  if (!$("#signin").hidden) siRender(); else siOpenSay();
+  acctRender();
+  if (!$("#about").hidden) aboutRender();
+  if (CLOUD.keep) keepRender();
+  if (!$("#refund").hidden) { const keep = new Set(rfTicked()), all = !CLOUD.rf?.done && $$("#rf-body input[data-order]").length;
+    rfRender(); if (all) $$("#rf-body input[data-order]").forEach((b) => { b.checked = keep.has(b.dataset.order); }); rfTotal(); }
+  window.keysRelang?.();
+};

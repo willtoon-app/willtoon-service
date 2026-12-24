@@ -1,0 +1,9 @@
+{
+  "name": "transapp-worker",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker for the comic translation app (the /api routes in the cloud). No dependencies.",
+  "scripts": {
+    "test": "node --test test/"
+  }
+}

@@ -1,0 +1,315 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The account screens of the online service: sign-in, the account key dialogs, your pages (credits, packs, refund,
+   credit history, sign out, delete account), the refund and the refund-claim dialogs, and the key settings. Loaded after
+   style.css; only looks: every id and class the scripts read stays as it is in index.html. */
+
+/* borders of fields: 3.5 : 1 on paper, 3.7 : 1 on white (the dark look's value: style.css) */
+:root { --acct-field-line: #8a857c; }
+
+/* the screens: a quiet paper sheet with a card in its middle */
+#signin.overlay, #keys.overlay, #acct.overlay { background: var(--paper); padding: 5vh 16px 8vh; }
+/* the sign-in and key screens lie under the top bar (the page's language stays reachable): they start below it */
+#signin.overlay, #keys.overlay { padding-top: calc(5vh + var(--top-h)); }
+#refund.overlay, #claim.overlay { background: rgba(22,22,26,.38); }
+.si-box, .acct-box { border-radius: 18px; padding: 28px 32px 26px; gap: 12px; }
+.si-box .overlay-head h2, .acct-box .overlay-head h2, .keys-box .overlay-head h2 { font-family: var(--head); font-size: 24px; font-weight: 700; letter-spacing: -.01em; }
+.si-box label:not(.inline), .acct-box label:not(.inline), .keys-box label:not(.inline) { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--ink3); margin-top: 4px; }
+.si-box input[type=email], .si-box input[type=text], .acct-box input[type=text], .keys-box input[type=password], .keys-box textarea {
+  border: 1px solid var(--acct-field-line); border-radius: 10px; background: var(--card); padding: 10px 12px; font-size: 15px; min-height: 40px; }
+.si-box input:focus-visible, .acct-box input:focus-visible, .keys-box input:focus-visible, .keys-box textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.si-box label.inline, .keys-box label.inline { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; color: var(--ink2); }
+.si-box label.inline input, .keys-box label.inline input { margin-top: 3px; accent-color: var(--accent); }
+/* a field with its visible label above it, inside a row of fields */
+.acct-field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 180px; }
+.acct-field input { width: 100%; }
+.si-row > .si-row-label { flex-basis: 100%; }
+
+/* sign-in: the name, the promise (word for word from the words file), what the service does */
+.si-brand { margin: 0 0 4px; }
+.si-promise { background: var(--paper2); border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; padding: 12px 14px; }
+.si-what { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 8px 0; }
+.si-row .primary.sm, .si-row .ghost.sm { min-height: 40px; }
+.keys-box button.primary, .keys-box .si-row button { justify-content: center; text-align: center; }
+.keys-box .si-row { align-items: stretch; }
+.keys-box .si-row input[type=password] { min-height: 40px; }
+#si-providers:empty, #si-legal:empty { display: none; }
+#si-providers button { flex: 1; min-height: 44px; justify-content: center; background: var(--card); border: 1px solid var(--acct-field-line); color: var(--ink);
+  font-weight: 600; box-shadow: 0 1px 2px rgba(22,22,26,.06); }
+#si-providers button:hover { border-color: var(--ink2); background: var(--card); }
+
+/* "opening soon" (web/cloud.js soonGuest / soonPop; GET /api/info features.opening_soon): the one place for its look.
+   The mark: a small pill in the bar where the account's credits show once signed in (style.css #acct-chip); the preview
+   of the look after the opening day puts a "Sign in" button there, in the credits' own look. The pop-up: next to what
+   was pressed, as a sample's pop-up (web/showcase.css .sc-pop). The sign-in line: one more small line of the bottom bar
+   (about.css .ab-low). */
+.soon-mark { flex: none; padding: 3px 12px; border: 1px solid var(--accent-line); border-radius: 999px; background: var(--accent-soft);
+  color: var(--accent); font: inherit; font-size: 13px; font-weight: 700; line-height: 20px; white-space: nowrap; cursor: pointer; }
+.soon-mark:hover { border-color: var(--accent); }
+/* a phone: the bar keeps its one row (the mark smaller, its words on two lines where long, never narrower than its
+   longest word; the bar does not wrap, so app.js topFit takes its last steps, "fit-tight" then "fit-out", when it still
+   does not fit). Where even then one row cannot hold the brand, the mark and the whole language name ("Bahasa
+   Indonesia", "Українська" at 390 px), the bar takes a second row, as on every phone (style.css #ui-lang): no name cut */
+@media (max-width: 520px) {
+  body.soon-guest header { flex-wrap: nowrap; }
+  body.soon-guest header.fit-out { flex-wrap: wrap; }
+  .soon-mark { padding: 2px 9px; font-size: 12px; line-height: 15px; white-space: normal; max-width: 6.5em; min-width: min-content;
+    text-align: center; border-radius: 12px; }
+}
+.soon-mark:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+body:not(.soon-guest) #soon-mark, body:not(.soon-guest) #legal-foot .soon-in { display: none; }
+#legal-foot .soon-in[hidden] { display: none; }
+#legal-foot .soon-in { margin-top: 4px; }
+.soon-pop { position: fixed; z-index: 57; left: 0; top: 0; display: flex; align-items: center; gap: 14px; width: max-content;
+  max-width: min(340px, calc(100vw - 16px)); padding: 10px 10px 10px 16px; background: var(--card); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--sh2); }
+.soon-pop[hidden] { display: none; }
+.soon-pop p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink); }
+.soon-pop-row { flex: none; display: flex; }
+.soon-pop-row button { min-height: 40px; min-width: 64px; }
+.soon-pop button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* the opening alert in the pop-up (features.waitlist): the sentence and ✕, the e-mail field + its button in one row (as
+   the sign-in box's), the 14+ box, the check's frame (out of sight unless Cloudflare asks for a tick), the consent line;
+   then "check your inbox". Every button's label in its middle (the base button is inline-flex, its label at the start) */
+.soon-pop button { justify-content: center; text-align: center; }
+.soon-pop.wl { flex-direction: column; align-items: stretch; gap: 10px; width: min(400px, calc(100vw - 16px)); max-width: none;
+  padding: 12px 12px 14px 16px; }
+.soon-pop.wl:focus { outline: none; }
+.soon-wl-head { display: flex; align-items: flex-start; gap: 8px; }
+.soon-pop .soon-wl-head p { flex: 1; padding-top: 6px; font-size: 15px; font-weight: 700; }
+.soon-x { flex: none; min-width: 36px; min-height: 36px; padding: 0 10px; }
+.soon-wl-form { display: flex; flex-direction: column; gap: 8px; margin: 0 4px 0 0; }
+.soon-wl-form[hidden], .soon-wl-done[hidden], .soon-wl-err[hidden], #soon-wl-check[hidden] { display: none; }
+.soon-wl-row { display: flex; gap: 8px; align-items: stretch; }
+.soon-wl-row input { flex: 1; min-width: 0; min-height: 40px; padding: 10px 12px; border: 1px solid var(--acct-field-line);
+  border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; font-size: 15px; }
+.soon-wl-row input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.soon-wl-row button { flex: none; min-height: 40px; }
+.soon-wl-row button:disabled { opacity: .55; cursor: not-allowed; }
+.soon-wl-age { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; line-height: 1.45; color: var(--ink2); cursor: pointer; }
+.soon-wl-age input { flex: none; width: 17px; height: 17px; margin: 1px 0 0; accent-color: var(--accent); }
+.soon-wl-age input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#soon-wl-check { display: block; width: 100%; max-width: 300px; height: 65px; border: 0; background: transparent; color-scheme: normal; }
+#soon-wl-check.quiet { height: 0; margin-top: -8px; }
+.soon-wl-err { font-size: 13px; color: var(--accent); }
+.soon-pop .soon-wl-note { font-size: 12.5px; line-height: 1.5; color: var(--ink3); }
+.soon-wl-note a { color: var(--ink2); white-space: nowrap; }
+.soon-wl-done { display: flex; flex-direction: column; gap: 12px; margin-right: 4px; }
+.soon-wl-done .soon-pop-row { justify-content: flex-end; }
+
+/* your pages is a whole screen: the big heading, then the cards */
+#acct .acct-box { width: min(760px, 100%); background: transparent; border: 0; box-shadow: none; padding: 8px 0 24px; gap: 18px; }
+#acct .acct-box > .overlay-head h2 { font-size: 40px; line-height: 1.1; letter-spacing: -.02em; }
+#acct .acct-card { display: flex; flex-direction: column; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
+  box-shadow: var(--sh); padding: 18px 22px; }
+#acct .acct-card[hidden], #acct .acct-box > [hidden] { display: none; }
+#acct .acct-card h3, #acct-buy > b { margin: 0; font-family: var(--head); font-size: 20px; font-weight: 700; letter-spacing: -.01em; color: var(--ink);
+  text-transform: none; }
+.acct-row { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.acct-row .hint { margin-left: 0; line-height: 1.45; }
+
+/* the account button (web/index.html #acct-chip): the letter in a round, the credits beside it; on a phone, or where the
+   bar has no room, the number alone under the letter */
+.acct-av { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--paper);
+  font-family: var(--head); font-weight: 700; font-size: 14px; line-height: 1; }
+.acct-av::before { content: attr(data-l); }
+.acct-av.big { width: 52px; height: 52px; font-size: 25px; }
+.actions #acct-chip { gap: 8px; padding: 4px 13px 4px 4px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-weight: 600; white-space: nowrap; }
+.actions #acct-chip:not([hidden]) { display: inline-flex; align-items: center; }
+.actions #acct-chip.danger { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+body.acct-wait #acct-chip[hidden] { display: inline-flex; visibility: hidden; }
+body.key-wait #acct-chip[hidden], body.signed-out #acct-chip[hidden] { display: none; }
+header.fit-tight #acct-chip { gap: 5px; padding-right: 10px; }
+header.fit-tight #acct-chip-n { font-size: 0; }
+header.fit-tight #acct-chip-n::after { content: attr(data-s); font-size: 13px; }
+@media (max-width: 640px) {
+  .actions #acct-chip, header.fit-tight #acct-chip { flex-direction: column; justify-content: center; gap: 0; padding: 0 3px; min-width: 44px; min-height: 44px; max-height: 44px;
+    border-color: transparent; border-radius: 10px; background: none; line-height: 14px; }
+  .actions #acct-chip.danger { border-color: transparent; background: none; }
+  #acct-chip .acct-av { width: 25px; height: 25px; }
+  #acct-chip-n { font-size: 0; }
+  #acct-chip-n::after, header.fit-tight #acct-chip-n::after { content: attr(data-s); font-size: 12px; font-weight: 700; }
+}
+
+/* a phone's bar stays one row with the button in it: first the smaller gaps (fit-tight), then the logo's sign without the
+   name (fit-out), and only then a second row, so that no language's name is cut (web/app.js topFit) */
+@media (max-width: 640px) {
+  body.cloud:not(.signed-out):not(.soon-guest) header { flex-wrap: nowrap; }
+  body.cloud:not(.signed-out):not(.soon-guest) header.fit-out .brand-mark { width: 36px; overflow: hidden; }
+  body.cloud:not(.signed-out):not(.soon-guest) header.fit-out .brand-mark img { max-width: none; }
+  body.cloud:not(.signed-out):not(.soon-guest) header.fit-out { padding-left: 8px; padding-right: 8px; gap: 4px; }
+  body.cloud:not(.signed-out):not(.soon-guest) header.fit-out .actions { gap: 0; }
+  body.cloud:not(.signed-out):not(.soon-guest) header.fit-out #ui-lang { padding-left: 9px; padding-right: 21px; background-position: right 5px center; }
+  body.cloud:not(.signed-out):not(.soon-guest) header.fit-si { flex-wrap: wrap; }
+}
+
+/* the account page lies under the top bar, which stays in reach; opened from Edit mode or a drawer it lies above those,
+   the bar with it, and a box opened from the page (refund) above both */
+#acct.overlay { top: var(--top-h); padding-top: 24px; }
+#acct .acct-foot { align-items: stretch; }
+#acct-close::before { content: "✕"; content: "✕" / ""; }
+body.acct-open > header { z-index: 51; }
+body.acct-open .overlay:not(#acct) { z-index: 52; }
+@media (max-width: 520px) { body.acct-open .topnav { display: none; } }
+
+/* who is signed in */
+.acct-me { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.acct-me-t { flex: 1; min-width: 0; font-size: 13px; color: var(--ink3); }
+#acct-who b { display: block; font-size: 17px; line-height: 1.3; color: var(--ink); overflow-wrap: anywhere; }
+#acct .acct-out { border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+#acct .acct-out:hover { border-color: var(--ink3); }
+#acct .ghost.sm { min-height: 40px; }
+
+/* the credits: the number, the bar, its words (the same small squares as the bar's pieces), the rest */
+#acct-body { display: flex; flex-direction: column; gap: 10px; }
+#acct-body:empty { display: none; }
+.acct-num b { margin-inline-end: 4px; }
+.acct-num { font-size: 15px; font-weight: 500; color: var(--ink2); }
+.acct-num b { font-family: var(--head); font-weight: 700; font-size: 44px; line-height: 1.05; letter-spacing: -.02em; color: var(--ink); overflow-wrap: anywhere; }
+.acct-bar { display: flex; gap: 2px; height: 12px; border-radius: 999px; overflow: hidden; background: var(--line); }
+.acct-bar i { flex: 0 0 0; min-width: 5px; } .acct-bar i[hidden] { display: none; }
+.acct-bar .f { background: var(--ok); } .acct-bar .b { background: var(--blue); }
+.acct-keys { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px; color: var(--ink2); }
+.acct-k::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; }
+.acct-k.f::before { background: var(--ok); } .acct-k.b::before { background: var(--blue); }
+.acct-lines { display: flex; flex-direction: column; gap: 4px; color: var(--ink2); }
+.acct-lines .exp-line { color: var(--warn); }
+#acct-refund-row { justify-content: flex-start; }
+@media (forced-colors: active) { .acct-av { border: 1px solid; } .acct-bar { border: 1px solid; } .acct-bar i, .acct-k::before { forced-color-adjust: none; } }
+
+/* the server's packs as cards: its pages big, the server's label under it, the checkout's name small */
+#acct-buy { display: flex; flex-direction: column; gap: 10px; }
+/* the refund rules above the Buy buttons: two quiet lines, the refund page link at the end */
+.acct-terms { display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.45; color: var(--ink2); overflow-wrap: break-word; }
+.acct-terms a { color: var(--ink); white-space: nowrap; }
+.acct-packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.acct-packs .acct-pack { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 96px; padding: 16px 18px;
+  border-radius: var(--r); border: 1px solid var(--line); background: var(--card); color: var(--ink); text-align: left; font-weight: 400; }
+html:lang(ja) .acct-packs .acct-pack { word-break: normal; }   /* (style.css keeps phrases whole in buttons: too long for a pack) */
+.acct-packs .acct-pack:hover { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); background: var(--card); color: var(--ink); }
+.acct-packs .acct-pack:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.acct-pack-n { font-family: var(--head); font-size: 22px; font-weight: 700; line-height: 1.15; }
+.acct-pack-sep { display: none; }
+.acct-pack-l { font-size: 15px; color: var(--ink2); }
+.acct-packs .acct-pack small { margin-top: auto; font-size: 12px; color: var(--ink3); opacity: 1; }
+
+/* sign out (keep or forget the key), the credit history, delete account */
+.so-ask { display: flex; flex-direction: column; gap: 8px; background: var(--paper2); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
+.so-ask[hidden] { display: none; }
+.acct-del-row { width: 100%; border-top: 1px solid var(--line); padding-top: 14px; margin-top: 6px; }
+@media (max-width: 640px) {
+  #acct.overlay { padding: 16px 12px 28px; }
+  #acct .acct-box { padding: 4px 0 0; gap: 14px; }
+  .acct-av.big { width: 44px; height: 44px; font-size: 21px; }
+  #acct-who b { font-size: 16px; }
+  @media (max-width: 360px) { .acct-me { flex-wrap: wrap; } .acct-me-t { flex-basis: calc(100% - 58px); } #acct-signout { margin-inline-start: auto; } }   /* the address has the row */
+  .acct-num b { font-size: 38px; }
+  /* a price card: its credits and its price on one line */
+  #acct .acct-packs { grid-template-columns: 1fr; }
+  .acct-packs .acct-pack { min-height: 0; display: grid; grid-template-columns: 1fr auto; width: 100%; padding: 12px 16px; }
+  .acct-packs .acct-pack .acct-pack-l { grid-row: 1; grid-column: 2; font-weight: 700; color: var(--ink); }
+  .acct-packs .acct-pack small { grid-column: 1; }
+}
+
+/* refund and refund claim */
+.lots { gap: 0; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.lots .lot { border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 10px 14px; }
+.lots .lot:first-child { border-top: 0; }
+.lot-tick input { accent-color: var(--accent); }
+.lot-tick > span { gap: 2px; }
+.cl-text { color: var(--ink2); line-height: 1.55; }
+
+/* the account key: first run, unlock, start over */
+.keys-box { width: min(600px, 100%); border-radius: 18px; padding: 28px 32px 26px; }
+.keys-box section { display: flex; flex-direction: column; gap: 12px; }
+.keys-box section[hidden] { display: none; }
+.keys-box h3 { margin: 8px 0 0; font-family: var(--head); font-size: 18px; font-weight: 700; }
+.k-code { background: var(--paper2); border: 1px dashed var(--ink3); border-radius: var(--r); padding: 14px 16px; text-align: center; user-select: all;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
+.k-loss { background: var(--warn-soft); color: var(--warn); border-radius: 10px; }
+#k-new-go { align-self: flex-start; min-width: 160px; min-height: 42px; }
+.k-or { color: var(--ink3); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+.k-reset { border-radius: 0; }
+.k-reset[open] { color: var(--ink2); }
+.k-out button.link { color: var(--ink3); }
+
+/* key settings in Settings, and delete account */
+.set-key { background: var(--card); box-shadow: var(--sh); }
+.sk-del { background: var(--accent-soft); }
+
+/* the type per language: Korean keeps words whole, Japanese breaks strictly */
+html:lang(ko) #signin, html:lang(ko) #keys, html:lang(ko) #acct, html:lang(ko) #refund, html:lang(ko) #claim { word-break: keep-all; }
+html:lang(ja) #signin, html:lang(ja) #keys, html:lang(ja) #acct, html:lang(ja) #refund, html:lang(ja) #claim { line-break: strict; }
+
+@media (prefers-reduced-motion: reduce) {
+  #signin *, #keys *, #acct *, #refund *, #claim * { transition: none !important; animation: none !important; }
+}
+
+@media (max-width: 640px) {
+  .si-box, .acct-box, .keys-box { padding: 20px 16px; border-radius: 14px; }
+  #signin.overlay, #keys.overlay, #acct.overlay { padding: 2vh 10px 6vh; }
+  #signin.overlay, #keys.overlay { padding-top: calc(2vh + var(--top-h)); }
+  #acct .acct-box > .overlay-head h2 { font-size: 30px; }
+  #acct .acct-card { padding: 14px 16px; }
+  .acct-packs { grid-template-columns: 1fr 1fr; }
+}
+/* a narrow phone: one pack per row (two would cut "1,500페이지", which Korean keeps whole) */
+@media (max-width: 400px) {
+  .acct-packs { grid-template-columns: 1fr; }
+}
+#acct-body .acct-free-block { color: var(--warn); }
+#si-check-row { margin: 4px 0; }
+#si-check { display: block; width: 100%; max-width: 300px; height: 65px; border: 0; background: transparent; color-scheme: normal; }
+
+/* ---- the sign-in box over the main screen: the page stays in sight behind the scrim; two columns,
+   the sign-in left and what you get right (one column on a phone). After a session on this page (body.si-cover) it covers
+   the page as before: paper, no ✕ ---- */
+#signin.overlay.si-modal { background: var(--scrim); padding: calc(4vh + var(--top-h)) 16px 6vh; align-items: flex-start; }
+body.si-cover #signin.overlay.si-modal { background: var(--paper); }
+body.si-cover .si-close { display: none; }
+#signin .si-box { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 16px 28px;
+  width: min(900px, 100%); padding: 28px 30px 20px; border-radius: 18px; box-shadow: 0 24px 64px rgba(22, 22, 26, .28); }
+#signin .si-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+#signin .si-head { margin: 0; }
+#signin .si-head h2 { font-size: 26px; }
+.si-close { min-width: 40px; min-height: 40px; justify-content: center; font-size: 18px; color: var(--ink3); }
+.si-sub { margin: -4px 0 4px; color: var(--ink2); font-size: 15px; }
+/* "new here" (web/cloud.js siRender): a small grey line right under it */
+.si-new { margin: -12px 0 4px; color: var(--ink3); font-size: 13.5px; line-height: 1.45; overflow-wrap: break-word; }
+.si-new[hidden] { display: none; }
+/* the box's title and the bar's Log in / Sign up in whole pieces (web/cloud.js siPieces): a line breaks only between them */
+.si-nb { white-space: nowrap; }
+.si-checks { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; background: var(--paper2); border-radius: 10px; }
+.si-checks label.inline { font-size: 13.5px; line-height: 1.45; }
+.si-checks label.inline input { flex: none; }
+.si-or { display: flex; align-items: center; gap: 10px; color: var(--ink3); font-size: 13px; margin: 2px 0; }
+.si-or::before, .si-or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.si-main:has(#si-providers:empty) .si-or { display: none; }
+/* what you get */
+#signin .si-perks-box { grid-row: 1 / span 2; grid-column: 2; align-self: start; background: var(--paper2); border-radius: 14px; padding: 20px 20px 16px; }
+.si-perks-box h3 { margin: 0 0 10px; font-family: var(--head); font-size: 17px; }
+.si-perks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.si-perks li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; font-size: 14px; line-height: 1.45; color: var(--ink2); }
+.si-perks b { color: var(--ink); }
+.si-perks .no-packs span span { display: none; }   /* si.p4's sentence on the credit packs */
+.si-ico { width: 28px; height: 28px; border-radius: 8px; background: var(--accent-soft); display: grid; place-items: center; font-size: 15px; }
+.si-perks-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 12px 0 0; font-size: 13.5px; }
+#signin .si-foot { grid-column: 1; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
+.si-where summary { cursor: pointer; font-size: 13px; color: var(--ink3); }
+.si-where[open] summary { margin-bottom: 6px; }
+.si-where .si-data { font-size: 12.5px; }
+#signin .si-legal { font-size: 12.5px; }
+@media (max-width: 760px) {
+  #signin .si-box { grid-template-columns: minmax(0, 1fr); }
+  #signin .si-perks-box, #signin .si-foot { grid-row: auto; grid-column: auto; }
+}
+@media (max-width: 560px) {
+  #signin.overlay.si-modal { padding: calc(8px + var(--top-h)) 8px 16px; }
+  #signin .si-box { padding: 18px 16px 14px; border-radius: 14px; }
+  #signin .si-head h2 { font-size: 22px; }
+  #signin .si-row #si-send { flex: 1 1 100%; justify-content: center; }
+}
+/* a phone's tab bar (style.css, up to 520 px) stays above the box (the header's layer): room under the box, so its last
+   line (Terms · Privacy · Refund claim) scrolls up clear of the bar */
+@media (max-width: 520px) {
+  #signin.overlay.si-modal { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+}

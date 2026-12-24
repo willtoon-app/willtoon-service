@@ -1,0 +1,420 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Willtoon landing page (繁體中文): plain text a search engine or an AI assistant can read without running a script.
+     One page per language (/en/, /ja/, /ko/, /es/, /pt/, /de/, /ru/, /zh-hans/, /zh-hant/, /fr/, /id/, /it/, /vi/, always in that order), joined by hreflang links; docs/SEO.md says how.
+     No script runs here and no style attribute is used (the site's Content-Security-Policy, web/_headers). The JSON-LD
+     block is a data block, not a script: the HTML standard's "prepare the script element" stops at its type before the
+     CSP check, so script-src 'self' neither blocks nor needs a hash for it. Its FAQ = the FAQ on this page (tests/test_seo.py).
+     https://willtoon.com = the site's address, no slash at the end (filled at release: web/seo_placeholders.txt); https://willtoon.com/source,
+     윌스튜디오 (Will Studio), contact@willtoon.com = the operator's values. Wording: deploy/PRIVACY_DESIGN.md §1 (never "we can never
+     see", never "end-to-end encrypted" for the processing, never "zero-knowledge"); numbers from deploy/worker/src/limits.js.
+     Languages: transapp/langs.py (SRC_LANGS = LANGS, each read and written; pairs() = every direction). -->
+<html lang="zh-hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- the icon: the Willtoon mark without its letters (favicon.svg; the PNGs for browsers and phones without SVG icons) -->
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Willtoon · 支援多種語言的漫畫翻譯</title>
+<meta name="description" content="把漫畫和條漫頁面在多種語言之間互譯，任意方向：辨識氣泡裡的文字，擦掉原文，再把譯文嵌回原處。程式碼公開。">
+<link rel="canonical" href="https://willtoon.com/zh-hant/">
+<link rel="alternate" hreflang="en" href="https://willtoon.com/en/">
+<link rel="alternate" hreflang="de" href="https://willtoon.com/de/">
+<link rel="alternate" hreflang="es" href="https://willtoon.com/es/">
+<link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/">
+<link rel="alternate" hreflang="id" href="https://willtoon.com/id/">
+<link rel="alternate" hreflang="it" href="https://willtoon.com/it/">
+<link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/">
+<link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/">
+<link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/">
+<link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/">
+<link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/">
+<link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/">
+<link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/">
+<link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/">
+<link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/">
+<link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Willtoon">
+<meta property="og:title" content="Willtoon · 支援多種語言的漫畫翻譯">
+<meta property="og:description" content="把漫畫和條漫頁面在多種語言之間互譯，任意方向：辨識氣泡裡的文字，擦掉原文，再把譯文嵌回原處。程式碼公開。">
+<meta property="og:url" content="https://willtoon.com/zh-hant/">
+<meta property="og:image" content="https://willtoon.com/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="上方是一頁韓語漫畫，下方是 Willtoon 譯成英語的同一頁，旁邊寫著「Translate comics into many languages」。">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="id_ID">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="uk_UA">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Willtoon · 支援多種語言的漫畫翻譯">
+<meta name="twitter:description" content="把漫畫和條漫頁面在多種語言之間互譯，任意方向：辨識氣泡裡的文字，擦掉原文，再把譯文嵌回原處。程式碼公開。">
+<meta name="twitter:image" content="https://willtoon.com/og.png">
+<meta name="twitter:image:alt" content="上方是一頁韓語漫畫，下方是 Willtoon 譯成英語的同一頁，旁邊寫著「Translate comics into many languages」。">
+<link rel="stylesheet" href="/static/uifonts.css" integrity="sha384-sE/9qoL3mUUnnfKVsSjTh9ZbWb4t1dLAMDLw5LShrXWt0eu4pCAB9ohdKURyhCfq" crossorigin="anonymous">
+<link rel="stylesheet" href="/landing.css" integrity="sha384-E48IGt2oPdyC0BP3vS/Uwv4XqI5qwcyDTUOUQF3rxXYzcdVcbZi2j/zCwIQAzgFf" crossorigin="anonymous">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://willtoon.com/#org",
+   "name": "Willtoon",
+   "url": "https://willtoon.com/",
+   "legalName": "윌스튜디오 (Will Studio)",
+   "email": "contact@willtoon.com",
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "KR"
+   },
+   "sameAs": [
+    "https://willtoon.com/source"
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://willtoon.com/#site",
+   "url": "https://willtoon.com/",
+   "name": "Willtoon",
+   "inLanguage": [
+    "en",
+    "de",
+    "es",
+    "fr",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "pl",
+    "pt",
+    "ru",
+    "uk",
+    "vi",
+    "zh-hans",
+    "zh-hant"
+   ],
+   "publisher": {
+    "@id": "https://willtoon.com/#org"
+   }
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://willtoon.com/#app",
+   "name": "Willtoon",
+   "url": "https://willtoon.com/",
+   "applicationCategory": "MultimediaApplication",
+   "operatingSystem": "Web browser",
+   "inLanguage": [
+    "en",
+    "de",
+    "es",
+    "fr",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "pl",
+    "pt",
+    "ru",
+    "uk",
+    "vi",
+    "zh-hans",
+    "zh-hant"
+   ],
+   "description": "把漫畫與條漫頁面在多種語言之間任意互譯，並把譯文嵌回同樣氣泡的網頁應用程式。",
+   "featureList": [
+    "找出氣泡、旁白和畫面上的文字",
+    "找出並翻譯對話氣泡外的文字——招牌、衣服、螢幕；擬聲詞需開啟「也翻譯擬聲詞」——線上服務和自己的電腦上都預設開啟（較慢，可以關閉）",
+    "擦掉原來的文字",
+    "用看得到頁面的開放語言模型翻譯",
+    "日語和繁體中文預設直排嵌字（簡體中文可選直排），其他語言橫排",
+    "拼接並重切條漫",
+    "台詞編輯器和並排閱讀",
+    "整個專案尋找取代、每個名字一種寫法、文字可移動、用畫筆修補",
+    "能開啟 .rar / .cbr、.7z / .cb7、EPUB、TIFF 和 Photoshop PSD / PSB 檔案；PDF 頁面按掃描的解析度",
+    "依閱讀方向翻頁的按鍵；所有按鍵的列表（? 或 H）",
+    "手機版面：底部分頁列、滑動或點按翻頁",
+    "在自己的電腦上有一個匯出視窗（專案的 ⋯ 選單）：台詞表可存為 .csv、.tsv、.xlsx、.docx 或 .txt 並讀回；擦好文字的頁面和遮罩可存為 .zip；嵌好字的頁面可存為分層 Photoshop 檔案，整個專案或單頁都行，橫向氣泡裡的台詞還帶可編輯的文字圖層",
+    "上傳前在瀏覽器裡加密頁面",
+    "程式碼公開；可在自己的電腦上執行",
+    "在自己的電腦上：空白頁和純文字頁可以跳讀；跳過的頁面保持原樣，並有「仍然翻譯」",
+    "在你自己電腦上和託管服務裡：頁面可以從閱讀器、執行和所有匯出中隱藏（再次顯示即可恢復），確認後也可以徹底刪除；助理同樣可以用 MCP 工具 page_action 完成這兩件事"
+   ],
+   "publisher": {
+    "@id": "https://willtoon.com/#org"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://willtoon.com/zh-hant/#faq",
+   "url": "https://willtoon.com/zh-hant/",
+   "inLanguage": "zh-hant",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Willtoon 免費嗎？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "新帳戶有免費點數可以試用：目前每月 300 點。價格：每頁 3 點 · 每個文字框 2 點 · + 每個專案固定準備 80 點。點數包 $2.99 起（900 點），付款頁面列出了所有點數包。程式碼公開，在自己電腦上執行的應用程式不需要帳戶。 舉個例子，一個 20 頁、每頁 6 個文字框的專案：20 × 3 + 120 × 2 + 80 = 380 點，以最小點數包的價格約 $1.26。每月免費的 300 點夠翻譯一個這樣最多 14 頁的專案（80 + 14 × 15 = 290 點）。一話篇幅較長的條漫可能會切成 170 到 190 頁，這時大約需要 1,100 到 1,200 點。使用免費點數時，一個專案最多 20 頁。使用付費點數時，最多 200 頁。應用程式會先辨識頁面（辨識和準備的點數在開始時扣除），在翻譯之前顯示最終價格；在自己電腦上執行的應用程式不用點數。 翻譯後改台詞，在 willtoon.com 上算一次修改：40 點，加上每個重新嵌字的頁面 3 點、頁面上每個文字框 2 點（一頁 6 個文字框為 55 點）。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "能翻譯哪些語言？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "它能閱讀用英語、德語、西班牙語、法語、印尼語、義大利語、日語、韓語、波蘭語、葡萄牙語、俄語、烏克蘭語、越南語、簡體中文或繁體中文寫的漫畫，並翻譯成其中任意一種其他語言。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Willtoon 會保存我的頁面嗎？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "只保存加密後的，而且時間很短。你的專案會從開始當天起保留 14 天；之後會連同你上傳的所有內容一起永久刪除。金鑰在你的瀏覽器裡產生；我們的儲存只放加密檔案。處理期間，我們的 GPU 處理程式（如果是不替任何頁面嵌字的輕量操作，例如隱藏、顯示、刪除、復原和重做，則是使用同一把金鑰的小型 CPU 任務）在記憶體裡開啟頁面，結束後就忘掉。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "我的頁面會被用來訓練 AI 嗎？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "不會。我們不記錄你的內容，也絕不用它訓練。翻譯模型（預設是 Gemma 4）在我們自己的 GPU 處理程式裡執行。唯一的例外是你可以自行選擇的 Hy4 Flash：這時你的頁面圖片和其中的文字會傳送到 Fireworks 的 API，由它僅為我們處理（其不用於訓練、不留存的承諾：Fireworks 的隱私權政策）。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "可以在自己的電腦上執行嗎？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "可以。程式碼公開。它在有顯示卡的電腦上用 Python 執行（範例設定針對 12 GB 顯示記憶體），模型另外下載，不需要帳戶。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "會直排嵌字嗎？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "會。翻譯成日語和繁體中文時，台詞直排成行、從右到左；扁而寬的框橫排。簡體中文預設橫排，也可以選直排。可以把整個專案設成總是直排或總是橫排，也可以單獨切換某一句。英語、韓語、西班牙語、葡萄牙語、德語和俄語總是橫排。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "能處理條漫嗎？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "能。高度超過寬度三倍的韓語、英語圖片會當作一整條直向長圖：切片先接起來，再在分格之間的空白處重新切，氣泡就不會被切斷。也可以手動選擇。完全沒有空白處的捲動會在畫面最少的一行切開，仍可能穿過畫面。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "可以新增哪些檔案？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "圖片（PNG、JPEG、WebP、BMP、GIF、AVIF）、圖片的壓縮檔（.zip、.cbz、.rar、.cbr、.7z、.cb7）、EPUB、PDF、TIFF 或 Photoshop 檔案（PDF 的每一頁按掃描的解析度進來；畫出來的頁面按 300 dpi，特別大的頁面會降到 6400 萬像素；過重的頁面會以更低的解析度重新繪製，只有仍然過重時才拒絕；過大的 PDF 會提早停下，或達到上限時停下，並給出已寫入頁面的實測大小和能放下的每份頁數）。檔案按名稱順序使用。線上版中一張圖片最大 10 MB，其他檔案每個最大 300 MB。線上版會在讀取前把超過 4 百萬畫素的頁面縮小，下載的檔案就是這個尺寸。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "翻譯品質怎麼樣？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "是開放語言模型（Gemma 4）的機器翻譯，它會看每一頁，有助於判斷誰在說話、人稱和語氣。沒有真人校對。它可能看錯藝術字或手寫字，大的手繪擬聲詞不開啟就保持原樣。每句台詞都能和原文對照並修改；分享前請檢查一遍專案。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "需要帳戶嗎？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "線上版需要：用電子郵件登入（連結或 6 位數代碼），並且必須年滿 14 歲。在自己電腦上執行的應用程式不需要帳戶。"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<!--soon <p class="soon-line"><b>即將上線</b> · 新帳戶自上線之日起開放註冊</p> /soon-->
+<header class="top">
+<a class="brand" href="/zh-hant/"><img class="brand-mark" src="/logo.svg" width="122" height="38" alt="Willtoon"></a>
+<span class="spacer"></span>
+<a class="btn sm" href="/?lang=zh-hant">開啟應用程式</a>
+<nav class="langs" aria-label="語言"><a href="/en/" hreflang="en" lang="en">English</a> <a href="/de/" hreflang="de" lang="de">Deutsch</a> <a href="/es/" hreflang="es" lang="es">Español</a> <a href="/fr/" hreflang="fr" lang="fr">Français</a> <a href="/id/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/" hreflang="it" lang="it">Italiano</a> <a href="/ja/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/" hreflang="ko" lang="ko">한국어</a> <a href="/pl/" hreflang="pl" lang="pl">Polski</a> <a href="/pt/" hreflang="pt" lang="pt">Português</a> <a href="/ru/" hreflang="ru" lang="ru">Русский</a> <a href="/uk/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/" hreflang="zh-hans" lang="zh-hans">简体中文</a> <a href="/zh-hant/" hreflang="zh-hant" lang="zh-hant" aria-current="page">繁體中文</a>  </nav>
+</header>
+<main>
+<section id="what">
+<h1>Willtoon：把漫畫翻譯成多種語言</h1>
+<p class="lead">Willtoon 把漫畫頁面變成同樣的頁面，只把文字換成另一種語言。它辨識對話氣泡和旁白，翻譯，擦掉原來的文字，再把譯文嵌進同一個氣泡。</p>
+<p class="hitl">快速的初稿，由你來定稿：每句台詞都能和原文對照著讀，哪一句都能改，頁面會重新嵌字，不用 AI。</p>
+<p><a class="btn" href="/?lang=zh-hant">開啟應用程式</a> <a class="btn ghost" href="/security">🔐 安全</a></p>
+<p class="note">在瀏覽器裡使用。頁面在上傳前就在瀏覽器裡加密。</p>
+<p class="note" data-fact="sources" data-sources="en de es fr id it ja ko pl pt ru uk vi zh-hans zh-hant">閱讀用英語、德語、西班牙語、法語、印尼語、義大利語、日語、韓語、波蘭語、葡萄牙語、俄語、烏克蘭語、越南語、簡體中文或繁體中文寫的漫畫，可翻譯成其中任意一種其他語言。</p>
+</section>
+
+<section id="samples">
+<h2>在真實漫畫上看看</h2>
+<p>用 Willtoon 翻譯的公共領域老漫畫，以及我們原創的一部短篇漫畫。不必登入即可在應用程式中開啟，唯讀。</p>
+<ul class="samples">
+<li><a class="sample" href="/?sample=s3-ko&amp;lang=zh-hant"><img src="/showcase/s3/thumb.webp" width="72" height="98" alt="範例 1：原作第一頁（英語）" loading="lazy"><span><b>範例 1</b><small>英語 → 韓語 · 6 頁</small></span></a></li>
+<li><a class="sample" href="/?sample=s3-ja&amp;lang=zh-hant"><img src="/showcase/s3/thumb.webp" width="72" height="98" alt="範例 2：原作第一頁（英語）" loading="lazy"><span><b>範例 2</b><small>英語 → 日語 · 6 頁</small></span></a></li>
+<li><a class="sample" href="/?sample=s7-en&amp;lang=zh-hant"><img src="/showcase/s7/thumb.webp" width="72" height="98" alt="範例 3：原作第一頁（日語）" loading="lazy"><span><b>範例 3</b><small>日語 → 英語 · 6 頁</small></span></a></li>
+<li><a class="sample" href="/?sample=s7-ko&amp;lang=zh-hant"><img src="/showcase/s7/thumb.webp" width="72" height="98" alt="範例 4：原作第一頁（日語）" loading="lazy"><span><b>範例 4</b><small>日語 → 韓語 · 6 頁</small></span></a></li>
+<li><a class="sample" href="/?sample=s8-en&amp;lang=zh-hant"><img src="/showcase/s8/thumb.webp" width="72" height="98" alt="範例 5：原作第一頁（韓語）" loading="lazy"><span><b>範例 5</b><small>韓語 → 英語 · 5 頁</small></span></a></li>
+<li><a class="sample" href="/?sample=s8-ja&amp;lang=zh-hant"><img src="/showcase/s8/thumb.webp" width="72" height="98" alt="範例 6：原作第一頁（韓語）" loading="lazy"><span><b>範例 6</b><small>韓語 → 日語 · 5 頁</small></span></a></li>
+</ul>
+<h3 class="demo-title">同一頁，翻譯前後</h3>
+<div class="demo">
+<figure><a href="/showcase/s8/src/001.webp"><img src="/demo/s8-001-ko.webp" width="480" height="679" alt="範例 5 第 1 頁（韓語）：秋天傍晚的公園裡，一個年輕人在長椅旁發現一隻餓肚子的貓，餵牠吃東西；旁白、兩個對話氣泡和四個擬聲詞都是韓語。" loading="lazy" decoding="async"></a><figcaption>翻譯前：韓語原作（範例 5，第 1 頁）</figcaption></figure>
+<figure><a href="/showcase/s8/out/en/001.webp"><img src="/demo/s8-001-en.webp" width="480" height="679" alt="經 Willtoon 翻譯後的同一頁：旁白、兩個對話氣泡和畫面上的四個擬聲詞現在都嵌上了英語。" loading="lazy" decoding="async"></a><figcaption>翻譯後：由 Willtoon 譯成英語並嵌字，擬聲詞也一樣（需開啟「也翻譯擬聲詞」，預設關閉）</figcaption></figure>
+</div>
+<p class="note">點擊或輕觸頁面即可依原尺寸開啟。</p>
+</section>
+
+<section id="steps">
+<h2>怎麼用</h2>
+<ol class="steps">
+<li><b>📥 新增專案</b>頁面圖片，或者一個壓縮檔、.pdf、.tif、.tiff、.psd、.psb 檔案。上傳前由瀏覽器加密。</li>
+<li><b>🔎 辨識</b>找出並辨識對話氣泡、旁白和文字區塊。任何語言的頁面上，直接畫在畫面上的文字（招牌、螢幕、衣服）也能找到。</li>
+<li><b>🧽 擦除</b>擦掉原來的文字，為譯文清理出位置。</li>
+<li><b>🈂 翻譯</b>開放語言模型逐頁翻譯。預設還會看每一頁的圖片，所以知道誰在對誰說話、用什麼語氣。</li>
+<li><b>✍ 嵌字</b>譯文放回同一個氣泡，按那種語言的寫法：日語和繁體中文直排成行、從右到左；其他語言橫排（簡體中文也可以設成直排）。畫面、分格和頁面大小保持原樣。</li>
+<li><b>✎ 檢查與下載</b>改任何一句台詞，按 💾 套用，就會重新嵌字，不用 AI（在自己的電腦上一兩秒內完成；在 willtoon.com 上算一次修改：40 點 + 每頁 3 點 + 每個文字框 2 點）。🔍 在整個專案裡尋找並取代一個詞，一次設定每個名字在所有頁面上的寫法，把文字拖到更合適的位置，再用從頁面取來的顏色補畫被擦掉的邊框。和原文並排看，然後把專案下載成 .cbz 檔案。</li>
+</ol>
+</section>
+
+<section id="more">
+<h2>還能做什麼</h2>
+<h3>對話氣泡外的文字也會翻譯嗎？</h3>
+<p>會，預設就翻譯。除了對話氣泡和旁白，第二個文字偵測會查看整頁，找出直接畫在圖上的文字：招牌、物品上的標籤、衣服上的字、螢幕上的文字和擬聲詞。找到的每一處都會被辨識、翻譯，並像旁白一樣嵌字。擬聲詞會保持原樣，除非開啟「也翻譯擬聲詞」（預設關閉）。圖中的直排文字也會被辨識。線上服務和自己的電腦上都是開啟的；可以在 ⚙ 設定裡關閉，一台機器也可以在 <code>config.toml</code> 裡為所有專案關閉。它比較慢：第二個模型會看每一頁，一個專案大約要花兩倍的時間。風格化很強的擬聲詞仍然可能被漏掉。</p>
+<h3>能開啟 .cbr、.cb7、EPUB 和 Photoshop 檔案嗎？</h3>
+<p>能，線上版和自己的電腦上都可以：除了圖片、.zip 和 .cbz，還能開啟 .rar / .cbr 和 .7z / .cb7 壓縮檔、EPUB 漫畫、含全部頁面的 TIFF 檔案，以及 Photoshop 的 PSD / PSB 檔案。Photoshop 檔案按合併後的影像讀取，所以儲存時要開啟「最大相容性」。有密碼的 RAR 和 7z 壓縮檔、受保護的 EPUB、純文字書籍的 EPUB 和加鎖的 PDF 會被拒絕；絕不繞過保護。</p>
+<h3>能把專案的台詞表匯出到試算表或 Word 嗎？</h3>
+<p>在自己的電腦上的應用程式裡可以，而且有一個專門的匯出視窗：專案的 ⋯ 選單 →「匯出」。在裡面可以把台詞表儲存為 .csv、.tsv、.xlsx、.docx 或 .txt，每一條嵌字的文字一行（頁面、編號、原文、譯文、字型、字級、方向）。改好譯文後把檔案送回來：只寫入譯文這一欄，匯出後改動過的台詞保留原文並列出來。同一個視窗還能儲存擦除後的頁面和文字遮罩為 .zip，以及整個專案或目前開啟頁面的分層 Photoshop 檔案。線上版沒有匯出視窗。</p>
+<h3>可以把頁面匯出為分層 Photoshop 檔案嗎？</h3>
+<p>在自己的電腦上的應用程式裡可以：同一個匯出視窗可以把專案嵌好字的頁面存為分層 Photoshop 檔案，打包成每頁一個檔案的 .zip，或只存目前開啟的頁面。每個檔案按頁面原本的大小開啟，圖層各就各位，從下到上依次是：原圖、擦除文字後的頁面、頁面上每條台詞一個群組（含排好的文字），最上面是你的繪製，保留透明度和混合模式。從下往上疊起來就是成品頁面，檔案的合成影像也是這一頁，所以開啟時看到的就是讀者看到的頁面。單邊超過 30 000 px 的頁面存為 .psb。還沒有擦除文字頁面的頁面會被略過，並在 zip 裡的 MISSING.txt 中列出。執行應用程式的機器需要 PhotoshopAPI 和 psd-tools 這兩個套件；沒有的話視窗會說明要裝哪個。線上版沒有這種匯出。目前匯出視窗還會做一個文字可編輯的版本：其中，寫在橫向氣泡裡的每條台詞還會附上一個可編輯的文字圖層，包含譯文、換行、字級、字型和文字框，藏在已排好的圖片下面（顯示文字圖層並隱藏圖片即可修改文字）。直排台詞、氣泡外的圖註和擬聲詞，以及保持原樣繪製的台詞，仍然只有圖片。Photoshop 是否會完全按照應用程式的排版重新排版，這裡沒有 Photoshop 無法驗證，所以不作此聲明。</p>
+<h3>用哪些鍵翻頁？</h3>
+<p>在閱讀器裡，← 和 → 依本專案的閱讀方向翻頁（從右到左的日漫裡 ← 是下一頁）。↑ 和 ↓、PageUp 和 PageDown 在所有專案裡都是上一頁和下一頁；在「符合寬度」下會先捲動較長的頁面，在條漫模式下則是捲動。Home 和 End 跳到第一頁和最後一頁，按 ? 或 H 顯示所有按鍵。</p>
+<h3>手機上能用嗎？</h3>
+<p>能，用手機瀏覽器。在寬度不超過 520 px 的螢幕上，選單會變成底部的分頁列。在閱讀器裡，橫向滑動或點按頁面外側四分之一處，會依本專案的方向翻頁。新增專案也一樣，排成一欄。</p>
+<h3>專案名稱最長多少？</h3>
+<p>最多 100 個字元，中文、日文、韓文最多 50 個。長名稱在專案列表裡完整顯示，分成幾行。</p>
+<h3>怎麼聯絡營運者？</h3>
+<p>營運者設定好的話，應用程式裡的「聯絡我們」框會在垃圾訊息檢查（Cloudflare Turnstile）之後，把你的訊息寄到營運者的信箱；網站不保留副本。沒有設定時，「聯絡我們」只是一個電子郵件連結，或者沒有。自己電腦上的應用程式沒有「聯絡我們」框：底部的「寄信給我們」按鈕會顯示 <code>config.toml</code>（<code>[about] contact</code>）裡的位址，預設是 Willtoon 自己的，除非你改掉或留空。</p>
+<h3>可以跳過空白頁和純文字頁嗎？</h3>
+<p>在自己的電腦上的應用程式裡可以。「本專案的更多設定」裡有一個開關「空白頁和純文字頁不辨識」。不開啟時是關閉的，選擇會被記住。開啟後，讀取之前會先判定每一頁：空白頁會跳過，純文字頁只在整個專案大部分是文字（文件）時才跳過，所以漫畫和條漫的旁白會保留。跳過的頁面原樣留在專案裡和下載的檔案裡，在專案和閱讀模式中都有標記，並有「仍然翻譯」，可以像其他頁面一樣翻譯那一頁。看起來不像漫畫的專案會用一則平穩的提示說明，仍然照常翻譯。線上版沒有這個開關。</p>
+<h3>可以隱藏或刪除頁面嗎，比如製作名單頁或空白頁？</h3>
+<p>可以，在你自己電腦上的應用程式裡和託管服務裡都行。開啟頁面，在 <b>⋯</b> 選單裡選<b>隱藏此頁</b>：它會從閱讀器、.cbz、所有匯出以及翻譯助理讀取的內容中消失，而檔案仍留在專案裡。專案隨後會把它列在<b>已隱藏的頁面</b>中，<b>再次顯示</b>可以隨時恢復，這一頁的歷史記錄也能撤銷隱藏。<b>徹底刪除此頁</b>會先詢問，然後刪除這一頁自己的檔案（原圖、譯文、台詞、繪製和歷史記錄），且無法復原。專案至少要保留一頁；要全部刪除，請刪除專案。兩者在專案正在處理時都要等待，而在託管服務裡，這個標記留在瀏覽器加密的專案內。</p>
+<h3>我自己的 AI 代理程式能編輯我的專案嗎？</h3>
+<p>可以，透過 MCP（Model Context Protocol），線上版和你自己的電腦上都行。支援 MCP 的 AI 應用程式可以讀取專案，並像你一樣編輯：修改譯文、在每一頁改一個名字、調整或移動嵌字、補上漏掉的文字框、用填色和畫筆工具修整頁面、復原和重做。線上版裡用 🤖 我的 AI 代理程式 按鈕連接它：中繼把每個請求轉給你開著的 Willtoon 分頁，金鑰在那個分頁裡，工作也由它來做，中繼不保存其中任何內容。在你自己的電腦上，由儲存庫裡的本機橋接連接它（⚙ 設定 → 代理程式連線）。你的代理程式讀到的內容也會進入它所使用的 AI 服務，適用那個服務的條款。</p>
+<h3>應用程式底部的「為什麼選 Willtoon？」、「使用指南」和「實用工具」是什麼？</h3>
+<p>兩個框和一個頁面，線上版和你自己的電腦上都有。「為什麼選 Willtoon？」用六點告訴你 Willtoon 能做什麼。「使用指南」講解每一個步驟，也說明誰能看到你的頁面、保存多久、程式碼在哪裡。「實用工具」列出別人做的通用開源工具，可以把網頁上的圖片或頁面儲存到你的裝置，用於你有權使用的檔案；之後你再在 Willtoon 裡選擇這些檔案。我們與這些工具沒有關聯，不為它們背書，也沒有從它們那裡得到任何東西。</p>
+
+</section>
+
+<section id="directions">
+<h2>支援的語言之間都能任意互譯</h2>
+<ul class="pairs"><li>英語</li>
+<li>德語</li>
+<li>西班牙語</li>
+<li>法語</li>
+<li>印尼語</li>
+<li>義大利語</li>
+<li>日語</li>
+<li>韓語</li>
+<li>波蘭語</li>
+<li>葡萄牙語</li>
+<li>俄語</li>
+<li>烏克蘭語</li>
+<li>越南語</li>
+<li>簡體中文</li>
+<li>繁體中文</li>
+</ul>
+<p class="note">新增專案時選好兩種語言：用這些語言中任意一種寫的頁面，都能翻譯成其他任意一種。日語頁面從右到左閱讀；日本漫畫的韓語版或英語版也可以設成從右到左。</p>
+</section>
+
+<section id="who">
+<h2>適合誰</h2>
+<p>Willtoon 適合翻譯自己的漫畫、或是有權翻譯的漫畫的人：想讓另一種語言的讀者讀到的作者，以及得到權利人許可後工作的譯者和團隊。</p>
+<p>只上傳你有權翻譯的頁面。不允許上傳盜版掃描（<a href="/legal/terms#s1-2">條款</a>）。</p>
+</section>
+
+<section id="privacy">
+<h2>隱私</h2>
+<blockquote><p>你的頁面在上傳前就在瀏覽器裡加密，在儲存中保持加密。只有我們自己在 Modal 上的處理程式會為了你發起的那一個任務在記憶體中開啟它們（GPU 處理程式；如果是不替任何頁面嵌字的輕量操作，例如隱藏、顯示、刪除、復原和重做，則是使用同一把金鑰的小型 CPU 任務），結束後就忘掉。唯一的例外是翻譯模型 Hy4 Flash（由你自己選擇）：這時你的頁面圖片和其中的文字會傳送到 Fireworks 的 API，由它僅為我們處理（其不用於訓練、不留存的承諾：Fireworks 的隱私權政策）。我們不記錄你的內容，也絕不用它訓練。所有接觸你頁面的程式碼都是公開的，如果你不想信任任何伺服器，也可以在自己的電腦上執行同一個應用程式。</p></blockquote>
+<h3>我們不聲稱的事</h3>
+<ul class="limits">
+<li>GPU 處理程式必須看到頁面才能辨識、擦除和嵌字。我們的 GPU 提供者（Modal）原則上可以讀到執行中處理程式的記憶體，而外部無法核實它執行的是什麼程式碼：沒有遠端證明。</li>
+<li>瀏覽器把每個任務封到頁面公開版本裡寫明的 GPU 處理程式金鑰上。持有該處理程式私鑰的人（我們也持有）再加上一份任務副本，就可能開啟那個專案；我們的程式碼從不這樣做。</li>
+<li>檔案的大小、數量和時間對我們的伺服器可見。</li>
+<li>金鑰遺失後無法復原：如果失去所有已解鎖的裝置、復原碼和密碼短語，就再也打不開已儲存的專案，我們手上的任何東西都無法復原你的金鑰。</li>
+</ul>
+<p>自己核實這些：<a href="/security">安全頁面</a>。</p>
+</section>
+
+<section id="local">
+<h2>在自己的電腦上執行</h2>
+<p>頁面、API 和 GPU 流程都是公開程式碼：<a href="https://willtoon.com/source">公開儲存庫</a>。同一個應用程式可以用 Python 在自己的電腦上執行。</p>
+<p>它是為有顯示卡的電腦做的（範例設定針對 12 GB 顯示記憶體的顯示卡）；沒有顯示卡就退回處理器，會慢很多。辨識、擦除和翻譯模型需要另外下載，README 裡有清單。</p>
+<p>在瀏覽器裡開啟 <code>http://127.0.0.1:8190/</code> 使用。不需要帳戶；如果翻譯模型也在自己的電腦上執行，頁面不會離開它。</p>
+</section>
+
+<section id="faq">
+<h2>常見問題</h2>
+<h3>Willtoon 免費嗎？</h3>
+<p>新帳戶有免費點數可以試用：目前每月 300 點。價格：每頁 3 點 · 每個文字框 2 點 · + 每個專案固定準備 80 點。<!--sale-->點數包 $2.99 起（900 點），付款頁面列出了所有點數包。<!--/sale--><!--later 點數包尚未開賣。 /later-->程式碼公開，在自己電腦上執行的應用程式不需要帳戶。 <span data-fact="cost" data-pages="20" data-boxes="6" data-credits="380" data-free-pages="14">舉個例子，一個 20 頁、每頁 6 個文字框的專案：20 × 3 + 120 × 2 + 80 = 380 點，以最小點數包的價格約 $1.26。每月免費的 300 點夠翻譯一個這樣最多 14 頁的專案（80 + 14 × 15 = 290 點）。一話篇幅較長的條漫可能會切成 170 到 190 頁，這時大約需要 1,100 到 1,200 點。使用免費點數時，一個專案最多 20 頁。使用付費點數時，最多 200 頁。應用程式會先辨識頁面（辨識和準備的點數在開始時扣除），在翻譯之前顯示最終價格；在自己電腦上執行的應用程式不用點數。 翻譯後改台詞，在 willtoon.com 上算一次修改：40 點，加上每個重新嵌字的頁面 3 點、頁面上每個文字框 2 點（一頁 6 個文字框為 55 點）。</span></p>
+<h3>能翻譯哪些語言？</h3>
+<p>它能閱讀用英語、德語、西班牙語、法語、印尼語、義大利語、日語、韓語、波蘭語、葡萄牙語、俄語、烏克蘭語、越南語、簡體中文或繁體中文寫的漫畫，並翻譯成其中任意一種其他語言。</p>
+<h3>Willtoon 會保存我的頁面嗎？</h3>
+<p>只保存加密後的，而且時間很短。你的專案會從開始當天起保留 14 天；之後會連同你上傳的所有內容一起永久刪除。金鑰在你的瀏覽器裡產生；我們的儲存只放加密檔案。處理期間，我們的 GPU 處理程式（如果是不替任何頁面嵌字的輕量操作，例如隱藏、顯示、刪除、復原和重做，則是使用同一把金鑰的小型 CPU 任務）在記憶體裡開啟頁面，結束後就忘掉。</p>
+<h3>我的頁面會被用來訓練 AI 嗎？</h3>
+<p>不會。我們不記錄你的內容，也絕不用它訓練。翻譯模型（預設是 Gemma 4）在我們自己的 GPU 處理程式裡執行。唯一的例外是你可以自行選擇的 Hy4 Flash：這時你的頁面圖片和其中的文字會傳送到 Fireworks 的 API，由它僅為我們處理（其不用於訓練、不留存的承諾：<a href="https://fireworks.ai/privacy-policy" rel="noopener">Fireworks 的隱私權政策</a>）。</p>
+<h3>可以在自己的電腦上執行嗎？</h3>
+<p>可以。程式碼公開。它在有顯示卡的電腦上用 Python 執行（範例設定針對 12 GB 顯示記憶體），模型另外下載，不需要帳戶。</p>
+<h3>會直排嵌字嗎？</h3>
+<p>會。翻譯成日語和繁體中文時，台詞直排成行、從右到左；扁而寬的框橫排。簡體中文預設橫排，也可以選直排。可以把整個專案設成總是直排或總是橫排，也可以單獨切換某一句。英語、韓語、西班牙語、葡萄牙語、德語和俄語總是橫排。</p>
+<h3>能處理條漫嗎？</h3>
+<p>能。高度超過寬度三倍的韓語、英語圖片會當作一整條直向長圖：切片先接起來，再在分格之間的空白處重新切，氣泡就不會被切斷。也可以手動選擇。完全沒有空白處的捲動會在畫面最少的一行切開，仍可能穿過畫面。</p>
+<h3>可以新增哪些檔案？</h3>
+<p>圖片（PNG、JPEG、WebP、BMP、GIF、AVIF）、圖片的壓縮檔（.zip、.cbz、.rar、.cbr、.7z、.cb7）、EPUB、PDF、TIFF 或 Photoshop 檔案（PDF 的每一頁按掃描的解析度進來；畫出來的頁面按 300 dpi，特別大的頁面會降到 6400 萬像素；過重的頁面會以更低的解析度重新繪製，只有仍然過重時才拒絕；過大的 PDF 會提早停下，或達到上限時停下，並給出已寫入頁面的實測大小和能放下的每份頁數）。檔案按名稱順序使用。線上版中一張圖片最大 10 MB，其他檔案每個最大 300 MB。線上版會在讀取前把超過 4 百萬畫素的頁面縮小，下載的檔案就是這個尺寸。</p>
+<h3>翻譯品質怎麼樣？</h3>
+<p>是開放語言模型（Gemma 4）的機器翻譯，它會看每一頁，有助於判斷誰在說話、人稱和語氣。沒有真人校對。它可能看錯藝術字或手寫字，大的手繪擬聲詞不開啟就保持原樣。每句台詞都能和原文對照並修改；分享前請檢查一遍專案。</p>
+<h3>需要帳戶嗎？</h3>
+<p>線上版需要：用電子郵件登入（連結或 6 位數代碼），並且必須年滿 14 歲。在自己電腦上執行的應用程式不需要帳戶。</p>
+</section>
+
+<section id="start">
+<h2>試一試</h2>
+<p>開啟應用程式，用電子郵件登入，然後新增一個專案。</p>
+<p><a class="btn" href="/?lang=zh-hant">開啟應用程式</a></p>
+</section>
+</main>
+<footer>
+<div class="in">
+<a href="/security">安全</a> <a href="/legal/privacy#s2-2">隱私</a> <a href="/legal/terms#s1-2">條款</a> <a href="/legal/refund#s4-3">退款</a> <a href="/legal/pricing#pr-en">價格</a>
+<a href="/llms.txt">llms.txt</a>
+<span class="spacer"></span>
+<a href="/en/" hreflang="en" lang="en">English</a> <a href="/de/" hreflang="de" lang="de">Deutsch</a> <a href="/es/" hreflang="es" lang="es">Español</a> <a href="/fr/" hreflang="fr" lang="fr">Français</a> <a href="/id/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/" hreflang="it" lang="it">Italiano</a> <a href="/ja/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/" hreflang="ko" lang="ko">한국어</a> <a href="/pl/" hreflang="pl" lang="pl">Polski</a> <a href="/pt/" hreflang="pt" lang="pt">Português</a> <a href="/ru/" hreflang="ru" lang="ru">Русский</a> <a href="/uk/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/" hreflang="zh-hans" lang="zh-hans">简体中文</a> <a href="/zh-hant/" hreflang="zh-hant" lang="zh-hant" aria-current="page">繁體中文</a>
+<p class="note">法律文本（隱私、條款、退款）提供英語、日語和韓語版本。</p>
+</div>
+</footer>
+</body>
+</html>

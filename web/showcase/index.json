@@ -1,0 +1,59 @@
+{
+  "v": 2,
+  "samples": [
+    {
+      "id": "s3-ko",
+      "dir": "s3",
+      "src": "en",
+      "dst": "ko",
+      "rtl": false,
+      "pages": 6,
+      "thumb": "thumb.webp"
+    },
+    {
+      "id": "s3-ja",
+      "dir": "s3",
+      "src": "en",
+      "dst": "ja",
+      "rtl": false,
+      "pages": 6,
+      "thumb": "thumb.webp"
+    },
+    {
+      "id": "s7-en",
+      "dir": "s7",
+      "src": "ja",
+      "dst": "en",
+      "rtl": true,
+      "pages": 6,
+      "thumb": "thumb.webp"
+    },
+    {
+      "id": "s7-ko",
+      "dir": "s7",
+      "src": "ja",
+      "dst": "ko",
+      "rtl": true,
+      "pages": 6,
+      "thumb": "thumb.webp"
+    },
+    {
+      "id": "s8-en",
+      "dir": "s8",
+      "src": "ko",
+      "dst": "en",
+      "rtl": false,
+      "pages": 5,
+      "thumb": "thumb.webp"
+    },
+    {
+      "id": "s8-ja",
+      "dir": "s8",
+      "src": "ko",
+      "dst": "ja",
+      "rtl": false,
+      "pages": 5,
+      "thumb": "thumb.webp"
+    }
+  ]
+}

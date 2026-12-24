@@ -1,0 +1,638 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Every public page of the site (docs/SEO.md). https://willtoon.com = the site's address, no slash at the end, filled at release
+     (web/seo_placeholders.txt). Addresses are the ones the site answers with 200: "/en/" for en/index.html and
+     "/security" for security.html (it sends /x.html on to /x: deploy/site/wrangler.toml, deploy/verify_site.py).
+     The landing pages are one page in every language of the app: each lists all of them and x-default (English), in the
+     order of docs/SEO.md (en first, then by code) (Google Search Central, "Localized versions of your pages", read
+     2026-11-24); the How to use pages after them do the same with each other. The app and the legal pages hold all their languages at one address, and the security page is
+     English only, so they have no hreflang alternates: hreflang joins different addresses that are versions of each
+     other.
+     <lastmod> = the day a page's words last changed (W3C date), set only on a page whose words a change
+     touched, so it stays true (docs/SEO.md, "Feature rounds"); a page without one gives no date. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://willtoon.com/en/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/de/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/es/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/fr/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/id/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/it/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/ja/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/ko/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/pl/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/pt/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/ru/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/uk/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/vi/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/zh-hans/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/zh-hant/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/en/how-to-use</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/how-to-use"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/de/how-to-use</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/how-to-use"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/es/how-to-use</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/how-to-use"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/fr/how-to-use</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/how-to-use"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/id/how-to-use</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/how-to-use"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/it/how-to-use</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/how-to-use"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/ja/how-to-use</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/how-to-use"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/ko/how-to-use</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/how-to-use"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/pl/how-to-use</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/how-to-use"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/pt/how-to-use</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/how-to-use"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/ru/how-to-use</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/how-to-use"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/uk/how-to-use</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/how-to-use"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/vi/how-to-use</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/how-to-use"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/zh-hans/how-to-use</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/how-to-use"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/zh-hant/how-to-use</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://willtoon.com/fr/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://willtoon.com/id/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://willtoon.com/it/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://willtoon.com/pl/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://willtoon.com/pt/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://willtoon.com/ru/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://willtoon.com/uk/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://willtoon.com/vi/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hans" href="https://willtoon.com/zh-hans/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="zh-hant" href="https://willtoon.com/zh-hant/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/how-to-use"/>
+  </url>
+  <url>
+    <loc>https://willtoon.com/</loc>
+  </url>
+  <url>
+    <loc>https://willtoon.com/security</loc>
+  </url>
+  <url>
+    <loc>https://willtoon.com/connect</loc>
+  </url>
+  <url>
+    <loc>https://willtoon.com/source/</loc>
+  </url>
+  <url>
+    <loc>https://willtoon.com/legal/privacy</loc>
+  </url>
+  <url>
+    <loc>https://willtoon.com/legal/terms</loc>
+  </url>
+  <url>
+    <loc>https://willtoon.com/legal/refund</loc>
+  </url>
+  <url>
+    <loc>https://willtoon.com/legal/pricing</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+</urlset>

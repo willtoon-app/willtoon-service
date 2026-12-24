@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# The MCP relay: an agent app's MCP calls -> the user's open Willtoon tab (DESIGN.md; README.md has the steps).
+# Syntax: Cloudflare docs "Configuration - Wrangler" and "Durable Objects" (developers.cloudflare.com, read 2026-11-24).
+# There is no secret: the relay never sees the page's sign-in. A tab attaches with a one-time pairing ticket the API Worker
+# announced through its service binding (the Pairing entrypoint of src/worker.js; deploy/worker/wrangler.toml
+# [[services]] RELAY_PAIR), and an agent's connection link is checked against the hashes the user's own tab registered.
+# Deploy this Worker before the API Worker (the API's binding names this Worker's Pairing entrypoint).
+name = "willtoon-mcp"
+# src/worker.js: the public handler of src/index.js + TabRoom + Pairing (an entrypoint no address leads to)
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+# workers.dev: the relay's only address (RELAY_URL, every agent's saved connection link); it stays on (RUNBOOK §9a).
+workers_dev = true
+# Version URLs off, written out as the API Worker's (a Worker with a Durable Object is given none today; the setting keeps
+# it so whatever Cloudflare changes).
+preview_urls = false
+
+# Logs (PRIVACY_DESIGN.md §7b: no content in any log), the same switches as the API Worker: console lines kept (the
+# relay's own: route, method, status, room or user id, sizes), invocation logs OFF: they would keep request URLs and
+# headers, and an agent's address /mcp/<token> holds its connection secret. Traces off. Workers Logs keeps console
+# lines 7 days on every plan.
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.logs]
+invocation_logs = false
+
+[observability.traces]
+enabled = false
+
+# One TabRoom per user (named by the user's room, DESIGN.md §3): the user's tabs attach to it, the agent's calls meet
+# them there. SQLite-backed (the only kind on the Workers Free plan); the code never writes to its storage. No KV, R2 or
+# D1 binding: the relay stores nothing.
+[[durable_objects.bindings]]
+name = "TABS"
+class_name = "TabRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["TabRoom"]
+
+# Every request to /mcp, /mcp/<token> and /tab per client address (CF-Connecting-IP; an IPv6 address by its /64:
+# ../worker/src/netkey.js), counted first, before the link's hash, the body and the room (DESIGN.md §7, §10): the
+# budget that keeps one address inside the day's requests: 60 a minute x 1,440 minutes = 86,400, under the Free plan's
+# 100,000 Worker and 100,000 Durable Object requests a day. An agent app's room allows 50 calls a minute, below this, so
+# the room's own answer comes first. From a hosted agent service's network (HOSTED_AGENT_NETS below) a request with a
+# well-formed token is counted per that network and the token's room instead (RATE_IP too).
+# Optional, as every binding here: without it there is no per-address limit (keep it bound).
+[[ratelimits]]
+name = "RATE_ADDR"
+namespace_id = "2002"
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
+# Failed attempts per client address (the same key): malformed connection links (before the body is read), unknown
+# links (after the room said so), tab attaches with a malformed or unknown pairing ticket.
+# Optional: without the binding there is no per-address limit.
+[[ratelimits]]
+name = "RATE_IP"
+namespace_id = "2001"
+  [ratelimits.simple]
+  limit = 120
+  period = 60
+
+[vars]
+# the page's origin(s) (the site Worker of deploy/site/wrangler.toml): only they may attach a tab (comma-separated)
+ALLOWED_ORIGINS = "https://willtoon.willtoon.workers.dev"
+# browser-based agent apps allowed to call /mcp from a page (comma-separated; "*" = any); desktop apps send no Origin
+AGENT_ORIGINS = ""
+CALL_TIMEOUT_MS = "120000"
+# hosted agent services' networks (IPv4 ranges, /16 to /32, comma-separated; "" = none): their users share a few
+# addresses, so there RATE_ADDR and RATE_IP count per network and room (DESIGN.md §10, §11 shared addresses). These two are
+# Anthropic's ranges for connectors (platform.claude.com/docs/en/api/ip-addresses): every Claude app's custom connector
+# calls from them. Not set: the same two (src/index.js DEFAULT_HOSTED_AGENT_NETS).
+HOSTED_AGENT_NETS = "160.79.104.0/21,153.61.216.0/21"

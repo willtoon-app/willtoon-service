@@ -1,0 +1,68 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* 📚 Samples (web/showcase.js): the cards (the sign-in box's strip, your own PC's shelf), Samples in the bottom bar, the
+   sample's bar over the project screen, its pop-up "This is a sample", the chooser and Sources and licence */
+
+/* the cards */
+.sc-strip { border-bottom: 1px solid var(--line); padding: 4px 0 12px; }
+.sc-strip-h, .sc-shelf-h { font-family: var(--head); font-size: 16px; font-weight: 700; margin: 4px 0 2px; }
+.sc-note { color: var(--ink2); font-size: 14px; margin: 0 0 8px; }
+.sc-cards { display: flex; flex-wrap: wrap; gap: 10px; }
+.sc-card { display: flex; align-items: center; gap: 10px; flex: 1 1 220px; min-width: 0; min-height: 44px; padding: 6px 12px 6px 6px;
+  background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; text-align: start; cursor: pointer; }
+.sc-card:hover { border-color: var(--ink3); }
+.sc-card[aria-current="true"] { border-color: var(--accent); }
+.sc-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sc-thumb { width: 50px; height: 68px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); background: var(--paper2); flex: none; }
+.sc-c-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sc-c-name { font-weight: 700; }
+.sc-c-langs, .sc-c-pages { font-size: 13px; color: var(--ink2); overflow-wrap: anywhere; }
+li.sc-shelf { list-style: none; margin-top: 12px; padding: 12px 0 0; border-top: 1px solid var(--line); }
+/* in the library's grid of covers (web/style.css .mg-jobs): the whole width, a plain line above, not a cover */
+.mg-jobs li.sc-shelf { grid-column: 1 / -1; border-radius: 0; cursor: default; }
+
+/* a sample open, the hosted page signed out: the project screen shows it (also under a cover) and the box in front
+   steps aside; the left bar keeps the samples' shelf */
+/* hosted */
+body.sc-mode.signed-out main { visibility: visible; }
+body.sc-mode #signin { display: none; }
+/* /hosted */
+
+/* the sample's bar: what it is, its languages, the way to the other samples, its sources, your own pages, back */
+.sc-sbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; padding: 10px 14px;
+  background: var(--paper2); border: 1px solid var(--line); border-radius: 12px; }
+.sc-sb-tag { margin: 0; flex: 1 1 260px; min-width: 0; color: var(--ink2); overflow-wrap: anywhere; }
+.sc-sb-tag b { color: var(--ink); }
+.sc-sb-pair { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.sc-sb-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.sc-sb-acts button { min-height: 36px; }
+.sc-sb-attr, .sc-sb-ph { flex: 1 1 100%; margin: 0; font-size: 13px; color: var(--ink2); overflow-wrap: anywhere; }
+.sc-sb-ph { color: var(--warn); font-weight: 700; }
+.sc-sb-ph[hidden] { display: none; }
+.sc-sbar button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* the pop-up "This is a sample": next to what was clicked, over the reader too (55), under the app's own boxes' scrim
+   order: an app box that opens closes it (app.js ovOpen) */
+.sc-pop { position: fixed; z-index: 57; left: 0; top: 0; width: min(340px, calc(100vw - 16px)); padding: 14px 16px; background: var(--card);
+  color: var(--ink); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--sh2); }
+.sc-pop[hidden] { display: none; }
+.sc-pop-h { font-family: var(--head); font-size: 16px; font-weight: 700; margin: 0 0 4px; }
+.sc-pop-t { margin: 0 0 12px; font-size: 14px; color: var(--ink2); }
+.sc-pop-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.sc-pop-row button { min-height: 40px; }
+.sc-pop button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* the chooser and Sources and licence (app boxes: app.js ovOpen) */
+.sc-dlg { width: min(720px, 100%); }
+.sc-dlg-h { overflow-wrap: anywhere; }
+.sc-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0; }
+.sc-dl dt { font-weight: 700; color: var(--ink2); }
+.sc-dl dd { margin: 0; overflow-wrap: anywhere; }
+.sc-dl ul, .sc-dl ol { margin: 0; padding-inline-start: 20px; }
+.sc-dl a { color: var(--accent); }
+
+@media (max-width: 760px) {
+  .sc-sbar { padding: 8px 10px; }
+  .sc-sb-attr { font-size: 12px; }
+  .sc-dl { grid-template-columns: minmax(0, 1fr); }
+  .sc-dl dt { margin-top: 6px; }
+}

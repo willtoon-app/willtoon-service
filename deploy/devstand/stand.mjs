@@ -51,6 +51,8 @@
 // bytes as they are), POST /devstand/fail_lines?pages=<a,b> (the next many-page edit gets no new lines for these pages
 // from the translator), POST /devstand/fail_lettering?n=<count> (the next n multi-page edits stop in their lettering after
 // the lines were written, as the real job's partial failure: the project failed, note_code edit_partial),
+// POST /devstand/fail_back?n=<count>[&hold=1] (the next n multi-page edits fail once their first page is there: the project
+// is as it was, done, note_code edit_failed, its rev higher; hold: they wait in between until ?go=1; {held}: one waits),
 // GET /devstand/contact_mails (what the contact box's SES call would have mailed; its settings: /devstand/env),
 // GET /devstand/waitlist_mails (what the opening alert's Resend calls would have mailed: from, to, subject, html, text,
 // headers; on while opening soon with CONTACT_TO, TURNSTILE_SITEKEY and WAITLIST_FROM set by --env or /devstand/env),
@@ -583,6 +585,16 @@ async function page(req, res) {
     if (p === "/devstand/fail_lettering") {   // ?n=<count>: the next n multi-page edits stop after their lines were written
       pipe.failLettering = Math.max(0, Math.min(100, Math.floor(Number(q.get("n") ?? 1)) || 0));
       return send(res, 200, { fail_lettering: pipe.failLettering });
+    }
+    if (p === "/devstand/fail_back") {   // ?n=<count>[&hold=1] | ?go=1: the next n multi-page edits fail after their first page
+      if (q.has("n")) {
+        pipe.failBack = Math.max(0, Math.min(100, Math.floor(Number(q.get("n"))) || 0));
+        pipe.backHold = null;
+        if (q.get("hold") === "1") { const h = { held: false }; h.until = new Promise((ok) => { h.go = ok; }); pipe.backHold = h; }
+      }
+      const held = !!pipe.backHold?.held;
+      if (q.get("go") === "1") { pipe.backHold?.go(); pipe.backHold = null; }
+      return send(res, 200, { fail_back: pipe.failBack, held });
     }
     if (p === "/devstand/lose_saved") {   // ?n=<count>: the next n ↶ / ↷ on the light class find no saved copy (history_pipe.mjs)
       pipe.loseSaved = Math.max(0, Math.min(100, Math.floor(Number(q.get("n") ?? 1)) || 0));

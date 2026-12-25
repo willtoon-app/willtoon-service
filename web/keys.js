@@ -27,7 +27,7 @@ function keysWipe() {
   Object.assign(KEYS, { ring: [], gone: [], ak: null, id: "", user: "", acct: null, shut: [], going: [], noStore: false, wait: null, closed: null, seen: false, del: null, revs: null });
   KEYS.kids.clear(); KEYS.cks.clear(); KEYS.titles.clear();
   ovClose("pw", false); pwEmpty();
-  $("#sk-del").hidden = true; $("#sk-del-body").textContent = "";
+  ovClose("sk-del", false); $("#sk-del-body").textContent = $("#sk-del-details").textContent = "";
   keysShelf();
 }
 window.keysWipe = keysWipe;
@@ -569,17 +569,21 @@ window.keysSetRender = keysSetRender;
 // (the same amounts stay claimable with the order number: until 120 days after the purchase, a Korean one until its
 // credits expire, 5 years after it); else one delete button. Bought pages past 120 days (not Korean) are forfeited by a
 // deletion: a red warning line
-// (del.forfeit). Then the two questions.
+// (del.forfeit). Then one question.
 async function kDelAsk() {
   if (KEYS.busy) return;
   KEYS.busy = true;
-  try { KEYS.del = await postJSON("/api/account/delete?dry=1", {}); }
-  catch (e) { if (!e.stale) skMsg(e.message, true); return; }
+  const from = OV.open;
+  let d;
+  try { d = await postJSON("/api/account/delete?dry=1", {}); }
+  catch (e) { if (!e.stale) toast(e.message, true); return; }
   finally { KEYS.busy = false; }
+  if (OV.open !== from && !OV.below.some((b) => b.open === from)) return;   // (closed meanwhile: nothing opens by itself)
+  KEYS.del = d;
   skMsg("");
   kDelRender();
-  $("#sk-del").hidden = false;
-  $("#sk-del").scrollIntoView({ block: "nearest" });
+  $("#sk-del-more").open = false;
+  ovOpen("sk-del", true);   // (over Settings or the account page: that one comes back when this one closes)
   $("#sk-del-keep").focus();
   kDelWatch();
 }
@@ -603,8 +607,9 @@ function kDelRender() {
   const R = window.REFUND_DEFAULTS, rdays = n(d.refund_days ?? R.refund_days);
   // purchases not made in Korea and more than 120 days old: deleting forfeits them (the Worker's warning, else the list)
   const gone = Number(w("paid_credits_forfeited")?.credits ?? lots.filter((l) => l && l.code === "past_12_months").reduce((s, l) => s + Number(l.unused || 0), 0));
-  // each part: plain text lines, or the list of purchases (html built from escaped parts)
-  const parts = [{ s: t("del.now") },
+  // each part: plain text lines, or the list of purchases (html built from escaped parts). parts: always in view (money and
+  // what is lost); more: under Details
+  const parts = [], more = [{ s: t("del.now") },
     { s: kept ? t("del.kept", { purchases: n(kept.purchases), projects: n(kept.projects), years: n(kept.years || d.keep_years) })
       : t("del.keptNone", { years: n(d.keep_years) }) }];
   if (Number(d.paid_credits || 0) > 0) {
@@ -616,22 +621,23 @@ function kDelRender() {
       parts.push({ s: t("del.refundMeans", { days: n(d.payout_business_days ?? 3) }) });
       parts.push({ s: t("del.noRefundMeans", { rdays, years: n(d.kr_refund_years ?? d.claim_years ?? R.kr_refund_years), refunds: REFUNDS_MARK }) });
     }
-  } else parts.push({ s: t("del.noCredits") });
+  } else more.push({ s: t("del.noCredits") });
   const freeCr = Number(d.free_credits ?? w("free_credits_deleted")?.credits ?? 0);
-  parts.push({ s: freeCr > 0 ? tCount("del.freeN", { n: n(freeCr) }, { n: freeCr }) : t("del.free") });
-  parts.push({ s: t("del.hist") });
+  if (freeCr > 0) parts.push({ s: tCount("del.freeN", { n: n(freeCr) }, { n: freeCr }) }); else more.push({ s: t("del.free") });
+  more.push({ s: t("del.hist") });
   if (d.busy) parts.push({ s: t("del.busy"), cls: "err" });
   // the refunds page a line names is a link (the rest of every line is text)
   const link = `<a href="legal/refund.html" target="_blank" rel="noopener">${esc(t("del.refundsLink"))}</a>`;
-  $("#sk-del-body").innerHTML = parts.map((p) => (p.html ? p.html
+  const draw = (l) => l.map((p) => (p.html ? p.html
     : `<div class="acct-line${p.cls ? " " + p.cls : ""}">${esc(p.s).split(REFUNDS_MARK).join(link)}</div>`)).join("");
+  $("#sk-del-body").innerHTML = draw(parts); $("#sk-del-details").innerHTML = draw(more);
   $("#sk-del-one").hidden = two; $("#sk-del-two").hidden = !two;
   ["#sk-del-go", "#sk-del-refund", "#sk-del-norefund"].forEach((s) => { $(s).disabled = !!d.busy; });
 }
 // refund: true = the unused bought pages are refunded now; false = they stay claimable (one button: nothing to refund)
 async function kDelAccount(refund = false) {
   if (!KEYS.del || KEYS.del.busy) return;
-  if (!confirm(t("pw.delAcct1")) || !confirm(t("key.delAcct2"))) return;
+  if (!confirm(t("key.delAcct2"))) return;
   const user = KEYS.user;
   try { await postJSON("/api/account/delete", { refund: !!refund }); }
   catch (e) {
@@ -641,6 +647,7 @@ async function kDelAccount(refund = false) {
   }
   try { await WTCrypto.forgetAccountKey({ user }); } catch (e) { /* nothing kept here */ }
   try { await window.agentForget?.(); } catch (e) { /* (agent.js) no agent links kept */ }
+  try { await window.kcForget?.(user); } catch (e) { /* (kept_cloud.js) no changes kept */ }
   // the ids this browser kept for the account: its "download offered" marks (cloud.js) and its agent's last-seen times
   // (agent_presence.js); display choices stay (Privacy Policy §8)
   try { window.cloudKeepForget?.(user); } catch (e) { /* cloud.js not loaded */ }
@@ -770,10 +777,10 @@ function keysWire() {
   $("#sk-del-go").onclick = () => kDelAccount(false);
   $("#sk-del-refund").onclick = () => kDelAccount(true);
   $("#sk-del-norefund").onclick = () => kDelAccount(false);
-  $("#sk-del-keep").onclick = () => { $("#sk-del").hidden = true; KEYS.del = null; $("#sk-del-acct").focus(); };
+  $("#sk-del-keep").onclick = $("#sk-del-x").onclick = () => ovClose("sk-del");
+  $("#sk-del").onclick = (e) => { if (e.target.id === "sk-del") ovClose("sk-del"); };
+  OV.onClose["sk-del"] = () => { KEYS.del = KEYS.delWatch = null; };
   $("#sk-del-hist").onclick = () => window.cloudHistory?.();
-  const closed = OV.onClose.settings;   // the settings box closed: the question goes with it
-  OV.onClose.settings = () => { closed?.(); $("#sk-del").hidden = true; KEYS.del = null; };
 }
 window.keysWire = keysWire;
 window.keysRelang = () => {

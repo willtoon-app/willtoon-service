@@ -109,9 +109,8 @@ function boxFit(cost, hi, available) {
   while (a < b) { const m = Math.ceil((a + b) / 2); if (cost(m) <= available) a = m; else b = m - 1; }
   return a;
 }
-// the pages counted in these files (cloudUpload's `pages`): 0 while an archive among them is not counted yet
-const boxZips = new WeakMap(), boxIsZip = (f) => /\.(zip|cbz)$/i.test(f.name);
-const boxCounted = (files) => (files.every((f) => !boxIsZip(f) || boxZips.has(f)) ? files.reduce((n, f) => n + (boxZips.get(f) ?? 1), 0) : 0);
+// the pages counted in these files (cloudUpload's `pages`; web/firstpages.js): 0 while an archive among them is not counted yet
+const boxCounted = (files, o) => window.firstPages?.(files, o.first) ?? 0;
 // what the start of these files with these options holds, as the Worker reckons it (boxStartHold, nextOf):
 // {credits, up_to, known}; up_to = null for a known count, 0 when not even one page fits (credits = one page's reading).
 // A plan of more than 200 pages a project: above 200 only what the saved limit leaves counts, but never fewer pages than
@@ -124,46 +123,63 @@ function boxStartNext(files, o) {
   const per = boxWhole(Number(a?.limits?.pages_per_job ?? APP.info?.limits?.pages_per_job));
   const cost = (n) => boxReadHold(n, hy4), usual = boxFit(cost, Math.min(per, BOX_BASE), avail);
   const fit = per <= BOX_BASE ? usual
-    : Math.max(usual, boxFit(cost, per, avail - boxLimit()), Math.min(boxCounted(files), boxFit(cost, per, avail)));
+    : Math.max(usual, boxFit(cost, per, avail - boxLimit()), Math.min(boxCounted(files, o), boxFit(cost, per, avail)));
   return fit >= 1 ? { credits: cost(fit), up_to: fit, known: 0 } : { credits: cost(1), up_to: 0, known: 0 };
 }
 window.boxStartNext = boxStartNext;
-function boxFormTexts() {
+// the pages whose reading the form names a price for, n: known, or counted here (web/firstpages.js); 0 = "up to"
+function boxPriced(files, o, s) {
+  const here = s.known ? null : window.firstCounted?.(files, o) || null, n = s.known || (here?.sure ? here.n : 0);
+  return { here, n, cost: n ? boxReadHold(n, o.translator === "hy4") : s.credits };
+}
+// the start button's words: what its press costs, the price beside the files. With a "without asking" limit the start goes on
+// to the translation, and some files are counted only by the reading: then the button keeps its usual words
+window.boxGoLabel = () => {
+  const files = typeof MG !== "undefined" ? MG.files || [] : [];
+  if (!boxFeat() || !files.length || boxLimit() > 0) return "";
+  const o = typeof mgFormOptions === "function" ? mgFormOptions() : {}, x = boxPriced(files, o, boxStartNext(files, o));
+  return x.n ? tn("box.readGo", x.cost, { credits: boxF(x.cost) }) : "";
+};
+function boxFormTexts() { boxStartTexts(); window.mgGoText?.(); }
+function boxStartTexts() {
   const box = document.getElementById("box-start");
   if (!box) return;
   const f = boxFeat(), files = typeof MG !== "undefined" ? MG.files || [] : [];
   box.hidden = !f || !files.length;
   if (box.hidden) { box.innerHTML = ""; return; }
   const o = typeof mgFormOptions === "function" ? mgFormOptions() : {}, hy4 = o.translator === "hy4", pct = boxPct(hy4);
-  // (a plan of more than 200 pages: an archive's pages are counted, then the lines are written again)
-  const zips = boxWhole(Number(CLOUD.acct?.limits?.pages_per_job ?? APP.info?.limits?.pages_per_job)) > BOX_BASE ? files.filter((x) => boxIsZip(x) && !boxZips.has(x)) : [];
-  if (zips.length) Promise.all(zips.map(async (x) => boxZips.set(x, Math.max(1, await zipPictures(x))))).then(boxFormTexts);
   const s = boxStartNext(files, o), a = CLOUD.acct, avail = a ? boxWhole(a.available) : null;
   const read = boxF(Math.round(f.read * pct) / 100), est = Math.round((f.est * f.box * pct) / 100), lines = [];
   // pricing v2: the list in its confirmed form first, and the start's hold with the job's fixed setup (V2 keys)
   const v2 = boxV2Of(f), setup = boxSetup(), V = v2 ? "V2" : "";
   if (v2) lines.push(t("box.priceLineV2", { read: boxF(f.read), box: boxF(f.box), setup: boxF(setup) }));
-  if (s.known) lines.push(tn("box.startRead" + V, s.known, { pages: boxF(s.known), read, setup: boxF(setup), credits: boxF(s.credits) }));
+  // (an archive's or a PDF's pages, counted here: their price. The Worker takes no page's word for it: it holds as many as
+  // may come, s.credits, and what the reading does not use comes back)
+  const { here, n, cost } = boxPriced(files, o, s);
+  if (n) lines.push(tn("box.startRead" + V, n, { pages: boxF(n), read, setup: boxF(setup), credits: boxF(cost) }));
   else if (s.up_to > 0) lines.push(tn("box.startReadUpTo" + V, s.up_to, { pages: boxF(s.up_to), read, setup: boxF(setup), credits: boxF(s.credits) }));
   // under the price, before every project starts (the refund policy): what a started project uses is not refunded,
   // also not by withdrawal; a page that fails on our side is not charged (its reading comes back by itself)
   lines.push(t("box.startNoRefund"));
-  lines.push(t("box.startNote", { est: boxF(est) }));
+  // the limit: its budget beside the reading, as the Worker grants it (never above what the account has after it)
+  const L = boxLimit(), room = L > 0 && s.up_to !== 0 ? (avail === null ? L : Math.max(0, Math.min(L, avail - s.credits))) : 0;
+  // with a budget the translation goes on without asking: "you can stop there" is true only when the limit is not enough
+  lines.push(t(room > 0 ? "box.startNoteLimit" : "box.startNote", { est: boxF(est) }));
   lines.push(t("box.startMost"));
   // the reading and the typical text boxes of every page: more than the account has -> about how many pages it covers
   // (v2: after the job's fixed setup)
   const perPage = (pct * (f.read + f.est * f.box)) / 100;
-  if (avail !== null && perPage > 0 && (s.up_to === 0 || (s.known && s.known * perPage + setup > avail))) {
+  if (avail !== null && perPage > 0 && (s.up_to === 0 || (n && n * perPage + setup > avail))) {
     const fit = Math.max(0, Math.floor((avail - setup) / perPage));
     lines.push(tn("box.startShort", fit, { available: boxF(avail), fit: boxF(fit) }));
   }
-  // the limit: its budget beside the reading, as the Worker grants it (never above what the account has after it)
-  const L = boxLimit();
-  if (L > 0 && s.up_to !== 0) {
-    const room = avail === null ? L : Math.max(0, Math.min(L, avail - s.credits));
-    lines.push(room > 0 ? tn("box.startLimit", room, { credits: boxF(room) }) : t("box.quoteWillAsk"));
+  if (L > 0 && s.up_to !== 0) lines.push(room > 0 ? tn("box.startLimit", room, { credits: boxF(room) }) : t("box.quoteWillAsk"));
+  if (!s.known && s.up_to > 0) {
+    if (!here) lines.push(t("box.startUpToNote"));
+    else if (!here.sure || cost < s.credits) lines.push(tn("first.held", s.credits, { credits: boxF(s.credits) }));
   }
-  if (!s.known && s.up_to > 0) lines.push(t("box.startUpToNote"));
+  const more = window.firstLine?.(files, o);   // (files nobody can count here: the first pages are taken if there are more)
+  if (more) lines.push(more);
   box.innerHTML = lines.map((x) => `<div>${esc(x)}</div>`).join("");
 }
 window.boxFormTexts = boxFormTexts;
@@ -581,10 +597,8 @@ function boxHeadRender(j) {
   // (a project started in an earlier month whose next step costs credits: bought ones pay for it)
   if (b && b.old === true) parts.push(`<p class="mg-hint">${esc(t("box.oldBought"))}</p>`);
   if (b && boxWhole(b.failed_pages) > 0) parts.push(`<p class="mg-hint">${esc(tn("box.cardFailedBack", b.failed_pages, { pages: boxF(b.failed_pages) }))}</p>`);
-  if (b && j.state === "done" && !mgJobActive(j)) {
-    const fin = boxFinalOf(j);
-    if (fin) parts.push(`<p class="mg-hint">${esc(t("box.cardFinal", { credits: boxF(fin.credits), back: boxF(fin.back) }))}</p>`);
-  }
+  const fin = b && j.state === "done" && !mgJobActive(j) ? boxFinalOf(j) : null, end = document.getElementById("mg-src-final");
+  if (end) { end.hidden = !fin; end.textContent = fin ? t("box.cardFinal", { credits: boxF(fin.credits), back: boxF(fin.back) }) : ""; }   // (behind the arrow "Source")
   box.hidden = !parts.length;
   box.innerHTML = parts.join("");
   const open = document.getElementById("box-quote-open");
@@ -622,8 +636,9 @@ function boxQuoteRender(note = "") {
     return { name: p.name, n: a ? Math.max(0, a.of - boxRoom(p.bx, a)) : 0 };
   })
     .filter((p) => p.n > 0);
-  const L = boxLimit(), lines = boxQuoteLines(q, b.price), sofar = boxWhole(b.credits);
+  const lines = boxQuoteLines(q, b.price), sofar = boxWhole(b.credits);
   const sells = cloudPacks().length > 0;   // no pack on sale: no button that leads to none, the line of the account box
+  const more = !!box.querySelector(".box-quote-more")?.open;   // (drawn again while it is open: the open part stays open)
   box.innerHTML = `<div class="overlay-box box-quote-in" role="dialog" aria-modal="true" aria-labelledby="box-quote-h2">
     <div class="overlay-head"><h2 id="box-quote-h2">${esc(t("box.quoteTitle"))}</h2></div>
     ${note ? `<p class="box-quote-note" role="status">${esc(note)}</p>` : ""}
@@ -635,19 +650,17 @@ function boxQuoteRender(note = "") {
       ${short ? `<div class="danger-text">${esc(tn("box.quoteShort", short, { short: boxF(short) }))}</div>${sells ? "" : `<div>${esc(t("acct.buySoon"))}</div>`}`
         : `<div>${esc(t("box.quoteBalance", { available: boxF(avail), left: boxF(avail - q.credits) }))}</div>`}
     </div>
-    ${lines.length && q.round ? `<p class="mg-hint">${esc(t("box.quoteRounded"))}</p>` : ""}
     ${old ? `<p class="box-quote-note">${esc(t("box.oldBought"))}</p>` : ""}
-    <p class="mg-hint">${esc(boxMonthReset(sells && !old))}</p>
-    <p class="mg-hint">${esc(t("box.quoteUpper"))} ${esc(t("box.quoteFree"))}</p>
     <p class="mg-hint">${esc(t("box.quoteNoRefund"))}</p>
+    ${short ? `<p class="mg-hint">${esc(boxMonthReset(sells && !old))}</p>` : ""}
     ${pages.length ? `<details class="box-quote-pages"><summary>${esc(t("box.quotePerPage"))}</summary>
       <p class="mg-hint">${esc(t("box.quoteHideHint"))}</p>
       <ul>${pages.map((p) => `<li><span>${esc(mgPageName(p.name))} · ${esc(tn("box.quoteLineText", p.n, { boxes: boxF(p.n) }))}</span>
         <button type="button" class="ghost sm" data-box-hide="${esc(p.name)}">${esc(t("pgact.hide"))}</button></li>`).join("")}</ul></details>` : ""}
-    <div class="box-quote-limit"><label for="box-quote-limit">${esc(t("box.quoteLimitAsk"))}</label>
-      <input type="number" id="box-quote-limit" min="0" max="1000000" step="1" inputmode="numeric" value="${L}">
-      <button type="button" class="ghost sm" id="box-quote-limit-save">${esc(t("set.save"))}</button>
-      <div class="hint">${esc(t("box.limitHint"))}</div><div class="hint">${esc(t("box.limitOnce"))}</div></div>
+    <details class="box-quote-pages box-quote-more"${more ? " open" : ""}><summary>${esc(t("rf.details"))}</summary>
+      <p class="mg-hint">${esc(t("box.quoteUpper"))} ${esc(t("box.quoteFree"))}</p>
+      ${short ? "" : `<p class="mg-hint">${esc(boxMonthReset(sells && !old))}</p>`}
+      ${lines.length && q.round ? `<p class="mg-hint">${esc(t("box.quoteRounded"))}</p>` : ""}</details>
     <div class="box-quote-go">
       ${short ? (sells ? `<button type="button" class="primary" id="box-quote-buy">${esc(t("box.quoteBuy"))}</button>` : "")
         : `<button type="button" class="primary" id="box-quote-go">${esc(tn("box.quoteGo", q.credits, { credits: boxF(q.credits) }))}</button>`}
@@ -657,7 +670,6 @@ function boxQuoteRender(note = "") {
   if (go) go.onclick = () => boxQuoteConfirm(go, q);   // (the price on this button, whatever was read since)
   const buy = box.querySelector("#box-quote-buy");
   if (buy) buy.onclick = () => { ovClose("box-quote", false); acctShow({ credits: q.credits, left: avail }); };
-  box.querySelector("#box-quote-limit-save").onclick = () => boxLimitSave(box.querySelector("#box-quote-limit").value);
   box.querySelectorAll("[data-box-hide]").forEach((el) => el.onclick = () => boxQuoteHide(el, el.dataset.boxHide));
 }
 function boxQuoteOpen(note = "") {

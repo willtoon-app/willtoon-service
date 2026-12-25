@@ -176,6 +176,11 @@ of such a project goes to the light class only while every page is finished (a p
 goes on with its own page count (edits, ▶ Continue); a new one, an archive nothing was read of yet and a project file of more
 than 200 pages are refused with `too_many_pages`.
 
+**Only the first pages** (`options.first`, a whole number 1–5000, and with it `options.first_out`, 0–99999; `web/firstpages.js`):
+the person saw how many pages the plan takes and took the first ones. `first` above the plan's pages per project is refused
+(413 `too_many_pages`), any other value, or either of them with a project file, with 400 `bad_options`. What is held stays the
+same; the GPU job takes only those pages of the files and seals how many were left out into the project's detail.
+
 **What the Worker no longer does** (it cannot look inside): count a zip's or a PDF's pages (`zipcount.js` removed), check a
 file's type. It holds the page's own `pages`, keeps the size limits per kind on the sealed size
 (`20 + P + 16·ceil(P / 1 MiB)`: a 10 MB page = 10 485 940 bytes sealed, a 300 MB archive 314 577 620, the manifest

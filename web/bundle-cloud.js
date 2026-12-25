@@ -843,7 +843,7 @@ function siShow(msg, err = !!msg) {
   document.body.classList.remove("key-wait");
   $("#signin").hidden = false; ovClose("refund", false); ovClose("acct", false); ovClose("settings", false); ovClose("about", false);
   // (boxes that lie above this one and name a project or its pages, or hold what somebody writes; panels and notices of the same kind: web/style.css)
-  ["keep-ask", "box-ask", "box-quote", "rp", "whoc-box", "agent-box", "contact"].forEach((id) => ovClose(id, false)); keepBlank();
+  ["sk-del", "keep-ask", "box-ask", "first-ask", "box-quote", "rp", "whoc-box", "agent-box", "contact"].forEach((id) => ovClose(id, false)); keepBlank();
   window.exportsCloud?.wipe();   // (the Export box as well, and what it is writing)
   document.body.classList.add("signed-out"); $("#acct-chip").hidden = true;
   document.body.classList.toggle("si-cover", !!CLOUD.wasIn);   // a session was on this page (not "opening soon"'s guest)
@@ -902,13 +902,13 @@ function cloudWipe() {
   window.mgPagesLine?.();
   keepBanner(false);   // (the banner: nothing of this account)
   FAV = { projects: {} }; favLoaded = null; ORD = { projects: [] }; ordLoaded = null;
-  ovClose("refund", false); ovClose("acct", false); ovClose("settings", false); ovClose("about", false); ovClose("keep-ask", false); ovClose("box-ask", false);
+  ovClose("refund", false); ovClose("acct", false); ovClose("settings", false); ovClose("about", false); ovClose("keep-ask", false); ovClose("box-ask", false); ovClose("first-ask", false);
   keepBlank();
   CLOUD.rf = null; $("#rf-body").innerHTML = $("#rf-more-body").innerHTML = ""; $("#acct-refund-row").hidden = true;
   $("#acct-chip").hidden = true; $("#acct-chip-n").textContent = ""; $("#acct-chip-n").dataset.s = ""; acctWait(false);
   $("#acct-chip").title = ""; $("#acct-chip").removeAttribute("aria-label"); $$(".acct-av").forEach((e) => { e.dataset.l = ""; });
   ["#acct-body", "#acct-msg", "#acct-buy"].forEach((s) => { $(s).innerHTML = ""; });
-  $("#acct-who").textContent = ""; $("#acct-plan").textContent = ""; $("#toast").innerHTML = "";
+  $("#acct-who").textContent = ""; $("#toast").innerHTML = "";
 }
 // a 401 the refresh could not mend (app.js api): the sign-in box over an emptied page; msg = why (a recipe, see siMsg), when the API said
 // (a closed account), else "Please sign in again." The account's key stays in this browser, also at account_closed: the Worker
@@ -928,6 +928,7 @@ async function cloudSignedIn() {
   $("#si-code-row").hidden = true; $("#si-code").value = "";
   siPendClear();   // signed in: nothing of the started e-mail sign-ins is left
   siCheckStop();
+  window.kcAgain?.();
   toast(tLater(t, "cloud.signedIn"));
   await cloudAfterSignIn();
 }
@@ -935,6 +936,7 @@ async function cloudSignedIn() {
 async function cloudAfterSignIn() {
   const epoch = CLOUD.epoch;
   cloudLangSync();   // (the sign-in service only: nothing of the account's content)
+  window.kcSweep?.();   // (kept_cloud.js: changes another account left in this browser)
   if (!(await soonCheck()) || CLOUD.epoch !== epoch) return;   // "opening soon": an account not on the list stops here
   if (!(await keysEnsure()) || CLOUD.epoch !== epoch) return;
   await cloudUpCut();
@@ -967,11 +969,13 @@ window.cloudLangSync = cloudLangSync;
 // The sign-out ends this browser's session only (scope=local; Supabase Auth's default would end every device's session,
 // and another device would lose its unsaved edits at its next refresh).
 async function cloudSignOut() {
+  if (typeof MG !== "undefined" && MG.job && kpAll()) await window.kcSave?.();   // (kept in this browser, sealed, they need no question)
   if (!cloudLeaveOk()) return;
   cloudUpDrop();
   const tok = cloudToken();
   if (tok) { try { await authCall("/logout?scope=local", {}, tok); } catch (e) { /* signed out here anyway */ } }
   try { await agentLinksForget(); } catch (e) { /* (agent.js) no links kept */ }
+  if (typeof MG !== "undefined" && MG.job && kpAll()) { await window.kcLeave?.(); MG.dirty.clear(); kpDrop(MG.job.id); }   // (kept, or typed while signing out: kept too; the browser has nothing to ask)
   sessClear();
   location.reload();   // a clean page: nothing of this account stays on the screen
 }
@@ -990,7 +994,7 @@ async function agentLinksForget() {
 // unsaved edits on the page: asked once (the page's own words) before a reload that drops them; yes = no second question
 // from the browser
 function mgLeaveOk() {
-  if (typeof MG === "undefined" || !MG.job || !kpAll()) return true;
+  if (typeof MG === "undefined" || !MG.job || !kpLost()) return true;
   if (!confirm(kpLeaveWords())) return false;
   MG.dirty.clear(); kpDrop(MG.job.id);
   return true;
@@ -1062,7 +1066,7 @@ function upLook(id) {
 // said in the same one question, and only while it runs
 function cloudLeaveOk() {
   if (typeof MG === "undefined" || CLOUD.upLeft || (MG.uploading == null && !window.pfcOpening?.size)) return mgLeaveOk();
-  const edits = !!MG.job && kpAll() > 0;
+  const edits = !!MG.job && kpLost();
   if (!confirm((edits ? kpLeaveWords() + "\n\n" : "") + t("cloud.upLeave"))) return false;
   if (edits) { MG.dirty.clear(); kpDrop(MG.job.id); }
   CLOUD.upLeft = true;   // (asked once: a second tap before the page is gone)
@@ -1148,11 +1152,8 @@ function cloudWire() {
   $("#acct").onclick = (e) => { if (e.target.id === "acct") acctHide(); };
   $("#acct-signout").onclick = () => cloudSignOut();   // 🚪 one tap, no question (only unsaved edits ask)
   $("#acct-hist").onclick = cloudHistory;
-  // 🗑 from the account screen: Settings opens at the deletion and asks the Worker first what a deletion would do (keys.js)
-  $("#acct-del").onclick = () => {
-    if (typeof settingsOpen !== "function" || typeof kDelAsk !== "function") return;
-    ovClose("acct", false); settingsOpen(); kDelAsk();
-  };
+  // 🗑 from the account screen: the same window as from Settings; it asks the Worker first what a deletion would do (keys.js)
+  $("#acct-del").onclick = () => { if (typeof kDelAsk === "function") kDelAsk(); };
   // 💳 refund without deleting (over the account box), and the refund claim of a deleted account (footer, sign-in box)
   $("#acct-refund").onclick = rfAsk;
   $("#rf-go").onclick = rfGo;
@@ -1176,7 +1177,7 @@ function cloudWire() {
     let s = null; try { s = JSON.parse(now || "null"); } catch (err) { s = null; }
     const u = s?.access_token ? jwtClaims(s.access_token).sub || "" : "";
     if (CLOUD.held) {   // covered: only this account's own new session uncovers the page
-      if (u && u === CLOUD.user) { CLOUD.held = false; sessSave(s); $("#signin").hidden = true; document.body.classList.remove("signed-out"); $("#acct-chip").hidden = false; }
+      if (u && u === CLOUD.user) { CLOUD.held = false; sessSave(s); $("#signin").hidden = true; document.body.classList.remove("signed-out"); $("#acct-chip").hidden = false; window.kcAgain?.(); }
       return;
     }
     if (u !== CLOUD.user) {
@@ -1217,6 +1218,7 @@ function cloudWire() {
   $("#keep-dl").onclick = () => keepDownload("cbz");
   $("#keep-zip").onclick = () => keepDownload("zip");
   $("#keep-pdf").onclick = () => keepDownload("pdf");
+  $("#keep-read").onclick = keepRead;
   $("#keep-later").onclick = keepAnswer;
   window.addEventListener("keydown", (e) => {
     if (!CLOUD.keep || $("#keep-ask").hidden || e.key === "Tab") return;
@@ -1990,10 +1992,9 @@ function acctWait(on) {
 }
 // a sentence with one part marked: put(t(key, {n: ACCT_AT}), part) = the escaped sentence with the part in <b>
 const ACCT_AT = "\u0001", acctPut = (text, part) => esc(text).replace(ACCT_AT, () => `<b>${esc(part)}</b>`);
-// who is signed in, and the plan ("" while the account's answer is not here)
-function acctWho(plan) {
+// who is signed in
+function acctWho() {
   $("#acct-who").innerHTML = CLOUD.sess?.email ? acctPut(t("cloud.who", { email: ACCT_AT }), CLOUD.sess.email) : "";
-  $("#acct-plan").textContent = plan;
 }
 const FREE_BLOCKS = ["mailbox", "disposable", "ip", "no_mail"];
 function acctRender() {
@@ -2006,7 +2007,7 @@ function acctRender() {
   // the box rule (web/box_cloud.js): the same box in credits; null = the page rule below
   const bx = typeof window.boxAcct === "function" ? window.boxAcct(a, { bought, ex }) : null;
   acctChip(bx ? bx.chip : t(Number(a.available) === 1 ? "cloud.chipOne" : "cloud.chip", { n: fmtN(a.available) }), fmtN(a.available), a.available < 1);
-  acctWho(t("cloud.plan", { plan: t(a.plan === "paid" ? "cloud.planPaid" : "cloud.planFree") }));
+  acctWho();
   const max = a.limits?.free_pages_per_month ?? 0;
   // bought pages = the paid credits (GET /api/account paid_credits; `credits` also counts free ones); free credits apart
   const paid = a.paid_credits ?? a.credits, freeCr = Number(a.free_credits || 0);
@@ -2058,7 +2059,7 @@ function acctRender() {
 // counts and no Buy buttons (the Worker refuses its writes); deleting the account stays offered
 function acctRefusedRender() {
   const line = fgT("acct.refused");
-  acctChip("!", "!", true); $("#acct-chip").title = line; $("#acct-chip").setAttribute("aria-label", line); acctWho("");
+  acctChip("!", "!", true); $("#acct-chip").title = line; $("#acct-chip").setAttribute("aria-label", line); acctWho();
   $("#acct-body").innerHTML = `<div class="acct-line"><span class="acct-free-block" id="acct-refused">${esc(line)}</span></div>`;
   $("#acct-buy").innerHTML = ""; $("#acct-buy").hidden = true; $("#acct-refund-row").hidden = true;
   $("#acct-del-row").hidden = !(CLOUD.sess && typeof KEYS !== "undefined" && KEYS.acct && $("#set-del"));
@@ -2536,24 +2537,40 @@ function cloudCheckFiles(files) {
 // a sealed file's size (CRYPTO_FORMAT §8): header 20 bytes + the plaintext + a 16-byte tag per 1 MiB chunk (at least one)
 const sealedSize = (p) => 20 + p + 16 * Math.max(1, Math.ceil(p / WTCrypto.CHUNK));
 // the pictures inside a .zip / .cbz, read from its central directory only (the end of the file; nothing is unpacked):
-// the page's own count for the hold (CONTRACT §5.2 "pages"); 0 = unknown
+// the page's own count for the hold (CONTRACT §5.2 "pages"); 0 = unknown. It is the count of the service's own reader (Python's
+// zipfile, transapp/download.py _zip_pictures) or none: an archive that reader could take in another way is unknown, never guessed
 async function zipPictures(f) {
   try {
     const tailLen = Math.min(f.size, 65557), tail = new DataView(await f.slice(f.size - tailLen).arrayBuffer());
-    let e = -1;
-    for (let i = tailLen - 22; i >= 0; i--) if (tail.getUint32(i, true) === 0x06054b50) { e = i; break; }
-    if (e < 0) return 0;
+    let e = tailLen - 4;
+    while (e >= 0 && tail.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0 || e + 22 > tailLen) return 0;
     const n = tail.getUint16(e + 10, true), size = tail.getUint32(e + 12, true), off = tail.getUint32(e + 16, true);
-    if (off === 0xffffffff || size > 16777216 || off + size > f.size) return 0;
-    const cd = new Uint8Array(await f.slice(off, off + size).arrayBuffer()), v = new DataView(cd.buffer), dec = new TextDecoder();
-    let p = 0, pics = 0;
-    for (let k = 0; k < n && p + 46 <= cd.length && v.getUint32(p, true) === 0x02014b50; k++) {
-      const nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true);
-      const name = dec.decode(cd.subarray(p + 46, p + 46 + nl));
-      if (/\.(png|jpe?g|webp|bmp|gif|avif)$/i.test(name) && !/(^|\/)(__MACOSX|\.)/.test(name)) pics++;
-      p += 46 + nl + xl + cl;
+    // (the list ends where its end record begins: the reader takes the one that stands there, wherever the record says it is)
+    if (size < 46 || size > 16777216 || off + size !== f.size - tailLen + e) return 0;
+    const bytes = await f.slice(off, off + size).arrayBuffer(), cd = new Uint8Array(bytes), v = new DataView(bytes);
+    if (v.getUint32(size - 20, true) === 0x07064b50) return 0;   // (a Zip64 record, with numbers of its own)
+    // (a character a byte: the rule asks for plain letters only, and nothing at a name's start is left out, as a UTF-8 mark is)
+    const dec = new TextDecoder("latin1"), text = (from, to) => dec.decode(cd.subarray(from, to));
+    // (_zip_pictures' rule: a picture in a folder named .something is a page, too)
+    const page = (name) => /\.(png|jpe?g|webp|bmp|gif|avif)$/i.test(name) && !name.includes("__MACOSX") && !/(^|\/)\.[^/]*$/.test(name);
+    let p = 0, k = 0, pics = 0;
+    for (; p < size; k++) {   // every entry that stands there, whatever number the end record gives
+      if (p + 46 > size || v.getUint32(p, true) !== 0x02014b50) return 0;
+      const more = p + 46 + v.getUint16(p + 28, true), note = more + v.getUint16(p + 30, true), end = note + v.getUint16(p + 32, true);
+      if (end > size) return 0;
+      const name = text(p + 46, more), pic = page(name);
+      if (name.includes("\0")) return 0;   // (the reader ends a name there)
+      for (let q = more, to; q + 4 <= note; q = to) {   // a second name in UTF-8 (field 0x7075), which the reader may go by
+        to = q + 4 + v.getUint16(q + 2, true);
+        if (to > note) return 0;
+        const other = v.getUint16(q, true) === 0x7075 ? text(q + 9, to) : name;
+        if (other.includes("\0") || page(other) !== pic) return 0;
+      }
+      if (pic) pics++;
+      p = end;
     }
-    return pics;
+    return k === n ? pics : 0;
   } catch (e) { return 0; }
 }
 // no name typed: the local server's rule (transapp/jobs.py): an archive's own name cut to the name cap at a word boundary,
@@ -2632,8 +2649,7 @@ async function cloudUpload(title, options, files, onPct) {
   const objs = list.map((f, i) => "f" + String(i + 1).padStart(3, "0"));
   const name = title || cloudDefaultName(list, options);
   const manifest = new TextEncoder().encode(JSON.stringify({ v: 1, title: name, files: list.map((f, i) => ({ obj: objs[i], name: f.name, size: f.size })) }));
-  let pages = 0;
-  for (const f of list) pages += KIND(f.name) === "page" ? 1 : /\.(zip|cbz)$/i.test(f.name) ? Math.max(1, await zipPictures(f)) : 1;
+  const pages = await window.firstCount?.(list, options.first) ?? list.length;   // (web/firstpages.js)
   gone();
   const c = await keyAgain(() => postJSON("/api/projects", { options, pages,
     files: [...list.map((f, i) => ({ obj: objs[i], size: sealedSize(f.size), kind: /\.pdf$/i.test(f.name) ? "pdf" : KIND(f.name) })),
@@ -3071,6 +3087,7 @@ function keepRender() {
   const n = CLOUD.keep.more.length;
   $("#keep-more").textContent = n ? tn("keep.more", n) : "";
   $("#keep-more").hidden = !n;
+  $("#keep-read").hidden = OV.below.length > 0 || (OV.open && OV.open !== "keep-ask") || (typeof ED !== "undefined" && ED.open);   // (another box or Edit mode is open under it: that stays as it is)
   keepPaint();   // its Download now: amber / red as the project's line
 }
 // Later, Esc, or Download now once the .cbz was handed over: answered in this browser, for every project the box spoke of
@@ -3081,6 +3098,18 @@ function keepAnswer() {
 }
 // closed any way at all: what is still due (one that ended meanwhile; the same again, when it was not answered) at once
 OV.onClose["keep-ask"] = () => { CLOUD.keep = null; setTimeout(() => { keepCheck(); if (!CLOUD.keep) window.pwLineSeen?.(); }, 0); };
+// Read it: the project in Reader mode (opened first when it is not the open one); an answer too, as Later: its page goes on
+// saying until when it is kept, with every download
+async function keepRead() {
+  const k = CLOUD.keep; if (!k || k.busy) return;
+  k.busy = true;
+  const epoch = CLOUD.epoch;
+  // (it may be the open one whose pages are still on their way: they are fetched first)
+  try { if (MG.job?.id !== k.id || !MG.job.pages?.length) await mgOpen(k.id); } finally { k.busy = false; }
+  if (CLOUD.epoch !== epoch || CLOUD.keep !== k || MG.job?.id !== k.id) return;   // (not opened: said there; the box stays)
+  if (MG.job.pages?.length) keepAnswer();   // (nothing to read: mgrOpen says so, the box stays)
+  mgrOpen();
+}
 // Download now (.cbz) / Pages as pictures (.zip): the same file as the project's 📥 / its .zip item, for this project (read
 // first when it is not the open one); a failure is said (cloudZip's toast) and the box stays
 async function keepDownload(kind) {
@@ -3202,7 +3231,7 @@ function keysWipe() {
   Object.assign(KEYS, { ring: [], gone: [], ak: null, id: "", user: "", acct: null, shut: [], going: [], noStore: false, wait: null, closed: null, seen: false, del: null, revs: null });
   KEYS.kids.clear(); KEYS.cks.clear(); KEYS.titles.clear();
   ovClose("pw", false); pwEmpty();
-  $("#sk-del").hidden = true; $("#sk-del-body").textContent = "";
+  ovClose("sk-del", false); $("#sk-del-body").textContent = $("#sk-del-details").textContent = "";
   keysShelf();
 }
 window.keysWipe = keysWipe;
@@ -3744,17 +3773,21 @@ window.keysSetRender = keysSetRender;
 // (the same amounts stay claimable with the order number: until 120 days after the purchase, a Korean one until its
 // credits expire, 5 years after it); else one delete button. Bought pages past 120 days (not Korean) are forfeited by a
 // deletion: a red warning line
-// (del.forfeit). Then the two questions.
+// (del.forfeit). Then one question.
 async function kDelAsk() {
   if (KEYS.busy) return;
   KEYS.busy = true;
-  try { KEYS.del = await postJSON("/api/account/delete?dry=1", {}); }
-  catch (e) { if (!e.stale) skMsg(e.message, true); return; }
+  const from = OV.open;
+  let d;
+  try { d = await postJSON("/api/account/delete?dry=1", {}); }
+  catch (e) { if (!e.stale) toast(e.message, true); return; }
   finally { KEYS.busy = false; }
+  if (OV.open !== from && !OV.below.some((b) => b.open === from)) return;   // (closed meanwhile: nothing opens by itself)
+  KEYS.del = d;
   skMsg("");
   kDelRender();
-  $("#sk-del").hidden = false;
-  $("#sk-del").scrollIntoView({ block: "nearest" });
+  $("#sk-del-more").open = false;
+  ovOpen("sk-del", true);   // (over Settings or the account page: that one comes back when this one closes)
   $("#sk-del-keep").focus();
   kDelWatch();
 }
@@ -3778,8 +3811,9 @@ function kDelRender() {
   const R = window.REFUND_DEFAULTS, rdays = n(d.refund_days ?? R.refund_days);
   // purchases not made in Korea and more than 120 days old: deleting forfeits them (the Worker's warning, else the list)
   const gone = Number(w("paid_credits_forfeited")?.credits ?? lots.filter((l) => l && l.code === "past_12_months").reduce((s, l) => s + Number(l.unused || 0), 0));
-  // each part: plain text lines, or the list of purchases (html built from escaped parts)
-  const parts = [{ s: t("del.now") },
+  // each part: plain text lines, or the list of purchases (html built from escaped parts). parts: always in view (money and
+  // what is lost); more: under Details
+  const parts = [], more = [{ s: t("del.now") },
     { s: kept ? t("del.kept", { purchases: n(kept.purchases), projects: n(kept.projects), years: n(kept.years || d.keep_years) })
       : t("del.keptNone", { years: n(d.keep_years) }) }];
   if (Number(d.paid_credits || 0) > 0) {
@@ -3791,22 +3825,23 @@ function kDelRender() {
       parts.push({ s: t("del.refundMeans", { days: n(d.payout_business_days ?? 3) }) });
       parts.push({ s: t("del.noRefundMeans", { rdays, years: n(d.kr_refund_years ?? d.claim_years ?? R.kr_refund_years), refunds: REFUNDS_MARK }) });
     }
-  } else parts.push({ s: t("del.noCredits") });
+  } else more.push({ s: t("del.noCredits") });
   const freeCr = Number(d.free_credits ?? w("free_credits_deleted")?.credits ?? 0);
-  parts.push({ s: freeCr > 0 ? tCount("del.freeN", { n: n(freeCr) }, { n: freeCr }) : t("del.free") });
-  parts.push({ s: t("del.hist") });
+  if (freeCr > 0) parts.push({ s: tCount("del.freeN", { n: n(freeCr) }, { n: freeCr }) }); else more.push({ s: t("del.free") });
+  more.push({ s: t("del.hist") });
   if (d.busy) parts.push({ s: t("del.busy"), cls: "err" });
   // the refunds page a line names is a link (the rest of every line is text)
   const link = `<a href="legal/refund.html" target="_blank" rel="noopener">${esc(t("del.refundsLink"))}</a>`;
-  $("#sk-del-body").innerHTML = parts.map((p) => (p.html ? p.html
+  const draw = (l) => l.map((p) => (p.html ? p.html
     : `<div class="acct-line${p.cls ? " " + p.cls : ""}">${esc(p.s).split(REFUNDS_MARK).join(link)}</div>`)).join("");
+  $("#sk-del-body").innerHTML = draw(parts); $("#sk-del-details").innerHTML = draw(more);
   $("#sk-del-one").hidden = two; $("#sk-del-two").hidden = !two;
   ["#sk-del-go", "#sk-del-refund", "#sk-del-norefund"].forEach((s) => { $(s).disabled = !!d.busy; });
 }
 // refund: true = the unused bought pages are refunded now; false = they stay claimable (one button: nothing to refund)
 async function kDelAccount(refund = false) {
   if (!KEYS.del || KEYS.del.busy) return;
-  if (!confirm(t("pw.delAcct1")) || !confirm(t("key.delAcct2"))) return;
+  if (!confirm(t("key.delAcct2"))) return;
   const user = KEYS.user;
   try { await postJSON("/api/account/delete", { refund: !!refund }); }
   catch (e) {
@@ -3816,6 +3851,7 @@ async function kDelAccount(refund = false) {
   }
   try { await WTCrypto.forgetAccountKey({ user }); } catch (e) { /* nothing kept here */ }
   try { await window.agentForget?.(); } catch (e) { /* (agent.js) no agent links kept */ }
+  try { await window.kcForget?.(user); } catch (e) { /* (kept_cloud.js) no changes kept */ }
   // the ids this browser kept for the account: its "download offered" marks (cloud.js) and its agent's last-seen times
   // (agent_presence.js); display choices stay (Privacy Policy §8)
   try { window.cloudKeepForget?.(user); } catch (e) { /* cloud.js not loaded */ }
@@ -3945,10 +3981,10 @@ function keysWire() {
   $("#sk-del-go").onclick = () => kDelAccount(false);
   $("#sk-del-refund").onclick = () => kDelAccount(true);
   $("#sk-del-norefund").onclick = () => kDelAccount(false);
-  $("#sk-del-keep").onclick = () => { $("#sk-del").hidden = true; KEYS.del = null; $("#sk-del-acct").focus(); };
+  $("#sk-del-keep").onclick = $("#sk-del-x").onclick = () => ovClose("sk-del");
+  $("#sk-del").onclick = (e) => { if (e.target.id === "sk-del") ovClose("sk-del"); };
+  OV.onClose["sk-del"] = () => { KEYS.del = KEYS.delWatch = null; };
   $("#sk-del-hist").onclick = () => window.cloudHistory?.();
-  const closed = OV.onClose.settings;   // the settings box closed: the question goes with it
-  OV.onClose.settings = () => { closed?.(); $("#sk-del").hidden = true; KEYS.del = null; };
 }
 window.keysWire = keysWire;
 window.keysRelang = () => {

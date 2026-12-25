@@ -227,7 +227,6 @@ html:lang(ja) .acct-packs .acct-pack { word-break: normal; }   /* (style.css kee
 
 /* Settings: your other devices, and delete account */
 .set-key { background: var(--card); box-shadow: var(--sh); }
-.sk-del { background: var(--accent-soft); }
 
 /* the type per language: Korean keeps words whole, Japanese breaks strictly */
 html:lang(ko) #signin, html:lang(ko) #pw, html:lang(ko) #acct, html:lang(ko) #refund, html:lang(ko) #claim { word-break: keep-all; }

@@ -2184,6 +2184,13 @@ class Jobs:
         # the person turns it off
         finder = onoff("finder", form.get("finder"), True,
                        "finder: true (find text outside balloons too: signs, clothes, sound effects) or false")
+        # first: the project takes only the first N pages of its files (download.First), the rest stays out; first_out: the
+        # pages of files that were not even sent. The online service's start asks for it; left out = refused as ever
+        first, out = o.get("first"), o.get("first_out")
+        if first is not None and (type(first) is not int or not 1 <= first <= 5000):
+            raise ValueError("first: a whole number of pages from 1")
+        if out is not None and (first is None or type(out) is not int or not 0 <= out <= 99999):
+            raise ValueError("first_out: a whole number of pages, with first only")
         # 🖼 text on the artwork (transapp/art_text.py): "all" (translate everything) or "narration" (speech bubbles and
         # narration only). Given = checked (anything else refused); left out or null = the saved setting, then "all"
         at = o.get("art_text")
@@ -2192,6 +2199,7 @@ class Jobs:
         return {"src": src, "dst": dst, "rtl": rtl, "strip": strip, "font": font, "direction": direction, "size": round(float(size), 2),
                 "caps": caps, "honorifics": hon, "sfx": sfx, "picture": picture, "skip_plain": skip_plain,
                 "finder": finder, "art_text": at, "model": model if model in store.MODEL_KEYS else "", "ocr": ocr,
+                **({"first": first, **({"first_out": out} if out else {})} if first else {}),
                 **who_mod.resolve(o, form, self.cfg),   # 🤖 / ✍ who + the style note (only when not this app's alone)
                 **translator_choice.resolve(o, form, self.cfg)}   # Hy4 (hosted only; nothing for this app's own model)
 
@@ -2280,9 +2288,11 @@ class Jobs:
                "run_started": 0.0, "finished": 0.0, "timings": {}, "glossary": {}, "redo": []}
         self._write(jid, job)
         if uploads:
+            first = download.First(opts["first"], opts.get("first_out")) if opts.get("first") else None
             try:
                 n = download.save_uploads(uploads, self.path(jid, "src"), 0, self.max_pages, log=self.log,
-                                          sizes=self.sizes, mp=self.mp, decode=decode or self.decode, checked=checked)
+                                          sizes=self.sizes, mp=self.mp, decode=decode or self.decode, checked=checked,
+                                          first=first)
             except (pageimport.Stopped, picture_gate.Busy):   # the request's client went away, or no turn came: no project
                 shutil.rmtree(self.path(jid), ignore_errors=True)
                 raise
@@ -2295,6 +2305,8 @@ class Jobs:
                 shutil.rmtree(self.path(jid), ignore_errors=True)
                 raise ValueError("no page pictures in those files (pictures, .zip / .cbz, .rar / .cbr, .7z / .cb7, "
                                    ".epub, .pdf, .tif / .tiff or .psd / .psb)")
+            if first and first.of > n:   # what the project says of itself afterwards: the first n of so many pages
+                self._set(jid, first={"n": n, "of": first.of})
             try:
                 self._decide_strip(jid)
             except ValueError:   # strip: true for pictures the cut would refuse by their sizes: no project left
@@ -2352,13 +2364,15 @@ class Jobs:
         then the pieces are put in place by renames (strips.put_in_place), which the next run finishes if the app
         stopped in between."""
         job = self.read(jid)
-        if not (job.get("options") or {}).get("strip"):
+        opts = job.get("options") or {}
+        if not opts.get("strip"):
             return
         src, keep, work = self.path(jid, "src"), self.path(jid, "src_orig"), self.path(jid, "src_cut")
         if not job.get("strip_cut"):
             strips.clear_work(work, keep)
             self._set(jid, state="reading", progress=None, note="cutting the strip into pages")
-            params = {"max_pages": self.max_pages, "mp": self.mp, "max_width": self.strip_width, "memory_mb": self.strip_mb}
+            params = {"max_pages": self.max_pages, "mp": self.mp, "max_width": self.strip_width, "memory_mb": self.strip_mb,
+                      **({"first": opts["first"]} if opts.get("first") else {})}
 
             def started(p):
                 self.procs[jid] = p   # stop() and shutdown() end it as they end the GPU worker
@@ -2370,7 +2384,13 @@ class Jobs:
                 raise Stopped() from None
             finally:
                 self.procs.pop(jid, None)
-            self._set(jid, strip_cut=ans["ok"])
+            # what the project says of itself (`first`: n of so many pages) in the pieces' count, no part of the cut's record:
+            # pictures left out before the cut stand for as many pieces as those that came in gave (`files`: the count
+            # before the cut, for a cut made anew)
+            cut, was = dict(ans["ok"]), job.get("first") or {}
+            of, files = cut.pop("of", cut["pieces"]), was.get("files") or ([was["n"], was["of"]] if was else [1, 1])
+            of = round(of * files[1] / files[0])
+            self._set(jid, strip_cut=cut, **({"first": {"n": cut["pieces"], "of": of, "files": files}} if of > cut["pieces"] else {}))
         strips.put_in_place(src, keep, work)
 
     # ------------------------------------------------------------ worker loop

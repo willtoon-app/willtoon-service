@@ -1136,13 +1136,20 @@ function edEntry() {
     ED.entry = true;
   } catch (e) { ED.entry = false; /* no history here: Close, Esc and Alt+E still close it */ }
 }
+/** The question's text: how long "Keep for later" lasts. */
+function edAskP(kind) {
+  /* hosted */
+  if (kind !== "turn" && window.kcKeeps?.()) return t("kept.askClose");   // (web/kept_cloud.js)
+  /* /hosted */
+  return rdW(kind === "turn" ? "askTurn" : "askClose");
+}
 /** The question: "close" = Apply now · Keep for later · Throw away; "turn" = Apply now · Throw away. Esc, the ✕ or a click
  * beside it = stay. Resolves "apply" | "keep" | "throw" | "stay". Where the changes of several pages go with one Apply
  * (web/collect.js), a turn asks about the drawing alone, and closing about every page with changes. */
 function edAsk(kind) {
   const box = $("#ed-ask"), draw = kind === "turn" && kpOn(), n = draw ? 1 : edCount(), p = MG.page + 1;
   $("#ed-ask-h").textContent = !draw && edMany() ? lnTn("pages", MG.dirty.size) : rtn("notApplied", n, { p });
-  $("#ed-ask-p").textContent = rdW(kind === "turn" ? "askTurn" : "askClose");
+  $("#ed-ask-p").textContent = edAskP(kind);
   btnText($("#ed-ask-apply"), rdW("askApply")); btnText($("#ed-ask-keep"), rdW("askKeep")); btnText($("#ed-ask-throw"), rdW("askThrow"));
   $("#ed-ask-x").setAttribute("aria-label", rdW("askStay")); $("#ed-ask-x").title = rdW("askStay");
   $("#ed-ask-keep").hidden = kind !== "close";
@@ -1189,7 +1196,7 @@ window.edAskWhy = () => {
   const b = $("#ed-ask-apply"), p = $("#ed-ask-p"); if (!b || !ED.ask) return;
   const why = kpOn() && ED.askOf === "turn" ? "" : lnApplyWhy();   // (a page turn: it only saves the drawing, no run keeps it from that)
   b.disabled = !!why;
-  p.textContent = rdW(ED.askOf === "turn" ? "askTurn" : "askClose") + (why ? " " + why : "");
+  p.textContent = edAskP(ED.askOf) + (why ? " " + why : "");
 };
 /** Are the changes not applied more than the open page's? */
 const edMany = () => kpOn() && (MG.dirty.size > 1 || (MG.dirty.size === 1 && !MG.dirty.has(MG.page)));
@@ -1207,6 +1214,9 @@ function edCount() {
 }
 // the count on Apply (the window's own badge) and the kept line follow every change: soon after an edit, a drag, a key
 function edSync() {
+  /* hosted */
+  window.kcSoon?.();   // (web/kept_cloud.js)
+  /* /hosted */
   if (ED.raf) return;
   ED.raf = requestAnimationFrame(() => {
     ED.raf = 0;
@@ -1219,6 +1229,9 @@ function edSync() {
 }
 // "N changes on page P are not applied · Back to Edit mode" under the two buttons, while they are kept for later
 function edKeptRender() {
+  /* hosted */
+  window.kcLine?.();   // (the changes of an earlier visit: their own line, web/kept_cloud.js)
+  /* /hosted */
   const box = $("#ed-kept"); if (!box) return;
   const k = ED.kept;
   if (k && (!MG.job || k.job !== MG.job.id || !(kpOn() ? kpAny() : MG.dirty.has(k.page)))) ED.kept = null;
@@ -1228,6 +1241,12 @@ function edKeptRender() {
   const s = edMany() ? lnTn("pages", MG.dirty.size) : rtn("notApplied", Math.max(1, edCountKept()), { p: ED.kept.page + 1 });
   if ($("#ed-kept-w").textContent !== s) $("#ed-kept-w").textContent = s;
   $("#ed-kept-go").textContent = rdW("keptGo");
+}
+/** Back to Edit mode, on a page with changes. */
+function edKeptGo() {
+  const to = !ED.kept || MG.dirty.has(MG.page) ? null : MG.dirty.has(ED.kept.page) ? ED.kept.page : Math.min(...MG.dirty);
+  if (Number.isFinite(to) && to !== MG.page) mgGo(to - MG.page);
+  edOpen();
 }
 function edCountKept() { const was = ED.open; ED.open = true; try { return edCount(); } finally { ED.open = was; } }
 // Esc in Edit mode, from a line, the page or the window: the open drawer, Find or the chosen box first, then the window
@@ -1651,11 +1670,7 @@ function edWire() {
   if (typeof ResizeObserver === "function") new ResizeObserver(() => { if (!ED.fold) ED.fold = requestAnimationFrame(() => { ED.fold = 0; if (ED.open) edRowFold(); }); }).observe($("#mg-apply"));
   $("#rd-edit").onclick = () => edOpen();
   $("#ed-close").onclick = () => edClose();
-  $("#ed-kept-go").onclick = () => {   // (to a page with changes)
-    const to = !ED.kept || MG.dirty.has(MG.page) ? null : MG.dirty.has(ED.kept.page) ? ED.kept.page : Math.min(...MG.dirty);
-    if (Number.isFinite(to) && to !== MG.page) mgGo(to - MG.page);
-    edOpen();
-  };
+  $("#ed-kept-go").onclick = edKeptGo;
   // the page number (edJump); its field's Enter and Esc are its own, before Draw's, a card's and the window's
   $("#mg-pageno").onclick = edJump;
   $("#mg-pageno").onkeydown = (e) => { if (ED.open && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); if (!e.repeat) edJump(); } };

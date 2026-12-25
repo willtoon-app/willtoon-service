@@ -138,6 +138,9 @@ async function mgLoad() {
   MG.info = { ...APP.info, ...list };
   MG.jobs = list.jobs.map(mgRowKeep);
   mgpTidy();
+  /* hosted */
+  window.kcSweep?.([...MG.jobs, ...KEYS.shut]);   // (changes kept in this browser of projects that are gone: they go too; not of those that only cannot be opened here yet)
+  /* /hosted */
   mgFillOptions();
   mgRenderJobs();
   const ins = APP.info?.installed || {}, ok = !!(ins.layout && ins.lama && ins.llm);
@@ -194,7 +197,8 @@ function prOf(j) {
   const read = later || (!!w?.readable && PR.new.has(j.id));
   if (j.state === "queued" || !Number.isFinite(n)) return { on: true, pct: null, read };
   // (an answer that comes late may hold an older number: the bar never goes back)
-  const run = j.run_started || 0, top = PR.top.get(j.id);
+  // (a row of the list that is a stage ahead of the open project does not say when its run began, mgRowKeep: it is the known one)
+  const top = PR.top.get(j.id), run = j.run_started || top?.[0] || 0;
   const pct = Math.max(top && top[0] === run ? top[1] : 0, Math.min(99, Math.max(0, Math.floor(n))));
   PR.top.set(j.id, [run, pct]);
   return { on: true, pct, read };
@@ -341,7 +345,12 @@ async function mgOpen(id, keepPage = false, around = null) {
   if (String(id).startsWith("sample:")) return;   // 📚 a sample is never opened as a project (web/showcase.js shows it)
   if (MG.job?.sample) window.scLeave?.(false);   // 📚 a project of the list opened over a sample: the sample goes first
   /* /hosted */
-  if (MG.job?.id !== id && kpAll() && !confirm(kpLeaveWords())) return;
+  /* hosted */
+  const whose = inCloud() && CLOUD.epoch;
+  if (MG.job && MG.job.id !== id && kpAll()) await window.kcSave?.();   // (kept in this browser, they need no question: web/kept_cloud.js)
+  if (inCloud() && CLOUD.epoch !== whose) return;   // (their session ended meanwhile)
+  /* /hosted */
+  if (MG.job?.id !== id && kpLost() && !confirm(kpLeaveWords())) return;
   if (MG.renaming && MG.job?.id !== id) mgRenameEnd();
   // Two opens can be in flight at once (the automatic one on load, a caller's own), and answers come back in the order
   // the network chooses, not the order they were asked in. The generation is taken before the fetch: when a newer open
@@ -354,6 +363,11 @@ async function mgOpen(id, keepPage = false, around = null) {
   let fresh;
   try { fresh = await mgFetch(id); } catch (e) { if (!e.stale) toast(e.message, true); return; }
   if (gen !== mgOpenGen) return;   // a newer open owns the screen now
+  /* hosted */
+  const kept = await window.kcFind?.(id);   // (changes of an earlier visit, not applied yet)
+  if (gen !== mgOpenGen) { if (kept) kcFree(kept); return; }
+  if (was !== id) window.kcLeave?.();
+  /* /hosted */
   mgFollow(fresh);
   MG.job = fresh;
   if (inCloud()) mgRowSync();
@@ -365,6 +379,9 @@ async function mgOpen(id, keepPage = false, around = null) {
   if (!sameProject && was && kpOn()) kpDrop(was);
   if (!keepPage) { if (!sameProject) MG.page = mgpAt(id); MG.dirty.clear(); }
   mgpTabKeep(id);
+  /* hosted */
+  if (kept) kcOpen(kept);
+  /* /hosted */
   if (sameProject || MG_BACK.size) kpSync();   // (changes kept of its pages: what the project has by now is none any more)
   // the project's own page turning (from its source language; the direction button changes and saves it)
   MG.rtl = MGR.rtl = !!MG.job.reader?.rtl; MGR.strip = !!MG.job.reader?.strip;
@@ -496,9 +513,13 @@ function mgRenderHead() {
   const tt = ["download", "read", "erase", "translate", "letter"].filter((k) => tm[k]).map((k) => t("took." + k, { t: fmtTook(tm[k]) })).join(" · ");
   const cut = mgUploadCut(j), err = mgErrText(j);
   $("#mg-state").innerHTML = `${esc(mgStatusLine(j))}${prNote(j) && mgActive(j.state) && !cut ? ` <small>${esc(t("view.noteParen", { note: prNote(j) }).trim())}</small>` : ""}` +
-    (err ? `<div class="mg-j-err">${esc(err)}</div>` : "") + (tt ? `<div class="mg-times">${esc(tt)}${tm.total ? ` · ${esc(t("view.total", { t: fmtTook(tm.total) }))}` : ""}</div>` : "") +
+    (err ? `<div class="mg-j-err">${esc(err)}</div>` : "") +
     (sgWorks(j) ? `<div class="mg-times">${esc(t("prog.signs"))}</div>` : "") +   // (web/signs_later.js)
     (inCloud() ? cloudKeepHead(j) : "");   // the hosted service: the countdown to its deletion (cloud.js keepLine)
+  $("#mg-src-times").textContent = tt + (tt && tm.total ? ` · ${t("view.total", { t: fmtTook(tm.total) })}` : ""); $("#mg-src-times").hidden = !tt;   // (behind the arrow "Source")
+  /* hosted */
+  $("#mg-state").insertAdjacentHTML("beforeend", window.firstHead?.(j) || "");   // the first pages of a longer file (web/firstpages.js)
+  /* /hosted */
   // (nor while it asks for its page language: the answer comes first)
   const active = mgJobActive(j), useless = cut || (inCloud() ? cloudUseless(j) && !active : j.state === "failed" && mgRetryUseless(j.error)) || !!window.langqWaits?.(j);
   // ▶ Continue / 🈂 / 🔎 are not offered when trying again cannot change the error (too many pages, links off, the upload
@@ -939,6 +960,9 @@ async function mgAction(action, body = {}, confirmMsg = "", clear = null) {
     // the cloud: ▶ Continue and a page redo are tasks, sealed to the GPU job (what they ask is inside the envelope)
     if (inCloud() && (action === "resume" || action === "redo")) await cloudTask(MG.job.id, action, action === "redo" ? body : {}, null, clear);
     else await postJSON(`/api/projects/${encodeURIComponent(MG.job.id)}/${action}`, body);
+    /* hosted */
+    if (action === "delete") window.kcGone?.(id);
+    /* /hosted */
     if (action === "delete") { kpDrop(id); MG.job = null; MG.dirty.clear(); await mgLoad(); if (MG.jobs.length) await mgOpen(mgOrdered()[0].id); else mgRender(); return; }
     // (its question said the page's changed lines are replaced: they are not kept over the page as it comes back)
     if (action === "redo") (body.pages || [body.page]).forEach((n) => kpDrop(id, n));
@@ -1019,7 +1043,7 @@ function mgWire() {
     /* hosted */
     if (inCloud() && CLOUD.upLeft) return;   // (the sign-out asked already)
     /* /hosted */
-    if (kpAll() || [...MG_SENT.values()].some((s) => s.run) || MG.uploading != null || window.pfcOpening?.size) { e.preventDefault(); e.returnValue = ""; }
+    if (kpLost() || [...MG_SENT.values()].some((s) => s.run) || MG.uploading != null || window.pfcOpening?.size) { e.preventDefault(); e.returnValue = ""; }
   });
   document.addEventListener("keydown", (e) => {
     if ($("#manga").hidden || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return;
@@ -1047,7 +1071,10 @@ function mgHiddenBehind() { return !!$(".mg-wrap")?.classList.contains("nc-on");
 // reader, the list, ⏳ Now, the form's files and name, and every timer that would ask for them again.
 function mgWipe() {
   /* hosted */
+  mgOpenGen++;   // (a project on its way to the page, waiting for the browser's storage, does not come any more)
+  window.kcLeave?.();   // (changes not applied: they stay in this browser, sealed)
   window.scLeave?.(false);   // (a sample open: closed first; it holds nothing of the account)
+  ["#mg-src-tr", "#mg-src-final"].forEach((s) => { $(s).textContent = ""; $(s).hidden = true; });
   /* /hosted */
   // (a line being edited sends its "change" when it loses the focus: first that, then everything is emptied; a name or
   // links being edited are dropped, not saved on that blur)
@@ -1073,8 +1100,8 @@ function mgWipe() {
   if (typeof rdCardClose === "function") { rdCardClose(false); rdMenu(false); }
   $("#mg-urls").value = ""; $("#mg-title").value = ""; mgRenderFiles();
   ["#mg-jobs", "#mg-now-body", "#mg-stage", "#mg-units", "#mg-state", "#mg-source", "#mgr-stage", "#mg-looks-left"].forEach((s) => { $(s).innerHTML = ""; });
-  ["#mg-now-count", "#mg-title-view", "#mg-pair", "#mgr-title", "#mgr-pageno", "#mgr-status", "#mg-looks-text", "#mg-left-text", "#mgr-left-text"].forEach((s) => { $(s).textContent = ""; });
-  ["#mg-looks", "#mg-left", "#mgr-left"].forEach((s) => { $(s).hidden = true; });
+  ["#mg-now-count", "#mg-title-view", "#mg-pair", "#mgr-title", "#mgr-pageno", "#mgr-status", "#mg-looks-text", "#mg-left-text", "#mgr-left-text", "#mg-src-times"].forEach((s) => { $(s).textContent = ""; });
+  ["#mg-looks", "#mg-left", "#mgr-left", "#mg-src-times"].forEach((s) => { $(s).hidden = true; });
   $("#mg-now").classList.remove("busy", "folded"); $("#mg-now-fold").hidden = true;
   $("#mg-viewer").hidden = true; $("#mg-noview").hidden = false;
   MG.dirty.clear();
@@ -1091,6 +1118,7 @@ function mgSampleShow(j) {
   if (MG.linking) mgLinksEnd();
   clearInterval(MG.poll); MG.poll = null;
   mgOpenGen++;   // an open still on its way must not take the screen from the sample
+  window.kcLeave?.();   // (what is kept in this browser comes back with the project)
   if (MG.job && !MG.job.sample) kpDrop(MG.job.id);   // (its question was answered: the changes not applied go)
   MG.job = j; MG.knownState = j.state; MG.knownLater = false; MG.dirty.clear();
   MG.page = 0;

@@ -56,6 +56,7 @@ function trFormBox() {
       <p class="mg-hint tr-desc" id="tr-desc" aria-live="polite"></p>
       <p class="mg-hint tr-sends" id="tr-sends" hidden></p><p class="mg-hint tr-rate" id="tr-rate" hidden></p>
       <p class="mg-hint tr-same" id="tr-same" hidden></p></fieldset>`;
+    box.closest("details")?.addEventListener("toggle", trOutLine);
     box.querySelectorAll('input[name="tr-pick"]').forEach((r) => r.addEventListener("change", () => {
       TR.pick = r.value; TR.touched = true; trFormTexts();
     }));
@@ -79,8 +80,17 @@ function trFormTexts() {
   $("#tr-sends").textContent = trNb(t("tr.sends")); $("#tr-sends").hidden = !hy4;
   $("#tr-rate").textContent = trNb(t("tr.rate", { pct: rate })); $("#tr-rate").hidden = !hy4 || rate === 100;
   $("#tr-same").textContent = trNb(t("tr.same")); $("#tr-same").hidden = rate !== 100;
+  trOutLine();
 }
 window.trFormTexts = trFormTexts;
+// the choice stands in "More for this project": while that is closed and Hy4 Flash is chosen, its name and what goes to
+// Fireworks stand under it
+function trOutLine() {
+  const el = $("#tr-out"), more = $("#tr-form")?.closest("details");
+  if (!el) return;
+  el.hidden = !(trOn() && TR.pick === "hy4" && more && !more.open);
+  el.innerHTML = el.hidden ? "" : `${esc(trNb(t("tr.hy4")))}<br>${esc(trNb(t("tr.sends")))}`;
+}
 // what the form adds to a new project's options: the choice always where it is shown ("gemma" must win over a Settings
 // default of Hy4: the Worker takes the options before the saved form, and keeps only "hy4"); {} where it is not shown
 window.trFormOptions = () => {
@@ -121,14 +131,14 @@ function trSwitchedAt(j) {
 }
 function trLineHtml(j) {
   const n = Math.max(0, Number(j.tr_hy4) || 0);
-  let line;
+  let line = "";
   if (trOf(j) === "hy4") line = `${esc(trNb(t("tr.lineHy4")))} ${esc(trNb(t("tr.sends")))}`;
   else if (n > 0) {
     const at = trSwitchedAt(j), fmt = typeof fmtDay === "function" ? fmtDay : (x) => x.slice(0, 10);
     const key = at ? "tr.lineSwitched" : "tr.lineSwitchedNoDate";
     line = esc(trNb(typeof tCount === "function" ? tCount(key, { n, date: at ? fmt(at) : "" }, { n }) : t(key, { n, date: at ? fmt(at) : "" })));
-  } else line = esc(trNb(t("tr.lineGemma")));
-  return `<p class="mg-hint tr-line-what">${line}</p><p class="mg-hint tr-line-keep">${esc(trNb(t("tr.keep")))}</p>`;
+  }
+  return `${line ? `<p class="mg-hint tr-line-what">${line}</p>` : ""}<p class="mg-hint tr-line-keep">${esc(trNb(t("tr.keep")))}</p>`;
 }
 // the question: shown while the project's last task ended with hy4_down and the project still uses Hy4, not
 // after Wait for that same failure (a later one asks again: its status has another `updated`)
@@ -148,6 +158,8 @@ function trDownHtml(j) {
 function trRender() {
   const box = $("#tr-box"), j = typeof MG !== "undefined" ? MG.job : null;
   if (!box) return;
+  const src = $("#mg-src-tr"), own = j && trFeat() && trOf(j) !== "hy4" && !(Number(j.tr_hy4) > 0);   // (Gemma 4 alone: behind "Source")
+  if (src) { src.hidden = !own; src.textContent = own ? trNb(t("tr.lineGemma")) : ""; }
   if (!j || !trFeat()) { box.hidden = true; box.innerHTML = ""; delete box.dataset.html; return; }
   const html = trDownHtml(j) + trLineHtml(j);
   if (box.dataset.html !== html) {

@@ -9,6 +9,7 @@
 // and checked against tests/vectors/crypto_v1.json (test/envelope.test.mjs).
 import "./webcrypto.mjs";
 import { createRequire } from "node:module";
+import { inflateRawSync } from "node:zlib";
 import { whoKind, whoProject, whoEnd, whoNumbers, whoWork } from "./pipeline_who.mjs";   // 🤖 ✍ who translates
 import { BoxRule, boxPage, boxPair } from "./pipeline_box.mjs";   // the box rule (a task with bx: 1, or 2: pricing v2)
 
@@ -120,6 +121,18 @@ export function floatIdIn(text) {
 
 // ---------------------------------------------------------------- the fake pipeline
 const PICTURE_EXT = [".png", ".jpg", ".jpeg", ".webp"];
+// the pictures of a .zip / .cbz, in their order (stored or packed; made-up archives of the tests only)
+function zipPages(bytes) {
+  const z = Buffer.from(bytes), end = z.lastIndexOf(Buffer.from([0x50, 0x4b, 5, 6])), out = [];
+  if (end < 0) return out;   // (no archive at all: a project without a picture)
+  for (let i = 0, at = z.readUInt32LE(end + 16); i < z.readUInt16LE(end + 10); i++) {
+    const n = z.readUInt16LE(at + 28), name = z.toString("utf8", at + 46, at + 46 + n), h = z.readUInt32LE(at + 42);
+    const from = h + 30 + z.readUInt16LE(h + 26) + z.readUInt16LE(h + 28), body = z.subarray(from, from + z.readUInt32LE(at + 20));
+    if (PICTURE_EXT.includes(extOf(name))) out.push({ name, ext: extOf(name), bytes: new Uint8Array(z.readUInt16LE(at + 10) ? inflateRawSync(body) : body) });
+    at += 46 + n + z.readUInt16LE(at + 30) + z.readUInt16LE(at + 32);
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
+}
 const extOf = (n) => { const m = /\.[^.]+$/.exec(String(n).toLowerCase()); return m ? m[0] : ""; };
 const pad = (i) => String(i).padStart(3, "0");
 
@@ -341,6 +354,10 @@ export class FakePipeline {
     // how many of the next multi-page edits stop in their lettering, after the lines were written (the stand's
     // POST /devstand/fail_lettering, tests): as the real job's `partial` failure
     this.failLettering = 0;
+    // how many of the next multi-page edits fail once their first page is there (POST /devstand/fail_back, tests): the
+    // project goes back as it was, newer than before (deploy/pipeline.py _kept_done); hold: it waits in between, `held` then
+    this.failBack = 0;
+    this.backHold = null;   // {until: a promise, held}
     this.leftPieces = o.leftPieces ?? null;
     this.letterSvg = !!o.letterSvg;   // [agent] letter_svg of the real job: an SVG lettering is taken (off by default)
     // Gemma 4 / Hy4 (the stand's POST /devstand/hy4, tests): Hy4 cannot be reached. An Hy4 project's run
@@ -541,11 +558,16 @@ export class FakePipeline {
     if (task.action === "start" || (task.action === "continue" && !d)) {
       const manifest = JSON.parse(new TextDecoder().decode(await this._open(c, `in/${c.user}/${c.job}/manifest`, "manifest")));
       if (!manifest || manifest.v !== 1 || !Array.isArray(manifest.files)) throw Object.assign(new Error("manifest"), { code: "bad_manifest" });
-      const pages = [], texts = [];
+      const pages = [], texts = [], came = [], { first: most, first_out: out = 0 } = task.options || {};
       for (const f of manifest.files) {
         const ext = extOf(f.name);
-        if (!PICTURE_EXT.includes(ext)) continue;   // the stand knows pictures only (the real pipeline: zips and PDFs too)
+        if (![...PICTURE_EXT, ".zip", ".cbz"].includes(ext)) continue;   // the stand knows pictures and zips (the real pipeline: PDFs and more)
         const bytes = await this._open(c, `in/${c.user}/${c.job}/${f.obj}`, f.obj);
+        came.push(...(PICTURE_EXT.includes(ext) ? [{ ext, bytes }] : zipPages(bytes)));
+      }
+      const of = came.length + out;
+      if (most) came.splice(most);   // (only the first pages of the files: options.first, transapp/download.py First)
+      for (const { ext, bytes } of came) {
         const stem = pad(pages.length + 1);
         await this._seal(c, `src/${stem}${ext}`, bytes);
         const sz = this.size(bytes) || { w: 800, h: 1200 };
@@ -556,7 +578,8 @@ export class FakePipeline {
       const note = typeof f0.style_note === "string" ? f0.style_note.trim() : "";   // (sealed in the start task, never a clear option)
       d = { id: c.job, title: typeof fields.title === "string" ? fields.title : "", options: note ? { ...task.options, style_note: note } : task.options,
         reader: { rtl: !!(task.options || {}).rtl, strip: false }, created: t0, run_started: t0, finished: 0, progress: null,
-        note: "", error: "", timings: {}, glossary: {}, redo: [], urls: [], uploads: manifest.files.map((f) => f.name), pages, hidden_pages: 0 };
+        note: "", error: "", timings: {}, glossary: {}, redo: [], urls: [], uploads: manifest.files.map((f) => f.name), pages, hidden_pages: 0,
+        ...(most && of > pages.length ? { first: { n: pages.length, of } } : {}) };
       if (!pages.length) return write("failed", { error_code: "no_pages" }, true);
       if (pages.length > Number(task.max_pages || 1e9)) return write("failed", { error_code: "too_many_pages" }, true);
       const opts = task.options || {};
@@ -723,6 +746,15 @@ export class FakePipeline {
     delete d.lines_failed;
     if (gone.length) d.lines_failed = gone;
     if (gone.length && c.box?.fixTask) c.box.fixTask = { p: c.box.fixTask.p - gone.length, b: c.box.fixTask.b - gone.reduce((n, x) => n + boxPage(byName.get(x)).of, 0) };
+    if (this.failBack > 0 && m.plan.length > 1) {
+      this.failBack -= 1;
+      const was = d.pages, pages = structuredClone(was), first = m.plan[0], p = pages.find((x) => x.name === first.page);
+      for (const u0 of first.units) { const u = p.units.find((v) => v.id === u0.id), f = u0.more || { tr: u0.tr }; for (const k of LINE_KEYS) if (k in f) u[k] = asRead(k, f[k]); }
+      await write("lettering", { pages, progress: null }, true);
+      if (this.backHold) { this.backHold.held = true; await this.backHold.until; }
+      await write("lettering", { pages: was, state: st0.state, progress: null }, true);
+      throw Object.assign(new Error("failed"), { code: "failed" });
+    }
     const changed = [];
     for (const x of m.plan) {
       const p = byName.get(x.page);

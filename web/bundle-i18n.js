@@ -724,9 +724,6 @@ const I18N = {
     "cloud.signedIn": "Signed in.",
     "cloud.chip": "{n} pages left",
     "cloud.chipOne": "{n} page left",
-    "cloud.plan": "Plan: {plan}",
-    "cloud.planFree": "free",
-    "cloud.planPaid": "paid",
     "cloud.available": "Pages you can translate now: {n}",
     "cloud.free": "Free pages left this month: {n} of {max}",
     "cloud.credits": "Bought pages: {n}",
@@ -762,6 +759,7 @@ const I18N = {
     "keep.more.one": "You have {n} more finished project. The list shows when it will be deleted.",
     "keep.download": "Download now (.cbz)",
     "keep.later": "Later",
+    "keep.read": "Read it",
     "keep.card": "Will be deleted on {date}",
     "keep.cardSoon": "Kept for a limited time",
     // the countdown to the deletion (cloud.js keepLeft), rounded down: days, then the red marks of the last 72 hours
@@ -823,7 +821,7 @@ const I18N = {
     "pf.badSlow": "{name} was not opened: it took too long. Please try again later, or open it on your own PC.",
     "pf.badChanged": "{name} was not opened: it changed in the meantime. Please try again.",
     "pf.badRead": "{name} was not opened: this browser cannot read it.",
-    "pf.badToday": "{name} was not opened. You have already opened {max} project files today. You can open the next one from midnight UTC.",
+    "pf.badToday": "{name} was not opened. You have already opened {max} project files today. You can open the next one from {when}.",
     "pf.openFail": "{name} was not opened: {msg}",
     "pf.saveFail": "The project was not saved: {msg}",
     "pf.noHistory": "Undo does not go back as far as before. Everything else is as you left it.",
@@ -912,6 +910,13 @@ const I18N = {
     "pw.week": "Choose a password to open your comics any time, on any device. Without one, Safari forgets them after a week without a visit.",
     "pw.weekThis": "Choose a password to open your comics any time, on any device. Without one, this browser forgets them after a week without a visit.",
     "pw.gone": "These comics don't open here.",
+    "kept.back": "Your {n} changes are still here",
+    "kept.back.one": "Your change is still here",
+    "kept.go": "Go on",
+    "kept.askClose": "Apply them now, keep them for later, or throw them away? Kept changes wait in this browser for up to 14 days.",
+    "kept.ask": "Throw away your {n} changes?",
+    "kept.ask.one": "Throw away your change?",
+    "kept.newer": "Pages that changed in the meantime: {pages}. The newer lines stay. Your older changes to them are not used.",
     "pw.help": "What helps?",
     "pw.goneWhy": "Did you make them in another browser or on another device? Choose a password in Settings there, then type it here.",
     "pw.goneWeek": "Did you make them here? After a week without a visit this browser forgets them, and they can't be opened any more. Start fresh, and choose a password this time.",
@@ -1949,9 +1954,6 @@ const I18N = {
     "cloud.signedIn": "ログインしました。",
     "cloud.chip": "残り{n}ページ",
     "cloud.chipOne": "残り{n}ページ",
-    "cloud.plan": "プラン：{plan}",
-    "cloud.planFree": "無料",
-    "cloud.planPaid": "有料",
     "cloud.available": "今翻訳できるページ：{n}",
     "cloud.free": "今月残りの無料ページ：{n} / {max}",
     "cloud.credits": "購入したページ：{n}",
@@ -1985,6 +1987,7 @@ const I18N = {
     "keep.more.one": "ほかに完成したプロジェクトが{n}件あります。いつ削除されるかは一覧に表示されます。",
     "keep.download": "今ダウンロード（.cbz）",
     "keep.later": "あとで",
+    "keep.read": "読む",
     "keep.card": "{date} に削除",
     "keep.cardSoon": "保存は一定期間のみ",
     "keep.inDays": "あと{n}日で削除",
@@ -2040,7 +2043,7 @@ const I18N = {
     "pf.badSlow": "{name} を開けませんでした。時間がかかりすぎました。あとでもう一度お試しいただくか、自分のPCで開いてください。",
     "pf.badChanged": "{name} を開けませんでした。読み込み中にファイルが変更されました。もう一度お試しください。",
     "pf.badRead": "{name} を開けませんでした。このブラウザでは読み込めません。",
-    "pf.badToday": "{name} を開けませんでした。本日はすでにプロジェクトファイルを {max} 件開いています。次のファイルはUTCの午前0時から開けます。",
+    "pf.badToday": "{name} を開けませんでした。本日はすでにプロジェクトファイルを {max} 件開いています。次のファイルは{when}から開けます。",
     "pf.openFail": "{name} を開けませんでした：{msg}",
     "pf.saveFail": "プロジェクトを保存できませんでした：{msg}",
     "pf.noHistory": "元に戻す履歴は以前ほどさかのぼれません。それ以外は元のままです。",
@@ -2129,6 +2132,13 @@ const I18N = {
     "pw.week": "パスワードを決めると、いつでもどの端末でも漫画を開けます。ない場合、1週間アクセスがないとSafariが漫画を忘れます。",
     "pw.weekThis": "パスワードを決めると、いつでもどの端末でも漫画を開けます。ない場合、1週間アクセスがないとこのブラウザが漫画を忘れます。",
     "pw.gone": "これらの漫画はここでは開けません。",
+    "kept.back": "まだ反映していない変更 {n} 件が残っています",
+    "kept.back.one": "まだ反映していない変更が残っています",
+    "kept.go": "続ける",
+    "kept.askClose": "今すぐ反映するか、残しておくか、破棄するかを選んでください。残した変更は、このブラウザに最長14日間残ります。",
+    "kept.ask": "変更 {n} 件を破棄しますか？",
+    "kept.ask.one": "この変更を破棄しますか？",
+    "kept.newer": "その間に変わったページ：{pages}。新しいほうのセリフを残し、それより前の変更は使いません。",
     "pw.help": "どうすればよいですか？",
     "pw.goneWhy": "別のブラウザや別の端末で作りましたか？そちらの設定でパスワードを決めてから、ここで入力してください。",
     "pw.goneWeek": "ここで作りましたか？1週間アクセスがないと、このブラウザは漫画を忘れ、もう開けなくなります。新しく始めて、今回はパスワードを決めてください。",
@@ -3152,9 +3162,6 @@ const I18N = {
     "cloud.signedIn": "로그인했어요.",
     "cloud.chip": "{n}페이지 남음",
     "cloud.chipOne": "{n}페이지 남음",
-    "cloud.plan": "요금제: {plan}",
-    "cloud.planFree": "무료",
-    "cloud.planPaid": "유료",
     "cloud.available": "지금 번역할 수 있는 페이지: {n}",
     "cloud.free": "이번 달 남은 무료 페이지: {n} / {max}",
     "cloud.credits": "구매한 페이지: {n}",
@@ -3188,6 +3195,7 @@ const I18N = {
     "keep.more.one": "완성된 프로젝트가 {n}개 더 있어요. 언제 삭제되는지는 목록에서 볼 수 있어요.",
     "keep.download": "지금 내려받기 (.cbz)",
     "keep.later": "나중에",
+    "keep.read": "바로 읽기",
     "keep.card": "{date}에 삭제돼요",
     "keep.cardSoon": "정해진 기간만 보관",
     "keep.inDays": "{n}일 후 삭제",
@@ -3243,7 +3251,7 @@ const I18N = {
     "pf.badSlow": "{name} 파일을 열지 못했어요. 시간이 너무 오래 걸렸어요. 나중에 다시 시도하거나 내 PC에서 열어 주세요.",
     "pf.badChanged": "{name} 파일을 열지 못했어요. 읽는 도중 파일이 바뀌었어요. 다시 시도해 주세요.",
     "pf.badRead": "{name} 파일을 열지 못했어요. 이 브라우저에서는 읽을 수 없어요.",
-    "pf.badToday": "{name} 파일을 열지 못했어요. 오늘은 이미 프로젝트 파일을 {max}개 열었어요. 다음 파일은 UTC 자정부터 열 수 있어요.",
+    "pf.badToday": "{name} 파일을 열지 못했어요. 오늘은 이미 프로젝트 파일을 {max}개 열었어요. 다음 파일은 {when}부터 열 수 있어요.",
     "pf.openFail": "{name} 파일을 열지 못했어요: {msg}",
     "pf.saveFail": "프로젝트를 저장하지 못했어요: {msg}",
     "pf.noHistory": "실행 취소가 이전만큼 오래전까지 돌아가지는 않아요. 나머지 내용은 모두 그대로예요.",
@@ -3332,6 +3340,13 @@ const I18N = {
     "pw.week": "비밀번호를 정하면 언제든 어느 기기에서나 내 만화를 열 수 있어요. 비밀번호가 없으면 일주일 동안 들어오지 않았을 때 Safari가 만화를 잊어버려요.",
     "pw.weekThis": "비밀번호를 정하면 언제든 어느 기기에서나 내 만화를 열 수 있어요. 비밀번호가 없으면 일주일 동안 들어오지 않았을 때 이 브라우저가 만화를 잊어버려요.",
     "pw.gone": "이 만화들은 여기서 열리지 않아요.",
+    "kept.back": "아직 적용하지 않은 변경 {n}건이 그대로 있어요",
+    "kept.back.one": "아직 적용하지 않은 변경이 그대로 있어요",
+    "kept.go": "이어서 하기",
+    "kept.askClose": "지금 적용할지, 남겨 둘지, 버릴지 골라 주세요. 남겨 둔 변경은 이 브라우저에 최대 14일 동안 남아 있어요.",
+    "kept.ask": "변경 {n}건을 버릴까요?",
+    "kept.ask.one": "이 변경을 버릴까요?",
+    "kept.newer": "그사이 바뀐 페이지: {pages}. 더 새로운 대사를 그대로 두고, 그보다 먼저 한 변경은 쓰지 않아요.",
     "pw.help": "어떻게 하면 되나요?",
     "pw.goneWhy": "다른 브라우저나 다른 기기에서 만들었나요? 그곳의 설정에서 비밀번호를 정한 뒤 여기에 입력하세요.",
     "pw.goneWeek": "여기서 만들었나요? 일주일 동안 들어오지 않으면 이 브라우저가 만화를 잊어버려서 더는 열 수 없어요. 새로 시작하고, 이번에는 비밀번호를 정해 주세요.",
@@ -5549,7 +5564,6 @@ function settingsMarks() {
   /* hosted */
   const ag = $("#agent-btn");
   $("#set-sec-agent").hidden = inCloud() ? (!ag || ag.hidden) : !window.whoAgentLocal?.();   // (hosted: the relay box; the local app: its bridge part, web/who.js)
-  $("#set-about-open").hidden = !inCloud();
   /* /hosted */
   /* oss: $("#set-sec-agent").hidden = !window.whoAgentLocal?.();   // (the bridge part of the agent connection, web/who.js) */
 }
@@ -5771,9 +5785,6 @@ async function appStart() {
   $("#set-sec-new").addEventListener("change", (e) => { if (e.target.id === "set-who") setWhoHint(); });
   $("#set-agent-open").onclick = () => { ovClose("settings", false); $("#agent-btn")?.click(); };
   $("#set-llm-stop").onclick =() => $("#llm-stop").click();
-  /* hosted */
-  $("#set-about-open").onclick = () => { ovClose("settings"); aboutShow(); };   // (web/cloud.js; Close gives the focus back to Settings)
-  /* /hosted */
   settingsMarks();
   $("#set-close").onclick = () => ovClose("settings");
   $("#set-save").onclick = settingsSave;

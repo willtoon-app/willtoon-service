@@ -688,7 +688,6 @@ function settingsMarks() {
   /* hosted */
   const ag = $("#agent-btn");
   $("#set-sec-agent").hidden = inCloud() ? (!ag || ag.hidden) : !window.whoAgentLocal?.();   // (hosted: the relay box; the local app: its bridge part, web/who.js)
-  $("#set-about-open").hidden = !inCloud();
   /* /hosted */
   /* oss: $("#set-sec-agent").hidden = !window.whoAgentLocal?.();   // (the bridge part of the agent connection, web/who.js) */
 }
@@ -910,9 +909,6 @@ async function appStart() {
   $("#set-sec-new").addEventListener("change", (e) => { if (e.target.id === "set-who") setWhoHint(); });
   $("#set-agent-open").onclick = () => { ovClose("settings", false); $("#agent-btn")?.click(); };
   $("#set-llm-stop").onclick =() => $("#llm-stop").click();
-  /* hosted */
-  $("#set-about-open").onclick = () => { ovClose("settings"); aboutShow(); };   // (web/cloud.js; Close gives the focus back to Settings)
-  /* /hosted */
   settingsMarks();
   $("#set-close").onclick = () => ovClose("settings");
   $("#set-save").onclick = settingsSave;

@@ -329,6 +329,13 @@ export function resolveOptions(info, settings, options, { hy4 = false } = {}) {
   if (artText !== undefined && artText !== null) {
     if (!ART_TEXT.includes(artText)) throw bad(`art_text: ${ART_TEXT_BAD}`, "bad_art_text");
   } else artText = ART_TEXT.includes(form.art_text) ? form.art_text : "all";
+  // first: the project takes only the first N pages of its files (jobs.py resolve_options); first_out: the pages of files
+  // that were not sent, counted for the project's own line only. Neither is in a project without them
+  const { first, first_out: out } = o;
+  if (first !== undefined && !(Number.isSafeInteger(first) && first >= 1 && first <= 5000))
+    throw bad("first: a whole number of pages from 1", "bad_options");
+  if (out !== undefined && !(first !== undefined && Number.isSafeInteger(out) && out >= 0 && out <= 99999))
+    throw bad("first_out: a whole number of pages, with first only", "bad_options");
   return {
     src, dst, rtl, ...(typeof strip === "boolean" ? { strip } : {}), font, direction, size: round2(Number(size)),
     caps: "caps" in o ? !!o.caps : !!(ts.caps ?? t.caps), honorifics: hon,
@@ -338,6 +345,6 @@ export function resolveOptions(info, settings, options, { hy4 = false } = {}) {
     finder: "finder" in o && o.finder !== null ? o.finder !== false : (form.finder ?? true) !== false,
     art_text: artText,
     model: MODEL_KEYS.includes(model) ? model : "", ocr, ...(who !== "app" ? { who } : {}),
-    ...(tr === "hy4" ? { translator: tr } : {}),
+    ...(tr === "hy4" ? { translator: tr } : {}), ...(first ? { first, ...(out ? { first_out: out } : {}) } : {}),
   };
 }

@@ -47,17 +47,17 @@ html.ed-phone .ed-grp #mg-apply:has(.ap-p) { min-width: min-content; }
 .box-quote-note { padding: 8px 10px; border-radius: var(--r); background: var(--warn-soft, var(--paper2)); color: var(--ink); }
 .box-quote-in .danger-text { color: var(--warn, var(--ink)); font-weight: 600; }
 .box-quote-pages summary { cursor: pointer; min-height: 32px; padding: 5px 0; }   /* (no display here: it would take the arrow away) */
+.box-quote-more .mg-hint { margin: 0 0 6px; }
 .box-quote-pages ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
 .box-quote-pages li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; overflow-wrap: anywhere; }
-.box-quote-limit { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.box-quote-limit label { flex-basis: 100%; }
-.box-quote-limit input, .box-set-row input { width: 9em; }
-.box-quote-limit .hint { flex-basis: 100%; margin: 0; }
+.box-set-row input { width: 9em; }
 .box-quote-go { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;
   position: sticky; bottom: 0; z-index: 1; padding: 10px 0 18px; background: var(--card); }
 
 /* ---- the price question: over the reader (55) and the drawing editor (56), under "download this project now?" (58) */
-#box-ask { z-index: 57; }
+#box-ask, #first-ask { z-index: 57; }
+/* the project's line "First {n} of {total} pages" (web/firstpages.js) */
+.mg-first { margin-top: 4px; font-size: 13px; color: var(--ink2); overflow-wrap: anywhere; }
 .box-ask-in p { line-height: 1.5; overflow-wrap: anywhere; }
 .box-ask-in .box-quote-go { margin-top: 4px; }
 .box-ask-in .box-quote-go button { min-width: 0; min-height: 44px; justify-content: center; text-align: center; white-space: normal; overflow-wrap: anywhere; }

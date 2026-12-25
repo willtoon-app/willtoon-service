@@ -812,6 +812,8 @@ body.key-wait #btn-settings, body.key-wait #acct-chip, body.key-wait .topnav { d
 .pw-line > span { flex: 1 1 220px; overflow-wrap: anywhere; }
 #pw-why { white-space: pre-line; }
 #pw-line-go { background: var(--card); border: 1px solid var(--line); }
+.kept-line { margin: 0 0 10px; }
+@media (max-width: 640px) { .kept-line > span { flex-basis: 100%; } }   /* (a phone: the words, then both buttons in one row) */
 .pw-line-x { min-width: 32px; min-height: 32px; color: var(--ink3); text-decoration: none; }
 /* /hosted */
 .keys-box input[type=password] { flex: 1; min-width: 180px; }
@@ -821,11 +823,15 @@ body.key-wait #btn-settings, body.key-wait #acct-chip, body.key-wait .topnav { d
 .set-key { border: 1px solid var(--line); border-radius: var(--r); margin: 12px 0; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
 .set-key h3 { margin: 0; font-size: 17px; }
 .set-key .hint { margin-left: 0; }
-/* what deleting the account does, before the two questions */
-.sk-del { border: 1px solid var(--accent-line); background: var(--accent-faint); border-radius: var(--r); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
-.sk-del #sk-del-body { display: flex; flex-direction: column; gap: 4px; }
-.sk-del .acct-line.err { color: var(--accent); font-weight: 600; }
-.sk-del a { color: var(--accent); }
+/* delete my account: what it means, then its buttons, Details below them */
+.sk-del-lead { margin: 0; }
+#sk-del-body, #sk-del-details { display: flex; flex-direction: column; gap: 8px; }
+#sk-del-body:empty { display: none; }
+#sk-del-details { margin: 8px 0; }
+#sk-del .acct-line.err { color: var(--accent); font-weight: 600; }
+#sk-del a { color: var(--accent); }
+#sk-del-one, #sk-del-two { display: flex; flex-wrap: wrap; gap: 8px; }
+#sk-del-one[hidden], #sk-del-two[hidden] { display: none; }
 /* the refund line: purchases with unused bought pages, the expiry notice, the claim */
 .lots { list-style: none; margin: 2px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .lot { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 14px; overflow-wrap: anywhere; background: var(--card); }
@@ -1266,7 +1272,6 @@ html:lang(ja) .acct-packs .acct-pack { word-break: normal; }   /* (style.css kee
 
 /* Settings: your other devices, and delete account */
 .set-key { background: var(--card); box-shadow: var(--sh); }
-.sk-del { background: var(--accent-soft); }
 
 /* the type per language: Korean keeps words whole, Japanese breaks strictly */
 html:lang(ko) #signin, html:lang(ko) #pw, html:lang(ko) #acct, html:lang(ko) #refund, html:lang(ko) #claim { word-break: keep-all; }

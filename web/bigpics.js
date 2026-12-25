@@ -19,6 +19,7 @@
   const STEPS = [1, 0.98, 0.95, 0.92, 0.9, 0.87, 0.84, 0.8, 0.75, 0.7, 0.65, 0.6];
   const LATE = 1000;        // ms: work shorter than this is not announced
   const made = new WeakMap();   // a compressed File -> the size of the one it was made from
+  const chosen = new WeakMap();   // ... -> that one (a reference to the file, not its bytes)
   let run = null;           // the work going on: {at, done, lost, end: a promise}
   let waits = false;        // Start was pressed and waits for it
   let out = { of: null, list: [] };   // the files left out of the form's list `of`: {f, say: its note, had}
@@ -235,7 +236,7 @@
       run.f = null; mark(null);
       const i = MG.files.indexOf(f);
       if (i < 0) { Object.assign(run, { at: performance.now(), done: 0, lost: [] }); continue; }   // (what comes now is counted anew)
-      if (s) { made.set(s, f.size); MG.files[i] = s; } else { MG.files.splice(i, 1); run.lost.push(f); }
+      if (s) { made.set(s, f.size); chosen.set(s, f); MG.files[i] = s; } else { MG.files.splice(i, 1); run.lost.push(f); }
       run.done++;
       mgRenderFiles();
       await pause();
@@ -265,9 +266,9 @@
     window.bigRun();
     if (!run) return true;
     const go = $("#mg-go"), files = MG.files;
-    waits = true; go.disabled = true; say();
+    waits = MG.shrinking = true; go.disabled = true; say();
     let lost = 0;
-    try { lost = await run.end; } finally { waits = false; go.disabled = false; mgFormTexts(); }
+    try { lost = await run.end; } finally { waits = MG.shrinking = false; go.disabled = false; mgFormTexts(); }
     return !lost && MG.files === files && files.length > 0;
   };
   window.bigSay = say;
@@ -275,6 +276,8 @@
   window.picLook = look; window.picSame = same;
   // the size of the file the person chose ("the same files again", cloud.js cloudUpload)
   window.bigWas = (f) => made.get(f);
+  // the file the person chose, of a picture compressed here; any other file is its own (web/firstpages.js)
+  window.bigFrom = (f) => chosen.get(f) || f;
   document.addEventListener("visibilitychange", () => mark(run?.f));
   window.addEventListener("pagehide", () => mark(null));
   ended();

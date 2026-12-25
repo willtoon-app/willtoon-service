@@ -112,7 +112,12 @@ at that page's next drawing change.
                                          // no `ground` are translated. Default "all" (settings form.art_text); any other
                                          // value is refused ("art_text: …"). A project made before the option has none: "all"
              "model": "",                // translator model key ("" = the configured one)
-             "ocr": ""},                 // OCR engine ("" = the first installed of SOURCES[src].ocr)
+             "ocr": "",                  // OCR engine ("" = the first installed of SOURCES[src].ocr)
+             "first": 20,                // only the first so many pages of the files (1 … 5000; transapp/download.py First): the
+                                         // rest is counted and left out, never an error. In the order the whole files would
+                                         // have given; a strip: its first pieces. None: a file of more pages than allowed is
+                                         // refused whole. limits.max_pages stays a wall either way
+             "first_out": 117},          // only with `first`: the pages of files that were not even sent (0 … 99999)
  "reader": {"rtl": true, "strip": false},   // the reader's direction and strip view (start from options.rtl / options.strip; the user may change them)
  "other_lang": {"found": "ja", "src": "ko"},  // 🈯 only while the project rests (`state` "awaiting") with the question on its page language
                                          // (transapp/page_lang.py): the speech balloons of its first pages clearly hold another
@@ -167,6 +172,9 @@ at that page's next drawing change.
                                          // given, pieces made, the strip's size in px, cuts made where no plain gap was found.
                                          // Written as soon as the pieces are in src_cut/, before they are put in place (§2).
                                          // Its presence = the cut is done (never done twice)
+ "first": {"n": 20, "of": 137},          // only when options.first left pages out: the first n of so many (first_out among
+                                         // them). After a strip's cut both count its pieces, and `files` [n, of] is the count
+                                         // before the cut. The project's page says it ("First 20 of 137 pages")
  "state": "queued", "progress": {"step": 3, "of": 12}, "note": "", "error": "",
  "created": 0.0, "updated": 0.0, "run_started": 0.0, "finished": 0.0,
  "timings": {"download": 0, "read": 0, "erase": 0, "translate": 0, "letter": 0, "total": 0},
@@ -1071,8 +1079,8 @@ the same step sent again gets `letters: 1` from the Worker and goes to the GPU c
 task: `start` holds the Worker's own count for separate pictures (none cut as a strip), else the whole allowance (the
 plan's pages per project or the pages the user has, the smaller) and gets back what was not lettered when the project
 is settled; `continue` the same for the pages still missing; `edit` / `redo`: the pages lettered. The GPU job refuses a
-project with more pages than `max_pages` (counted after archives are opened and a strip is cut) before any page is read
-or lettered. A `start` stores the project's `job.json`, then every page picture (`src/`), before any page is read; the
+project with more pages than `max_pages` (counted after archives are opened and a strip is cut; with `options.first` only the
+pages it takes) before any page is read or lettered. A `start` stores the project's `job.json`, then every page picture (`src/`), before any page is read; the
 same `start` sent again once its pages are stored goes on as a `continue`. A plain `continue` (no `quote`, `who_n`,
 `finish_rest` or `translator`) of a project whose start was cut off before all of its pages were stored (no page in the
 store, or a stored `job.json` whose run has not begun: `run_started` 0) does that start again, from the uploads (kept
@@ -1397,6 +1405,16 @@ with, so a `v: 1` project keeps its prices):
   form's files goes on naming it. Pages inside an archive or a PDF are not touched. While one is
   worked on, the tab keeps its size and time (`sessionStorage` `transapp_big`, never its name): when a phone short of memory
   ends the page, the next load says so, and that picture is left out in this tab.
+- **More pages than the plan takes** (`web/firstpages.js`, the hosted page only): the files are counted as they come into the
+  form (pictures, `.zip` / `.cbz`, `.pdf`) and one window asks: take the first pages, as many as the plan takes in one project,
+  or choose other files. Taken: pictures past the number leave the form; a file that goes on past it is sent whole with
+  `options.first` (that number) and `options.first_out` (the pages of what left the form), and the line under the files, the
+  price and `pages` are those of the pages taken. What the browser cannot count (`.rar`, `.7z`, `.epub`, master files, a strip)
+  is not asked about: a line beside the price says that the first pages are taken if there are more, and the start sends
+  `first` too, when the credits cover the plan's whole number; with fewer a longer file is refused as ever, never cut shorter
+  than was said. The Worker checks both options (400 `bad_options`; `first` above the plan's number: 413 `too_many_pages`; not
+  with a project file) and holds what it held before; a start without them is as ever. The GPU job leaves the rest out
+  (§2.1 `first`), and the sealed detail carries `first` {n, of} for the project's own line; `status.json` does not.
 - **An upload that does not finish** (`web/cloud.js` `upOn`, `cloudUpDrop`, `cloudUpCut`; the hosted page only): while a
   project's files are sent, the browser asks before the page is left, and the tab keeps a note `{id, user, left}`
   (`sessionStorage` `transapp_upload_cut`) and holds a browser lock on the project. When the page is left, the project is

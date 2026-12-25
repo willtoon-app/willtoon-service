@@ -141,9 +141,14 @@ function mgFormTexts() {
   window.whoFormTexts?.();   // 🤖 / ✍ who translates (web/who.js): its choice decides the button's words below
   window.trFormTexts?.();    // Gemma 4 / Hy4, the hosted service only (web/translator.js)
   window.boxFormTexts?.();   // the box rule: what the start holds, the hosted service only (web/box_cloud.js)
-  $("#mg-go").textContent = MG.uploading != null ? t(MG.uploading < 100 ? "form.uploading" : "form.checking", { pct: MG.uploading })
-    : window.whoGoLabel?.() || t("form.goPair", { src: langNative(src.value), dst: langNative(dst.value) });
+  mgGoText();
 }
+function mgGoText() {
+  if (MG.shrinking || !$("#mg-src").options.length) return;   // (bigpics.js: pictures being made smaller say so on the button)
+  $("#mg-go").textContent = MG.uploading != null ? t(MG.uploading < 100 ? "form.uploading" : "form.checking", { pct: MG.uploading })
+    : window.whoGoLabel?.() || window.boxGoLabel?.() || t("form.goPair", { src: langNative($("#mg-src").value), dst: langNative($("#mg-dst").value) });
+}
+window.mgGoText = mgGoText;   // (box_cloud.js: the files, the translator or the account's credits changed)
 // how many pages one project can have, said under the drop field before files are chosen; no number known, no line
 function mgPagesLine() {
   const el = $("#nc-limit"); if (!el) return;
@@ -155,6 +160,7 @@ function mgPagesLine() {
   el.hidden = !n;
   /* hosted */
   if (inCloud() && !n) el.hidden = !CLOUD.sess || CLOUD.refused;   // (signed in, the account not read yet: the line keeps its place)
+  window.firstPlan?.();   // (files that came before the plan was known: web/firstpages.js)
   /* /hosted */
 }
 window.mgPagesLine = mgPagesLine;   // (also when the account was read, or left the page)
@@ -216,6 +222,7 @@ function mgRenderFiles() {
   window.boxFormTexts?.();   // the box rule: the start's numbers follow the files (web/box_cloud.js)
   /* hosted */
   window.bigSay?.();   // the pictures compressed here: one line, as long as they are in the form (web/bigpics.js)
+  window.firstSay?.();   // how many pages an archive holds, or that the first ones are taken (web/firstpages.js)
   /* /hosted */
 }
 // the server's limits (GET /api/info limits): checked here first as a courtesy, so nothing is uploaded in vain; the server
@@ -236,9 +243,11 @@ function mgAddFiles(list, seen = false) {   // seen: web/projfile.js took the pr
   big = big.filter((f) => !window.bigTakes?.(f));   // a loose picture is taken: it is compressed here, in the browser (web/bigpics.js)
   /* /hosted */
   mgTooBig(big);
-  MG.files.push(...ok.filter((f) => !big.includes(f))); mgRenderFiles();
+  const more = ok.filter((f) => !big.includes(f));
+  MG.files.push(...more); mgRenderFiles();
   /* hosted */
   window.bigRun?.();
+  window.firstRun?.(more);   // more pages than the plan takes: "Take the first {n} pages" (web/firstpages.js)
   /* /hosted */
 }
 const mgMaxOf = (f) => (inCloud() ? cloudMaxMB(f.name) : mgLimitMB());
@@ -276,6 +285,9 @@ async function mgStart() {
   try { await mgStartOnce(); }
   // (nothing known yet, GET /api/info not answered: the button stays on)
   finally { MG.starting = false; const ins = APP.info?.installed; $("#mg-go").disabled = !!ins && !(ins.layout && ins.lama && ins.llm); }
+  /* hosted */
+  window.firstRun?.();   // (files that came in meanwhile: the next project's)
+  /* /hosted */
 }
 async function mgStartOnce() {
   const urls = $("#mg-urls").value.trim();
@@ -284,12 +296,14 @@ async function mgStartOnce() {
   // the hosted service, or the server on the own PC, has not answered: nothing leaves (web/app.js appKnown), the form
   // stays as it is
   if (!appKnown()) { toast(tLater(t, "toast.netFail"), true); return; }
+  // more pages than the plan takes: asked first, and nothing starts before the form shows what is taken (web/firstpages.js)
+  if (window.firstReady && !(await window.firstReady())) return;
   /* /hosted */
   if (mgRefused()) return;
   /* hosted */
   // pictures being compressed (web/bigpics.js): Start waits for them; when one had to be left out nothing starts, its note says
   // so. Then the checks once more: the form could be changed meanwhile
-  if (window.bigReady && (!(await window.bigReady()) || mgRefused())) return;
+  if (window.bigReady && (!(await window.bigReady()) || (window.firstReady && !(await window.firstReady())) || mgRefused())) return;
   /* /hosted */
   // what this sending takes. The form can be filled on while it runs: pages, links and a name that come meanwhile are the next
   // project's
@@ -303,8 +317,9 @@ async function mgStartOnce() {
   const show = () => { if (MG.uploading != null) go.textContent = t(MG.uploading < 100 ? "form.uploading" : "form.checking", { pct: MG.uploading }); };
   show();
   try {
-    // the cloud: a JSON request, each file PUT to its own presigned link, then …/start (cloud.js); locally one form upload
-    const r = inCloud() ? await cloudUpload(title, mgFormOptions(), files, (pct) => { MG.uploading = pct; show(); })
+    // the cloud: a JSON request, each file PUT to its own presigned link, then …/start (cloud.js), `first` = how many of the
+    // pages are taken (web/firstpages.js); locally one form upload
+    const r = inCloud() ? await cloudUpload(title, { ...mgFormOptions(), ...window.firstOptions?.(files, mgFormOptions()) }, files, (pct) => { MG.uploading = pct; show(); })
       : await apiUpload("/api/projects", fd, (pct) => { MG.uploading = pct; show(); });
     // only what was sent leaves the form
     const links = urls.split("\n").map((l) => l.trim());

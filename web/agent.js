@@ -516,8 +516,6 @@ function boxBuild() {
       <p class="ac-other">${escH(acT("ac.other"))}</p>`, A.acOpen);
   box.innerHTML = `<div class="overlay-box agent-box-in" role="dialog" aria-modal="true" aria-labelledby="agent-h2">
     <div class="overlay-head"><h2 id="agent-h2">${escH(at("box.h2"))}</h2><button class="ghost sm" id="agent-close">${escH(at("box.close"))}</button></div>
-    <section class="agent-sec agent-see"><h3>${escH(at("see.h3"))}</h3><p>${escH(at("see.p1"))}</p><p>${escH(at("see.p2"))}</p>
-      <p><b>${escH(at("see.p3"))}</b></p><p class="agent-dim">${escH(at("see.can"))}</p><p class="agent-dim">${escH(at("see.p4"))}</p></section>
     <section class="agent-sec agent-connect"><h3>${escH(at("make.h3"))}</h3>
       ${url ? `<p class="ac-lead"><span aria-hidden="true">💬 </span>${escH(acT("ac.lead"))}</p>` : ""}
       ${mk ? `<div class="agent-made" id="agent-made"><h4>${escH(at("made.h3"))} · ${escH(mk.label)}</h4>
@@ -535,6 +533,8 @@ function boxBuild() {
         <button class="primary" id="agent-make">${escH(at("make.go"))}</button> <span class="agent-dim" id="agent-make-msg"></span></div>`}
       ${mk ? "" : fold}
     </section>
+    <section class="agent-sec agent-see"><h3>${escH(at("see.h3"))}</h3><p>${escH(at("see.p1"))}</p><p>${escH(at("see.p2"))}</p>
+      <p><b>${escH(at("see.p3"))}</b></p><p class="agent-dim">${escH(at("see.can"))}</p><p class="agent-dim">${escH(at("see.p4"))}</p></section>
     <section class="agent-sec"><h3>${escH(at("tab.h3"))}</h3><div id="agent-tabsec"></div></section>
     <section class="agent-sec"><h3>${escH(at("links.h3"))}</h3><div id="agent-links"></div></section>
     <section class="agent-sec"><h3>${escH(at("act.h3"))}</h3><div id="agent-actsec"></div></section>

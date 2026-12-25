@@ -221,6 +221,16 @@ offset 20   chunk 0 || chunk 1 || … || chunk n−1
   sets: the newest is read and the other tab writes its own changes not yet in `ws` onto it again. An older set
   served again opens only on a browser that never opened the project's marks, and only once every newer set is gone
   from the store (the limit above: who can delete and put objects in the store directly can do that).
+- **Changes not applied yet** (`web/kept_cloud.js`): kept in the browser only, never sent. IndexedDB, database
+  `willtoon-changes`, version 1, object store `kept`, one record per project and open tab: the key `<user id>|<project id>|`
+  + 24 random hex digits, the value `{v: 1, at: ms of the last change, data}`; `data` = a file under `CK` with `name` =
+  `browser/changes.json` (no object of the store has that name), its plaintext the JSON text `{kept, sent}` (the changed
+  lines, what they were when they were changed, and edits sent but not lettered yet). In the clear: the two ids, the random
+  number, the time and the size. The wrapped CK is not kept with it: without the account key and the service's `key.json`
+  nobody opens a record, and once the project is deleted nobody does. A record goes when its changes are applied or thrown
+  away, with its project, when another account signs in, with the account, and 14 days after the last change (a browser can
+  delete only while the page is open: an older record is never opened). `at` is not sealed: a record whose `at` is no finite
+  number goes as an older one does, and an `at` in the future becomes the present time, once.
 - **No partial plaintext:** the page's `decryptBytes` / `decryptFile` return only after every chunk opened (pieces opened
   so far are zero-filled on failure). Python's `decrypt_bytes` likewise; `decrypt_file` writes each opened chunk to the
   caller's path as it goes and **deletes that file** if a later chunk fails, then raises.

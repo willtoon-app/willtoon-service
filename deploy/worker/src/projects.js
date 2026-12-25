@@ -783,6 +783,9 @@ export async function create(cx, request) {
     throw err(400, "bad_options", "options: a JSON object");
   const settings = settingsGet(cx.info, await cx.store.getJSON(`u/${cx.user}/settings.json`));
   const options = resolveOptions(cx.info, settings, body.options, { hy4: hy4On(cx.env) });
+  // (the first pages of a longer file: never more than the plan takes; a project file comes whole)
+  if (options.first && opens) throw err(400, "bad_options", "first: not with a project file");
+  if (options.first) checkPageCount(options.first, cx.L, acct.plan);
   // (under the box rule every project is translated by this app, until the who flow has its own quote)
   if (options.who && (!whoOn(cx.env) || box))
     throw err(400, "who_off", "choosing who translates is not switched on in this service");

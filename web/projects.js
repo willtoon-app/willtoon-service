@@ -226,7 +226,8 @@ function mgRenderJobs() {
   const out = document.body.classList.contains("signed-out"), none = out ? "si.list" : "list.empty", mark = out ? " mg-out" : "";
   /* /hosted */
   /* oss: const none = "list.empty", mark = ""; */
-  if (!MG.jobs.length) { ul.innerHTML = `<li class="mg-empty${mark}">${esc(t(none))}</li>`; window.scShelf?.(ul); mgNowRender(); if (inCloud()) { cloudKeepCheck(); cloudKeepPaint(); } return; }
+  // (comics made in another browser: their number, never "no projects yet" under the line that speaks of them)
+  if (!MG.jobs.length) { const say = inCloud() ? keysFar(none) : t(none); ul.innerHTML = say && `<li class="mg-empty${mark}">${esc(say)}</li>`; window.scShelf?.(ul); mgNowRender(); if (inCloud()) { keysShelf(); cloudKeepCheck(); cloudKeepPaint(); } return; }
   // a cover: its title is a button (Tab reaches it, Enter / Space opens the project); a click anywhere on the cover opens it too;
   // its tooltip = the full name (cut with … on the cover) + how to move it (drag, or Alt + ← / →)
   const focused = document.activeElement?.closest?.("#mg-jobs li[data-id]");
@@ -245,7 +246,7 @@ function mgRenderJobs() {
   mgNowRender();
   // the hosted service: a project that ended asks once whether to download it now, with its deletion date; the countdowns'
   // one timer (cloud.js)
-  if (inCloud()) { cloudKeepCheck(); cloudKeepPaint(); }
+  if (inCloud()) { keysShelf(); cloudKeepCheck(); cloudKeepPaint(); }
 }
 
 // one column (a phone, a narrow window): the opened project is under the library, so the window goes to it and the keyboard

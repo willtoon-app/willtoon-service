@@ -38,7 +38,7 @@ We most want to hear about:
 
 ## What is out of scope
 - The limits that `docs/SECURITY_MODEL.md` already states (for example: the GPU host can read a running job's memory;
-  whoever holds the GPU job's private key and a copy of a task can open that project; a passphrase that can be guessed
+  whoever holds the GPU job's private key and a copy of a task can open that project; a password that can be guessed
   can be guessed offline from the key box; sizes, counts, file kinds and times are visible; a task's options are not
   sealed; older versions of objects other than `detail.enc` open; the relay sees an agent's calls in transit; there is
   no attestation of the GPU host or the Worker). A way to get **more** than the stated limit is in scope.

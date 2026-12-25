@@ -113,7 +113,7 @@ function siPendPut(l) {
 }
 // signed in (by the link, the code or a provider): nothing of the started e-mail sign-ins is left (this tab, this browser)
 function siPendClear() {
-  CLOUD.siPend = null;
+  CLOUD.siPend = null; $("#si-email").value = "";   // (after a sign-out's reload the browser would fill it in again, for whoever comes next)
   try { localStorage.removeItem(SI_PEND_KEY); } catch (e) { /* ignore */ }
   try { sessionStorage.removeItem(SI_TAB_KEY); } catch (e) { /* ignore */ }
 }
@@ -839,10 +839,10 @@ function siShow(msg, err = !!msg) {
   const p = CLOUD.siPend, live = !msg && !!p && p.until > Date.now() / 1000 && !$("#si-code-row").hidden;
   siMsg(live ? () => t("cloud.sent", { email: p.email }) : msg || "", live ? false : err);
   if ($("#signin").hidden || !SI.token) siCheckLoad();
-  $("#keys").hidden = true; document.body.classList.remove("key-wait");
+  document.body.classList.remove("key-wait");
   $("#signin").hidden = false; ovClose("refund", false); ovClose("acct", false); ovClose("settings", false); ovClose("about", false);
-  // (boxes that lie above this one and name a project or its pages; panels and notices of the same kind: web/style.css)
-  ["keep-ask", "box-ask", "box-quote", "rp", "whoc-box", "agent-box"].forEach((id) => ovClose(id, false)); keepBlank();
+  // (boxes that lie above this one and name a project or its pages, or hold what somebody writes; panels and notices of the same kind: web/style.css)
+  ["keep-ask", "box-ask", "box-quote", "rp", "whoc-box", "agent-box", "contact"].forEach((id) => ovClose(id, false)); keepBlank();
   document.body.classList.add("signed-out"); $("#acct-chip").hidden = true;
   document.body.classList.toggle("si-cover", !!CLOUD.wasIn);   // a session was on this page (not "opening soon"'s guest)
   setTimeout(() => (live ? $("#si-code") : $("#si-email")).focus(), 0);
@@ -882,6 +882,7 @@ function cloudWipe() {
   window.mgWipe?.();
   if (typeof PF !== "undefined") PF.queue = [];   // (project files still to be opened: web/projfile.js)
   INFO.files = []; INFO.pressed = false; $("#mg-file").value = "";   // (pages dropped or chosen before the page had started: web/app.js)
+  window.contactWipe?.();   // contact.js: the address, the name, the message
   window.keysWipe?.();
   window.agentWipe?.();   // agent.js: the agent links, the relay socket, the activity list
   window.drawCloudWipe?.();   // draw_cloud.js: the drawing's revs, its queue and opened layers (draw.js drWipe: the rest)
@@ -907,7 +908,8 @@ function cloudWipe() {
   $("#acct-who").textContent = ""; $("#acct-plan").textContent = ""; $("#toast").innerHTML = "";
 }
 // a 401 the refresh could not mend (app.js api): the sign-in box over an emptied page; msg = why (a recipe, see siMsg), when the API said
-// (a closed account), else "Please sign in again."
+// (a closed account), else "Please sign in again." The account's key stays in this browser, also at account_closed: the Worker
+// says that whenever it finds no profile, which a fault of the accounts service can look like too, and the key may be the only one
 function cloudSignedOut(msg = "") {
   sessClear();
   cloudWipe();
@@ -926,7 +928,7 @@ async function cloudSignedIn() {
   toast(tLater(t, "cloud.signedIn"));
   await cloudAfterSignIn();
 }
-// the account's key first (keys.js: the first-run step or unlock on this device), then the page of this account
+// the account and this browser's key first (keys.js: silently made at the first sign-in), then the page of this account
 async function cloudAfterSignIn() {
   const epoch = CLOUD.epoch;
   cloudLangSync();   // (the sign-in service only: nothing of the account's content)
@@ -958,6 +960,7 @@ async function cloudLangSync() {
   return true;
 }
 window.cloudLangSync = cloudLangSync;
+// The account's keys stay in this browser: whoever signs in again finds the comics open.
 // The sign-out ends this browser's session only (scope=local; Supabase Auth's default would end every device's session,
 // and another device would lose its unsaved edits at its next refresh).
 async function cloudSignOut() {
@@ -1052,7 +1055,7 @@ function upLook(id) {
     if (MG.jobs.length) (async () => { await mgLoad(); if (MG.job?.id === id) await mgRefresh(); })().catch(() => {});
   });
 }
-// The sign-out and "Forget the key": a running upload (a new project's pages, a project file being opened) would be cut off:
+// The sign-out: a running upload (a new project's pages, a project file being opened) would be cut off:
 // said in the same one question, and only while it runs
 function cloudLeaveOk() {
   if (typeof MG === "undefined" || CLOUD.upLeft || (MG.uploading == null && !window.pfcOpening?.size)) return mgLeaveOk();
@@ -1140,10 +1143,9 @@ function cloudWire() {
   $("header .topnav").addEventListener("click", () => ovClose("acct", false));   // (the bar's tabs lead to the page under it)
   $("#acct-close").onclick = () => acctHide();
   $("#acct").onclick = (e) => { if (e.target.id === "acct") acctHide(); };
-  // 🚪 one tap, no question; the key stays in this browser (Settings can forget it)
-  $("#acct-signout").onclick = () => cloudSignOut();
+  $("#acct-signout").onclick = () => cloudSignOut();   // 🚪 one tap, no question (only unsaved edits ask)
   $("#acct-hist").onclick = cloudHistory;
-  // 🗑 from the account screen: Settings opens at your key and asks the Worker first what a deletion would do (keys.js)
+  // 🗑 from the account screen: Settings opens at the deletion and asks the Worker first what a deletion would do (keys.js)
   $("#acct-del").onclick = () => {
     if (typeof settingsOpen !== "function" || typeof kDelAsk !== "function") return;
     ovClose("acct", false); settingsOpen(); kDelAsk();
@@ -1553,15 +1555,36 @@ async function cloudDropsSettle(job) {
     } catch (e) { if (e.stale) throw e; }   // (left in storage: the project's delete removes it)
   }
 }
-// the list's rows: their titles opened (one that does not open: "Locked · <id>", never an error)
+// projects whose deletion was cut short (the Worker marks them `deleting` before it takes anything away, and nothing starts
+// in them any more): asked for again, at most once a minute each, and the list is read when they are gone
+const GOING = new Map();
+async function cloudGoing(ids) {
+  const now = Date.now(), epoch = CLOUD.epoch, due = ids.filter((id) => !(now - GOING.get(id) < 60000));
+  due.forEach((id) => GOING.set(id, now));
+  let gone = 0;
+  for (const id of due) {
+    if (CLOUD.epoch !== epoch) return;
+    try { await postJSON(`/api/projects/${encodeURIComponent(id)}/delete`, {}); gone++; } catch (e) { /* asked again later */ }
+  }
+  if (gone && CLOUD.epoch === epoch) mgLoad().catch(() => {});
+}
+// the list's rows: their titles opened (one that does not open shows its id, never an error). The projects this browser
+// cannot open (made in another one, no password typed here) leave the list for KEYS.shut (keys.js: one line for all)
 async function cloudRows(rows) {
+  const epoch = CLOUD.epoch;
+  const all = await keysRows(rows), shut = all.filter((j) => !j.deleting);
+  if (CLOUD.epoch !== epoch) throw staleErr();   // (their account has left the page)
+  if (all.length) rows.splice(0, rows.length, ...rows.filter((j) => !all.includes(j)));
+  KEYS.going = all.filter((j) => j.deleting).map((j) => j.id);
+  cloudGoing([...KEYS.going, ...rows.filter((j) => j.deleting).map((j) => j.id)]);
   await Promise.all(rows.map(async (j) => { const r = await keyTitle(j.id, j.title_enc); j.title = r.title || ""; j.locked = !!r.locked;
     // 🈯 the language its question was answered with (cloudSpoken); while it still asks: the one of its start
     const src = j.note_code === "other_lang" ? "" : await keySrc(j.id, j.src_enc);
     if (src && j.options) j.options = { ...j.options, src }; }));
   // (the open project's number comes from its own reading, which knows more than a row: projects.js mgRowSync)
   rows.forEach((j) => { j.work = (MG.job?.id === j.id && MG.job.state === j.state && MG.job.work) || window.workLeft?.of(j) || null; });
-  return rows;
+  if (CLOUD.epoch !== epoch) throw staleErr();
+  KEYS.shut = shut;
 }
 // a project's note / error code (status.json) in the page's words; for a refused file the opened detail's own sentence
 // (it names the file, translated by srvText)
@@ -1578,6 +1601,7 @@ const CLOUD_OPEN_WORDS = { bad_project_file: "pf.badDamaged", newer_file: "pf.ba
 const CLOUD_NO_WORDS = ["no_question"];
 function cloudErrText(j) {
   const c = j.error_code || "";
+  if (j.deleting) return t("code.deleting");
   if (!c || CLOUD_NO_WORDS.includes(c)) return j.lock ? cryptText(cryptErr(j.lock)) : "";
   const bx = typeof window.boxErrText === "function" ? window.boxErrText(j) : "";   // the box rule's own words (box_cloud.js)
   if (bx) return bx;
@@ -1922,7 +1946,7 @@ async function cloudAcctLoad() {
   }
   CLOUD.refused = false;
   buySeen(); needSeen();
-  if (CLOUD.acct.key && KEYS.ak) KEYS.acct = { id: CLOUD.acct.key.id || null, box: !!CLOUD.acct.key.box, code: !!CLOUD.acct.key.code };
+  if (KEYS.ak) { keyAcct(CLOUD.acct); keysShelf(); }
   acctRender();
   keepAckShow();   // (the first project's box: asked when the account says ack_at null)
 }
@@ -2024,7 +2048,7 @@ function acctRender() {
     + `</div><div class="hint acct-note">${esc(bx ? bx.buyNote : t("cloud.buyNote"))}</div>` : "";
   $$("#acct-buy [data-pack]").forEach((b) => b.onclick = () => cloudBuy(packs[+b.dataset.pack]));
   // delete account: offered once the key is here (the question and its answer live in Settings → your key)
-  $("#acct-del-row").hidden = !(CLOUD.sess && typeof KEYS !== "undefined" && KEYS.ak && $("#set-key"));
+  $("#acct-del-row").hidden = !(CLOUD.sess && typeof KEYS !== "undefined" && KEYS.acct && $("#set-del"));
   acctMsgRender();
 }
 // an account the operator refused (GET /api/account: 403 account_refused): one line with the address to write to; no
@@ -2034,7 +2058,7 @@ function acctRefusedRender() {
   acctChip("!", "!", true); $("#acct-chip").title = line; $("#acct-chip").setAttribute("aria-label", line); acctWho("");
   $("#acct-body").innerHTML = `<div class="acct-line"><span class="acct-free-block" id="acct-refused">${esc(line)}</span></div>`;
   $("#acct-buy").innerHTML = ""; $("#acct-buy").hidden = true; $("#acct-refund-row").hidden = true;
-  $("#acct-del-row").hidden = !(CLOUD.sess && typeof KEYS !== "undefined" && KEYS.ak && $("#set-key"));
+  $("#acct-del-row").hidden = !(CLOUD.sess && typeof KEYS !== "undefined" && KEYS.acct && $("#set-del"));
   acctMsgRender();
 }
 
@@ -2586,6 +2610,7 @@ async function cloudUpload(title, options, files, onPct) {
   const epoch = CLOUD.epoch, user = KEYS.user;   // the account left the page meanwhile (cloudWipe): stop, show nothing more of it
   const gone = () => { if (CLOUD.epoch !== epoch) throw staleErr(); };
   if (!KEYS.ak) throw new Error(t("crypt.bad_args"));
+  await keyReady();
   title = NameCap.clean(title);   // a typed name past the cap: refused before anything is sent
   const long = title && mgNameTooLong(title);
   if (long) throw new Error(long);
@@ -2609,9 +2634,9 @@ async function cloudUpload(title, options, files, onPct) {
   let pages = 0;
   for (const f of list) pages += KIND(f.name) === "page" ? 1 : /\.(zip|cbz)$/i.test(f.name) ? Math.max(1, await zipPictures(f)) : 1;
   gone();
-  const c = await postJSON("/api/projects", { options, pages,
+  const c = await keyAgain(() => postJSON("/api/projects", { options, pages,
     files: [...list.map((f, i) => ({ obj: objs[i], size: sealedSize(f.size), kind: /\.pdf$/i.test(f.name) ? "pdf" : KIND(f.name) })),
-      { obj: "manifest", size: sealedSize(manifest.length), kind: "manifest" }] });
+      { obj: "manifest", size: sealedSize(manifest.length), kind: "manifest" }] }));
   const drop = () => upDrop(c.id);
   let begin = null;
   upOn(c.id);
@@ -2619,10 +2644,12 @@ async function cloudUpload(title, options, files, onPct) {
     // the box rule (web/box_cloud.js): what the start holds, asked again when the Worker's numbers are not the form's;
     // the limit sealed and in the clear. null = not a box project
     const bx = typeof window.boxStart === "function" ? await window.boxStart(c, list, options) : null;
+    KEYS.kids.set(c.id, KEYS.id);
     const { ck, wrapped } = await WTCrypto.makeProjectKey(KEYS.ak, { user, job: c.id });
     KEYS.cks.set(c.id, { ck, wrapped });
     gone();
-    await putJSON(`/api/projects/${encodeURIComponent(c.id)}/key`, { key: wrapped, title_enc: await keySealTitle(c.id, name) });
+    const title_enc = await keySealTitle(c.id, name);
+    await keyAgain(() => putJSON(`/api/projects/${encodeURIComponent(c.id)}/key`, { key: wrapped, title_enc, ...keyOwn(c.id) }));
     const link = new Map(c.uploads.map((u) => [u.obj, u]));
     const total = list.reduce((s, f) => s + sealedSize(f.size), 0) || 1, sent = new Array(list.length).fill(0);
     const show = (i, key, pct) => {
@@ -2868,10 +2895,10 @@ const keepDue = (j) => !!j && !mgJobActive(j) && j.state === "done";
 // The countdown to the deletion ("13 days, 12 days, 11 days …", then the last days and "getting deleted"; red marks
 // in the last 72 hours, with the e-mail sent then, deploy/worker/src/notice.js). The moment D =
 // keepUntil (created + keep_days days, to the second). Left = D - now:
-//   more than 72 hours: whole days, rounded DOWN (never more time than is left): "Deleted in {n} days" (n >= 3);
+//   more than 72 hours: whole days, rounded DOWN (never more time than is left): "Will be deleted in {n} days" (n >= 3);
 //   72 hours or less (from the very moment the mail becomes due: now >= D - 72 h): red, by CALENDAR days in this browser's
-//     time zone, the zone of the card's date (keepFmt): the date of D minus today's date = 3 or more -> "Deleted in 3 days",
-//     2 -> "Deleted in 2 days", 1 -> "Deleted tomorrow", 0 -> "Deleted today" (on the day the tooltip's date names; at
+//     time zone, the zone of the card's date (keepFmt): the date of D minus today's date = 3 or more -> "Will be deleted in 3 days",
+//     2 -> "… in 2 days", 1 -> "… tomorrow", 0 -> "… today" (on the day the tooltip's date names; at
 //     the 72-hour mark the date of D is 3 days ahead, so the card says what the mail says; more than 3 only when a clock change
 //     falls in between: then still "3 days");
 //   none left: "Being deleted" (red; the project stays in the list until the service drops it a day later, so a browser
@@ -3026,7 +3053,7 @@ function keepCheck() {
     return;
   }
   // the sign-in box, the key step or the release window over the page: asked again once it is gone (no list drawing may come before then)
-  if (!$("#signin").hidden || !$("#keys").hidden || !$("#about").hidden) { clearTimeout(CLOUD.keepT); CLOUD.keepT = setTimeout(keepCheck, 2000); return; }
+  if (!$("#signin").hidden || !$("#about").hidden) { clearTimeout(CLOUD.keepT); CLOUD.keepT = setTimeout(keepCheck, 2000); return; }
   const u = CLOUD.user, all = keepStore(), ids = keepIds(all, u), live = ids.filter((x) => MG.jobs.some((j) => j.id === x));
   if (all && live.length !== ids.length) { if (live.length) all[u] = live; else delete all[u]; keepSave(all); }   // projects gone
   const end = (x) => keepUntil(x)?.getTime() ?? Infinity;
@@ -3059,7 +3086,7 @@ function keepAnswer() {
   ovClose("keep-ask");
 }
 // closed any way at all: what is still due (one that ended meanwhile; the same again, when it was not answered) at once
-OV.onClose["keep-ask"] = () => { CLOUD.keep = null; setTimeout(keepCheck, 0); };
+OV.onClose["keep-ask"] = () => { CLOUD.keep = null; setTimeout(() => { keepCheck(); if (!CLOUD.keep) window.pwLineSeen?.(); }, 0); };
 // Download now (.cbz) / Pages as pictures (.zip): the same file as the project's 📥 / its .zip item, for this project (read
 // first when it is not the open one); a failure is said (cloudZip's toast) and the box stays
 async function keepDownload(kind) {

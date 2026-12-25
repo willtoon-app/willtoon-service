@@ -137,13 +137,13 @@
 <meta name="willtoon-media" content="https://willtoon-media.pages.dev">
 <!-- /hosted -->
 <link rel="stylesheet" href="/static/uifonts.css" integrity="sha384-sE/9qoL3mUUnnfKVsSjTh9ZbWb4t1dLAMDLw5LShrXWt0eu4pCAB9ohdKURyhCfq" crossorigin="anonymous">
-<link rel="stylesheet" href="/static/style.css" integrity="sha384-crd3yTdcJcMvje2qC109VEr2De3vfMie/vTkGXuP4aKJ2MlSQNGX1M0BgNnPQwO4" crossorigin="anonymous">
+<link rel="stylesheet" href="/static/style.css" integrity="sha384-Q/PWmwjxFVuIfnPgfge6XFWH1nhVEx/KmQsDt8u63dN62/NCTUyN3qDZu2M7PYqF" crossorigin="anonymous">
 <!-- hosted -->
-<!-- account screens: the looks of sign-in, the key dialogs, your pages, refund and claim (web/account.css) -->
-<link rel="stylesheet" href="/static/account.css" integrity="sha384-B8f/jf9jhMLjjhfSuvjJ8AEWK5y3ytWzlSmcNh9yQguxKeVHRuDKnOteyBWUs/W/" crossorigin="anonymous">
+<!-- account screens: the looks of sign-in, the password box, your pages, refund and claim (web/account.css) -->
+<link rel="stylesheet" href="/static/account.css" integrity="sha384-A7BqPPnPAoZoqGqUhBMtzFilauxAuMhrS6OYsi0nQhSiE9+aFWK4j6VTBSf0in/p" crossorigin="anonymous">
 <!-- /account screens -->
 <!-- account screens: their words (web/account_i18n.js; they join the dictionary once the page has loaded) -->
-<script src="/static/account_i18n.js" integrity="sha384-6mybYibqNOlT/ToluAAOSB2ptlArjJHKQF7RepzYNL6bCGxr5Jhp8w5Y9nARvlY5" crossorigin="anonymous"></script>
+<script src="/static/account_i18n.js" integrity="sha384-17wHUm4K5OLqrS9w5L+nk9hJsMe3c3hirQVUOf0icxaulfp+oHfKF+tN7tPAM/V/" crossorigin="anonymous"></script>
 <!-- /hosted -->
 <!-- the top bar's menu: its words (web/layout_i18n.js; they join the dictionary once the page has loaded) -->
 <script src="/static/layout_i18n.js" integrity="sha384-ZsE6m1TCZpvZaRJKAuVLKly71d8+wdhh4+Xnmws8QB9Dl/TekZslV2YQFGMF1QEp" crossorigin="anonymous"></script>
@@ -161,18 +161,18 @@
 <!-- the language packs (de, es, fr, id, it, pl, pt, ru, uk, vi, zh-hans, zh-hant; web/i18n.js i18nLoadPack): type="text/plain" means a browser never
      fetches or runs them; deploy/make_release.py still writes each integrity below, and i18nLoadPack copies it onto the real
      <script> it adds when the visitor chooses that language, so a visitor never downloads a language they do not use. -->
-<script type="text/plain" data-lang-pack="de" src="/static/i18n/de.js" integrity="sha384-CiYhlX0tX0Y0bPfI8ud2W1ozbRx2kvEI7qC4vKdSB2uj5s4s+3FT7NCxiII3TFND" crossorigin="anonymous"></script>
-<script type="text/plain" data-lang-pack="es" src="/static/i18n/es.js" integrity="sha384-HcAMYQSbJYw6+lkISwCmSAIw95Y8MXsW6JcQPSF7Tv5WVBRNaOgJpx3PzRabWmjx" crossorigin="anonymous"></script>
-<script type="text/plain" data-lang-pack="fr" src="/static/i18n/fr.js" integrity="sha384-cDt075xlc5SdTK6pgc2oKz3ruSBZHRVV90pzLlsuGHX0+gX5BqIX7bQie1AXoosN" crossorigin="anonymous"></script>
-<script type="text/plain" data-lang-pack="id" src="/static/i18n/id.js" integrity="sha384-iSHIiEESne0taJ2P7wkApF2WuVH/EO5xGsy1BHf5F3R14xzwnpMzG9ZtARsTLqxv" crossorigin="anonymous"></script>
-<script type="text/plain" data-lang-pack="it" src="/static/i18n/it.js" integrity="sha384-kPQp1LupykUARWaVzGOt2P4vJN84ERfpvYPigkQ1UwlqK5zV58EihzeF21nEnI9o" crossorigin="anonymous"></script>
-<script type="text/plain" data-lang-pack="pl" src="/static/i18n/pl.js" integrity="sha384-+XQrezVJpgztJzvd1FT8yMO31fNPja0MxXSIsumrKWc4PzpyBoGEZLkCX4wDHpTH" crossorigin="anonymous"></script>
-<script type="text/plain" data-lang-pack="pt" src="/static/i18n/pt.js" integrity="sha384-J+lNnM0qD8RTnHmden9EihlkTJ50zX8+mqCCPXjmKCgQB4Bvay/GKJjpIsTAa4Ph" crossorigin="anonymous"></script>
-<script type="text/plain" data-lang-pack="ru" src="/static/i18n/ru.js" integrity="sha384-JlSqKuyjYnNKj4yo6qnXyOeH0zslW0Yb9o9Ixy/JdQmzDmcD0rn1XrnldKr2VAJ8" crossorigin="anonymous"></script>
-<script type="text/plain" data-lang-pack="uk" src="/static/i18n/uk.js" integrity="sha384-2SzxUcZlGymUFL9dMvf6hZbS/jgO8nvtJIuVw/jhN8196+l54B6vFy97yDrPrtnb" crossorigin="anonymous"></script>
-<script type="text/plain" data-lang-pack="vi" src="/static/i18n/vi.js" integrity="sha384-OPYHPSlaXgWGbnnn6wlLgAksab0iyo1Dq3OsYGPOdJ0xUagJOwQCslB9XWk621Nx" crossorigin="anonymous"></script>
-<script type="text/plain" data-lang-pack="zh-hans" src="/static/i18n/zh-hans.js" integrity="sha384-6oLBkmKNtnw3P85HrIur7/Wzn/rJSp7i9QPbXjrPWWQkU+PqIYKRDxZ/HduX3d12" crossorigin="anonymous"></script>
-<script type="text/plain" data-lang-pack="zh-hant" src="/static/i18n/zh-hant.js" integrity="sha384-YUUxJRQRvVUPF1b+ZQYD7qMdACyhQQyPR9FROyF/8bxSUq37waiNoWtSKKjSG9eA" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="de" src="/static/i18n/de.js" integrity="sha384-qPQEfZ3Iu0PSjcZJkG3g4tGvyWn2WLWONSBRjHQXyKwPqZ2kYWtgmOViemMhUz+U" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="es" src="/static/i18n/es.js" integrity="sha384-NJulQqnAniiFJLETmB8w8l0wHOE6d6WG6ilIZYIYvn5+gip8m5Glc2F5hSGS/mKM" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="fr" src="/static/i18n/fr.js" integrity="sha384-eD9T1Lg8bTer2Zr33oz/8IhsaETs82BTXR7edH8EAc8uvg7SLSEx4edyOBXHY7wB" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="id" src="/static/i18n/id.js" integrity="sha384-H3006Ec5aT9PQD+7lN20acSfCfzudpIcGF6d5tgAdEwDTMpS0bw38w5Xf/OIeOjM" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="it" src="/static/i18n/it.js" integrity="sha384-6HqlFoUKeDa6WbgbrgOtTEX2LFeQKMgPSyG3heSmK+Cmz1QsDxY+2IDIrBkKLTMh" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="pl" src="/static/i18n/pl.js" integrity="sha384-hjWKgOW/jEquEoQrSzuYKrRta+M9/PVp7kvqe76FkONEkiuxGrumUpQyOGOvzKBN" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="pt" src="/static/i18n/pt.js" integrity="sha384-0nkzHiC69XJkjeIfxGV68Wz24YDw9VjwxmxdhhQC2U/e1ESgHgxZlopbp1GDuEqf" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="ru" src="/static/i18n/ru.js" integrity="sha384-ZQI/k0l35H4W2FgBWzrN7/nYRWKJ67y3t6d7hgP6CJcmNsWLhKMEt22CAMnDWRwv" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="uk" src="/static/i18n/uk.js" integrity="sha384-INg4ErmBXHQpbwNccnOXqr+mlcD1mq/kzEcQcjfxhPRfLsS6Zzc+Z68MjYdqFQUK" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="vi" src="/static/i18n/vi.js" integrity="sha384-fu9HrNoglnOXJMdrH8ZkuBLqzEPH2S5hl08hEf9CG3FpY8YQfe9B6RNGzr+iqHCV" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="zh-hans" src="/static/i18n/zh-hans.js" integrity="sha384-ZrDF5Us8cyf1Mtt1lgLuDcaCwV3mzngXt6nD+vGE1MNRbJQo6r03zUkzh3HMs8Dc" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="zh-hant" src="/static/i18n/zh-hant.js" integrity="sha384-ueutzEONjgjjUPqt0ZNAufW6Mx17JCdovUEz8cfzEXP3p+V8vRAoVNzepUDf1xAT" crossorigin="anonymous"></script>
 <!-- /language packs -->
 <!-- page language before the first paint (web/lang_boot.js) -->
 <script src="/static/lang_boot.js" integrity="sha384-Nk/S74fku+TZIH6+OS2gHZgQTLbd3dU3Pi2RLUnJ+NV8b9++Lv8O66JmpoUjtAbp" crossorigin="anonymous"></script>
@@ -283,6 +283,11 @@
         <!-- hosted -->
         <!-- the last 72 hours: shown while a project in the list is marked red (cloud.js keepBanner; no number, no name) -->
         <div class="keep-banner" id="keep-banner" role="status" data-i18n="keep.banner" hidden>Projects marked in red will be deleted within 3 days. Download what you want to keep.</div>
+        <!-- one line about the person's other devices (keys.js keysShelf): comics this browser cannot open, or, after a finished
+             one, the offer to open it elsewhere (closable) -->
+        <div class="pw-line" id="pw-line" role="status" hidden><span id="pw-line-t"></span>
+          <button type="button" class="ghost sm" id="pw-line-go"></button>
+          <button type="button" class="link pw-line-x" id="pw-line-x" aria-label="Close" hidden>✕</button></div>
         <!-- /hosted -->
         <ul id="mg-jobs" class="mg-jobs"></ul>
         <!-- shown while the list is empty: back to the drop zone above -->
@@ -692,24 +697,18 @@
         <button type="button" class="ghost sm" id="set-access-forget" data-i18n="access.forget">Forget the access key on this device</button></div>
     </section>
     <!-- hosted -->
-    <!-- cloud only (web/keys.js): the account key of this browser -->
+    <!-- cloud only (web/keys.js): the password for another device; then the deletion of the account -->
     <section id="set-key" class="set-key" hidden>
-      <h3 data-i18n="key.setH">Encryption key</h3>
-      <div id="sk-id" class="hint"></div>
-      <div id="sk-box" class="hint"></div>
-      <label for="sk-code" data-i18n="key.setCodeLabel">The code in your key file (needed for a passphrase: the key kept in this browser cannot be read out)</label>
-      <textarea id="sk-code" rows="2" spellcheck="false" autocomplete="off" data-i18n-placeholder="key.codePh" placeholder="W1XX-XXXX-…"></textarea>
-      <div class="si-row"><div class="acct-field"><label for="sk-pass1" data-i18n="acct.pass1Label">New passphrase</label>
-          <input type="password" id="sk-pass1" autocomplete="new-password" data-i18n-placeholder="key.pass1Ph" placeholder="New passphrase"></div>
-        <div class="acct-field"><label for="sk-pass2" data-i18n="acct.pass2Label">The passphrase again</label>
-          <input type="password" id="sk-pass2" autocomplete="new-password"></div></div>
-      <div id="sk-strength" class="hint"></div>
+      <h3 data-i18n="pw.h">Open your comics on another device</h3>
+      <div id="sk-why"></div>
+      <div id="sk-only" class="hint"></div>
+      <div class="si-row"><button type="button" class="primary sm" id="sk-pass"></button>
+        <button type="button" class="ghost sm" id="sk-pass-new" data-i18n="pw.chooseNew" hidden>Choose a new password</button></div>
+    </section>
+    <section id="set-del" class="set-key" hidden>
       <div id="sk-msg" class="mg-note" hidden></div>
-      <div class="si-row"><button class="primary sm" id="sk-pass-save" data-i18n="key.setPassSave">Save the passphrase</button>
-        <button class="ghost sm" id="sk-pass-del" data-i18n="key.setPassDel">Remove the passphrase</button></div>
-      <div class="si-row sk-far"><button class="ghost sm" id="sk-forget" data-i18n="key.forget">Forget the key on this device</button>
-        <button class="ghost sm danger" id="sk-del-acct" data-i18n="key.delAcct">Delete my account</button></div>
-      <div class="hint" data-i18n="key.delAcctNote">Deleting the account removes every project, the passphrase box and the sign-in at once.</div>
+      <div class="si-row"><button type="button" class="ghost sm danger" id="sk-del-acct" data-i18n="key.delAcct">Delete my account</button></div>
+      <div class="hint" data-i18n="key.delAcctNote">Deleting the account removes every project, your password and your sign-in at once.</div>
       <!-- 🗑 asks the Worker first what would happen (POST /api/account/delete?dry=1), then shows it here: unused bought
            pages offer "refund and delete" or "delete without refund"; without them, one delete button -->
       <div id="sk-del" class="sk-del" hidden>
@@ -954,54 +953,41 @@
 <!-- both versions: the "Why Willtoon?" window (web/why.js fills it when it opens) -->
 <div id="why-box" class="overlay" hidden><div class="overlay-box ww" role="dialog" aria-modal="true" aria-labelledby="ww-h" tabindex="-1"></div></div>
 <!-- hosted -->
-<!-- cloud only (web/keys.js): the account key's first run, unlock on a new device, starting over -->
-<div id="keys" class="overlay" hidden>
-  <div class="overlay-box si-box keys-box">
-    <section id="k-new" hidden role="dialog" aria-modal="true" aria-labelledby="k-new-h2">
-      <div class="overlay-head"><h2 id="k-new-h2" data-i18n="key.newH2">Your comics are private</h2></div>
-      <p id="k-new-why" data-i18n="key.newIntro">They are stored locked, and only your key opens them. This small file is your spare key for a new phone or browser.</p>
-      <button class="primary k-big" id="k-save" data-i18n="key.saveFile">Save my key</button>
-      <div class="k-done" id="k-done" hidden></div>
-      <input type="checkbox" id="k-saved" hidden>
-      <button class="primary k-big" id="k-new-go" aria-describedby="k-done" data-i18n="key.go" hidden>Continue</button>
-      <button class="link k-copy" id="k-copy" data-i18n="key.copy">Copy it instead</button>
-      <div id="k-new-msg" class="mg-note" hidden></div>
-      <details class="k-more" id="k-more"><summary data-i18n="key.more">More options</summary>
-      <div id="k-code" class="k-code" translate="no"></div>
-      <h3 data-i18n="key.passH">Passphrase (optional)</h3>
-      <div class="hint" data-i18n="key.passWhy">With a passphrase, a new device unlocks with it instead of the code. We keep only a locked box that opens with it. Choose one you use nowhere else, at least 12 characters and not weak: whoever gets the locked box can try passphrases on it without asking us.</div>
-      <div class="si-row"><div class="acct-field"><label for="k-pass1" data-i18n="acct.pass1Label">New passphrase</label>
-          <input type="password" id="k-pass1" autocomplete="new-password" data-i18n-placeholder="key.pass1Ph" placeholder="New passphrase"></div>
-        <div class="acct-field"><label for="k-pass2" data-i18n="acct.pass2Label">The passphrase again</label>
-          <input type="password" id="k-pass2" autocomplete="new-password" data-i18n-placeholder="key.pass2Ph" placeholder="The passphrase again"></div></div>
-      <div id="k-strength" class="hint"></div>
-      </details>
-      <div class="hint k-calm" data-i18n="key.loss">Keep this file safe. You need it on a new phone or browser, and in Safari after a week without a visit. Without it, nobody can open your projects again, not even we.</div>
-      <div class="k-out"><button class="link" id="k-new-out" data-k-out data-i18n="key.signOut">Not your account? Sign out</button></div>
-    </section>
-    <section id="k-unlock" hidden role="dialog" aria-modal="true" aria-labelledby="k-unlock-h2">
-      <div class="overlay-head"><h2 id="k-unlock-h2" data-i18n="key.unlockH2">Open your comics here</h2></div>
-      <p id="k-unlock-why" data-i18n="key.unlockIntro">They are stored locked, and this browser does not have your key yet.</p>
-      <button class="primary k-big" id="k-ufile-btn" aria-describedby="k-ufile-hint" data-i18n="key.openFile">Open with my key file</button>
-      <input type="file" id="k-ufile" accept=".txt,text/plain" hidden>
-      <div class="hint k-calm" id="k-ufile-hint" data-i18n="key.fileHint">The small file you saved when your key was made: willtoon-recovery-code-….txt. If it is on another device, copy it to this one first.</div>
-      <div id="k-unlock-msg" class="mg-note" role="status" hidden></div>
-      <div id="k-pass-part">
-        <div class="hint k-or" data-i18n="key.or">or</div>
-        <label for="k-upass" data-i18n="key.passLabel">Your passphrase</label>
-        <div class="si-row"><input type="password" id="k-upass" autocomplete="current-password">
-          <button class="primary sm" id="k-upass-go" data-i18n="key.passGo">Unlock</button></div>
+<!-- cloud only (web/keys.js pwShow): the password for the person's other devices, chosen or changed here (⚙ Settings, the
+     line above the shelf), or typed on another device ("Open them here"). keys.js words and shows its parts -->
+<div id="pw" class="overlay" hidden>
+  <div class="overlay-box si-box pw-box" role="dialog" aria-modal="true" aria-labelledby="pw-h2" aria-describedby="pw-why">
+    <div class="overlay-head"><h2 id="pw-h2"></h2><button type="button" class="ghost sm" id="pw-close" data-i18n="set.close">Close</button></div>
+    <p id="pw-why"></p>
+    <form id="pw-form" autocomplete="on">
+      <input type="text" id="pw-user" name="username" autocomplete="username" tabindex="-1" aria-hidden="true" readonly hidden>
+      <div class="acct-field" id="pw-old-part" hidden><label for="pw-old" id="pw-old-l"></label>
+        <input type="password" id="pw-old" autocomplete="current-password"></div>
+      <div class="hint" id="pw-forgot" hidden></div>
+      <div class="acct-field" id="pw-code-part" hidden>
+        <button type="button" class="primary" id="pw-file-btn" aria-describedby="pw-file-hint" data-i18n="key.openFile">Open with my key file</button>
+        <input type="file" id="pw-file" accept=".txt,text/plain" hidden>
+        <div class="hint" id="pw-file-hint" data-i18n="key.fileHint">The small file you saved when your key was made: willtoon-recovery-code-….txt. If it is on another device, copy it to this one first.</div>
+        <details id="pw-code-more"><summary data-i18n="key.codeSum">Type the code instead</summary>
+          <label for="pw-code" data-i18n="pw.codeL">The code in your key file</label>
+          <textarea id="pw-code" rows="2" spellcheck="false" autocomplete="off" data-i18n-placeholder="key.codePh" placeholder="W1XX-XXXX-…"></textarea></details></div>
+      <div class="hint" id="pw-skip" hidden></div>
+      <div id="pw-new-part" hidden>
+        <div class="acct-field"><label for="pw-1" data-i18n="pw.l1">New password</label>
+          <input type="password" id="pw-1" autocomplete="new-password" aria-describedby="pw-str"></div>
+        <div class="hint" id="pw-str" role="status"></div>
+        <div class="acct-field"><label for="pw-2" data-i18n="pw.l2">The same password again</label>
+          <input type="password" id="pw-2" autocomplete="new-password"></div>
       </div>
-      <details class="k-more" id="k-code-part"><summary data-i18n="key.codeSum">Type the code instead</summary>
-      <label for="k-ucode" data-i18n="key.codeLabel">Your code (it starts with W1)</label>
-      <textarea id="k-ucode" rows="2" spellcheck="false" autocomplete="off" data-i18n-placeholder="key.codePh" placeholder="W1XX-XXXX-…"></textarea>
-      <div class="si-row"><button class="primary sm" id="k-ucode-go" data-i18n="key.codeGo">Open with the code</button></div>
-      </details>
-      <details class="k-reset" id="k-reset-part"><summary data-i18n="key.resetSum">Key lost? Start over with a new key</summary>
-        <p data-i18n="key.resetText">Starting over makes a new key and deletes every project stored in this account: without the old key nobody can open them any more.</p>
-        <button class="ghost sm danger" id="k-reset" data-i18n="key.resetBtn">Start over with a new key</button></details>
-      <div class="k-out"><button class="link" id="k-unlock-out" data-k-out data-i18n="key.signOut">Not your account? Sign out</button></div>
-    </section>
+      <div id="pw-msg" class="mg-note" role="status" hidden></div>
+      <button class="primary" id="pw-go" type="submit"></button>
+    </form>
+    <div class="si-row" id="pw-ask" hidden><button type="button" class="primary" id="pw-keep"></button>
+      <button type="button" class="ghost danger" id="pw-del"></button></div>
+    <div class="pw-more" id="pw-more" hidden><button type="button" class="link" id="pw-have" data-i18n="pw.codeLink">I saved a key file</button>
+      <button type="button" class="link" id="pw-other" data-i18n="pw.chooseNew">Choose a new password</button>
+      <div class="hint" id="pw-cleared" data-i18n="pw.cleared" hidden>Made them in this browser and cleared its data since? Then they can't be opened any more.</div>
+      <button type="button" class="link" id="pw-fresh" data-i18n="pw.fresh">Start fresh</button></div>
   </div>
 </div>
 <!-- cloud only: the page's release and the GPU job's (status.json build), and where to check them; opened by the Security
@@ -1056,25 +1042,25 @@
 </footer>
 <!-- the page's short messages: news in a polite live region, failures in an alert region (web/app.js toast) -->
 <div id="toast"><section id="toast-say" role="status" aria-live="polite"></section><section id="toast-alert" role="alert"></section></div>
-<script src="/static/i18n.js" integrity="sha384-O1Zfgd6yELyajUgOEAZ1GTGcnYbF2MoKDZky5FuQHE3CdwD1yspNk8yYKIrN7xDe" crossorigin="anonymous"></script>
+<script src="/static/i18n.js" integrity="sha384-p0yiFB1/FiIA/iU3L0Z+583wQfzubE0CQecU+5MfPJiMhtZenUIqs2LKSXnpadNV" crossorigin="anonymous"></script>
 <!-- a project name's cap (the same rule as the server's transapp/namecap.py) -->
 <script src="/static/namecap.js" integrity="sha384-SpykAVYhEpGI/bma4NpMJ3ct9qeLjpO8llEs/KNKzsTjvjx0HEBGyTY4BxC88BB9" crossorigin="anonymous"></script>
 <!-- hosted -->
-<script src="/static/crypto.js" integrity="sha384-fz4vEZ8fxLc4/8avVEHA7AQn1suaisiXQ9AgAmLmTt89GDdFJEBydPSw/9SDccpw" crossorigin="anonymous"></script>
+<script src="/static/crypto.js" integrity="sha384-+OcBO6vkFuHtXCCtwAH9pxyPlzQxXlySL6dWIYYEpbiyfgVhilqQzHGcFOWJzRzC" crossorigin="anonymous"></script>
 <!-- /hosted -->
 <script src="/static/app.js" integrity="sha384-MpqUk5DqOFPXpB6bhetjDYmRdnc32BdwveV9jYIe9xPNyMR3kd5HcYhYmnRwzmYg" crossorigin="anonymous"></script>
 <!-- hosted -->
 <!-- the PDF the page makes itself from the sealed pages (web/pdfwrite.js) and the .cbz's ComicInfo.xml (web/comicinfo.js) -->
 <script src="/static/pdfwrite.js" integrity="sha384-yBwHya5EhxmbCVFUPnSIOym8QZS4jkl75zd+i5at6D0A0CbodByypaEPTuxEOQxR" crossorigin="anonymous"></script>
 <script src="/static/comicinfo.js" integrity="sha384-gzSQPRtMPy6imGC3sdONUlcBmPcMyMhTEzb7xh2BhenMH9voiwVjyYRo8rwFYzQV" crossorigin="anonymous"></script>
-<script src="/static/cloud.js" integrity="sha384-KtPGl2qBekdGKkXwSYnIj4c+Jj1FL0OXcvcjMx/xjIYoNqutM+uxQBqj0ARHiAU3" crossorigin="anonymous"></script>
+<script src="/static/cloud.js" integrity="sha384-uFWTIGSUKvATP0wNit7Ol13tpkGJAzBRwAf38ZLE2vJUenWNzBJc2uuw5KKfwP4F" crossorigin="anonymous"></script>
 <script src="/static/work_cloud.js" integrity="sha384-86+AL4IlVEF4WUnnMZci6GARxgC1/cazCsBW5k8FNv7OiMWIOFhqvVhlHdJnKWuV" crossorigin="anonymous"></script>
-<script src="/static/keys.js" integrity="sha384-8SLUah66x+uaRsilogi0hIe/a/YfgFrMzTZYW8Re351+BMfkP45ml1RcJkInP3PR" crossorigin="anonymous"></script>
+<script src="/static/keys.js" integrity="sha384-pSq0ja8U0Pu5yLjulrxNZ9xWdqCUZPV+HKcWDHcWH7BKLZPzxoMsR8hf4TuOVnAm" crossorigin="anonymous"></script>
 <!-- /hosted -->
 <!-- hosted -->
 <script src="/static/draw_cloud.js" integrity="sha384-T3tGnbKIMWSlsQm3PFqX+tbNi0hR2aPeSDLwIcQhcrDoJVyMaObFSuetzgLVL6sk" crossorigin="anonymous"></script>
 <!-- /hosted -->
-<script src="/static/projects.js" integrity="sha384-qWMWYQ21UVl8PhLelTw7j+l9Zbmqssml8LEfUI+2q6aH7KUmDDbicd38R0pcgo8+" crossorigin="anonymous"></script>
+<script src="/static/projects.js" integrity="sha384-oDaUuVzKP5EIWD91SKih104O8n9VxCnlALWvWMYUD6uTOe5F+vTuYy9/k4+65PwQ" crossorigin="anonymous"></script>
 <script src="/static/redo_pages.js" integrity="sha384-FP4EKzKeaPpuPghWDzxyUMgdnQYkFEE8/ht10E4HaJGa+KyxU2HrfcKEQKNoU5Iz" crossorigin="anonymous"></script>
 <script src="/static/lang_ask.js" integrity="sha384-qrNqTXPufEw1h+Xk8sYNaGl7ix4K+T6UDR0+buav0kqUixuMkBz6Mhye4BI9PoDx" crossorigin="anonymous"></script>
 <script src="/static/signs_later.js" integrity="sha384-+0ul/gxtNCA0O5aNMU5E/wkTgt0uTW0Gh78lK1R152DriKHpR85OePSA+E1t1z52" crossorigin="anonymous"></script>
@@ -1108,7 +1094,7 @@
 <!-- the online service: a picture over the size per picture is compressed in the browser before the upload (web/bigpics.js) -->
 <script src="/static/bigpics.js" integrity="sha384-rR1pLlh+GAWrUnBPrREK42coZuu6rwgAUAz022Onrv21WVV//o1N9fVrij51UD9C" crossorigin="anonymous"></script>
 <!-- … in the online service: the file is made and taken apart in this tab (web/projfile_cloud.js) -->
-<script src="/static/projfile_cloud.js" integrity="sha384-ol5i+D/LQAG1g8cK/VsS+sobr2KcjxS87kZcwn6ITup9tlR/LUbXD0BxvXG3QrPh" crossorigin="anonymous"></script>
+<script src="/static/projfile_cloud.js" integrity="sha384-rTWyRrr3YCPQQhcB3/ol+/DReRdg9CnYH1jjH75OgDOk6N/qKW8vZg4w5NY7bN9T" crossorigin="anonymous"></script>
 <!-- /hosted -->
 <!-- reader: its words and look (web/reader_i18n.js, reader.css) -->
 <link rel="stylesheet" href="/static/reader.css" integrity="sha384-FqCDDRhYfR2R9kuf0mBQSQISSy/c4b4gMpPYddt6bmK4rcqf3l87XhDxGs+hjXrU" crossorigin="anonymous">
@@ -1175,7 +1161,7 @@
 <!-- the AI-agent box (web/agent.js, web/agent.css): filled by its own files; the page works without them. The module's
      tag is inert (type="text/plain", as the language packs'): web/app.js agentLoad starts it once the page has started -->
 <link rel="stylesheet" href="/static/agent.css" integrity="sha384-ck2kOL92sqgnO9IlzspRxw2Y3G7Thid5GGslgjrHmOzpR2QY/5m+2J0FxbcCNqQM" crossorigin="anonymous">
-<script type="text/plain" data-agent="module" src="/static/agent.js" integrity="sha384-4ZXS4Ysm7W5jYdVqfjsIMhuDljzEf3MBzXfV6hPf37MfE1UP0WGzajNUvb0GdPFA" crossorigin="anonymous"></script>
+<script type="text/plain" data-agent="module" src="/static/agent.js" integrity="sha384-/b7qcOfw+D2pACtNi6qbmqdrmTZuYd3oCa8ZEvHinXXH5rRs2fh8av8nlhywY7sV" crossorigin="anonymous"></script>
 <div id="agent-box" class="overlay" hidden></div>
 <!-- /hosted -->
 <!-- oss: <script src="/static/agent_local.js"></script> -->
@@ -1183,7 +1169,7 @@
 <!-- the Contact entries and box (web/contact.js, contact_i18n.js, contact.css): shown only as GET /api/info says -->
 <link rel="stylesheet" href="/static/contact.css" integrity="sha384-f85gEg369ThjDm3ysagUlng6bqXX6fddeNLGzewS4r08ivFEfAv5Y67ztC1jS5O/" crossorigin="anonymous">
 <script src="/static/contact_i18n.js" integrity="sha384-WtvT6G3RM5ZmgtHWNBWH2DpIQUplNgffMOI5p5S9v7gXOVBQNXhR8YrHpziq/hpg" crossorigin="anonymous"></script>
-<script src="/static/contact.js" integrity="sha384-rPv118TJwfl5fPmI4rRSCkC6dV9aF83SSH8wlKxXMscuI/PNpwFXxLOUSi2tFyEi" crossorigin="anonymous"></script>
+<script src="/static/contact.js" integrity="sha384-i6y5MuJYrigoHYXe3Fo4I7Q2jFL5XMLmAzC4+LbMWfrln/anrtdYi3uG1qBmRf4F" crossorigin="anonymous"></script>
 <!-- /hosted -->
 <!-- hosted -->
 <!-- the seller's line of the bottom bar on a Korean page (web/seller_line.js): empty until real payments are on -->
@@ -1191,7 +1177,7 @@
 <!-- /hosted -->
 <!-- the bottom bar, its Useful external tools box and the import box's tools hint (web/about.js, about_i18n.js, about.css) -->
 <link rel="stylesheet" href="/static/about.css" integrity="sha384-PgM8HDWl4XCPl4jI3YxxIhCzCohs1ua1tAc/ioCCkTuCnZ0zYwjnvtm5Nm06AjKj" crossorigin="anonymous">
-<script src="/static/about_i18n.js" integrity="sha384-AFXocVkKLlUGDwfi8VvR65qSiEWGVgzlgpLntCcKLUS5NwZ+Drq0utEQFOv55y/8" crossorigin="anonymous"></script>
+<script src="/static/about_i18n.js" integrity="sha384-axDxqQM/iYwa4uMlbjDp+zLUvZZgHp8lMYJVbmdIjkSYqSfc6OQ8+50JJ1BNv2ms" crossorigin="anonymous"></script>
 <script src="/static/about.js" integrity="sha384-Koc3iP3n+SeiUeElMj1NuOVgQAtlCr2H/rt/JxHvt2dUIFW/upaBY8KaMPtlfPQg" crossorigin="anonymous"></script>
 <!-- hosted -->
 <!-- 📚 the samples: real comics translated with Willtoon, read-only (web/showcase.js; the data web/showcase/) -->

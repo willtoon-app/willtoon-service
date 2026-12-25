@@ -114,7 +114,7 @@ function siPendPut(l) {
 }
 // signed in (by the link, the code or a provider): nothing of the started e-mail sign-ins is left (this tab, this browser)
 function siPendClear() {
-  CLOUD.siPend = null;
+  CLOUD.siPend = null; $("#si-email").value = "";   // (after a sign-out's reload the browser would fill it in again, for whoever comes next)
   try { localStorage.removeItem(SI_PEND_KEY); } catch (e) { /* ignore */ }
   try { sessionStorage.removeItem(SI_TAB_KEY); } catch (e) { /* ignore */ }
 }
@@ -840,10 +840,10 @@ function siShow(msg, err = !!msg) {
   const p = CLOUD.siPend, live = !msg && !!p && p.until > Date.now() / 1000 && !$("#si-code-row").hidden;
   siMsg(live ? () => t("cloud.sent", { email: p.email }) : msg || "", live ? false : err);
   if ($("#signin").hidden || !SI.token) siCheckLoad();
-  $("#keys").hidden = true; document.body.classList.remove("key-wait");
+  document.body.classList.remove("key-wait");
   $("#signin").hidden = false; ovClose("refund", false); ovClose("acct", false); ovClose("settings", false); ovClose("about", false);
-  // (boxes that lie above this one and name a project or its pages; panels and notices of the same kind: web/style.css)
-  ["keep-ask", "box-ask", "box-quote", "rp", "whoc-box", "agent-box"].forEach((id) => ovClose(id, false)); keepBlank();
+  // (boxes that lie above this one and name a project or its pages, or hold what somebody writes; panels and notices of the same kind: web/style.css)
+  ["keep-ask", "box-ask", "box-quote", "rp", "whoc-box", "agent-box", "contact"].forEach((id) => ovClose(id, false)); keepBlank();
   document.body.classList.add("signed-out"); $("#acct-chip").hidden = true;
   document.body.classList.toggle("si-cover", !!CLOUD.wasIn);   // a session was on this page (not "opening soon"'s guest)
   setTimeout(() => (live ? $("#si-code") : $("#si-email")).focus(), 0);
@@ -883,6 +883,7 @@ function cloudWipe() {
   window.mgWipe?.();
   if (typeof PF !== "undefined") PF.queue = [];   // (project files still to be opened: web/projfile.js)
   INFO.files = []; INFO.pressed = false; $("#mg-file").value = "";   // (pages dropped or chosen before the page had started: web/app.js)
+  window.contactWipe?.();   // contact.js: the address, the name, the message
   window.keysWipe?.();
   window.agentWipe?.();   // agent.js: the agent links, the relay socket, the activity list
   window.drawCloudWipe?.();   // draw_cloud.js: the drawing's revs, its queue and opened layers (draw.js drWipe: the rest)
@@ -908,7 +909,8 @@ function cloudWipe() {
   $("#acct-who").textContent = ""; $("#acct-plan").textContent = ""; $("#toast").innerHTML = "";
 }
 // a 401 the refresh could not mend (app.js api): the sign-in box over an emptied page; msg = why (a recipe, see siMsg), when the API said
-// (a closed account), else "Please sign in again."
+// (a closed account), else "Please sign in again." The account's key stays in this browser, also at account_closed: the Worker
+// says that whenever it finds no profile, which a fault of the accounts service can look like too, and the key may be the only one
 function cloudSignedOut(msg = "") {
   sessClear();
   cloudWipe();
@@ -927,7 +929,7 @@ async function cloudSignedIn() {
   toast(tLater(t, "cloud.signedIn"));
   await cloudAfterSignIn();
 }
-// the account's key first (keys.js: the first-run step or unlock on this device), then the page of this account
+// the account and this browser's key first (keys.js: silently made at the first sign-in), then the page of this account
 async function cloudAfterSignIn() {
   const epoch = CLOUD.epoch;
   cloudLangSync();   // (the sign-in service only: nothing of the account's content)
@@ -959,6 +961,7 @@ async function cloudLangSync() {
   return true;
 }
 window.cloudLangSync = cloudLangSync;
+// The account's keys stay in this browser: whoever signs in again finds the comics open.
 // The sign-out ends this browser's session only (scope=local; Supabase Auth's default would end every device's session,
 // and another device would lose its unsaved edits at its next refresh).
 async function cloudSignOut() {
@@ -1053,7 +1056,7 @@ function upLook(id) {
     if (MG.jobs.length) (async () => { await mgLoad(); if (MG.job?.id === id) await mgRefresh(); })().catch(() => {});
   });
 }
-// The sign-out and "Forget the key": a running upload (a new project's pages, a project file being opened) would be cut off:
+// The sign-out: a running upload (a new project's pages, a project file being opened) would be cut off:
 // said in the same one question, and only while it runs
 function cloudLeaveOk() {
   if (typeof MG === "undefined" || CLOUD.upLeft || (MG.uploading == null && !window.pfcOpening?.size)) return mgLeaveOk();
@@ -1141,10 +1144,9 @@ function cloudWire() {
   $("header .topnav").addEventListener("click", () => ovClose("acct", false));   // (the bar's tabs lead to the page under it)
   $("#acct-close").onclick = () => acctHide();
   $("#acct").onclick = (e) => { if (e.target.id === "acct") acctHide(); };
-  // 🚪 one tap, no question; the key stays in this browser (Settings can forget it)
-  $("#acct-signout").onclick = () => cloudSignOut();
+  $("#acct-signout").onclick = () => cloudSignOut();   // 🚪 one tap, no question (only unsaved edits ask)
   $("#acct-hist").onclick = cloudHistory;
-  // 🗑 from the account screen: Settings opens at your key and asks the Worker first what a deletion would do (keys.js)
+  // 🗑 from the account screen: Settings opens at the deletion and asks the Worker first what a deletion would do (keys.js)
   $("#acct-del").onclick = () => {
     if (typeof settingsOpen !== "function" || typeof kDelAsk !== "function") return;
     ovClose("acct", false); settingsOpen(); kDelAsk();
@@ -1554,15 +1556,36 @@ async function cloudDropsSettle(job) {
     } catch (e) { if (e.stale) throw e; }   // (left in storage: the project's delete removes it)
   }
 }
-// the list's rows: their titles opened (one that does not open: "Locked · <id>", never an error)
+// projects whose deletion was cut short (the Worker marks them `deleting` before it takes anything away, and nothing starts
+// in them any more): asked for again, at most once a minute each, and the list is read when they are gone
+const GOING = new Map();
+async function cloudGoing(ids) {
+  const now = Date.now(), epoch = CLOUD.epoch, due = ids.filter((id) => !(now - GOING.get(id) < 60000));
+  due.forEach((id) => GOING.set(id, now));
+  let gone = 0;
+  for (const id of due) {
+    if (CLOUD.epoch !== epoch) return;
+    try { await postJSON(`/api/projects/${encodeURIComponent(id)}/delete`, {}); gone++; } catch (e) { /* asked again later */ }
+  }
+  if (gone && CLOUD.epoch === epoch) mgLoad().catch(() => {});
+}
+// the list's rows: their titles opened (one that does not open shows its id, never an error). The projects this browser
+// cannot open (made in another one, no password typed here) leave the list for KEYS.shut (keys.js: one line for all)
 async function cloudRows(rows) {
+  const epoch = CLOUD.epoch;
+  const all = await keysRows(rows), shut = all.filter((j) => !j.deleting);
+  if (CLOUD.epoch !== epoch) throw staleErr();   // (their account has left the page)
+  if (all.length) rows.splice(0, rows.length, ...rows.filter((j) => !all.includes(j)));
+  KEYS.going = all.filter((j) => j.deleting).map((j) => j.id);
+  cloudGoing([...KEYS.going, ...rows.filter((j) => j.deleting).map((j) => j.id)]);
   await Promise.all(rows.map(async (j) => { const r = await keyTitle(j.id, j.title_enc); j.title = r.title || ""; j.locked = !!r.locked;
     // 🈯 the language its question was answered with (cloudSpoken); while it still asks: the one of its start
     const src = j.note_code === "other_lang" ? "" : await keySrc(j.id, j.src_enc);
     if (src && j.options) j.options = { ...j.options, src }; }));
   // (the open project's number comes from its own reading, which knows more than a row: projects.js mgRowSync)
   rows.forEach((j) => { j.work = (MG.job?.id === j.id && MG.job.state === j.state && MG.job.work) || window.workLeft?.of(j) || null; });
-  return rows;
+  if (CLOUD.epoch !== epoch) throw staleErr();
+  KEYS.shut = shut;
 }
 // a project's note / error code (status.json) in the page's words; for a refused file the opened detail's own sentence
 // (it names the file, translated by srvText)
@@ -1579,6 +1602,7 @@ const CLOUD_OPEN_WORDS = { bad_project_file: "pf.badDamaged", newer_file: "pf.ba
 const CLOUD_NO_WORDS = ["no_question"];
 function cloudErrText(j) {
   const c = j.error_code || "";
+  if (j.deleting) return t("code.deleting");
   if (!c || CLOUD_NO_WORDS.includes(c)) return j.lock ? cryptText(cryptErr(j.lock)) : "";
   const bx = typeof window.boxErrText === "function" ? window.boxErrText(j) : "";   // the box rule's own words (box_cloud.js)
   if (bx) return bx;
@@ -1923,7 +1947,7 @@ async function cloudAcctLoad() {
   }
   CLOUD.refused = false;
   buySeen(); needSeen();
-  if (CLOUD.acct.key && KEYS.ak) KEYS.acct = { id: CLOUD.acct.key.id || null, box: !!CLOUD.acct.key.box, code: !!CLOUD.acct.key.code };
+  if (KEYS.ak) { keyAcct(CLOUD.acct); keysShelf(); }
   acctRender();
   keepAckShow();   // (the first project's box: asked when the account says ack_at null)
 }
@@ -2025,7 +2049,7 @@ function acctRender() {
     + `</div><div class="hint acct-note">${esc(bx ? bx.buyNote : t("cloud.buyNote"))}</div>` : "";
   $$("#acct-buy [data-pack]").forEach((b) => b.onclick = () => cloudBuy(packs[+b.dataset.pack]));
   // delete account: offered once the key is here (the question and its answer live in Settings → your key)
-  $("#acct-del-row").hidden = !(CLOUD.sess && typeof KEYS !== "undefined" && KEYS.ak && $("#set-key"));
+  $("#acct-del-row").hidden = !(CLOUD.sess && typeof KEYS !== "undefined" && KEYS.acct && $("#set-del"));
   acctMsgRender();
 }
 // an account the operator refused (GET /api/account: 403 account_refused): one line with the address to write to; no
@@ -2035,7 +2059,7 @@ function acctRefusedRender() {
   acctChip("!", "!", true); $("#acct-chip").title = line; $("#acct-chip").setAttribute("aria-label", line); acctWho("");
   $("#acct-body").innerHTML = `<div class="acct-line"><span class="acct-free-block" id="acct-refused">${esc(line)}</span></div>`;
   $("#acct-buy").innerHTML = ""; $("#acct-buy").hidden = true; $("#acct-refund-row").hidden = true;
-  $("#acct-del-row").hidden = !(CLOUD.sess && typeof KEYS !== "undefined" && KEYS.ak && $("#set-key"));
+  $("#acct-del-row").hidden = !(CLOUD.sess && typeof KEYS !== "undefined" && KEYS.acct && $("#set-del"));
   acctMsgRender();
 }
 
@@ -2587,6 +2611,7 @@ async function cloudUpload(title, options, files, onPct) {
   const epoch = CLOUD.epoch, user = KEYS.user;   // the account left the page meanwhile (cloudWipe): stop, show nothing more of it
   const gone = () => { if (CLOUD.epoch !== epoch) throw staleErr(); };
   if (!KEYS.ak) throw new Error(t("crypt.bad_args"));
+  await keyReady();
   title = NameCap.clean(title);   // a typed name past the cap: refused before anything is sent
   const long = title && mgNameTooLong(title);
   if (long) throw new Error(long);
@@ -2610,9 +2635,9 @@ async function cloudUpload(title, options, files, onPct) {
   let pages = 0;
   for (const f of list) pages += KIND(f.name) === "page" ? 1 : /\.(zip|cbz)$/i.test(f.name) ? Math.max(1, await zipPictures(f)) : 1;
   gone();
-  const c = await postJSON("/api/projects", { options, pages,
+  const c = await keyAgain(() => postJSON("/api/projects", { options, pages,
     files: [...list.map((f, i) => ({ obj: objs[i], size: sealedSize(f.size), kind: /\.pdf$/i.test(f.name) ? "pdf" : KIND(f.name) })),
-      { obj: "manifest", size: sealedSize(manifest.length), kind: "manifest" }] });
+      { obj: "manifest", size: sealedSize(manifest.length), kind: "manifest" }] }));
   const drop = () => upDrop(c.id);
   let begin = null;
   upOn(c.id);
@@ -2620,10 +2645,12 @@ async function cloudUpload(title, options, files, onPct) {
     // the box rule (web/box_cloud.js): what the start holds, asked again when the Worker's numbers are not the form's;
     // the limit sealed and in the clear. null = not a box project
     const bx = typeof window.boxStart === "function" ? await window.boxStart(c, list, options) : null;
+    KEYS.kids.set(c.id, KEYS.id);
     const { ck, wrapped } = await WTCrypto.makeProjectKey(KEYS.ak, { user, job: c.id });
     KEYS.cks.set(c.id, { ck, wrapped });
     gone();
-    await putJSON(`/api/projects/${encodeURIComponent(c.id)}/key`, { key: wrapped, title_enc: await keySealTitle(c.id, name) });
+    const title_enc = await keySealTitle(c.id, name);
+    await keyAgain(() => putJSON(`/api/projects/${encodeURIComponent(c.id)}/key`, { key: wrapped, title_enc, ...keyOwn(c.id) }));
     const link = new Map(c.uploads.map((u) => [u.obj, u]));
     const total = list.reduce((s, f) => s + sealedSize(f.size), 0) || 1, sent = new Array(list.length).fill(0);
     const show = (i, key, pct) => {
@@ -2869,10 +2896,10 @@ const keepDue = (j) => !!j && !mgJobActive(j) && j.state === "done";
 // The countdown to the deletion ("13 days, 12 days, 11 days …", then the last days and "getting deleted"; red marks
 // in the last 72 hours, with the e-mail sent then, deploy/worker/src/notice.js). The moment D =
 // keepUntil (created + keep_days days, to the second). Left = D - now:
-//   more than 72 hours: whole days, rounded DOWN (never more time than is left): "Deleted in {n} days" (n >= 3);
+//   more than 72 hours: whole days, rounded DOWN (never more time than is left): "Will be deleted in {n} days" (n >= 3);
 //   72 hours or less (from the very moment the mail becomes due: now >= D - 72 h): red, by CALENDAR days in this browser's
-//     time zone, the zone of the card's date (keepFmt): the date of D minus today's date = 3 or more -> "Deleted in 3 days",
-//     2 -> "Deleted in 2 days", 1 -> "Deleted tomorrow", 0 -> "Deleted today" (on the day the tooltip's date names; at
+//     time zone, the zone of the card's date (keepFmt): the date of D minus today's date = 3 or more -> "Will be deleted in 3 days",
+//     2 -> "… in 2 days", 1 -> "… tomorrow", 0 -> "… today" (on the day the tooltip's date names; at
 //     the 72-hour mark the date of D is 3 days ahead, so the card says what the mail says; more than 3 only when a clock change
 //     falls in between: then still "3 days");
 //   none left: "Being deleted" (red; the project stays in the list until the service drops it a day later, so a browser
@@ -3027,7 +3054,7 @@ function keepCheck() {
     return;
   }
   // the sign-in box, the key step or the release window over the page: asked again once it is gone (no list drawing may come before then)
-  if (!$("#signin").hidden || !$("#keys").hidden || !$("#about").hidden) { clearTimeout(CLOUD.keepT); CLOUD.keepT = setTimeout(keepCheck, 2000); return; }
+  if (!$("#signin").hidden || !$("#about").hidden) { clearTimeout(CLOUD.keepT); CLOUD.keepT = setTimeout(keepCheck, 2000); return; }
   const u = CLOUD.user, all = keepStore(), ids = keepIds(all, u), live = ids.filter((x) => MG.jobs.some((j) => j.id === x));
   if (all && live.length !== ids.length) { if (live.length) all[u] = live; else delete all[u]; keepSave(all); }   // projects gone
   const end = (x) => keepUntil(x)?.getTime() ?? Infinity;
@@ -3060,7 +3087,7 @@ function keepAnswer() {
   ovClose("keep-ask");
 }
 // closed any way at all: what is still due (one that ended meanwhile; the same again, when it was not answered) at once
-OV.onClose["keep-ask"] = () => { CLOUD.keep = null; setTimeout(keepCheck, 0); };
+OV.onClose["keep-ask"] = () => { CLOUD.keep = null; setTimeout(() => { keepCheck(); if (!CLOUD.keep) window.pwLineSeen?.(); }, 0); };
 // Download now (.cbz) / Pages as pictures (.zip): the same file as the project's 📥 / its .zip item, for this project (read
 // first when it is not the open one); a failure is said (cloudZip's toast) and the box stays
 async function keepDownload(kind) {
@@ -3154,123 +3181,178 @@ window.workLeft = (() => {
 ;
 // /static/keys.js
 // SPDX-License-Identifier: AGPL-3.0-only
-// Willtoon cloud: the account key in the page (deploy/PRIVACY_DESIGN.md §2 and §5 "Page"; formats docs/CRYPTO_FORMAT.md;
-// the library web/crypto.js = WTCrypto, used as it is). The first run (the recovery code shown once, an optional
-// passphrase), unlock on a new device (passphrase or recovery code), "start over with a new key", the 🔑 part of
-// ⚙ Settings, and the helpers the projects use: project keys, sealed titles, sealed tasks.
-// The account key is a non-extractable CryptoKey: in IndexedDB per user (WTCrypto) and in KEYS.ak while the account is on
-// the page; project keys live in memory only. No key, recovery code or passphrase ever goes into localStorage, an address,
-// a log line or a message. Loaded after cloud.js; on a local server nothing here runs.
+// Willtoon cloud: the account's keys in the page (deploy/PRIVACY_DESIGN.md §2 and §5 "Page"; formats docs/CRYPTO_FORMAT.md;
+// the library web/crypto.js = WTCrypto, used as it is). Nobody meets a key: this browser makes one at the first sign-in
+// and keeps it. What a person may meet is a password, when they want their comics on another device: ⚙ Settings, one line
+// after a finished comic (Safari: from the first project on), one line on the shelf of a browser that cannot open some. An account may so have several
+// keys, one per browser that began without the password; every project names the one it was made with.
+// Also here: the deletion of the account (⚙ Settings), and the helpers the projects use: project keys, sealed titles,
+// sealed tasks. The keys are non-extractable CryptoKeys: in IndexedDB per user (WTCrypto) and in KEYS while the account is
+// on the page; project keys live in memory only. No key, recovery code or password ever goes into localStorage, an
+// address, a log line or a message. Loaded after cloud.js; on a local server nothing here runs.
 "use strict";
-// ak / id: the account key of the signed-in user (null until unlocked); acct: what GET /api/account says {id, box};
-// cks: job -> {ck, wrapped}; titles: "job|title_enc" -> {title} | {locked}; made: the new key while its code is shown
+// ring: the keys this browser holds [{ak, id, hold?}] (crypto.js loadKeys); ak / id: the one new projects take (null until
+// the account is on the page); acct: what GET /api/account says {id: the first key's, box: is there a password, boxes: the
+// keys it opens, code: a recovery code may exist}; kids: job -> the id of its key; shut: the list's rows this browser
+// cannot open; going: those of them whose deletion was cut short (cloud.js cloudGoing); gone: ids of keys forgotten here since (crypto.js ringOf),
+// what this tab opened with one stays open in it; noStore: this browser keeps nothing; cks: job -> {ck, wrapped}; titles: "job|title_enc" -> {title} | {locked}
 // revs: job -> the highest detail rev opened in this browser (loadRevs; null until read); pins: web/pipeline_keys.json
-// files: the addresses of the saved key file (kSaveFile)
-const KEYS = { ak: null, id: "", user: "", acct: null, cks: new Map(), titles: new Map(), made: null, mode: "", done: null, busy: false,
-  revs: null, pins: null, files: [] };
-// whoever gets the key box (storage, a break-in at the sign-in service, the user's e-mail) can try passphrases on
-// it offline, as fast as PBKDF2 allows: at least 12 characters, and the page's own "weak" verdict is refused
+const KEYS = { ring: [], gone: [], ak: null, id: "", user: "", acct: null, kids: new Map(), shut: [], going: [], fresh: [], noStore: false, wait: null, closed: null, seen: false,
+  cks: new Map(), titles: new Map(), busy: false, mode: "", look: null, revs: null, pins: null };
+// whoever gets the key boxes (storage, a break-in at the sign-in service, the user's e-mail) can try passwords on
+// them offline, as fast as PBKDF2 allows: at least 12 characters, and the page's own "weak" verdict is refused
 const KEY_PASS_MIN = 12;
+const KEYS_MAX = 8;   // an account's projects are under at most so many keys, and as many boxes are kept (the Worker refuses more)
 
 // everything of the account's keys leaves the page's memory (cloud.js cloudWipe: sign-out, another account)
 function keysWipe() {
-  KEYS.ak = null; KEYS.id = ""; KEYS.user = ""; KEYS.acct = null; KEYS.made = null; KEYS.mode = ""; KEYS.del = null; KEYS.revs = null;
-  KEYS.cks.clear(); KEYS.titles.clear();
-  if ($("#sk-del")) $("#sk-del").hidden = true;
-  ["#k-code", "#sk-id", "#sk-box", "#sk-del-body"].forEach((s) => { const el = $(s); if (el) el.textContent = ""; });
-  ["#k-pass1", "#k-pass2", "#k-upass", "#k-ucode", "#sk-code", "#sk-pass1", "#sk-pass2"].forEach((s) => { const el = $(s); if (el) el.value = ""; });
-  KEYS.files.splice(0).forEach((u) => URL.revokeObjectURL(u));   // (the saved key file)
-  const d = KEYS.done; KEYS.done = null;
-  if (d) { keysHide(); d(false); }
+  Object.assign(KEYS, { ring: [], gone: [], ak: null, id: "", user: "", acct: null, shut: [], going: [], noStore: false, wait: null, closed: null, seen: false, del: null, revs: null });
+  KEYS.kids.clear(); KEYS.cks.clear(); KEYS.titles.clear();
+  ovClose("pw", false); pwEmpty();
+  $("#sk-del").hidden = true; $("#sk-del-body").textContent = "";
+  keysShelf();
 }
 window.keysWipe = keysWipe;
 
-// a crypto failure in the page's words (CryptError.code), never a raw code alone
+// a crypto failure in the page's words (CryptError.code); one without words of its own: a plain sentence, its code in the
+// console alone
 function cryptText(e) {
   const c = e?.code;
   if (e?.task && c === "too_large") return t("code.envelope_too_large");   // (keySeal: a change with too much in it, no project to split)
-  if (e instanceof WTCrypto.CryptError) return tHas("crypt." + c) ? t("crypt." + c) : t("crypt.other", { code: c });
+  if (e instanceof WTCrypto.CryptError) {
+    if (tHas("crypt." + c)) return t("crypt." + c);
+    if (!e.told) { e.told = true; console.warn("willtoon: " + c); }   // (once: the sentence is asked for again with each language)
+    return t("crypt.other");
+  }
   return e?.message || String(e);
 }
 const cryptErr = (code) => new WTCrypto.CryptError(code);
 
-// ---------------------------------------------------------------- the gate after sign-in: -> true once the key is here
-async function keysEnsure() {
+// ---------------------------------------------------------------- after sign-in: -> true once the account and a key are here
+function keysEnsure() {
   const user = cloudUser(), epoch = CLOUD.epoch;
-  if (KEYS.ak && KEYS.user === user) return true;
-  if (KEYS.done) return new Promise((ok) => { const d = KEYS.done; KEYS.done = (v) => { d(v); ok(v); }; });   // already asked
+  if (KEYS.ak && KEYS.user === user) return Promise.resolve(true);
+  if (KEYS.wait?.epoch !== epoch) KEYS.wait = { epoch, p: keysBegin(user, epoch).finally(() => { if (KEYS.wait?.epoch === epoch) KEYS.wait = null; }) };
+  return KEYS.wait.p;
+}
+window.keysEnsure = keysEnsure;
+async function keysBegin(user, epoch) {
+  const gone = () => CLOUD.epoch !== epoch;
   KEYS.user = user;
   let a;
   for (;;) {
     try { a = await api("/api/account"); break; }
     catch (e) {
-      if (e.stale || CLOUD.epoch !== epoch) return false;
-      // the service did not answer: said, and asked again after a pause (nothing of the page shows without the key)
+      if (e.stale || gone()) return false;
+      // the service did not answer: said, and asked again after a pause (nothing of the page shows without the account)
       document.body.classList.add("key-wait"); toast(e.message, true, 5000); await new Promise((r) => setTimeout(r, 5000));
-      if (CLOUD.epoch !== epoch) return false;
+      if (gone()) return false;
     }
   }
-  CLOUD.acct = a; KEYS.acct = { id: a.key?.id || null, box: !!a.key?.box, code: !!a.key?.code };
-  let local = null, noStore = false;
-  try { local = await WTCrypto.loadAccountKey({ user }); } catch (e) { noStore = true; }
-  if (CLOUD.epoch !== epoch) return false;
-  if (KEYS.acct.id && local && local.id === KEYS.acct.id) { KEYS.ak = local.ak; KEYS.id = local.id; keysHide(); return true; }
-  return new Promise((done) => {
-    KEYS.done = done;
-    if (KEYS.acct.id) keysShow("unlock", { other: !!local, noStore });
-    else keysNew("new", noStore);
-  });
+  document.body.classList.remove("key-wait");
+  CLOUD.acct = a; keyAcct(a);
+  let ring = await keyLoad(user);
+  if (gone()) return false;
+  if (!ring.keys.length) {
+    try { const made = await WTCrypto.makeAccountKey(); ring = await keyKeep([made], { use: made.id, first: true }); }
+    catch (e) { toast(() => cryptText(e), true, 9000); return false; }
+  }
+  if (gone()) return false;
+  keysTake(ring);
+  keyTell();   // (nothing waits for it: the next project tells it if this fails)
+  // storage that is not cleared when the disk runs full, where the browser grants it without a question (Firefox asks)
+  try { if (!/Firefox/.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => {}); } catch (e) { /* as it is */ }
+  return true;
 }
-window.keysEnsure = keysEnsure;
-function keysShow(mode, o = {}) {
-  KEYS.mode = mode;
-  $("#signin").hidden = true;
-  document.body.classList.add("key-wait");
-  $("#keys").hidden = false;
-  $("#k-new").hidden = mode === "unlock"; $("#k-unlock").hidden = mode !== "unlock";
-  if (mode === "unlock") {
-    $("#k-pass-part").hidden = !KEYS.acct?.box; $("#k-code-part").open = false;
-    KEYS.why = o.other ? "key.unlockOther" : "key.unlockIntro";
-    $("#k-unlock-why").textContent = t(KEYS.why);
-    kMsg("unlock", o.msg || (o.exists ? () => t("key.exists") : o.noStore ? () => t("crypt.no_storage") : ""), !!(o.msg || o.noStore));
-    keyFocus(KEYS.acct?.box ? "#k-upass" : "#k-ufile-btn");
-  } else {
-    kNewWords(); kMsg("new", o.noStore ? () => t("crypt.no_storage") : "", !!o.noStore);
+// the keys this browser holds. Storage that does not answer is asked twice more; then the page says so (keysShelf) and goes
+// on with a key for this visit: nothing it cannot read is taken for "none" and written over (crypto.js keepKeys `first`)
+async function keyLoad(user) {
+  for (let k = 1; ; k++) {
+    try { return await WTCrypto.loadKeys({ user }); }
+    catch (e) {
+      if (k === 3) { KEYS.noStore = true; return { keys: [], use: null }; }
+      await new Promise((r) => setTimeout(r, 400 * k));
+    }
   }
 }
-// the first page's title and sentence; after "start over" its own
-function kNewWords() {
-  const again = KEYS.mode === "reset";
-  $("#k-new-h2").textContent = t(again ? "key.resetH2" : "key.newH2"); $("#k-new-why").textContent = t(again ? "key.resetIntro" : "key.newIntro");
+// what the account says of its keys (an id once known stays: an answer that was on its way before it was told has none)
+function keyAcct(a) {
+  const k = a?.key || {};
+  KEYS.acct = { id: k.id || KEYS.acct?.id || null, box: !!k.box, boxes: k.boxes || (k.box && k.id ? [k.id] : []), code: !!k.code };
 }
-// (not while the release window lies over the step: it has the keyboard, cloud.js aboutAt)
-const keyFocus = (s) => { setTimeout(() => { if ($("#about").hidden) $(s).focus(); }, 0); };
-function keysHide() { $("#keys").hidden = true; document.body.classList.remove("key-wait"); }
-function keysFinish(ak, id) {
-  KEYS.ak = ak; KEYS.id = id; KEYS.made = null;
-  $("#k-code").textContent = ""; ["#k-pass1", "#k-pass2", "#k-upass", "#k-ucode"].forEach((s) => { $(s).value = ""; });
-  $("#k-saved").checked = false; $("#k-strength").textContent = "";
-  keysHide();
-  // the focus goes to the page's first step (the drop area), not back to the top of the document
-  setTimeout(() => { const dz = $("#mg-drop"); if (dz && (!document.activeElement || document.activeElement === document.body)) dz.focus(); }, 0);
-  const d = KEYS.done; KEYS.done = null; d?.(true);
+async function keyAcctLoad() {
+  const epoch = CLOUD.epoch, a = await api("/api/account");
+  if (CLOUD.epoch === epoch) { CLOUD.acct = a; keyAcct(a); }
 }
-// text: a recipe (web/i18n.js tSay: a new page language words it again), or a sentence that stays as it came
-function kMsg(which, text, err = false) {
-  const m = $(which === "new" ? "#k-new-msg" : which === "set" ? "#sk-msg" : "#k-unlock-msg");
-  m.hidden = !tSay(m, text || ""); m.classList.toggle("err", !!err);
-  if (which === "unlock" && !m.hidden) m.scrollIntoView({ block: "nearest" });   // (it stands under the first button, the code below it)
+const keyHas = (id) => KEYS.ring.find((e) => e.id === id) || null;
+// (a key this tab has open and the browser no longer holds stays in the tab: a project open with it can still be saved)
+function keysTake({ keys, use, gone = KEYS.gone }) {
+  KEYS.ring = [...keys, ...KEYS.ring.filter((e) => !keys.some((x) => x.id === e.id))]; KEYS.gone = gone;
+  const e = keyHas(use) || keys[0] || null;
+  KEYS.ak = e?.ak || null; KEYS.id = e?.id || "";
+  KEYS.titles.forEach((v, k) => { if (v.locked) KEYS.titles.delete(k); });   // (a name that did not open is tried again)
+}
+// keys for this browser to keep -> all it holds {keys, use}. Where it keeps none (site data switched off): for this visit
+async function keyKeep(entries, o = {}) {
+  // (back: storage that did not answer, or was cleared under the open page: what this visit used so far is kept too)
+  try { const r = await WTCrypto.keepKeys(entries, { user: KEYS.user, main: KEYS.acct?.id || undefined, back: KEYS.ring, ...o }); KEYS.noStore = false; return r; }
+  catch (e) {
+    if (e.code !== "no_storage") throw e;
+    KEYS.noStore = true;
+    const keys = KEYS.ring.map((x) => (x.hold ? x : entries.find((y) => y.id === x.id) || x));
+    return { keys: [...keys, ...entries.filter((y) => !keys.some((x) => x.id === y.id))], use: o.use || KEYS.id };
+  }
+}
+// The account learns the id of its first key (it names the key and opens nothing). nocode: made here, so nobody holds a
+// recovery code of it. Another browser was first: this one's key stays its own, and its projects say so (keyOwn)
+async function keyTell() {
+  if (!KEYS.ak || KEYS.acct?.id) return;
+  const { id, user } = KEYS;
+  try {
+    await putJSON("/api/key", { id, ...(keyHas(id)?.hold ? { nocode: true } : {}) });
+    if (KEYS.user === user && KEYS.acct && !KEYS.acct.id) KEYS.acct.id = id;
+  } catch (e) {
+    if (!e.stale && e.body?.code === "account_key_exists") await keyAcctLoad().catch(() => {});
+  }
+}
+// A new project's calls: the account's first key changed on another device a moment ago (409 wrong_account_key: nothing was
+// made) -> the account is read again and the call made once more, now with `own` where that key is not this one (keyOwn)
+async function keyAgain(call) {
+  try { return await call(); }
+  catch (e) { if (e.stale || e.body?.code !== "wrong_account_key") throw e; }
+  await keyAcctLoad();
+  return call();
+}
+// Another tab of this browser may have opened or made a key meanwhile. The key in use is put back where the browser's
+// storage was cleared under the open page: a project made now would be lost with the tab. Not a forgotten one (crypto.js
+// ringOf): then the next project gets another key, one that stays
+async function keysSync() {
+  const { user } = KEYS;
+  if (KEYS.noStore || !KEYS.ak) return;
+  let r;
+  try {
+    r = await WTCrypto.loadKeys({ user });
+    if (KEYS.ring.some((e) => !r.keys.some((x) => x.id === e.id) && !r.gone.includes(e.id))) r = await keyKeep([], { use: KEYS.id });
+    if (!r.keys.length) { const made = await WTCrypto.makeAccountKey(); r = await keyKeep([made], { use: made.id, first: true }); }
+  } catch (e) { return; }
+  if (KEYS.user === user && KEYS.ak) keysTake(r);
+}
+// the keys the account's projects were made with
+const keysUsed = () => new Set([...MG.jobs, ...KEYS.shut].map((j) => keyIdOf(j.id)));
+// before a new project: the key it takes is kept in this browser, and the account knows its first key. No room for one more
+// key: one of this browser's that has projects is taken; without such a one it is said before anything is uploaded (the
+// list is read first: other browsers may have made projects since)
+async function keyReady() {
+  await keysSync(); await keyTell();
+  if (!keysUsed().has(KEYS.id)) await mgLoad();
+  const used = keysUsed();
+  if (used.has(KEYS.id) || used.size < KEYS_MAX) return;
+  const e = KEYS.ring.find((x) => used.has(x.id) && !KEYS.gone.includes(x.id));
+  if (!e) throw new Error(t("code.too_many_keys"));
+  KEYS.ak = e.ak; KEYS.id = e.id;
 }
 
-// ---------------------------------------------------------------- first run (and "start over"): the recovery code, once
-async function keysNew(mode, noStore = false) {
-  try { KEYS.made = await WTCrypto.makeAccountKey(); }
-  catch (e) { keysShow(mode, { noStore }); kMsg("new", () => cryptText(e), true); return; }
-  $("#k-code").textContent = KEYS.made.code;
-  kSavedSet(""); $("#k-more").open = false; $("#k-pass1").value = ""; $("#k-pass2").value = ""; $("#k-strength").textContent = "";
-  keysShow(mode, { noStore });
-  keyFocus("#k-save");
-}
+// ---------------------------------------------------------------- the password: how strong
 // Guessers try these first: the most common passwords and words in them, the app's own name, keyboard and counting runs.
 const KEY_COMMON = ["password", "passwort", "passw0rd", "passphrase", "qwerty", "qwertz", "azerty", "iloveyou", "letmein",
   "welcome", "admin", "monkey", "dragon", "sunshine", "princess", "football", "baseball", "master", "superman", "batman",
@@ -3303,102 +3385,247 @@ function kLevel(p) {
   return kinds >= 2 || words >= 2 ? "fair" : "weak";
 }
 const kStrength = (p) => (p ? t("key.str_" + kLevel(p), { n: KEY_PASS_MIN }) : "");
-// the two passphrase boxes -> the passphrase, "" for none, or null (said why)
-function kPassOf(which, a, b) {
-  const p1 = $(a).value, p2 = $(b).value;
-  if (!p1 && !p2) return "";
-  if ([...p1].length < KEY_PASS_MIN) { kMsg(which, () => t("key.passShort", { n: KEY_PASS_MIN }), true); $(a).focus(); return null; }
-  if (kLevel(p1) === "weak") { kMsg(which, () => t("key.passWeak"), true); $(a).focus(); return null; }
-  if (p1 !== p2) { kMsg(which, () => t("key.passDiffer"), true); $(b).focus(); return null; }
-  return p1;
-}
-// The first page still stands in this tab, and another tab of the browser has made the account's key meanwhile: this tab goes
-// on with that key. Asked when the person comes back to the tab, so that no second key file is saved here, one that opens nothing
-async function kNewHere() {
-  const user = KEYS.user, m = KEYS.made; if (KEYS.mode !== "new" || !m || KEYS.busy || $("#keys").hidden) return;
-  try {
-    const own = await WTCrypto.loadAccountKey({ user }); if (!own) return;
-    const a = await api("/api/account");
-    if (a.key?.id !== own.id || KEYS.user !== user || KEYS.made !== m || KEYS.busy) return;
-    KEYS.acct = { id: own.id, box: !!a.key.box, code: !!a.key.code }; keysFinish(own.ak, own.id);
-  } catch (e) { /* the page stays as it is; Continue finds it out */ }
-}
-async function kNewGo() {
-  const m = KEYS.made; if (!m || KEYS.busy) return;
-  if (!$("#k-saved").checked) { kMsg("new", () => t("key.needTick"), true); $("#k-save").focus(); return; }
-  if ($("#k-pass1").value || $("#k-pass2").value) $("#k-more").open = true;
-  const pass = kPassOf("new", "#k-pass1", "#k-pass2"); if (pass === null) return;
-  const user = KEYS.user, btn = $("#k-new-go");
-  KEYS.busy = true; btn.disabled = true; kMsg("new", () => t("key.working"));
-  try {
-    // the account learns the key's id (a reset deletes every project and the key box first), then the optional box
-    if (KEYS.mode === "reset") await postJSON("/api/key/reset", { id: m.id }); else await putJSON("/api/key", { id: m.id });
-    if (pass) await putJSON("/api/keybox", await WTCrypto.sealKeyBox(m.code, pass, { user }));
-    KEYS.acct = { id: m.id, box: !!pass, code: true };
-    let kept = true;
-    try { await WTCrypto.saveAccountKey(m.ak, { user }); } catch (e) { kept = false; toast(tLater(t, "crypt.no_storage"), true, 9000); }
-    keysFinish(m.ak, m.id);   // (the recovery code leaves the page's memory here)
-    if (kept) toast(tLater(t, "key.ready"), false, 5000);   // (never beside "This browser keeps no keys")
-  } catch (e) {
-    if (e.stale) return;
-    if (e.body?.code === "account_key_exists") {   // another device, or another tab, made the account's key meanwhile
-      KEYS.made = null; $("#k-code").textContent = "";
-      let own = null;
-      try { const a = await api("/api/account"); KEYS.acct = { id: a.key?.id || null, box: !!a.key?.box, code: !!a.key?.code }; own = await WTCrypto.loadAccountKey({ user }); } catch (err) { /* shown below */ }
-      if (KEYS.user !== user) return;
-      if (own && own.id === KEYS.acct.id) { keysFinish(own.ak, own.id); return; }   // (a tab of this browser: the key is here)
-      keysShow("unlock", { exists: true }); return;
-    }
-    kMsg("new", e instanceof WTCrypto.CryptError ? () => cryptText(e) : e.message, true);
-  } finally { KEYS.busy = false; btn.disabled = false; }
-}
-// the key was saved (how: the sentence's name) or not yet (""): only then the way on shows. The keyboard goes to Continue,
-// which has the sentence as its description: a screen reader says both
-function kSavedSet(how) {
-  KEYS.how = how; $("#k-saved").checked = !!how;
-  $("#k-done").hidden = !how; $("#k-done").textContent = how ? t(how) : "";
-  $("#k-new-go").hidden = !how;
-  $("#k-save").classList.toggle("primary", !how); $("#k-save").classList.toggle("ghost", !!how);
-  if (how) { kMsg("new", ""); $("#k-new-go").focus(); }
-}
-function kCopy() {
-  const code = KEYS.made?.code; if (!code) return;
-  // (a refused copy saved nothing: the code is shown and selected, and counts once it was copied by hand: keysWire)
-  Promise.resolve().then(() => navigator.clipboard.writeText(code)).then(() => kSavedSet("key.copied"), () => {
-    $("#k-more").open = true; kMsg("new", () => t("key.pressCopy"));
-    const r = document.createRange(); r.selectNodeContents($("#k-code")); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
-  });
-}
-function kSaveFile() {
-  const m = KEYS.made; if (!m) return;
-  const a = document.createElement("a"), url = URL.createObjectURL(new Blob([t("key.fileText", { code: m.code, id: m.id }).replace(/\n/g, "\r\n") + "\r\n"], { type: "text/plain" }));
-  a.href = url; a.download = `willtoon-recovery-code-${m.id}.txt`;
-  document.body.appendChild(a); a.click(); a.remove();
-  KEYS.files.push(url);   // (kept until the page is left or the account signs out: Safari on a phone asks first and reads the file after the answer)
-  kSavedSet("key.savedMsg");
+// under the first box: how strong the password is while it is typed; pressed Save, in red, why it does not do (said there only)
+const pwStr = (text, err = false) => { const el = $("#pw-str"); tSay(el, text); el.classList.toggle("err", err); };
+// the two new-password fields -> the password, or null (said why)
+function pwNew() {
+  const a = $("#pw-1"), b = $("#pw-2"), level = kLevel(a.value);
+  pwMsg("");
+  if (level === "short" || level === "weak") { pwStr(() => t(level === "short" ? "pw.short" : "pw.weak", { n: KEY_PASS_MIN }), true); a.focus(); return null; }
+  if (a.value === b.value) return a.value;
+  pwMsg(() => t("pw.differ"), true); b.focus(); return null;
 }
 
-// ---------------------------------------------------------------- a new browser: the key file, a passphrase or the typed code
-async function kKeep(r) {   // the opened key: kept in this browser (if it can keep keys), then the page goes on
-  try { await WTCrypto.saveAccountKey(r.ak, { user: KEYS.user }); } catch (e) { toast(tLater(t, "crypt.no_storage"), true, 9000); }
-  keysFinish(r.ak, r.id);
-  toast(tLater(t, "key.unlocked"), false, 4000);
+// ---------------------------------------------------------------- the password: the boxes it opens (docs/CRYPTO_FORMAT.md §5)
+// the stored boxes, [] without a password
+async function pwBoxes() {
+  let f; try { f = await api("/api/keybox"); } catch (e) { if (e.status === 404) return []; throw e; }
+  const { more, ...one } = f || {};
+  return [one, ...(Array.isArray(more) ? more : [])];
 }
-async function kUnlockPass() {
-  const pass = $("#k-upass").value; if (!pass) { $("#k-upass").focus(); return; }
+// All boxes are written in one step, and only over the ones just read (`was`): make(boxes) -> the new list. Another device
+// wrote meanwhile, or made a project this page's list does not have yet (409): read and made again.
+async function pwPut(make) {
+  for (let k = 0; ; k++) {
+    const was = await pwBoxes(), boxes = pwFit(await make(was));
+    try { await putJSON("/api/keybox", { boxes, was: was.map((b) => b.nonce) }); }
+    catch (e) {
+      const c = e.body?.code;
+      if (k === 3 || (c !== "keybox_changed" && c !== "box_needed")) throw e;
+      if (c === "box_needed") await mgLoad();
+      continue;
+    }
+    KEYS.acct = { ...KEYS.acct, box: true, boxes: boxes.map((b) => b.id) };
+    return;
+  }
+}
+// at most KEYS_MAX boxes: one whose key has no project goes first, never the one of the key new projects take here
+function pwFit(boxes) {
+  const used = keysUsed(), list = [...boxes];
+  while (list.length > KEYS_MAX) {
+    const k = list.map((b) => !used.has(b.id) && b.id !== KEYS.id).lastIndexOf(true);
+    if (k < 0) throw new Error(t("code.too_many_keys"));
+    list.splice(k, 1);
+  }
+  return list;
+}
+// the key new projects take once others were opened: this browser's own when it has projects, else one that has some, the
+// account's first before others (so an account comes to few keys, and the password opens new projects at once). Never one
+// without its sealed copy (kept by the page before this one): no password can open what is made with it
+function pwUse(got) {
+  const own = keyHas(KEYS.id), used = keysUsed(), all = [...got, ...KEYS.ring.filter((e) => e.hold)], first = (e) => e.id === KEYS.acct.id;
+  if (own?.hold && used.has(own.id)) return own.id;
+  return (all.find((e) => first(e) && used.has(e.id)) || got.find((e) => used.has(e.id)) || all.find(first) || got[0]).id;
+}
+// the keys of this browser a password is to open: the one new projects take, the ones its projects were made with, and
+// those a password opened before
+function pwMine() {
+  const jobs = keysUsed();
+  return KEYS.ring.filter((e) => e.id === KEYS.id || jobs.has(e.id) || KEYS.acct.boxes.includes(e.id)).sort((a, b) => (b.id === KEYS.id) - (a.id === KEYS.id));
+}
+// "" no password yet; "type": there is one, but it does not open all this browser uses (it was never typed here); "set"
+const pwState = () => (!KEYS.acct?.box ? "" : pwMine().some((e) => (e.hold || e.id === KEYS.id) && !KEYS.acct.boxes.includes(e.id)) ? "type" : "set");
+// projects made here before the password, under a key without its sealed copy: only the key file takes them along
+const pwBare = () => pwMine().some((e) => !e.hold && e.id !== KEYS.id && !KEYS.acct.boxes.includes(e.id));
+
+// ---------------------------------------------------------------- the password: its one small window (#pw)
+// mode "set": choose or change it. mode "open": type it here (or, for an account made before, its recovery code).
+// mode "fresh": the question before the comics that don't open here are deleted
+function pwShow(mode) {
+  KEYS.mode = mode; pwEmpty(); $("#pw-code-part").dataset.open = "";
+  $("#pw-user").value = CLOUD.sess?.email || "";   // (what a password manager saves it under)
+  pwRender();
+  ovOpen("pw", !!OV.open);
+  pwFocus();
+  // the account as it is now: another device may have set the password a moment ago (looked for while it is waited for)
+  const again = () => keyAcctLoad().then(() => {
+    if ($("#pw").hidden || KEYS.busy) return;
+    const was = $("#pw-old-part").hidden; pwRender();
+    if (was && !$("#pw-old-part").hidden) pwFocus();
+  }, () => {});
+  again();
+  clearInterval(KEYS.look);
+  KEYS.look = setInterval(() => { if (!document.hidden && KEYS.mode === "open" && !KEYS.busy && $("#pw-go").hidden) again(); }, 5000);
+}
+window.pwShow = pwShow;
+const pwFocus = () => ["#pw-old", "#pw-file-btn", "#pw-1"].map((s) => $(s)).find((el) => el.getClientRects().length)?.focus();
+function pwEmpty() {
+  ["#pw-old", "#pw-code", "#pw-1", "#pw-2"].forEach((s) => { $(s).value = ""; });
+  pwStr(""); $("#pw-code-more").open = false; pwMsg("");
+}
+// text: a recipe (web/i18n.js tSay: a new page language words it again), or a sentence that stays as it came
+const keyMsg = (s, text, err) => { const m = $(s); m.hidden = !tSay(m, text || ""); m.classList.toggle("err", !!err); };
+const pwMsg = (text, err = false) => keyMsg("#pw-msg", text, err);
+const skMsg = (text, err = false) => keyMsg("#sk-msg", text, err);
+function pwRender() {
+  const box = !!KEYS.acct?.box, boxes = KEYS.acct?.boxes || [], used = keysUsed(), show = (s, on) => { $(s).hidden = !on; };
+  const before = !!KEYS.acct?.code;   // (an account made before: its password was called a passphrase)
+  const ask = KEYS.mode === "fresh"; show("#pw-form", !ask); show("#pw-ask", ask);
+  if (ask) {
+    const n = KEYS.fresh.length;
+    $("#pw-h2").textContent = t("pw.freshH"); $("#pw-why").textContent = tn("pw.fresh1", n); $("#pw-keep").textContent = tn("pw.keep", n); $("#pw-del").textContent = tn("pw.del", n);
+    show("#pw-more", false); return;
+  }
+  if (KEYS.mode === "set") {
+    // A key kept by the page before this one has no sealed copy, and a key of another device is not here: the password
+    // until now opens both, a recovery code the first. Either may be left out (pw.skip says what that means)
+    const bare = pwMine().filter((e) => !e.hold), code = bare.some((e) => !boxes.includes(e.id));
+    const old = box && (bare.some((e) => boxes.includes(e.id)) || boxes.some((id) => !keyHas(id) && used.has(id)));
+    $("#pw-h2").textContent = t("pw.h"); $("#pw-why").textContent = t("pw.notSignIn") + "\n\n" + t("pw.why"); $("#pw-old-l").textContent = t(before ? "pw.oldLP" : "pw.oldL");
+    $("#pw-skip").textContent = t(bare.length ? "pw.skip" : "pw.skipOther");
+    $("#pw-file-btn").className = "ghost";
+    show("#pw-old-part", old); show("#pw-code-part", code); show("#pw-skip", old || code); show("#pw-new-part", true);
+    show("#pw-forgot", false); show("#pw-more", false);
+    $("#pw-go").textContent = t("pw.save"); show("#pw-go", true);
+    return;
+  }
+  const shut = KEYS.shut.length > 0, link = $("#pw-code-part").dataset.open === "1";
+  const type = box && (boxes.some((id) => !keyHas(id)) || pwState() === "type");
+  // the shut comics: the ones a key file opens (accounts made before); the ones no password and no key file opens: only the
+  // browser that made them does, and that may be this one, cleared since
+  const first = KEYS.acct?.id, ids = KEYS.shut.map((j) => keyIdOf(j.id)), filed = pwFile(), alone = ids.some((id) => !boxes.includes(id) && !(before && id === first));
+  const file = filed && !boxes.includes(first), rest = !file || ids.some((id) => id !== first), lost = pwLost();
+  const why = lost ? ["pw.goneWhy", "pw.goneWeek"] : [...(file ? ["pw.thereFile"] : []), ...(rest ? [box ? "pw.there" : "pw.none"] : [])];
+  $("#pw-h2").textContent = t("pw.openH"); $("#pw-old-l").textContent = t(before ? "pw.typeLP" : "pw.typeL");
+  $("#pw-why").textContent = type || link ? "" : why.map((k) => t(k)).join("\n\n");
+  $("#pw-forgot").textContent = t(filed ? "pw.codeForgot" : "pw.forgot"); $("#pw-file-btn").className = "primary";
+  show("#pw-old-part", type && !link); show("#pw-forgot", type && shut && !link); show("#pw-code-part", link);
+  show("#pw-new-part", false); show("#pw-skip", false);
+  // the quiet ways on: the key file (only where one can open something), a new password where nothing is shut here, and
+  // "Start fresh" (never while this browser cannot read what it saved: a reload may open everything)
+  const have = filed && !link;
+  const fresh = shut && !KEYS.noStore, other = type && !shut;
+  show("#pw-have", have); show("#pw-other", other); show("#pw-cleared", fresh && alone && !lost && !type && !link); show("#pw-fresh", fresh); show("#pw-more", have || other || fresh);
+  // (a key file opens at once; the button is for what is typed)
+  $("#pw-go").textContent = t("pw.open"); show("#pw-go", link ? $("#pw-code-more").open : type);
+}
+async function pwGo() {
   if (KEYS.busy) return;
-  KEYS.busy = true; $("#k-upass-go").disabled = true; kMsg("unlock", () => t("key.working"));
-  try {
-    let box;
-    try { box = await api("/api/keybox"); }
-    catch (e) { if (e.stale) return; kMsg("unlock", e.status === 404 ? () => t("key.noBox") : e.message, true); return; }
-    let r;
-    try { r = await WTCrypto.openKeyBox(box, pass, { user: KEYS.user }); }
-    catch (e) { const k = e.code === "auth" ? "key.badPass" : "key.boxBad"; kMsg("unlock", () => t(k), true); $("#k-upass").select(); return; }
-    if (r.id !== KEYS.acct?.id) { kMsg("unlock", () => t("key.boxBad"), true); return; }
-    await kKeep(r);
-  } finally { KEYS.busy = false; $("#k-upass-go").disabled = false; }
+  KEYS.busy = true; $("#pw-go").disabled = true;
+  const { user } = KEYS;
+  try { await (KEYS.mode === "set" ? pwSave() : pwOpen()); }
+  catch (e) { if (!e.stale && KEYS.user === user) pwMsg(e instanceof WTCrypto.CryptError ? () => cryptText(e) : e.message, true); }
+  finally { KEYS.busy = false; $("#pw-go").disabled = false; }
 }
+// Keys a password or a key file opened are this browser's now. "Download this project now?" (cloud.js keepCheck) does not come
+// over the comics that open with them: they were finished before. A day old or more: not asked in this browser at all (their
+// card says when they are deleted); younger: at the next visit
+async function pwTake(got) {
+  keysTake(await keyKeep(got, { use: pwUse(got) }));
+  const now = KEYS.shut.filter((j) => j.state === "done" && keyHas(keyIdOf(j.id)));
+  now.forEach((j) => CLOUD.keepSeen.add(KEYS.user + "|" + j.id));
+  const old = now.filter((j) => Date.now() / 1000 - Number(j.created) > 86400);
+  if (old.length) keepMark(...old.map((j) => j.id));
+}
+// the stored boxes opened with what was typed -> their keys, or null (said why)
+async function pwTry(boxes, pass) {
+  try { return (await WTCrypto.openKeyBoxes(boxes, pass, { user: KEYS.user })).keys; }
+  catch (e) { const k = e.code === "auth" ? "pw.bad" : "pw.boxBad"; pwMsg(() => t(k), true); $("#pw-old").select(); return null; }
+}
+async function pwSave() {
+  const pass = pwNew(); if (pass === null) return;
+  const typed = (part, field) => ($(part).hidden ? "" : $(field).value), old = typed("#pw-old-part", "#pw-old"), code = typed("#pw-code-part", "#pw-code");
+  pwMsg(() => t("key.working"));
+  if (!MG.jobs.length) await mgLoad();   // (which keys have projects)
+  const got = [];
+  if (old) { const r = await pwTry(await pwBoxes(), old); if (!r) return; got.push(...r); }
+  if (code.trim()) { const r = await pwReadCode(code); if (!r) return; got.push(r); }
+  if (got.length) await pwTake(got);
+  // neither at hand: from now on another key, one the password can open; the old one stays in this browser
+  if (!keyHas(KEYS.id).hold) { const made = await WTCrypto.makeAccountKey(); keysTake(await keyKeep([made], { use: made.id })); }
+  await keyTell();
+  await pwPut(async (was) => {
+    const mine = pwMine().filter((e) => e.hold), left = was.filter((b) => !mine.some((e) => e.id === b.id));   // (boxes of keys that are not here stay as they are)
+    return [...await WTCrypto.sealKeyBoxes(mine, pass, { user: KEYS.user }), ...left];
+  });
+  toast(tLater(t, "pw.saved"), false, 7000);
+  ovClose("pw");
+  await pwDone(got.length > 0);
+}
+async function pwOpen() {
+  let late = null;   // (the comics opened, and then this browser's key could not be stored under the password)
+  if (!$("#pw-code-part").hidden) {
+    if (!$("#pw-code").value.trim()) { $("#pw-code").focus(); return; }
+    const r = await pwReadCode($("#pw-code").value); if (!r) return;
+    await pwTake([r]);
+  } else {
+    const pass = $("#pw-old").value; if (!pass) { $("#pw-old").focus(); return; }
+    pwMsg(() => t("key.working"));
+    const boxes = await pwBoxes();
+    if (!boxes.length) { await keyAcctLoad(); pwMsg(""); pwRender(); return; }
+    const keys = await pwTry(boxes, pass); if (!keys) return;
+    await pwTake(keys);
+    // the key of the projects made here before goes into the password's boxes too: they then open on the other devices as well
+    const mine = (was) => pwMine().filter((e) => e.hold && !was.some((b) => b.id === e.id));
+    if (mine(boxes).length) await pwPut(async (was) => {
+      const opened = await WTCrypto.openKeyBoxes(was, pass, { user: KEYS.user }).catch(() => { throw new Error(t("pw.changed")); });
+      const add = mine(was), like = was.find((b) => opened.keys.some((e) => e.id === b.id));
+      return add.length ? [...was, ...await WTCrypto.sealKeyBoxes(add, pass, { user: KEYS.user, like })] : was;
+    }).catch((e) => { if (e.stale) throw e; late = e; });
+  }
+  const before = KEYS.shut.length;
+  await pwDone(true);
+  // the window stays with what was typed: Open tries it again (a refusal with words of its own says what helps)
+  if (late) {
+    pwRender(); if (!KEYS.shut.length) toast(tLater(t, "pw.opened"), false, 5000);
+    pwMsg(late.status || late.net ? () => t("pw.later") : late instanceof WTCrypto.CryptError ? () => cryptText(late) : late.message, true); return;
+  }
+  // some are still shut (another password, or a browser where it was never typed): the window stays and says the next step
+  if (KEYS.shut.length) { pwEmpty(); $("#pw-code-part").dataset.open = ""; pwRender(); if (KEYS.shut.length < before) { const k = $("#pw-old-part").hidden ? "pw.partly" : "pw.partlyType"; pwMsg(() => t(k)); } pwFocus(); return; }
+  ovClose("pw"); toast(tLater(t, "pw.opened"), false, 5000);
+}
+// with keys that were not here before the list is read again, and an empty page opens its top project
+async function pwDone(list) {
+  if (list) await (MG.job || MG.files.length ? mgLoad() : mgShow());
+  keysSetRender(); keysShelf();
+}
+// "Start fresh": the projects this browser cannot open are deleted, asked once with their number (the same window; the
+// harmless button first, the keyboard on it); the ones it opens stay. The Worker deletes only what the question named:
+// another one there meanwhile (409 list_changed) -> nothing went, the list is read again and the question can be asked again
+function pwAsk(on) {
+  if (KEYS.busy || (on && !KEYS.shut.length)) return;
+  KEYS.mode = on ? "fresh" : "open"; KEYS.fresh = on ? KEYS.shut.map((j) => j.id) : [];
+  pwMsg(""); pwRender(); $(on ? "#pw-keep" : "#pw-fresh").focus();
+}
+async function pwFresh() {
+  const jobs = KEYS.fresh;
+  if (KEYS.busy || !jobs.length) return;
+  KEYS.busy = true; $("#pw-del").disabled = $("#pw-keep").disabled = true;
+  try {
+    await keysSync();
+    await postJSON("/api/key/fresh", { keep: KEYS.ring.map((e) => e.id), jobs: [...jobs, ...KEYS.going] });
+    await pwDone(true);
+    ovClose("pw"); toast(tLater(t, "pw.freshed"), false, 5000);
+  } catch (e) {
+    if (e.stale) return;
+    KEYS.mode = "open"; pwRender();
+    // (no answer came: it may have been done all the same)
+    if (e.body?.code === "list_changed" || !e.body) { await pwDone(true); if (!KEYS.shut.length) { ovClose("pw"); return; } pwRender(); }
+    pwMsg(e.message, true);
+  } finally { KEYS.busy = false; $("#pw-del").disabled = $("#pw-keep").disabled = false; }
+}
+
+// ---------------------------------------------------------------- a recovery code (accounts made before the password)
 // why a typed code does not read, letter-exact (CRYPTO_FORMAT §4 reading: case, spaces, dashes, O/I/L forgiven)
 function kCodeWhy(text) {
   const s = String(text || "").normalize("NFKC").toUpperCase().replace(/[\s\-‐-―ー]+/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
@@ -3407,79 +3634,116 @@ function kCodeWhy(text) {
   if (!s.startsWith("W1")) return t("key.codeNot");
   return t("key.codeSlip");
 }
-// a code checked against the account: -> {ak, id} or null (said why in `which`'s message line; `file`: it came in a file)
-async function kReadCode(text, which, file = false) {
-  let r;
-  try { r = await WTCrypto.readRecoveryCode(text); } catch (e) { kMsg(which, e.code === "bad_code" ? () => (file ? t("key.noFile") : kCodeWhy(text)) : () => cryptText(e), true); return null; }
-  if (r.id !== (which === "set" ? KEYS.id : KEYS.acct?.id)) { kMsg(which, () => t(file ? "key.fileOther" : "key.codeOther"), true); return null; }
-  return r;
-}
-async function kUnlockCode() {
-  const text = $("#k-ucode").value; if (!text.trim()) { $("#k-ucode").focus(); return; }
-  if (KEYS.busy) return;
-  KEYS.busy = true;
-  try { const r = await kReadCode(text, "unlock"); if (r) await kKeep(r); else $("#k-ucode").focus(); }
-  finally { KEYS.busy = false; }
+// a code checked against the account -> its key, or null (said why; `file`: it came in a file)
+async function pwReadCode(text, file = false) {
+  const no = (f) => { pwMsg(f, true); $(file ? "#pw-file-btn" : "#pw-code").focus(); return null; };
+  let r; try { r = await WTCrypto.readRecoveryCode(text); } catch (e) { return no(e.code === "bad_code" ? () => (file ? t("key.noFile") : kCodeWhy(text)) : () => cryptText(e)); }
+  return r.id === KEYS.acct?.id ? r : no(() => t(file ? "key.fileOther" : "key.codeOther"));
 }
 // the saved file: the first thing in it shaped like a code (the rest of the file is our own explanation)
 async function kCodeFile(f) {
   if (!f) return;
   let s = ""; try { s = await f.text(); } catch (e) { s = ""; }
   const m = s.match(/W1[0-9A-Za-z]{2}(?:[-\s]?[0-9A-Za-z]{4}){14}/);
-  if (!m) { kMsg("unlock", () => t("key.noFile"), true); return; }
-  if (KEYS.busy) return;
-  KEYS.busy = true;
-  try { const r = await kReadCode(m[0], "unlock", true); if (r) await kKeep(r); }
-  finally { KEYS.busy = false; }
-}
-// "start over with a new key": far from the main path, asked twice, and nothing is deleted before the new code was saved
-async function kReset() {
-  if (!confirm(t("key.reset1")) || !confirm(t("key.reset2"))) return;
-  $("#k-reset-part").open = false;
-  await keysNew("reset");
+  if (!m) { pwMsg(() => t("key.noFile"), true); return; }
+  if (KEYS.busy || !(await pwReadCode(m[0], true))) return;
+  $("#pw-code").value = m[0];
+  if (KEYS.mode === "open") pwGo(); else $("#pw-code-more").open = true;
 }
 
-// ---------------------------------------------------------------- ⚙ Settings: 🔑 your key
+// ---------------------------------------------------------------- the one line above the shelf (#pw-line), the first that applies:
+// comics made here in a browser that keeps nothing; comics this browser cannot open; after the first finished comic the
+// offer to open it elsewhere, closable, once per account and browser. WebKit clears a site's storage after 7 days of use without a
+// visit; persist() does not change that, only an app on the Home Screen is left out, and that one has a storage of its own
+// (webkit.org/blog/10218, /tracking-prevention). There the offer says so, from the first project on (it may run while
+// the week does), and comes back with each new project until a password is set; comics as old as that without one may be
+// the lost ones, and the line leads to what helps.
+// localStorage willtoon.pwline.v1 = {<user id>: [the projects it spoke of when it was closed]}
+const PWLINE_KEY = "willtoon.pwline.v1";
+function pwLineStore(change) {
+  try {
+    const o = JSON.parse(localStorage.getItem(PWLINE_KEY) || "{}"), all = o && typeof o === "object" && !Array.isArray(o) ? o : {};
+    if (change) {
+      const was = JSON.stringify(all); change(all); const now = JSON.stringify(all);
+      if (now === "{}") localStorage.removeItem(PWLINE_KEY); else if (now !== was) localStorage.setItem(PWLINE_KEY, now);
+    }
+    return all;
+  } catch (e) { return {}; }   // (storage blocked or damaged: KEYS.closed holds it for this visit)
+}
+const pwForgets = () => /AppleWebKit\/6/.test(navigator.userAgent) && !navigator.standalone && !matchMedia("(display-mode: standalone)").matches;
+// comics here that don't open and that the account's key file opens (accounts made before)
+const pwFile = () => !!KEYS.acct?.code && !keyHas(KEYS.acct.id) && KEYS.shut.some((j) => keyIdOf(j.id) === KEYS.acct.id);
+const pwLost = () => pwForgets() && !KEYS.acct?.box && KEYS.shut.length > 0 && !pwFile() && KEYS.shut.every((j) => Date.now() / 1000 - Number(j.created) > 7 * 86400);
+const pwOfferIds = () => MG.jobs.filter((j) => j.state === "done" || pwForgets()).map((j) => j.id);
+function pwLineKind() {
+  if (!CLOUD.on || !KEYS.ak || !KEYS.acct) return "";
+  const set = pwState() === "set";
+  if (KEYS.noStore && !set && keysUsed().has(KEYS.id)) return "none";
+  if (KEYS.shut.length) return "shut";
+  if (set) return "";
+  if (KEYS.noStore) return "none";
+  const of = pwOfferIds(), s = pwLineStore()[KEYS.user], closed = Array.isArray(s) ? s : KEYS.closed;
+  return of.length && (!closed || (pwForgets() && of.some((id) => !closed.includes(id)))) ? "offer" : "";
+}
+// everything this browser uses opens with the account's first key, and that one is in a key file (accounts made before)
+const pwFiled = () => !!KEYS.acct?.code && pwMine().every((e) => e.id === KEYS.acct.id);
+// The line's words, true wherever it stands: a password there is already is typed, not chosen; one that opens none of the
+// shut comics is not asked for; what a key file opens too is not bound to this browser; and whether comics that don't open
+// were made in another browser, or here before its data was cleared, nobody can tell
+function pwLineSay(kind) {
+  if (kind === "none") return "pw.noStore";
+  if (kind === "shut") return KEYS.noStore ? (KEYS.acct.box ? "pw.shutStore" : "pw.shutReload") : pwLost() ? "pw.gone" : KEYS.shut.some((j) => KEYS.acct.boxes.includes(keyIdOf(j.id))) ? "pw.shutType" : "pw.shut";
+  if (pwState() === "type") return "pw.typeWhy";
+  if (pwForgets()) return /Version\//.test(navigator.userAgent) ? "pw.week" : "pw.weekThis";
+  return pwFiled() ? "pw.codeOnly" : "pw.offer";
+}
+function keysShelf() {
+  const el = $("#pw-line"), kind = pwLineKind();
+  if (kind) {
+    const week = pwForgets(), lost = kind === "shut" && pwLost(), say = t(pwLineSay(kind));
+    if ($("#pw-line-t").textContent !== say) $("#pw-line-t").textContent = say;
+    btnText($("#pw-line-go"), t(lost ? "pw.help" : kind === "shut" ? "pw.openHere" : pwState() === "type" ? "pw.type" : "pw.choose"));
+    const x = $("#pw-line-x"); x.hidden = kind !== "offer"; x.textContent = week ? t("keep.later") : "✕";
+    x.setAttribute("aria-label", t(week ? "keep.later" : "set.close"));
+  }
+  el.dataset.kind = kind; el.hidden = !kind;
+}
+window.keysShelf = keysShelf;
+// the empty list's words; while comics of another browser are there: their number and when the first of them is deleted
+// (nothing where the line itself says what happened)
+function keysFar(none) {   // none: what an empty list says else (signed out: another sentence)
+  const n = KEYS.shut.length;
+  if (!n) return t(none);
+  if (KEYS.noStore || pwLost()) return "";
+  const at = KEYS.shut.map((j) => keepUntil(j)).filter(Boolean).sort((a, b) => a - b)[0], date = at ? keepFmt(at) : "";
+  return tn("pw.far", n) + (date ? " · " + t(n > 1 ? "pw.farFirst" : "keep.card", { date }) : "");
+}
+// The first finished comic: the view is on its pages, the line far above them. Its "download it now?" window closed
+// (cloud.js), the offer is brought into view, once; it stays above the shelf after that
+function pwLineSeen() {
+  const el = $("#pw-line");
+  if (KEYS.seen || OV.open || pwLineKind() !== "offer" || !el.getClientRects().length || MG.jobs.filter((j) => j.state === "done").length !== 1) return;
+  KEYS.seen = true;
+  el.scrollIntoView({ block: "nearest" });
+}
+window.pwLineSeen = pwLineSeen;
+function pwLineClose() {
+  KEYS.closed = pwOfferIds(); pwLineStore((all) => { all[KEYS.user] = KEYS.closed; });
+  keysShelf();
+}
+
+// ---------------------------------------------------------------- ⚙ Settings: your comics on another device; delete my account
 function keysSetRender() {
-  const box = $("#set-key"); if (!box) return;
-  box.hidden = !inCloud() || !KEYS.ak;
-  if (box.hidden) return;
-  $("#sk-id").textContent = t("key.setId", { id: KEYS.id });
-  $("#sk-box").textContent = t(KEYS.acct?.box ? "key.setBox" : "key.setNoBox");
-  $("#sk-pass-del").hidden = !KEYS.acct?.box;
-  $("#sk-pass-save").textContent = t(KEYS.acct?.box ? "key.setPassChange" : "key.setPassSave");
-  // an account whose key was made without a recovery code (release 118's page): forgotten here, it could be gone for good
-  $("#sk-forget").hidden = !KEYS.acct?.code;
+  const on = inCloud() && !!KEYS.ak && !!KEYS.acct, st = on ? pwState() : "";
+  $("#set-key").hidden = $("#set-del").hidden = !on;
+  if (!on) return;
+  $("#sk-why").textContent = t(st === "" ? "pw.setWhy" : st === "type" ? "pw.typeWhy" : pwBare() ? "pw.setBare" : "pw.setDone");
+  $("#sk-only").hidden = st !== ""; $("#sk-only").textContent = t(pwFiled() ? "pw.codeOnly" : "pw.setOnly");
+  $("#sk-pass").textContent = t(st === "" ? "pw.choose" : st === "type" ? "pw.type" : "pw.change");
+  $("#sk-pass-new").hidden = st !== "type";
 }
 window.keysSetRender = keysSetRender;
-async function kSetPass() {
-  if (KEYS.busy) return;
-  const code = $("#sk-code").value;
-  if (!code.trim()) { kMsg("set", () => t("key.setNeedCode"), true); $("#sk-code").focus(); return; }
-  const r = await kReadCode(code, "set"); if (!r) return;
-  const pass = kPassOf("set", "#sk-pass1", "#sk-pass2"); if (pass === null) return;
-  if (!pass) { kMsg("set", () => t("key.passShort", { n: KEY_PASS_MIN }), true); $("#sk-pass1").focus(); return; }
-  KEYS.busy = true; kMsg("set", () => t("key.working"));
-  try {
-    await putJSON("/api/keybox", await WTCrypto.sealKeyBox(code, pass, { user: KEYS.user }));
-    KEYS.acct = { ...(KEYS.acct || {}), box: true };
-    ["#sk-code", "#sk-pass1", "#sk-pass2"].forEach((s) => { $(s).value = ""; }); $("#sk-strength").textContent = "";
-    kMsg("set", ""); keysSetRender(); toast(tLater(t, "key.passSaved"));
-  } catch (e) { if (!e.stale) kMsg("set", e instanceof WTCrypto.CryptError ? () => cryptText(e) : e.message, true); }
-  finally { KEYS.busy = false; }
-}
-async function kDelPass() {
-  if (!confirm(t("key.setPassDel1"))) return;
-  try { await api("/api/keybox", { method: "DELETE" }); KEYS.acct = { ...(KEYS.acct || {}), box: false }; keysSetRender(); toast(tLater(t, "key.passRemoved")); }
-  catch (e) { if (!e.stale) kMsg("set", e.message, true); }
-}
-async function kForget() {
-  if (!confirm(t("key.forget1")) || !cloudLeaveOk()) return;
-  try { await WTCrypto.forgetAccountKey({ user: KEYS.user }); } catch (e) { /* nothing kept here */ }
-  try { await window.agentForget?.(); } catch (e) { /* (agent.js) no agent links kept */ }
-  location.reload();   // a clean page that asks for the key again
-}
-// 🗑 first asks the Worker what a deletion would do (?dry=1 changes nothing) and shows it in the 🔑 box: what goes at
+// 🗑 first asks the Worker what a deletion would do (?dry=1 changes nothing) and shows it there: what goes at
 // once, what the law keeps and how long (web/legal/privacy.html §6), the unused bought pages per purchase with what each
 // gives back (refund.html items 3 and 5), the free credits (deleted, never refunded), the credit-history download; a
 // running project makes the deletion wait. With refundable bought pages: "refund and delete" or "delete without refund"
@@ -3491,9 +3755,9 @@ async function kDelAsk() {
   if (KEYS.busy) return;
   KEYS.busy = true;
   try { KEYS.del = await postJSON("/api/account/delete?dry=1", {}); }
-  catch (e) { if (!e.stale) kMsg("set", e.message, true); return; }
+  catch (e) { if (!e.stale) skMsg(e.message, true); return; }
   finally { KEYS.busy = false; }
-  kMsg("set", "");
+  skMsg("");
   kDelRender();
   $("#sk-del").hidden = false;
   $("#sk-del").scrollIntoView({ block: "nearest" });
@@ -3506,7 +3770,7 @@ function kDelWatch() {
   window.busyWatch(() => KEYS.delWatch === me && !!KEYS.del?.busy, async () => {
     const had = KEYS.del; if (KEYS.busy) return;
     let d; try { d = await postJSON("/api/account/delete?dry=1", {}); } catch (e) { return; }
-    if (KEYS.del === had && !d.busy) { KEYS.del = d; kMsg("set", ""); kDelRender(); }
+    if (KEYS.del === had && !d.busy) { KEYS.del = d; skMsg(""); kDelRender(); }
   });
 }
 const REFUNDS_MARK = "\u0001refunds\u0001";
@@ -3548,19 +3812,20 @@ function kDelRender() {
 // refund: true = the unused bought pages are refunded now; false = they stay claimable (one button: nothing to refund)
 async function kDelAccount(refund = false) {
   if (!KEYS.del || KEYS.del.busy) return;
-  if (!confirm(t("key.delAcct1")) || !confirm(t("key.delAcct2"))) return;
+  if (!confirm(t("pw.delAcct1")) || !confirm(t("key.delAcct2"))) return;
   const user = KEYS.user;
   try { await postJSON("/api/account/delete", { refund: !!refund }); }
   catch (e) {
     if (e.stale) return;
     if (e.body?.code === "account_busy") { KEYS.del = { ...KEYS.del, busy: true }; kDelRender(); kDelWatch(); }
-    kMsg("set", e.message, true); return;
+    skMsg(e.message, true); return;
   }
   try { await WTCrypto.forgetAccountKey({ user }); } catch (e) { /* nothing kept here */ }
   try { await window.agentForget?.(); } catch (e) { /* (agent.js) no agent links kept */ }
   // the ids this browser kept for the account: its "download offered" marks (cloud.js) and its agent's last-seen times
   // (agent_presence.js); display choices stay (Privacy Policy §8)
   try { window.cloudKeepForget?.(user); } catch (e) { /* cloud.js not loaded */ }
+  pwLineStore((all) => { delete all[user]; });
   try { window.AgentPresence?.wipe(); } catch (e) { /* agent_presence.js not loaded */ }
   sessClear();
   if (typeof MG !== "undefined") { MG.dirty.clear(); CLOUD.upLeft = true; }   // (the account is gone: nothing to ask about)
@@ -3569,35 +3834,50 @@ async function kDelAccount(refund = false) {
 }
 
 // ---------------------------------------------------------------- what the projects use (cloud.js, projects.js)
+// the key a project was made with: its row's `kid`; a row without one is from before several keys, under the account's first
+const keyIdOf = (job) => KEYS.kids.get(job) || KEYS.acct?.id || KEYS.id;
+const keyOf = (job) => { const e = keyHas(keyIdOf(job)); if (!e) throw cryptErr("wrong_key"); return e.ak; };
+// a new project's key goes with `own` when it is not the account's first one
+const keyOwn = (job) => (keyIdOf(job) === KEYS.acct?.id ? {} : { own: true });
+// the list's rows as they came: which key each was made with; -> the ones this browser cannot open
+async function keysRows(rows) {
+  rows.forEach((j) => { if (j.kid) KEYS.kids.set(j.id, j.kid); });
+  const shut = () => rows.filter((j) => j.title_enc && !keyHas(keyIdOf(j.id)));
+  const n = shut().length;
+  if (n) await keysSync();   // (opened in another tab meanwhile? then a password was typed there: the account says so)
+  if (shut().length < n) await keyAcctLoad().catch(() => {});
+  return shut();
+}
 // the project key from its wrapped form (GET /api/projects/{id} key) -> {ck, wrapped}; CryptError wrong_key / auth
 async function keyCk(job, wrapped) {
   const c = KEYS.cks.get(job); if (c) return c;
   if (!KEYS.ak) throw cryptErr("bad_args");
   if (!wrapped) throw cryptErr("bad_format");
-  const ck = await WTCrypto.openProjectKey(KEYS.ak, wrapped, { user: KEYS.user, job });
+  if (typeof wrapped.id === "string") KEYS.kids.set(job, wrapped.id);
+  const ck = await WTCrypto.openProjectKey(keyOf(job), wrapped, { user: KEYS.user, job });
   const r = { ck, wrapped }; KEYS.cks.set(job, r);
   return r;
 }
-// a sealed title -> {title} or {locked: true} (never an error: the list shows the lock icon and "Locked · <id>")
+// a sealed title -> {title} or {locked: true} (never an error: the list shows its id)
 async function keyTitle(job, enc) {
   if (!enc) return { title: "" };
   const k = job + "|" + enc;
   if (KEYS.titles.has(k)) return KEYS.titles.get(k);
   let r;
-  try { r = KEYS.ak ? { title: await WTCrypto.decryptText(KEYS.ak, enc, { user: KEYS.user, ctx: "title:" + job }) } : { locked: true }; }
+  try { r = KEYS.ak ? { title: await WTCrypto.decryptText(keyOf(job), enc, { user: KEYS.user, ctx: "title:" + job }) } : { locked: true }; }
   catch (e) { r = { locked: true }; }
   if (KEYS.ak) KEYS.titles.set(k, r);
   return r;
 }
-const keySealTitle = (job, title) => WTCrypto.encryptText(KEYS.ak, title, { user: KEYS.user, ctx: "title:" + job });
+const keySealTitle = async (job, title) => WTCrypto.encryptText(keyOf(job), title, { user: KEYS.user, ctx: "title:" + job });
 // 🈯 the page language a project goes on with after the question on it (web/lang_ask.js), sealed on its row as its title is
 // (CRYPTO_FORMAT §7), so that the list, which opens no detail, names it in every browser of the account. Every code is
 // filled up to one length: the service sees neither the language nor which of the two answers it was
-const keySealSrc = (job, code) => WTCrypto.encryptText(KEYS.ak, String(code).padEnd(12), { user: KEYS.user, ctx: "src:" + job });
+const keySealSrc = async (job, code) => WTCrypto.encryptText(keyOf(job), String(code).padEnd(12), { user: KEYS.user, ctx: "src:" + job });
 async function keySrc(job, enc) {
   if (!enc || !KEYS.ak) return "";
   let code = "";
-  try { code = (await WTCrypto.decryptText(KEYS.ak, enc, { user: KEYS.user, ctx: "src:" + job })).trim(); } catch (e) { return ""; }
+  try { code = (await WTCrypto.decryptText(keyOf(job), enc, { user: KEYS.user, ctx: "src:" + job })).trim(); } catch (e) { return ""; }
   return Object.keys(APP.info?.langs || {}).includes(code) ? code : "";
 }
 // the GPU job's public keys pinned in this page's own release (web/pipeline_keys.json, served from this site and
@@ -3625,7 +3905,7 @@ const keyPinNow = () => keyPipe().then((k) => k.kid, () => "");
 async function keySeal(job, wrapped, action, fields = {}) {
   const pk = await keyPipe();
   const { now } = await api("/api/time");
-  try { return await WTCrypto.sealTask(pk, { ak: KEYS.ak, wrapped, user: KEYS.user, job, action, fields, time: Math.floor(Number(now)) }); }
+  try { return await WTCrypto.sealTask(pk, { ak: keyOf(job), wrapped, user: KEYS.user, job, action, fields, time: Math.floor(Number(now)) }); }
   catch (e) { if (e?.code === "too_large") e.task = true; throw e; }
 }
 // a sealed detail whose rev is lower than the highest this browser opened for the project is an older version
@@ -3648,35 +3928,25 @@ async function keyRevCheck(job, rev) {
 
 // ---------------------------------------------------------------- wiring (once, from cloud.js cloudWire)
 function keysWire() {
-  $("#k-new-go").onclick = kNewGo;
-  $("#k-copy").onclick = kCopy;
-  $("#k-save").onclick = kSaveFile;
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) kNewHere(); });
-  window.addEventListener("focus", kNewHere);   // (two windows side by side)
-  document.addEventListener("copy", () => { const code = KEYS.made?.code; if (code && String(getSelection()).includes(code)) setTimeout(() => kSavedSet("key.copied"), 0); });
-  // beside 📋, one line on what the clipboard keeps (its history, its sync to other devices); translated with the
-  // page's static texts (data-i18n)
-  const copyRow = $("#k-code");
-  if (copyRow && !$("#k-copy-note")) {
-    const n = document.createElement("div");
-    n.id = "k-copy-note"; n.className = "hint"; n.setAttribute("data-i18n", "key.copyNote"); n.textContent = t("key.copyNote");
-    copyRow.after(n);
-  }
-  const strength = (inp, out) => { $(inp).oninput = () => { $(out).textContent = kStrength($(inp).value); }; };
-  strength("#k-pass1", "#k-strength"); strength("#sk-pass1", "#sk-strength");
-  $("#k-pass2").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); kNewGo(); } };
-  $("#k-upass-go").onclick = kUnlockPass;
-  $("#k-upass").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); kUnlockPass(); } };
-  $("#k-ucode-go").onclick = kUnlockCode;
-  $("#k-ucode").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); kUnlockCode(); } };
-  $("#k-ufile-btn").onclick = () => $("#k-ufile").click();
-  $("#k-ufile").onchange = () => { const f = $("#k-ufile").files[0]; $("#k-ufile").value = ""; kCodeFile(f); };
-  $("#k-reset").onclick = kReset;
-  // the key step and the unlock step have a way out: the wrong e-mail, or a shared computer without the code
-  $$("#keys [data-k-out]").forEach((b) => { b.onclick = () => cloudSignOut(); });
-  $("#sk-pass-save").onclick = kSetPass;
-  $("#sk-pass-del").onclick = kDelPass;
-  $("#sk-forget").onclick = kForget;
+  $("#pw-form").onsubmit = (e) => { e.preventDefault(); pwGo(); };
+  // what a page before this one leaves behind: the keys it forgot, and the closed lines of an account it deleted (this
+  // browser holds no key of it any more)
+  WTCrypto.sweepKeys().then((users) => pwLineStore((all) => { Object.keys(all).forEach((u) => { if (!users.includes(u)) delete all[u]; }); }), () => {});
+  $("#pw-close").onclick = () => ovClose("pw");
+  // (beside the window: closed, unless something is typed in it)
+  $("#pw").onclick = (e) => { if (e.target.id === "pw" && !["#pw-old", "#pw-code", "#pw-1", "#pw-2"].some((s) => $(s).value)) ovClose("pw"); };
+  OV.onClose.pw = () => { clearInterval(KEYS.look); pwEmpty(); };
+  $("#pw-1").oninput = () => pwStr(kStrength($("#pw-1").value));
+  $("#pw-have").onclick = () => { $("#pw-code-part").dataset.open = "1"; pwMsg(""); pwRender(); pwFocus(); };
+  $("#pw-code-more").ontoggle = () => { if ($("#pw").hidden || KEYS.mode === "fresh") return; pwRender(); if ($("#pw-code-more").open && !$("#pw-code").value) $("#pw-code").focus(); };
+  $("#pw-file-btn").onclick = () => $("#pw-file").click();
+  $("#pw-file").onchange = () => { const f = $("#pw-file").files[0]; $("#pw-file").value = ""; kCodeFile(f); };
+  $("#pw-other").onclick = () => pwShow("set");
+  $("#pw-fresh").onclick = () => pwAsk(true); $("#pw-keep").onclick = () => pwAsk(false); $("#pw-del").onclick = pwFresh;
+  $("#pw-line-go").onclick = () => pwShow(pwLineKind() === "shut" ? "open" : "set");
+  $("#pw-line-x").onclick = pwLineClose;
+  $("#sk-pass").onclick = () => pwShow(pwState() === "type" ? "open" : "set");
+  $("#sk-pass-new").onclick = () => pwShow("set");
   $("#sk-del-acct").onclick = kDelAsk;
   $("#sk-del-go").onclick = () => kDelAccount(false);
   $("#sk-del-refund").onclick = () => kDelAccount(true);
@@ -3688,13 +3958,10 @@ function keysWire() {
 }
 window.keysWire = keysWire;
 window.keysRelang = () => {
-  if (!$("#keys").hidden) {
-    kNewWords(); if (KEYS.how) $("#k-done").textContent = t(KEYS.how);
-    if (!$("#k-unlock").hidden) $("#k-unlock-why").textContent = t(KEYS.why || "key.unlockIntro");
-    if ($("#k-pass1").value) $("#k-strength").textContent = kStrength($("#k-pass1").value);
-  }
+  if (!$("#pw").hidden) { pwRender(); if (!$("#pw-str").classList.contains("err")) pwStr(kStrength($("#pw-1").value)); }
   if (!$("#settings").hidden) keysSetRender();
   if (!$("#sk-del").hidden) kDelRender();
+  keysShelf();
 };
 ;
 // /static/draw_cloud.js

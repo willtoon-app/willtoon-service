@@ -739,33 +739,38 @@ body.cloud #llm-chip { display: none; }   /* the hosted translator starts and st
 .si-slogan { font-size: 17px; color: var(--ink2); text-align: center; font-family: var(--head); }
 .si-slogan:empty { display: none; }
 .si-promise { margin: 0 0 6px; font-size: 14px; line-height: 1.55; color: var(--ink2); border-left: 3px solid var(--accent); padding-left: 12px; }
-/* the key screens: under the header like the sign-in box; the page behind waits for the key */
+/* signed in, and the account not here yet: the page behind waits for it (web/keys.js keysBegin) */
 body.key-wait main { visibility: hidden; }
 body.key-wait #btn-settings, body.key-wait #acct-chip, body.key-wait .topnav { display: none; }
+/* the password for another device: a small box over the page (web/keys.js pwShow) */
+#pw { background: rgba(22,22,26,.38); }
+.pw-box form, #pw-new-part { display: flex; flex-direction: column; gap: 12px; }
+#pw-new-part[hidden], .pw-box .acct-field[hidden], .pw-box form[hidden], #pw-ask[hidden] { display: none; }
+.pw-box p { margin: 0; color: var(--ink2); line-height: 1.5; }
+.pw-box p:empty, #pw-str:empty { display: none; }
+.pw-box .hint { margin-left: 0; }
+.pw-more { display: flex; flex-wrap: wrap; gap: 6px 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+.pw-more[hidden] { display: none; }
+#pw-cleared { flex: 1 0 100%; }
+#pw-str.err { color: var(--accent); }
+#pw-msg.err, #sk-msg.err { color: var(--accent); background: var(--accent-soft); }
+#pw-code { font-family: ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace; }
+/* the line above the shelf about the person's other devices: calm, never red */
+.pw-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 6px 0 12px; padding: 9px 12px; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--paper2); color: var(--ink); font-size: 14px; line-height: 1.45; scroll-margin-top: 56px; }
+.pw-line[hidden] { display: none; }
+.pw-line > span { flex: 1 1 220px; overflow-wrap: anywhere; }
+#pw-why { white-space: pre-line; }
+#pw-line-go { background: var(--card); border: 1px solid var(--line); }
+.pw-line-x { min-width: 32px; min-height: 32px; color: var(--ink3); text-decoration: none; }
 /* /hosted */
-.keys-box input[type=password], .set-key input[type=password] { flex: 1; min-width: 180px; }
-/* hosted */
-#keys { z-index: 15; padding-top: calc(5vh + var(--top-h)); background: var(--paper); }
-/* /hosted */
-.keys-box section { display: flex; flex-direction: column; gap: 10px; }
+.keys-box input[type=password] { flex: 1; min-width: 180px; }
 .keys-box p { margin: 0; color: var(--ink2); }
-.keys-box h3 { margin: 8px 0 0; font-size: 17px; }
 /* hosted */
-.k-code { font: 600 18px/1.6 ui-monospace, "SFMono-Regular", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono", monospace; letter-spacing: .04em;
-  background: var(--paper2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; word-spacing: .25em; user-select: all; overflow-wrap: anywhere; }
-.k-or { margin: 6px 0 0; text-align: center; }
-#k-pass-part { display: flex; flex-direction: column; gap: 6px; }
-#k-pass-part[hidden] { display: none; }
-.k-reset { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 10px; font-size: 14px; color: var(--ink3); }
-.k-reset summary { cursor: pointer; }
-.k-out { margin-top: 14px; text-align: center; font-size: 14px; }
-#k-new-msg.err, #k-unlock-msg.err, #sk-msg.err { color: var(--accent); background: var(--accent-soft); }
-#k-ucode, #sk-code { font-family: ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace; }
-/* Settings: your key */
+/* Settings: your other devices; delete my account */
 .set-key { border: 1px solid var(--line); border-radius: var(--r); margin: 12px 0; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
 .set-key h3 { margin: 0; font-size: 17px; }
 .set-key .hint { margin-left: 0; }
-.sk-far { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
 /* what deleting the account does, before the two questions */
 .sk-del { border: 1px solid var(--accent-line); background: var(--accent-faint); border-radius: var(--r); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
 .sk-del #sk-del-body { display: flex; flex-direction: column; gap: 4px; }

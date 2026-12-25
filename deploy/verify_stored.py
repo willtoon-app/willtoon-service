@@ -3,7 +3,7 @@
 the contract names with nothing but numbers, codes and ids in it.
 
 Usage:
-  WILLTOON_TOKEN=<your sign-in token> python deploy/verify_stored.py <api address> <project id> [--code-file F | --ask-code]
+  WILLTOON_TOKEN=<your sign-in token> python deploy/verify_stored.py <api address> <project id> [--ask-password | --ask-code | --code-file F]
   python deploy/verify_stored.py --boxes      (who runs the service: one count over the whole storage, see below)
 
 1. Signs in to the API with your own token (from the environment or --token-file; never on the command line, where
@@ -18,11 +18,13 @@ Usage:
      and codes only) and meta.json (the sealed title, reader flags), the wrapped project key key.json (§6, no key in
      the clear), the account's key.json (the key's id only), keybox.json (§5) and jobs.json (ids, numbers, codes, sealed
      titles). Anything else in the clear, or a clear object with more in it, is a problem.
-3. Only if you give your recovery code (--ask-code types it without echo; --code-file reads it from a file), it opens
-   the project key with it and then every sealed object, and says what each one is inside (a PNG of n bytes, JSON);
-   it prints no content, no line of text and no title. Without the code it opens nothing: it can only show the seal.
+3. Only if you ask it to, it opens the project key and then every sealed object, and says what each one is inside (a PNG
+   of n bytes, JSON); it prints no content, no line of text and no title. --ask-password asks for the password you chose
+   in Settings (typed without echo; it opens your key box, CRYPTO_FORMAT §5, on this computer); --ask-code asks for a
+   recovery code, which only accounts from an earlier version have (--code-file reads it from a file). Without one of
+   them it checks the seals and opens nothing.
 It ends with how many objects it checked out of how many the list names. The list comes from the API: an object the API
-leaves out of it is not seen here. The recovery code and the token stay in this process; nothing is written to disk.
+leaves out of it is not seen here. The password, the code and the token stay in this process; nothing is written to disk.
 
 Needs the `cryptography` package only for step 3 (the same one the GPU job uses: requirements.txt).
 
@@ -313,6 +315,33 @@ def account_id(ak):
     return _hkdf(ak, b"willtoon account id v1", 8).hex()
 
 
+def open_key_box(boxes, password, user, kid):
+    """CRYPTO_FORMAT §5: the box of the account key `kid` among the stored ones -> that key (32 bytes)."""
+    from cryptography.exceptions import InvalidTag
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+    if clear_problem("u", "keybox.json", boxes):
+        raise Fail("the key box is not of format 1 (CRYPTO_FORMAT §5)")
+    first = {k: v for k, v in (boxes or {}).items() if k != "more"}
+    box = next((b for b in [first, *(boxes or {}).get("more", [])] if b.get("id") == kid), None)
+    if box is None:
+        raise Fail("no_box: this project's key is not under your password (made in a browser where it was never typed)")
+    if box["iter"] > 10_000_000:
+        raise Fail("bad_params: the key box asks for too many rounds")
+    salt = b64u(box["salt"], 16)
+    pk = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=box["iter"]).derive(
+        unicodedata.normalize("NFC", password).encode("utf-8"))
+    try:
+        ak = AESGCM(pk).decrypt(b64u(box["nonce"], 12), b64u(box["ct"], 48),
+                                b"WTB1" + box["iter"].to_bytes(4, "big") + salt + _lp(kid) + _lp(user))
+    except InvalidTag:
+        raise Fail("auth: this password does not open the key box") from None
+    if account_id(ak) != kid:
+        raise Fail("auth: the key box holds another key than it names")
+    return ak
+
+
 def open_project_key(ak, wrapped, user, job):
     """CRYPTO_FORMAT §6: the wrapped project key -> CK (32 bytes)."""
     from cryptography.exceptions import InvalidTag
@@ -326,7 +355,7 @@ def open_project_key(ak, wrapped, user, job):
         ck = AESGCM(_hkdf(ak, b"willtoon wrap v1")).decrypt(b64d(wrapped["nonce"]), b64d(wrapped["ct"]),
                                                              b"WTK1" + _lp(user) + _lp(job))
     except (InvalidTag, KeyError, ValueError):
-        raise Fail("auth: the project key does not open with this recovery code") from None
+        raise Fail("auth: the project key does not open with this account key") from None
     if len(ck) != 32:
         raise Fail("bad_format: the project key is not 32 bytes")
     return ck
@@ -423,11 +452,12 @@ def look_boxes():
 
 # ---------------------------------------------------------------- the run
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Show that your stored project is sealed (and open it with your own code).")
+    ap = argparse.ArgumentParser(description="Show that your stored project is sealed (and open it with your own password or code).")
     ap.add_argument("api", nargs="?", help="the API address, e.g. https://willtoon-api.example.workers.dev")
     ap.add_argument("project", nargs="?", help="the project id (developer tools, Network: the page's requests to /api/projects/<id>)")
     ap.add_argument("--token-file", default="", help="a file holding your sign-in token (else $WILLTOON_TOKEN)")
     g = ap.add_mutually_exclusive_group()
+    g.add_argument("--ask-password", action="store_true", help="type the password you chose in Settings (not shown)")
     g.add_argument("--code-file", default="", help="a file holding your recovery code")
     g.add_argument("--ask-code", action="store_true", help="type the recovery code (not shown)")
     g.add_argument("--boxes", action="store_true", help="who runs the service: count the key boxes of no known key in the whole storage")
@@ -444,8 +474,13 @@ def main(argv=None):
     if not token:
         print("give your sign-in token in $WILLTOON_TOKEN or --token-file", file=sys.stderr)
         return 2
-    code = ""
-    if a.code_file:
+    code = password = ""
+    if a.ask_password:
+        password = getpass.getpass("password (not shown): ")
+        if not password:
+            print("no password was typed", file=sys.stderr)
+            return 2
+    elif a.code_file:
         with open(a.code_file, encoding="utf-8") as f:
             code = f.read()
     elif a.ask_code:
@@ -472,6 +507,15 @@ def main(argv=None):
         if code:
             ck = open_project_key(read_recovery_code(code), wrapped, user, job)
             line(True, "recovery code", "opens this project's key")
+        elif password:
+            if not shape:
+                raise Fail("the project key is not in the wrapped form v1")
+            try:
+                boxes = api.get_json("/api/keybox")
+            except Fail as e:
+                raise Fail("no_box: no password is set for this account") if "answered 404" in str(e) else e from None
+            ck = open_project_key(open_key_box(boxes, password, user, wrapped["id"]), wrapped, user, job)
+            line(True, "password", "opens your key box, and that this project's key")
         objs = api.objects(job)
         total = len(objs)
         print(f"the API lists {total} stored objects for this project and account")
@@ -488,12 +532,12 @@ def main(argv=None):
             if checked_one(o, user, job, ck, crypt, wrapped, line):
                 checked += 1
         if ck is None:
-            print("no recovery code given: the seals were checked, nothing was opened (give --ask-code to open them here)")
+            print("no password given: the seals were checked, nothing was opened (give --ask-password to open them here)")
     except Fail as e:
         line(False, "check stopped", str(e))
     except Exception as e:   # noqa: BLE001 (a network error, a CryptError: its code or class only, never its content)
         line(False, "check stopped", getattr(e, "code", None) or type(e).__name__)
-    what = "sealed (and opened with your recovery code)" if ck is not None else "sealed"
+    what = f"sealed (and opened with your {'password' if password else 'recovery code'})" if ck is not None else "sealed"
     print(f"checked {checked} of {total} stored objects the API lists: "
           + (f"each is {what}, or a clear object of the contract's shape" if not bad and checked == total and total
              else f"{bad} PROBLEM(S)" if bad else "NOT ALL CHECKED"))

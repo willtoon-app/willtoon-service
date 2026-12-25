@@ -68,6 +68,11 @@
     const l = contactLang(), n = $id("ct-msg").value.length;
     $id("ct-msg-n").textContent = cT("count", { n: n.toLocaleString(l), max: MESSAGE_MAX.toLocaleString(l) });
   }
+  function empty() {
+    ["ct-email", "ct-name", "ct-msg"].forEach((id) => { $id(id).value = ""; });
+    $id("ct-topic").value = "general";
+    count();
+  }
   function fieldErr(k, key, vars) {
     const box = $id(`ct-${k}-err`), input = $id(FIELD[k]);
     if (key) {
@@ -145,6 +150,11 @@
   function open() {
     const s = state();
     if (!s || !s.box) return;
+    // at this page's first opening only the browser can have put anything in (a reload, Back), maybe what another person wrote;
+    // later the words of somebody who isn't signed in any more go (the sign-in box over their page has a Contact link too)
+    const who = CLOUD.sess ? CLOUD.user : "";
+    if (!S.opened || (S.who && S.who !== who)) empty();
+    S.opened = true; S.who = who;
     texts();
     Object.keys(FIELD).forEach((k) => fieldErr(k, ""));
     status("");
@@ -204,9 +214,7 @@
     $id("ct-send").disabled = false;
     frameLoad();   // a token is good for one try: a new check for the next message
     if (r && r.ok && d && d.ok === true) {
-      ["ct-email", "ct-name", "ct-msg"].forEach((id) => { $id(id).value = ""; });
-      $id("ct-topic").value = "general";
-      count();
+      empty();
       status("sent", { email: f.email });
       return;
     }
@@ -241,6 +249,9 @@
   window.contactRender = render;
   window.contactLinkHtml = linkHtml;
   window.contactTo = () => state()?.to || "";   // the bottom bar's "Or write to:" line (web/about.js)
+  // the person changed (cloud.js cloudWipe). Somebody who writes at this moment keeps their words: the sign-in box closes this one
+  // (siShow), the same person finds them again; they go when another person signs in, or opens the box before that (open)
+  window.contactWipe = () => { if ($id("contact").hidden) { empty(); status(""); } };
   window.contactRelang = () => { render(); if (!$id("contact").hidden) texts(); };
   render();
 })();

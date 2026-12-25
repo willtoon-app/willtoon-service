@@ -34,7 +34,7 @@ export function toolErr(e) {
   if (e?.stale) return new ToolError("not_signed_in", "the Willtoon tab signed out or changed account; nothing more was done");
   if (e?.cancelled) return new ToolError("refused", "the person did not accept the price shown in their tab: nothing was sent, changed or charged; ask them before you try it again");
   if (typeof WTCrypto !== "undefined" && e instanceof WTCrypto.CryptError)
-    return new ToolError("locked", `this project does not open with the key in the tab (${e.code})`);
+    return new ToolError("locked", `this project does not open in this tab (${e.code})`);
   const st = Number(e?.status || 0), b = e?.body && typeof e.body === "object" ? e.body : {};
   const say = typeof b.error === "string" && b.error ? b.error : "";
   if (st === 404) return new ToolError("not_found", say || "no such project");
@@ -105,7 +105,7 @@ function drawErr(e, page) {
   if (c === "draw_wait") return new ToolError("busy", `the project is being worked on right now (or an undo / redo of page ${page} is on its way), so a drawing change cannot be placed in the page's history yet: wait_for_project, then repeat the call`);
   if (c === "stamp_failed") return new ToolError("server_error", `the history of page ${page} could not be read, so nothing was saved; try again in a moment`);
   if (c === "draw_steps_full") return new ToolError("limit", `page ${page} holds as many kept drawing steps as it may; try again in a moment`);
-  if (c === "wrong_key") return new ToolError("locked", "this project was made with another account key; its drawing does not open in this tab");
+  if (c === "wrong_key") return new ToolError("locked", "this project opens only in the browser where it was made; its drawing does not open in this tab");
   if (c === "replayed") return new ToolError("server_error", `the store served an older copy of page ${page}'s drawing; try again in a moment`);
   if (DRAW_CRYPT.includes(c)) return new ToolError("server_error", `page ${page}'s stored drawing does not open in the tab (${c})`);
   if (c === "draw_too_large" || c === "too_large") return new ToolError("too_big", say || "a layer of the drawing is over the store's limit (24 MB a layer)");
@@ -282,7 +282,7 @@ export function tabBackend(o = {}) {
     project: guard(async (id) => {
       if (!inScope(id)) throw new ToolError("not_found", `no project ${id}`);
       const j = await cloudJob(id);
-      if (j.lock) throw new ToolError("locked", `project ${id} was made with another account key; it does not open in this tab`);
+      if (j.lock) throw new ToolError("locked", `project ${id} opens only in the browser where it was made; it does not open in this tab`);
       seen.job = j;
       return j;
     }),

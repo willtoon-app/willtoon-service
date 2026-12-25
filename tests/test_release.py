@@ -1078,6 +1078,7 @@ class Stored:
         self.omit = set()          # keys the API leaves out of its list
         self.relink = {}           # key -> another key its link points to
         self.size_lie = {}         # key -> the size the list claims
+        self.boxes = None          # what GET /api/keybox answers
         st = self
 
         class H(BaseHTTPRequestHandler):
@@ -1105,6 +1106,8 @@ class Stored:
                     return self.send(401, {"error": "sign in"})
                 if path == "/api/account":
                     return self.send(200, {"user": user})
+                if path == "/api/keybox":
+                    return self.send(200, st.boxes) if st.boxes else self.send(404, {"code": "no_keybox"})
                 if path == f"/api/projects/{job}":
                     return self.send(200, {"id": job, "state": "done", "key": wrapped, "title_enc": "AQ-made-up",
                                            "detail": {"url": st.url + "/store/detail.enc", "expires": 60}})
@@ -1657,6 +1660,44 @@ def test_verify_stored(root):
               and "Made-up title" not in out and "made-up-name" not in out, "nothing of the content and not the token in the output")
         code, out = run(verify_stored.main, [st.url, job, "--code-file", wrong_file])
         check(code == 1 and "wrong_key" in out, "another account's code: exit 1, wrong_key")
+        # the password: typed only, never an argument; it opens the key box, that the project's key
+        box, word = js["keybox"]["box"], js["keybox"]["passphrase"]
+        other = {**box, "id": "ab" * 8}
+        asked, real = [], verify_stored.getpass.getpass
+
+        def typed(p):
+            def ask(prompt=""):
+                asked.append(prompt)
+                return p
+            verify_stored.getpass.getpass = ask
+            try:
+                return run(verify_stored.main, [st.url, job, "--ask-password"])
+            finally:
+                verify_stored.getpass.getpass = real
+        code, out = typed(word)
+        check(code == 1 and "no password is set" in out, f"--ask-password without a password box: said so ({code})")
+        for boxes, why in ((box, "the only box"), ({**other, "more": [box]}, "a second key's box beside another")):
+            st.boxes = boxes
+            code, out = typed(word)
+            check(code == 0 and "opens your key box" in out and "opened with your password" in out and "opens to PNG of" in out
+                  and word not in out, f"--ask-password, {why}: every sealed object opened, the password not printed ({code})\n{out if code else ''}")
+        code, out = typed(word + "x")
+        check(code == 1 and "this password does not open the key box" in out and "x" + word not in out, f"a wrong password: exit 1, said so ({code})")
+        st.boxes = other
+        code, out = typed(word)
+        check(code == 1 and "not under your password" in out, f"a project of a browser with a key of its own: said so ({code})")
+        st.boxes = {**box, "salt": "short"}
+        code, out = typed(word)
+        check(code == 1 and "not of format 1" in out, f"a damaged box: exit 1 ({code})")
+        code, out = typed("")
+        check(code == 2 and len(asked) == 7, f"nothing typed: exit 2 ({code}, asked {len(asked)} times)")
+        for bad in (["--password", word], ["--ask-password", word], ["--ask-password", "--ask-code"]):
+            try:
+                code, out = run(verify_stored.main, [st.url, job, *bad])
+            except SystemExit as e:
+                code = e.code
+            check(code == 2, f"{bad[0]} with {len(bad) - 1} more: refused, a password is never an argument ({code})")
+        st.boxes = None
         again(c + "out/001.png", png, "a picture stored in the clear", "FAIL ch/out/001.png  readable PNG header", True)
         again(c + "out/001.png", b"WTN1" + os.urandom(60), "sealed-looking bytes that do not open", "does not open (auth)", True)
         again(c + "detail.enc", json.dumps(detail).encode(), "a clear detail", "FAIL ch/detail.enc  readable JSON header")

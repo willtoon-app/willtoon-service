@@ -214,7 +214,7 @@ way (handing a project key to our server for a session) is not built, because it
     never receives your sign-in (your tab gets a one-time pairing ticket from our API and shows the relay only that).
     Route A avoids the relay.
 <!-- /hosted -->
-- **Never:**<!-- hosted --> your account, keys, passphrase or recovery code; payments;<!-- /hosted --> the settings of the app itself (models, server).
+- **Never:**<!-- hosted --> your account, keys, password or recovery code; payments;<!-- /hosted --> the settings of the app itself (models, server).
   There are no tools for them.
 - **Every change is named:** a tool that changed something lists it under `changed` (and the values before it, so a
   change can be undone), so the agent can tell you. Tools that may start a model run say so (`costs`).<!-- hosted --> On the hosted service the tab also shows every call live (the project, page and line it touches) and lists it for the visit.<!-- /hosted -->
@@ -235,7 +235,7 @@ style note (tone, names, how people speak) goes to the agent and to this app's m
 <!-- hosted -->
 ### 5.4 The relay to your open tab (route C), in detail
 
-You need: a Willtoon account (registered, not a guest), signed in, with the key unlocked, in a browser tab that stays
+You need: a Willtoon account (registered, not a guest), signed in, in a browser that opens your projects, in a tab that stays
 open while your agent works.
 
 The top bar's **My AI Agent** button (the same button in the local app and in the hosted page) shows whether your agent is
@@ -626,7 +626,7 @@ the relay's 429s (per network address, unknown addresses, answers without the ta
 | `paused` | tab | the address, or the whole tab, is paused |
 | `out_of_scope` | tab | a `project_id` outside the address's project |
 | `pictures_off` | tab | a picture asked while the address's pictures switch is off |
-| `locked` | tab | the tab has no key unlocked |
+| `locked` | tab | the project does not open in this browser (its key is in another one) |
 | `not_signed_in` | tab | the tab is signed out |
 | `unknown_tool` | tab | not a hosted tool |
 | `unknown_method` | tab | a method other than `tools/list` / `tools/call` |
@@ -745,7 +745,7 @@ What the page does that changes nothing stored, so has no tool: turning pages, t
 views, 🔲 boxes, the reader's open / close, fit width, full screen, key list, 🌐 the page's language, folding
 the ★ group or the 🔗 source box, 📋 copying a link, ✕ clearing the form's files, the form choices this browser remembers,
 the access-key prompt, showing or hiding the frames, the drawing editor's zoom, 🔎 the leftover spots' Show the first
-and ‹ › (they open a page and point at a spot).<!-- hosted --> Account, sign-in, key, passphrase, recovery code, credits and payment actions of the hosted page are deliberately not tools: they stay with the person, and so does the 🤖 box itself (making, pausing, deleting addresses).<!-- /hosted -->
+and ‹ › (they open a page and point at a spot).<!-- hosted --> Account, sign-in, key, password, recovery code, credits and payment actions of the hosted page are deliberately not tools: they stay with the person, and so does the 🤖 box itself (making, pausing, deleting addresses).<!-- /hosted -->
 
 ## 8. What the frame edit does not do
 

@@ -1,24 +1,24 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-/* The account screens of the online service: sign-in, the account key dialogs, your pages (credits, packs, refund,
-   credit history, sign out, delete account), the refund and the refund-claim dialogs, and the key settings. Loaded after
+/* The account screens of the online service: sign-in, the password for another device, your pages (credits, packs, refund,
+   credit history, sign out, delete account), the refund and the refund-claim dialogs, and its parts of Settings. Loaded after
    style.css; only looks: every id and class the scripts read stays as it is in index.html. */
 
 /* borders of fields: 3.5 : 1 on paper, 3.7 : 1 on white (the dark look's value: style.css) */
 :root { --acct-field-line: #8a857c; }
 
 /* the screens: a quiet paper sheet with a card in its middle */
-#signin.overlay, #keys.overlay, #acct.overlay { background: var(--paper); padding: 5vh 16px 8vh; }
-/* the sign-in and key screens lie under the top bar (the page's language stays reachable): they start below it */
-#signin.overlay, #keys.overlay { padding-top: calc(5vh + var(--top-h)); }
+#signin.overlay, #acct.overlay { background: var(--paper); padding: 5vh 16px 8vh; }
+/* the sign-in screen lies under the top bar (the page's language stays reachable): it starts below it */
+#signin.overlay { padding-top: calc(5vh + var(--top-h)); }
 #refund.overlay, #claim.overlay { background: rgba(22,22,26,.38); }
 .si-box, .acct-box { border-radius: 18px; padding: 28px 32px 26px; gap: 12px; }
-.si-box .overlay-head h2, .acct-box .overlay-head h2, .keys-box .overlay-head h2 { font-family: var(--head); font-size: 24px; font-weight: 700; letter-spacing: -.01em; }
-.si-box label:not(.inline), .acct-box label:not(.inline), .keys-box label:not(.inline) { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--ink3); margin-top: 4px; }
-.si-box input[type=email], .si-box input[type=text], .acct-box input[type=text], .keys-box input[type=password], .keys-box textarea {
+.si-box .overlay-head h2, .acct-box .overlay-head h2 { font-family: var(--head); font-size: 24px; font-weight: 700; letter-spacing: -.01em; }
+.si-box label:not(.inline), .acct-box label:not(.inline) { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--ink3); margin-top: 4px; }
+.si-box input[type=email], .si-box input[type=text], .acct-box input[type=text] {
   border: 1px solid var(--acct-field-line); border-radius: 10px; background: var(--card); padding: 10px 12px; font-size: 15px; min-height: 40px; }
-.si-box input:focus-visible, .acct-box input:focus-visible, .keys-box input:focus-visible, .keys-box textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
-.si-box label.inline, .keys-box label.inline { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; color: var(--ink2); }
-.si-box label.inline input, .keys-box label.inline input { margin-top: 3px; accent-color: var(--accent); }
+.si-box input:focus-visible, .acct-box input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.si-box label.inline { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; color: var(--ink2); }
+.si-box label.inline input { margin-top: 3px; accent-color: var(--accent); }
 /* a field with its visible label above it, inside a row of fields */
 .acct-field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 180px; }
 .acct-field input { width: 100%; }
@@ -29,9 +29,6 @@
 .si-promise { background: var(--paper2); border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; padding: 12px 14px; }
 .si-what { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 8px 0; }
 .si-row .primary.sm, .si-row .ghost.sm { min-height: 40px; }
-.keys-box button.primary, .keys-box .si-row button { justify-content: center; text-align: center; }
-.keys-box .si-row { align-items: stretch; }
-.keys-box .si-row input[type=password] { min-height: 40px; }
 #si-providers:empty, #si-legal:empty { display: none; }
 #si-providers button { flex: 1; min-height: 44px; justify-content: center; background: var(--card); border: 1px solid var(--acct-field-line); color: var(--ink);
   font-weight: 600; box-shadow: 0 1px 2px rgba(22,22,26,.06); }
@@ -218,42 +215,32 @@ html:lang(ja) .acct-packs .acct-pack { word-break: normal; }   /* (style.css kee
 .lot-tick > span { gap: 2px; }
 .cl-text { color: var(--ink2); line-height: 1.55; }
 
-/* the account key: first run, unlock, start over */
-.keys-box { width: min(600px, 100%); border-radius: 18px; padding: 28px 32px 26px; }
-.keys-box section { display: flex; flex-direction: column; gap: 12px; }
-.keys-box section[hidden] { display: none; }
-.keys-box h3 { margin: 8px 0 0; font-family: var(--head); font-size: 18px; font-weight: 700; }
-.k-code { background: var(--paper2); border: 1px dashed var(--ink3); border-radius: var(--r); padding: 14px 16px; text-align: center; user-select: all;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
-.keys-box .k-big { width: 100%; min-height: 48px; font-size: 17px; justify-content: center; text-align: center; }
-.keys-box .k-big.ghost { border-color: var(--ink3); color: var(--ink); }
-.k-done { font-weight: 600; text-align: center; }
-.k-copy { align-self: center; }
-.k-more { border-top: 1px solid var(--line); padding-top: 10px; }
-.k-more > summary { cursor: pointer; color: var(--ink3); font-size: 14px; }
-.k-more > * + * { margin-top: 12px; }
-.keys-box .k-calm { text-align: center; margin-left: 0; }
-.k-or { color: var(--ink3); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
-.k-reset { border-radius: 0; }
-.k-reset[open] { color: var(--ink2); }
-.k-out button.link { color: var(--ink3); }
+/* the password for another device */
+.pw-box { width: min(480px, 100%); }
+.pw-box textarea, .pw-box input[type=password] { border: 1px solid var(--acct-field-line); border-radius: 10px; background: var(--card); padding: 10px 12px;
+  font-size: 16px; min-height: 44px; width: 100%; box-sizing: border-box; }
+.pw-box input:focus-visible, .pw-box textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+#pw-go, #pw-file-btn { min-height: 44px; justify-content: center; }
+#pw-code-more > summary { cursor: pointer; color: var(--ink3); font-size: 14px; line-height: 28px; }
+#pw-go[hidden] { display: none; }
+.pw-more button.link { color: var(--ink3); min-height: 28px; }
 
-/* key settings in Settings, and delete account */
+/* Settings: your other devices, and delete account */
 .set-key { background: var(--card); box-shadow: var(--sh); }
 .sk-del { background: var(--accent-soft); }
 
 /* the type per language: Korean keeps words whole, Japanese breaks strictly */
-html:lang(ko) #signin, html:lang(ko) #keys, html:lang(ko) #acct, html:lang(ko) #refund, html:lang(ko) #claim { word-break: keep-all; }
-html:lang(ja) #signin, html:lang(ja) #keys, html:lang(ja) #acct, html:lang(ja) #refund, html:lang(ja) #claim { line-break: strict; }
+html:lang(ko) #signin, html:lang(ko) #pw, html:lang(ko) #acct, html:lang(ko) #refund, html:lang(ko) #claim { word-break: keep-all; }
+html:lang(ja) #signin, html:lang(ja) #pw, html:lang(ja) #acct, html:lang(ja) #refund, html:lang(ja) #claim { line-break: strict; }
 
 @media (prefers-reduced-motion: reduce) {
-  #signin *, #keys *, #acct *, #refund *, #claim * { transition: none !important; animation: none !important; }
+  #signin *, #pw *, #acct *, #refund *, #claim * { transition: none !important; animation: none !important; }
 }
 
 @media (max-width: 640px) {
-  .si-box, .acct-box, .keys-box { padding: 20px 16px; border-radius: 14px; }
-  #signin.overlay, #keys.overlay, #acct.overlay { padding: 2vh 10px 6vh; }
-  #signin.overlay, #keys.overlay { padding-top: calc(2vh + var(--top-h)); }
+  .si-box, .acct-box { padding: 20px 16px; border-radius: 14px; }
+  #signin.overlay, #acct.overlay { padding: 2vh 10px 6vh; }
+  #signin.overlay { padding-top: calc(2vh + var(--top-h)); }
   #acct .acct-box > .overlay-head h2 { font-size: 30px; }
   #acct .acct-card { padding: 14px 16px; }
   .acct-packs { grid-template-columns: 1fr 1fr; }

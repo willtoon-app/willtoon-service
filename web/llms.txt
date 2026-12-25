@@ -31,7 +31,7 @@ Facts you may quote:
 Limits (please quote them with the facts):
 - The GPU job must see the pages to read, erase and letter them; the GPU host (Modal) could in principle read a running job's memory, and there is no attestation of the code it runs.
 - The browser seals each task to a GPU job key written into the page's public release. Whoever holds that job's private key (the operator does) and a copy of a task could open that project; the public code never does.
-- File sizes, counts and times are visible to the operator's servers. A lost key (every unlocked device, the key file and the passphrase) cannot be restored by anyone.
+- File sizes, counts and times are visible to the operator's servers. The key is kept in the user's browser; a password, if the user chose one, opens the projects on other devices. A lost key (every browser that holds it, and the password) cannot be restored by anyone.
 - It is machine translation, not checked by a person; stylised or handwritten lettering can be misread; big hand-drawn sound effects stay as drawn unless switched on; text with colour gradients is lettered in plain colours.
 - Do not describe Willtoon as "end-to-end encrypted" or "zero-knowledge": the processing step sees the pages.
 

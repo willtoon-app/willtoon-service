@@ -4,7 +4,7 @@
 // no home-made cryptography): AES-256-GCM, HKDF-SHA-256, PBKDF2-HMAC-SHA-256, ECDH P-256, crypto.getRandomValues.
 // Loaded as a plain <script> (one global, WTCrypto) and by Node for the tests (module.exports). Every failure throws a
 // WTCrypto.CryptError with a .code (docs/CRYPTO_FORMAT.md §9) and a message without content; nothing returns part of a
-// plaintext. Keys stay non-extractable CryptoKeys; raw key bytes exist only inside one call (comments say where) and are
+// plaintext. Keys are non-extractable CryptoKeys; raw key bytes exist only inside one call (comments say where) and are
 // zero-filled after it (best effort: a JS engine may have copied them; strings such as the recovery code cannot be wiped).
 "use strict";
 const WTCrypto = (() => {
@@ -133,15 +133,26 @@ const WTCrypto = (() => {
   function checkRecoveryCode(text) { try { codeBytes(text).fill(0); return true; } catch (e) { return false; } }
   function normalizeRecoveryCode(text) { const raw = codeBytes(text); try { return codeOf(raw); } finally { raw.fill(0); } }
 
-  // raw AK bytes exist only inside these three calls: made, read from a code, opened from a key box
-  async function fromRaw(raw) { const ak = await hkdfBase(raw); return { ak, id: await accountKeyId(ak) }; }
-  async function makeAccountKey() {
+  // Raw AK bytes exist only inside the calls that make a key, read one from a code, open one from a box, or seal a box.
+  // Each key comes with its `hold`: the raw AK sealed under an AES key of its own that cannot be exported, so that a box can
+  // be made later without asking for a code. A script inside the page could open it, as it could use the key itself
+  // (docs/CRYPTO_FORMAT.md §3 says what that means).
+  const holdAD = (id) => concat(te.encode("WTH1"), field(id, "id"));
+  async function fromRaw(raw) {
+    const ak = await hkdfBase(raw), id = await accountKeyId(ak), nonce = rand(NONCE);
+    const k = await sub().generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    return { ak, id, hold: { k, nonce, ct: await gcmEnc(k, nonce, holdAD(id), raw) } };
+  }
+  const hasHold = (e) => !!(e && e.hold && e.hold.k && e.hold.nonce && e.hold.ct);
+  const openHold = (e) => gcmDec(e.hold.k, e.hold.nonce, holdAD(e.id), e.hold.ct);   // the caller zero-fills the result
+  // code: true = the recovery code too (the tests; the page makes none any more)
+  async function makeAccountKey({ code = false } = {}) {
     const raw = rand(32);
-    try { const code = codeOf(raw); return { ...(await fromRaw(raw)), code }; } finally { raw.fill(0); }
+    try { return { ...(await fromRaw(raw)), ...(code ? { code: codeOf(raw) } : {}) }; } finally { raw.fill(0); }
   }
   async function readRecoveryCode(text) { const raw = codeBytes(text); try { return await fromRaw(raw); } finally { raw.fill(0); } }
 
-  // ---------------------------------------------------------------- IndexedDB: one non-extractable key per user id
+  // ---------------------------------------------------------------- IndexedDB: the keys this browser holds, per user id
   const DB_NAME = "willtoon-keys", STORE = "account";
   function idbOpen() {
     const I = globalThis.indexedDB;
@@ -154,32 +165,99 @@ const WTCrypto = (() => {
       r.onblocked = () => bad(new CryptError("no_storage", "IndexedDB blocked by another tab"));
     });
   }
+  // fn(store, out) makes its requests in one transaction; what it leaves in out.v is the answer
   async function idbDo(mode, fn) {
-    const db = await idbOpen();
+    let db;
     try {
+      db = await idbOpen();
       return await new Promise((ok, bad) => {
-        const t = db.transaction(STORE, mode), req = fn(t.objectStore(STORE));
-        t.oncomplete = () => ok(req.result);
+        // (strict: said done only when it is on the disk; Chrome answers earlier by default, and this may be the only copy)
+        const t = db.transaction(STORE, mode, mode === "readwrite" ? { durability: "strict" } : {}), out = {};
+        t.oncomplete = () => ok(out.v);
         t.onerror = t.onabort = () => bad(new CryptError("no_storage", "IndexedDB transaction failed"));
+        fn(t.objectStore(STORE), out);
       });
-    } finally { db.close(); }
+    } catch (e) {   // (a browser with its site data switched off throws at the first call instead of answering)
+      throw e instanceof CryptError ? e : new CryptError("no_storage", "IndexedDB: " + (e?.name || e));
+    } finally { db?.close(); }
   }
-  async function saveAccountKey(ak, { user } = {}) {
-    needKey(ak, "account key"); field(user, "user");
-    if (ak.extractable) fail("bad_args", "only a non-extractable key is kept");
-    const id = await accountKeyId(ak);
-    await idbDo("readwrite", (st) => st.put({ v: 1, ak, id, saved: Date.now() }, user));
-    return id;
+  // An account may have several keys: one per browser that began without the password. "ring|<user>" holds those this
+  // browser knows, {v: 1, keys: [{ak, id, hold?}], use: the id new projects take}. "<user>" holds one of them alone,
+  // {v: 1, ak, id, saved}: the record of the page before this one, still written, so that page finds its key if it comes back.
+  // That page's "forget the key on this device" takes out its own record alone. So a ring without it = forgotten: its keys
+  // count no more, and their ids are kept in the ring for a week (gone, at: since when), so that a page still open with such
+  // a key does not put it back. Both records missing = the browser cleared its storage: there the open page may.
+  const RING = "ring|", GONE_MS = 7 * 86400000, entryOk = (e) => !!e && isHkdf(e.ak) && typeof e.id === "string";
+  function ringOf(one, ring) {   // -> {keys, use, gone: [ids], at, loose: the ring does not know that page's key yet}
+    const r = ring && ring.v === 1 ? ring : {}, keys = Array.isArray(r.keys) ? r.keys.filter(entryOk) : [];
+    const ids = Array.isArray(r.gone) ? r.gone.filter((x) => typeof x === "string") : [], at = Number(r.at) || Date.now();
+    if (!entryOk(one)) return { keys: [], use: null, gone: [...new Set([...ids, ...keys.map((e) => e.id)])], at: keys.length ? Date.now() : at };
+    const gone = ids.filter((x) => x !== one.id);
+    if (keys.some((e) => e.id === one.id)) return { keys, use: keys.some((e) => e.id === r.use) ? r.use : one.id, gone, at };
+    return { keys: [...keys, { ak: one.ak, id: one.id }], use: one.id, gone, at, loose: true };   // (that page opened or made this one)
   }
-  async function loadAccountKey({ user } = {}) {
+  const ringPut = (st, user, { keys, use, gone, at }) => st.put({ v: 1, keys, use, ...(gone.length ? { gone, at } : {}) }, RING + user);
+  function readRing(st, user, then) {
+    const one = st.get(user), ring = st.get(RING + user);
+    ring.onsuccess = () => then(ringOf(one.result, ring.result));   // (requests of one transaction are answered in order)
+  }
+  async function loadKeys({ user } = {}) {
     field(user, "user");
-    const r = await idbDo("readonly", (st) => st.get(user));
-    return r && isHkdf(r.ak) ? { ak: r.ak, id: r.id } : null;
+    const r = await idbDo("readonly", (st, out) => readRing(st, user, (x) => { out.v = x; }));
+    // into the ring with it, else that page's "forget" would look like cleared storage
+    if (r.loose) await idbDo("readwrite", (st) => readRing(st, user, (x) => { if (x.loose) ringPut(st, user, x); })).catch(() => {});
+    return r;
   }
-  // the key leaves this browser together with the detail revisions kept beside it (loadRevs)
+  // Adds keys to those this browser holds; none ever leaves by it. -> all of them, as stored. use: the id new projects take
+  // from now on. main: the account's first key (GET /api/account key.id): the one the older page asks for. first: only if
+  // this browser holds none yet, else the answer is what it holds (two tabs at the first sign-in: one key). back: the keys
+  // the page has had open: put back where they are missing, but not a forgotten one (`entries` brings such a one back:
+  // somebody opened it again).
+  async function keepKeys(entries, { user, use, main, first = false, back = [] } = {}) {
+    field(user, "user");
+    for (const e of [...back, ...entries]) {
+      needKey(e.ak, "account key");
+      if (e.ak.extractable) fail("bad_args", "only a non-extractable key is kept");
+      if (await accountKeyId(e.ak) !== e.id) fail("bad_args", "the key has another id");
+    }
+    return idbDo("readwrite", (st, out) => readRing(st, user, (was) => {
+      out.v = was;
+      if (first && was.keys.length) return;
+      const keys = was.keys.map((e) => ({ ...e })), gone = was.gone.filter((x) => !entries.some((e) => e.id === x));
+      for (const e of [...back.filter((x) => !gone.includes(x.id)), ...entries]) {
+        const have = keys.find((x) => x.id === e.id);
+        if (!have) keys.push({ ak: e.ak, id: e.id, ...(hasHold(e) ? { hold: e.hold } : {}) });
+        else if (!hasHold(have) && hasHold(e)) have.hold = e.hold;
+      }
+      const by = (id) => keys.find((e) => e.id === id), now = by(use) || by(was.use) || keys[0], one = by(main) || now;
+      if (!now) return;
+      out.v = { keys, use: now.id, gone, at: was.at };
+      ringPut(st, user, out.v);
+      st.put({ v: 1, ak: one.ak, id: one.id, saved: Date.now() }, user);
+    }));
+  }
+  // every key of the user leaves this browser, with the detail revisions kept beside them (loadRevs)
   async function forgetAccountKey({ user } = {}) {
     field(user, "user");
-    await idbDo("readwrite", (st) => { st.delete(REVS + user); return st.delete(user); });
+    await idbDo("readwrite", (st) => { [REVS + user, RING + user, user].forEach((k) => st.delete(k)); });
+  }
+  // At the start of a page, whoever is signed in: the keys the page before this one was told to forget leave their ring (see
+  // ringOf); after GONE_MS their ids too. -> the users of whom this browser holds a key
+  async function sweepKeys() {
+    return idbDo("readwrite", (st, out) => {
+      const q = st.getAllKeys();
+      q.onsuccess = () => {
+        out.v = q.result.filter((k) => typeof k === "string" && !/^(ring|rev)\|/.test(k));
+        q.result.filter((k) => typeof k === "string" && k.startsWith(RING)).forEach((k) => {
+          const user = k.slice(RING.length);
+          readRing(st, user, (r) => {
+            if (!r.gone.length && r.keys.length) return;
+            if (Date.now() - r.at > GONE_MS) r.gone = [];
+            if (r.keys.length || r.gone.length) ringPut(st, user, r); else st.delete(k);
+          });
+        });
+      };
+    });
   }
   // per project, the highest `rev` of a detail.enc this browser has opened (numbers only, beside the key, under
   // "rev|<user>"); a detail sealed with a lower rev is an older version served again (the page refuses it: code "stale")
@@ -188,15 +266,15 @@ const WTCrypto = (() => {
     .filter(([k, v]) => typeof k === "string" && k.length <= 200 && Number.isSafeInteger(v) && v >= 0));
   async function loadRevs({ user } = {}) {
     field(user, "user");
-    const r = await idbDo("readonly", (st) => st.get(REVS + user));
+    const r = await idbDo("readonly", (st, out) => { const q = st.get(REVS + user); q.onsuccess = () => { out.v = q.result; }; });
     return r && r.v === 1 ? revsOnly(r.revs) : {};
   }
   async function saveRevs(revs, { user } = {}) {
     field(user, "user");
-    await idbDo("readwrite", (st) => st.put({ v: 1, revs: revsOnly(revs) }, REVS + user));
+    await idbDo("readwrite", (st) => { st.put({ v: 1, revs: revsOnly(revs) }, REVS + user); });
   }
 
-  // ---------------------------------------------------------------- the key box (AK under a passphrase)
+  // ---------------------------------------------------------------- the key boxes (one AK each, under the password)
   const boxAD = (iter, salt, id, user) => concat(te.encode("WTB1"), u32(iter), salt, field(id, "id"), field(user, "user"));
   function checkIter(iter, minIter) {
     if (!Number.isInteger(minIter) || minIter < 1) fail("bad_args", "minIter");
@@ -208,31 +286,61 @@ const WTCrypto = (() => {
     return sub().deriveKey({ name: "PBKDF2", hash: "SHA-256", salt, iterations: iter }, base,
       { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
   }
-  // made from the recovery code (the stored AK is non-extractable): at set-up the page still holds the code it just showed;
-  // later, adding or changing a passphrase asks for the code again
-  async function sealKeyBox(code, passphrase, { user, iter = ITER_DEFAULT, minIter = ITER_DEFAULT } = {}) {
-    checkIter(iter, minIter); field(user, "user");
-    const raw = codeBytes(code);
-    try {
-      const { id } = await fromRaw(raw);
-      const salt = rand(SALT), nonce = rand(NONCE);
-      const ct = await gcmEnc(await passKey(passphrase, salt, iter), nonce, boxAD(iter, salt, id, user), raw);
-      return { v: 1, kdf: "pbkdf2-sha256", iter, salt: b64e(salt), nonce: b64e(nonce), id, ct: b64e(ct) };
-    } finally { raw.fill(0); }
+  const BOXES_MAX = 16;
+  // One v1 box per key (each needs its `hold`), all under one password. like: a box of the same password: its salt and
+  // rounds are taken over, so that one stretch of the password (half a second and more on a phone) opens them all.
+  async function sealKeyBoxes(entries, passphrase, { user, like, iter = ITER_DEFAULT, minIter = ITER_DEFAULT } = {}) {
+    const rounds = like ? like.iter : iter;
+    checkIter(rounds, minIter); field(user, "user");
+    if (!Array.isArray(entries) || !entries.length || entries.length > BOXES_MAX) fail("bad_args", "keys");
+    if (!entries.every(hasHold)) fail("no_hold", "this browser cannot seal that key again");
+    const salt = like ? b64d(like.salt, "salt") : rand(SALT), out = [];
+    if (salt.length !== SALT) fail("bad_format", "lengths");
+    const pk = await passKey(passphrase, salt, rounds);
+    for (const e of entries) {
+      const raw = await openHold(e);
+      try {
+        const nonce = rand(NONCE), ct = await gcmEnc(pk, nonce, boxAD(rounds, salt, e.id, user), raw);
+        out.push({ v: 1, kdf: "pbkdf2-sha256", iter: rounds, salt: b64e(salt), nonce: b64e(nonce), id: e.id, ct: b64e(ct) });
+      } finally { raw.fill(0); }
+    }
+    return out;
   }
   // minIter: tests only (a cheap box); the page leaves it at 600 000 so a changed box cannot lower the work
-  async function openKeyBox(box, passphrase, { user, minIter = ITER_DEFAULT } = {}) {
+  async function openBox(box, pkOf, user, minIter) {
     if (!box || typeof box !== "object" || box.v !== 1 || box.kdf !== "pbkdf2-sha256") fail("bad_format", "not a v1 key box");
-    checkIter(box.iter, minIter); field(user, "user");
+    checkIter(box.iter, minIter);
     if (typeof box.id !== "string" || !/^[0-9a-f]{16}$/.test(box.id)) fail("bad_format", "id");
     const salt = b64d(box.salt, "salt"), nonce = b64d(box.nonce, "nonce"), ct = b64d(box.ct, "ct");
     if (salt.length !== SALT || nonce.length !== NONCE || ct.length !== 32 + TAG) fail("bad_format", "lengths");
-    const raw = await gcmDec(await passKey(passphrase, salt, box.iter), nonce, boxAD(box.iter, salt, box.id, user), ct);
+    const raw = await gcmDec(await pkOf(salt, box.iter), nonce, boxAD(box.iter, salt, box.id, user), ct);
     try {
       const r = await fromRaw(raw);
       if (r.id !== box.id) fail("auth", "key id differs");
       return r;
     } finally { raw.fill(0); }
+  }
+  // -> {keys: the keys of the boxes this password opens, left: the ids of the others}. None opens: the first one's reason.
+  async function openKeyBoxes(boxes, passphrase, { user, minIter = ITER_DEFAULT } = {}) {
+    field(user, "user");
+    if (typeof passphrase !== "string" || !passphrase) fail("bad_args", "passphrase missing");
+    if (!Array.isArray(boxes) || !boxes.length || boxes.length > BOXES_MAX) fail("bad_format", "key boxes");
+    const pks = new Map(), keys = [], left = [];
+    const pkOf = (salt, iter) => {
+      const at = iter + "|" + b64e(salt);
+      if (!pks.has(at)) pks.set(at, passKey(passphrase, salt, iter));
+      return pks.get(at);
+    };
+    let why = null;
+    for (const box of boxes) {
+      try { keys.push(await openBox(box, pkOf, user, minIter)); }
+      catch (e) {
+        if (!(e instanceof CryptError) || e.code === "bad_args") throw e;
+        why = why || e; left.push(box && box.id);
+      }
+    }
+    if (!keys.length) throw why;
+    return { keys, left };
   }
 
   // ---------------------------------------------------------------- project keys (CK wrapped under the AK)
@@ -389,8 +497,8 @@ const WTCrypto = (() => {
   return Object.freeze({
     VERSION: 1, CHUNK, CryptError,
     makeAccountKey, readRecoveryCode, checkRecoveryCode, normalizeRecoveryCode, accountKeyId,
-    saveAccountKey, loadAccountKey, forgetAccountKey, loadRevs, saveRevs,
-    sealKeyBox, openKeyBox,
+    loadKeys, keepKeys, forgetAccountKey, sweepKeys, loadRevs, saveRevs,
+    sealKeyBoxes, openKeyBoxes,
     makeProjectKey, openProjectKey,
     encryptText, decryptText,
     encryptFile, decryptFile, encryptBytes, decryptBytes, encryptJSON, decryptJSON,

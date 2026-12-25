@@ -209,6 +209,7 @@
     const live = liveNow(), user = KEYS.user;
     CLOUD.upLeft = false;   // (as for a new upload: it has its question again)
     if (!KEYS.ak) throw new Error(t("crypt.bad_args"));
+    await keyReady();
     if (keepAckCheck()) throw new Error(t("keep.ackErr"));   // (the first project's box: asked before a long file is read)
     const x = await takeApart(f, live, (pct) => show("checking", pct)), pages = x.man.pages;
     const [options, notes] = optionsOf(x.project);
@@ -220,15 +221,17 @@
     const bundles = pages.map((p) => new Blob(x.per.get(p).map((e) => f.slice(e.at, e.at + e.size))));
     const list = te.encode(JSON.stringify({ v: 1, open: 1, title, files: pages.map((p, i) => ({ obj: objs[i], name: p, size: bundles[i].size })),
       list: x.list, project: x.projectText, marks: x.marksText }));
-    const c = await postJSON("/api/projects", { options, pages: pages.length, open: 1,
-      files: [...bundles.map((b, i) => ({ obj: objs[i], size: sealedSize(b.size) })), { obj: "manifest", size: sealedSize(list.length) }] });
+    const c = await keyAgain(() => postJSON("/api/projects", { options, pages: pages.length, open: 1,
+      files: [...bundles.map((b, i) => ({ obj: objs[i], size: sealedSize(b.size) })), { obj: "manifest", size: sealedSize(list.length) }] }));
     const id = c.id, url = urlOf(id), drop = () => upDrop(id);
     OPENING.add(id); upOn(id);
     try {
+      KEYS.kids.set(id, KEYS.id);
       const { ck, wrapped } = await WTCrypto.makeProjectKey(KEYS.ak, { user, job: id });
       KEYS.cks.set(id, { ck, wrapped });
       live();
-      await putJSON(`${url}/key`, { key: wrapped, title_enc: await keySealTitle(id, title) });
+      const title_enc = await keySealTitle(id, title);
+      await keyAgain(() => putJSON(`${url}/key`, { key: wrapped, title_enc, ...keyOwn(id) }));
       const r = x.project.reader, reader = isObj(r) ? Object.fromEntries(["rtl", "strip"].filter((k) => typeof r[k] === "boolean").map((k) => [k, r[k]])) : {};
       if (Object.keys(reader).length) await postJSON(`${url}/reader`, reader);
       const link = new Map(c.uploads.map((u) => [u.obj, u])), total = bundles.reduce((a, b) => a + b.size, 0) || 1;

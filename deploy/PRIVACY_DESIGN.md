@@ -32,15 +32,16 @@ Section 6 says how each of these is narrowed and made checkable.
 ## 2. Keys
 | Key | Made | Lives | Opens |
 |---|---|---|---|
-| **Account key** `AK` (256-bit, random) | in the browser at first sign-in (WebCrypto) | the browser's storage (IndexedDB) on each device the user unlocked, as a key object the page itself cannot export; nowhere else in the clear | input of two derived keys only: one wraps project keys, one seals the project list's titles |
-| **Recovery code** | = `AK` written as 60 letters: "W1", 52 letters of key, 6 check letters that catch typing slips (`docs/CRYPTO_FORMAT.md` §4) | with the user (shown once: "save this") | unlock on a new device without a passphrase |
-| **Key box** (optional, the user's choice) | `AK` encrypted under a key stretched from a passphrase the user picks (PBKDF2-HMAC-SHA-256, 600 000 rounds, 16-byte salt; AES-256-GCM; bound to the user, the key's id, the round count and the salt; a reader refuses fewer than 600 000 rounds; made from the recovery code; the page asks for at least 12 characters and refuses a weak passphrase) | `u/<user>/keybox.json` in R2 | lets a new device unlock with the passphrase; useless without it, but whoever gets the box can try passphrases on it offline |
+| **Account key** `AK` (256-bit, random) | in the browser at first sign-in (WebCrypto), without a question; again in a browser that has none (at most 8 an account) | the browser's storage (IndexedDB), in the browser that made it and in each one the password opened: as a key object WebCrypto does not export, and as a copy sealed for that browser alone, so that a password can be chosen later (the page can read that copy: `docs/CRYPTO_FORMAT.md` §3); never on a server in the clear | input of two derived keys only: one wraps project keys, one seals the project list's titles |
+| **Recovery code** | = `AK` written as 60 letters: "W1", 52 letters of key, 6 check letters that catch typing slips (`docs/CRYPTO_FORMAT.md` §4) | with the user, for accounts made before release 118; none is made any more | the projects under that key, on any device |
+| **Key box** (optional, the user's choice) | each `AK` of this browser encrypted under a key stretched from a password the user picks (PBKDF2-HMAC-SHA-256, 600 000 rounds, 16-byte salt; AES-256-GCM; bound to the user, the key's id, the round count and the salt; a reader refuses fewer than 600 000 rounds; made from the copy in the browser; the page asks for at least 12 characters and refuses a weak password) | `u/<user>/keybox.json` in R2 | lets a new device open the projects with the password; useless without it, but whoever gets the box can try passwords on it offline |
 | **Project key** `CK` (256-bit, random, one per project) | in the browser when a project is created | `ch/<user>/<job>/key.json` = `CK` wrapped under `AK` (AES-256-GCM) | every file of that project |
 | **File key** | HKDF-SHA-256(`CK`, salt = the file's 16 random bytes, info = `"willtoon file v1"`) | derived, never stored | one file |
 | **Pipeline key pair** (ECDH P-256) | once, by the operator | private half: a Modal Secret (only the job containers: the GPU class and the light processor-only class; an old key only while `WILLTOON_PIPELINE_OLD_KID` names it during a key change) and the operator's secrets folder; public half: **pinned in the page's release** (`web/pipeline_keys.json`), the Worker's `info.json` only names which pinned key is current | the sealed envelope of a task (below), at any later time |
 
-Sign-in (Supabase: e-mail link / code, OAuth) proves who the user is; it gives no key. A user who loses every unlocked
-device, the recovery code and the passphrase has lost the stored projects: said plainly at set-up. Nothing we hold can
+Sign-in (Supabase: e-mail link / code, OAuth) proves who the user is; it gives no key. A user who loses every
+browser that holds the key, and the password (or never chose one), has lost the stored projects: said in Settings and in
+the password window. Nothing we hold can
 restore them.
 
 ## 3. Formats (version 1; all WebCrypto-native, no library in the page)
@@ -160,10 +161,10 @@ address and Cloudflare location: `RATE_CONTACT` in `wrangler.toml`) the Worker r
 in the code only for people who host the app themselves.
 
 ## 5. What the encryption asks of each part of the cloud design (`deploy/DESIGN.md`)
-- **Page:** `web/crypto.js` (keys, key box, file format, envelope); first-run "your key" step (recovery code, optional
-  passphrase); unlock on a new device; uploads encrypted before the presigned PUT; pictures fetched as bytes, opened,
+- **Page:** `web/crypto.js` (keys, key box, file format, envelope); no key step: the key is made silently, a password is
+  optional (Settings) and opens the projects on a new device; uploads encrypted before the presigned PUT; pictures fetched as bytes, opened,
   shown from memory (the page already fetches picture links itself); project detail and titles opened in the page;
-  the page-made ZIP download works on opened pictures (already client-side); "forget the key on this device".
+  the page-made ZIP download works on opened pictures (already client-side).
 - **Worker:** stores and passes opaque blobs; `detail.json` (holds every line) becomes `detail.enc` served as bytes, and a
   small clear `status.json` (`state`, `progress`, `n_pages`, `n_done`, `error_code`) is what the Worker reads for polling,
   limits and credits; `jobs.json` rows lose `title` (→ `title_enc`); new `u/<user>/keybox.json` route; errors are codes,
@@ -192,19 +193,19 @@ in the code only for people who host the app themselves.
 ## 6. Threat model
 | Who | Can they read a user's pages? | Why / what limits it |
 |---|---|---|
-| Someone who steals the storage (R2 leak, a stolen backup, a mis-set bucket) | **No**, unless the passphrase can be guessed | ciphertext only; keys are not there in the clear. The key box is: a guessable passphrase opens it offline (hence at least 12 characters, weak ones refused) |
+| Someone who steals the storage (R2 leak, a stolen backup, a mis-set bucket) | **No**, unless the password can be guessed | ciphertext only; keys are not there in the clear. The key box is: a guessable password opens it offline (hence at least 12 characters, weak ones refused) |
 | Someone who breaks into the Worker or reads its logs | **No**, without the GPU job's private key | it never holds a key or content; envelopes are sealed to a GPU-job key pinned in the page's release, so naming another key gets it no task; it could change a task's options (not sealed), not read it |
 | Someone who gets the GPU job's private key | **Yes, for every project of which they also get a task** | an envelope holds the project key; Modal keeps tasks up to 7 days and the Worker passes every one; an old key is deleted 40 minutes after a key change |
-| Someone who breaks into Supabase | **No** (they get e-mail addresses and the ledger), unless the passphrase can be guessed | no content, no keys there; they could sign in as a user and download the key box (first row) |
+| Someone who breaks into Supabase | **No** (they get e-mail addresses and the ledger), unless the password can be guessed | no content, no keys there; they could sign in as a user and download the key box (first row) |
 | A network observer | **No** | TLS, and ciphertext inside it |
 | The GPU host (Modal) or someone inside a running job container (GPU or light processor-only) | **Yes, for the tasks running at that time** | unavoidable for server-side work; narrowed by: memory only, one project key per task, nothing kept after the task (the translator's server stopped too), engine a (with Hy4 Flash the page pictures and their text also reach Fireworks) |
 | The operator (us) | **Yes, by using the GPU job's private key on a copy of a task** (we hold that key); the public code never does this and no check can see it. Otherwise only by changing code: a GPU job that keeps what it sees, a page that leaks the key or pins another key | made checkable for the page: it has **no build step**, so the files served are byte-for-byte the repo's `web/` folder — a release lists their SHA-256 (the pinned GPU-job key included), and anyone can compare with what their browser got; a strict Content-Security-Policy (no outside scripts, no analytics). Not checkable from outside: the Worker's deployment and the GPU image (built from the operator's checkout; `release.json` names the image id) |
-| Someone with the user's unlocked device or passphrase | **Yes** | same as any encrypted service |
-| Someone with the user's e-mail account only | **No**, unless the passphrase can be guessed | sign-in without the key opens nothing stored; it can download the key box (first row) |
+| Someone with the user's browser profile or password | **Yes** | same as any encrypted service |
+| Someone with the user's e-mail account only | **No**, unless the password can be guessed | sign-in without the key opens nothing stored; it can download the key box (first row) |
 
 Left open on purpose, to be said in the repo: sizes, counts and times are visible (no padding); the operator does not look
 into stored content (no code does it outside a task), so **abuse handling works on reports and on what a running job may check** — a policy the operator sets;
-a new device needs the recovery code or passphrase.
+a new device needs the password (or an older account's recovery code).
 
 ## 7. Open source: what is public, what is not
 - **Public:** the whole repo — `web/`, `transapp/`, `deploy/` (Worker, GPU pipeline, this design, the runbook), tests,

@@ -189,8 +189,8 @@ const I18N = {
 
     "list.h2": "Projects",
     "list.empty": "No projects yet.",
-    "list.locked": "Locked · {id}",
-    "list.lockedTitle": "Locked: the name shows once your encryption key is unlocked in this browser.",
+    "list.locked": "Project {id}",
+    "list.lockedTitle": "This project's name can't be read. You can give it a new one.",
     "shell.library": "Library",
     "shell.new": "New project",
     "shell.now": "Now",
@@ -762,12 +762,12 @@ const I18N = {
     "keep.more.one": "You have {n} more finished project. The list shows when it will be deleted.",
     "keep.download": "Download now (.cbz)",
     "keep.later": "Later",
-    "keep.card": "Deleted on {date}",
+    "keep.card": "Will be deleted on {date}",
     "keep.cardSoon": "Kept for a limited time",
     // the countdown to the deletion (cloud.js keepLeft), rounded down: days, then the red marks of the last 72 hours
     // (keep.badge3 … badge0, below), then keep.inNow; keep.card is its tooltip; keep.inHours / inMinutes: not shown now
-    "keep.inDays": "Deleted in {n} days",
-    "keep.inDays.one": "Deleted in {n} day",
+    "keep.inDays": "Will be deleted in {n} days",
+    "keep.inDays.one": "Will be deleted in {n} day",
     "keep.inHours": "Deleted in {n} hours",
     "keep.inHours.one": "Deleted in {n} hour",
     "keep.inMinutes": "Deleted in {n} minutes",
@@ -775,10 +775,10 @@ const I18N = {
     "keep.inNow": "Being deleted",
     // the last 72 hours (cloud.js keepLeft, as the deletion notice's mail): red, by calendar days in the browser's zone; the
     // banner above the list while one shows; keep.ack / keep.ackErr: the first project's box (cloud.js keepAckShow)
-    "keep.badge3": "Deleted in 3 days",
-    "keep.badge2": "Deleted in 2 days",
-    "keep.badge1": "Deleted tomorrow",
-    "keep.badge0": "Deleted today",
+    "keep.badge3": "Will be deleted in 3 days",
+    "keep.badge2": "Will be deleted in 2 days",
+    "keep.badge1": "Will be deleted tomorrow",
+    "keep.badge0": "Will be deleted today",
     "keep.banner": "Projects marked in red will be deleted within 3 days. Download what you want to keep.",
     "keep.ack": "I understand that each project is deleted for good 14 days after I start it, and I will download what I want to keep before then.",
     "keep.ackErr": "Please tick the box to start.",
@@ -850,83 +850,97 @@ const I18N = {
     "about.gpuNone": "The GPU job's release shows here once you open a project that has run.",
     "about.key": "Tasks are locked to the GPU job's key {kid}, pinned in this page's release (pipeline_keys.json).",
     "about.keyNone": "The service names no GPU job key that this page pins: no task can be sent. Reload the page.",
-    "key.newH2": "Your comics are private",
-    "key.resetH2": "Your new key",
-    "key.newIntro": "They are stored locked, and only your key opens them. This small file is your spare key for a new phone or browser.",
-    "key.resetIntro": "This small file is your spare key for a new phone or browser. The old one stops working.",
-    "key.savedMsg": "Look in your downloads: your key file should be there.",
-    "key.more": "More options",
-    "key.copy": "Copy it instead",
-    "key.copyNote": "A copied code stays in the clipboard (its history, and its sync to your other devices if that is on); the file or writing the code down from the screen leaves no such copy.",
-    "key.copied": "Copied. Paste it somewhere safe.",
-    "key.pressCopy": "The code is selected: press Ctrl+C, or hold your finger on the code and choose Copy.",
-    "key.saveFile": "Save my key",
-    "key.fileText": "Willtoon key\n\n{code}\n\nKey id: {id}\nKeep this file private: with it and your sign-in, your stored projects can be opened.\nOn a new device: sign in, then type this code or open this file.",
-    "key.loss": "Keep this file safe. You need it on a new phone or browser, and in Safari after a week without a visit. Without it, nobody can open your projects again, not even we.",
-    "key.passH": "Passphrase (optional)",
-    "key.passWhy": "With a passphrase, a new device unlocks with it instead of the code. We keep only a locked box that opens with it. Choose one you use nowhere else, at least 12 characters and not weak: whoever gets the locked box can try passphrases on it without asking us.",
-    "key.pass1Ph": "New passphrase",
-    "key.pass2Ph": "The passphrase again",
+    "pw.h": "Open your comics on another device",
+    "pw.notSignIn": "This isn't for signing in. It opens your comics on your other devices.",
+    "pw.why": "At least 12 characters. We never see it. If you forget it, your comics open only in this browser, and only until its data is cleared.",
+    "pw.setWhy": "Choose a password. Then type it on your other phone or computer.",
+    "pw.setOnly": "Without a password, your comics open only in this browser, and only until its data is cleared.",
+    "pw.codeOnly": "Without a password, your comics open on another device only with your key file.",
+    "pw.setDone": "Type your password on your other phone or computer.",
+    "pw.setBare": "Your older comics open only in this browser. Did you save a key file? Add it when you change the password, and they open on your other devices too.",
+    "pw.typeWhy": "Type your password once. Then all your comics open in this browser, and the ones you make here open on your other devices.",
+    "pw.choose": "Choose a password",
+    "pw.change": "Change the password",
+    "pw.type": "Type your password",
+    "pw.chooseNew": "Choose a new password",
+    "pw.l1": "New password",
+    "pw.l2": "The same password again",
+    "pw.save": "Save",
+    "pw.short": "The password needs at least {n} characters.",
+    "pw.differ": "The two passwords differ.",
+    "pw.weak": "This password is easy to guess. Use several words that don't belong together.",
+    "pw.saved": "Password saved. On your other device, sign in and type it there.",
+    "pw.oldL": "Your password until now",
+    "pw.oldLP": "Your password until now (or your passphrase)",
+    "pw.skip": "Don't have it any more? Leave it empty. The comics you have here then still open only in this browser. New ones open with the new password.",
+    "pw.skipOther": "Don't have it any more? Leave it empty. The new password then opens this browser's comics, but not the ones from your other browser.",
+    "pw.shut": "You have comics that don't open here yet.",
+    "pw.shutType": "Type your password to open your comics here.",
+    "pw.shutStore": "This browser can't read what it saved, so your comics don't open. Reload the page, or open them with your password.",
+    "pw.shutReload": "This browser can't read what it saved, so your comics don't open. Reload the page.",
+    "pw.openHere": "Open them here",
+    "pw.openH": "Open your comics here",
+    "pw.typeL": "Type your password",
+    "pw.typeLP": "Type your password (or your passphrase)",
+    "pw.open": "Open",
+    "pw.forgot": "Forgot it? In the browser where you made them, open Settings and choose a new one. If that browser's data was cleared, they can't be opened any more.",
+    "pw.none": "In the browser where you made them, open Settings and choose a password. Then come back and press “Open them here” again.",
+    "pw.there": "In the browser where you made them, open Settings and choose “Type your password”. Then they open here too.",
+    "pw.cleared": "Made them in this browser and cleared its data since? Then they can't be opened any more.",
+    "pw.bad": "This password does not open your comics. Check it and try again (capitals count).",
+    "pw.boxBad": "Your comics could not be opened. Reload the page and try again.",
+    "pw.opened": "All your comics open here now.",
+    "pw.later": "Your other devices can't open the comics from this browser yet. Press “Open” to try again.",
+    "pw.partly": "Some of your comics open here now. For the others, see above.",
+    "pw.partlyType": "Some of your comics open here now. Type the password for the others.",
+    "pw.changed": "Your password was changed on another device meanwhile. Type the new one.",
+    "pw.codeLink": "I saved a key file",
+    "pw.thereFile": "Did you save a key file? It opens your older comics here. Without it, they open in the browser where you made them.",
+    "pw.codeForgot": "Forgot it? In the browser where you made them, open Settings and choose a new one. Or open them with your key file.",
+    "pw.codeL": "The code in your key file",
+    "pw.fresh": "Start fresh",
+    "pw.freshH": "Start fresh?",
+    "pw.fresh1": "The {n} comics that don't open here are deleted for good, also in the browser where they still open. The comics that open here, your credits and your account stay.",
+    "pw.fresh1.one": "The {n} comic that doesn't open here is deleted for good, also in the browser where it still opens. The comics that open here, your credits and your account stay.",
+    "pw.keep": "Keep them",
+    "pw.keep.one": "Keep it",
+    "pw.del": "Delete them",
+    "pw.del.one": "Delete it",
+    "pw.far": "{n} comics from your other browser",
+    "pw.far.one": "{n} comic from your other browser",
+    "pw.farFirst": "The first will be deleted on {date}",
+    "pw.freshed": "Done. The old comics are deleted.",
+    "pw.offer": "Choose a password to open your comics on any device. Without one, they open only in this browser.",
+    "pw.week": "Choose a password to open your comics any time, on any device. Without one, Safari forgets them after a week without a visit.",
+    "pw.weekThis": "Choose a password to open your comics any time, on any device. Without one, this browser forgets them after a week without a visit.",
+    "pw.gone": "These comics don't open here.",
+    "pw.help": "What helps?",
+    "pw.goneWhy": "Did you make them in another browser or on another device? Choose a password in Settings there, then type it here.",
+    "pw.goneWeek": "Did you make them here? After a week without a visit this browser forgets them, and they can't be opened any more. Start fresh, and choose a password this time.",
+    "pw.noStore": "This browser keeps nothing after you close it. With a password, your comics can be opened again.",
+    "pw.delAcct1": "Delete your account? Every project, your password and your sign-in are removed.",
     "key.str_short": "Too short: at least {n} characters.",
     "key.str_weak": "Strength: weak. Longer is better (several words).",
     "key.str_fair": "Strength: fair.",
     "key.str_strong": "Strength: strong.",
-    "key.passShort": "The passphrase needs at least {n} characters.",
-    "key.passDiffer": "The two passphrases differ.",
-    "key.passWeak": "This passphrase is weak: whoever gets the locked box could guess it. Common words, keyboard runs and a word with digits at the end are tried first. Use several words, or a longer mix.",
-    "key.needTick": "Save your key first.",
-    "key.go": "Continue",
-    "key.working": "One moment…",
-    "key.ready": "Your key is ready in this browser.",
-    "key.unlocked": "Unlocked: your projects open in this browser.",
-    "key.unlockH2": "Open your comics here",
-    "key.unlockIntro": "They are stored locked, and this browser does not have your key yet.",
-    "key.unlockOther": "The key in this browser is an old one of this account. Open your comics with your newest key file.",
-    "key.passLabel": "Your passphrase",
-    "key.passGo": "Unlock",
     "key.or": "or",
-    "key.codeLabel": "Your code (it starts with W1)",
+    "key.working": "One moment…",
     "key.codePh": "W1XX-XXXX-…",
-    "key.codeGo": "Open with the code",
     "key.openFile": "Open with my key file",
-    "key.fileHint": "The small file you saved when your key was made: willtoon-recovery-code-….txt. If it is on another device, copy it to this one first.",
-    "key.codeSum": "Type the code instead",
-    "key.badPass": "This passphrase does not open your key. Check it and try again (capitals count).",
-    "key.boxBad": "The passphrase of this account cannot be read. Use your key file.",
-    "key.noBox": "This account has no passphrase. Use your key file.",
     "key.codeLen": "The code has 60 letters; this one has {n}. Check that nothing is missing or doubled.",
     "key.codeChar": "The code has a character that no key code has. Check it letter by letter.",
     "key.codeNot": "This is not the code of a Willtoon key (those start with W1).",
+    "key.fileHint": "The small file you saved when your key was made: willtoon-recovery-code-….txt. If it is on another device, copy it to this one first.",
+    "key.codeSum": "Type the code instead",
     "key.codeSlip": "A letter is wrong (a typing slip). Check the code letter by letter.",
     "key.codeOther": "This code does not fit this account. It belongs to another account or to an old key.",
-    "key.fileOther": "This key file does not fit this account. It belongs to another account, or it is an old one.",
     "key.noFile": "This is not your key file. Its name starts with willtoon-recovery-code.",
-    "key.exists": "This account got its key on another device meanwhile. Unlock with that key here.",
-    "key.resetSum": "Key lost? Start over with a new key",
-    "key.resetText": "Starting over makes a new key and deletes every project stored in this account: without the old key nobody can open them any more.",
-    "key.resetBtn": "Start over with a new key",
-    "key.reset1": "Start over with a new key? Every project stored in this account will be deleted.",
-    "key.reset2": "Really? The deleted projects cannot be brought back.",
-    "key.setH": "Encryption key",
-    "key.setId": "Key id: {id} (it names the key; it opens nothing)",
-    "key.setBox": "A passphrase unlocks new devices.",
-    "key.setNoBox": "No passphrase: a new device needs your key file.",
-    "key.setCodeLabel": "The code in your key file (needed for a passphrase: the key kept in this browser cannot be read out)",
-    "key.setNeedCode": "Type the code from your key file first: the passphrase box is made from it.",
-    "key.setPassSave": "Save the passphrase",
-    "key.setPassChange": "Change the passphrase",
-    "key.setPassDel": "Remove the passphrase",
-    "key.setPassDel1": "Remove the passphrase? A new device will then need your key file.",
-    "key.passSaved": "Passphrase saved.",
-    "key.passRemoved": "Passphrase removed.",
-    "key.forget": "Forget the key on this device",
-    "key.forget1": "Forget the key on this device? To open your projects here again you need the passphrase or your key file.",
+    "key.fileOther": "This key file does not fit this account. It belongs to another account, or it is an old one.",
     "key.delAcct": "Delete my account",
-    "key.delAcct1": "Delete your account? Every project, the passphrase box and your sign-in are removed.",
     "key.delAcct2": "Really delete the account? This cannot be undone.",
-    "key.delAcctNote": "Deleting the account removes every project, the passphrase box and the sign-in at once.",
+    "key.delAcctNote": "Deleting the account removes every project, your password and your sign-in at once.",
     "del.h": "Before you delete your account",
-    "del.now": "Deleted at once: every project (your pages and their translations), the passphrase box, your settings, and your sign-in with your e-mail address. Of your e-mail address only a keyed hash is kept, next to the order numbers of your purchases, for 12 months (after a later refund that included used credits, 12 months from that refund), so that the free credits are not given again to the same mailbox and a block after refunds of used credits stays with it.",
+    "del.now": "Deleted at once: every project (your pages and their translations), your password, your settings, and your sign-in with your e-mail address. Of your e-mail address only a keyed hash is kept, next to the order numbers of your purchases, for 12 months (after a later refund that included used credits, 12 months from that refund), so that the free credits are not given again to the same mailbox and a block after refunds of used credits stays with it.",
     "del.kept": "Kept for {years} years, because the law asks for it: a short record of your purchases ({purchases}), of your projects that used bought credits ({projects}) and of your balance when the account closes: dates, order numbers, page counts and credits. It holds no pages, texts, titles, e-mail address or user id.",
     "del.keptNone": "No purchase record is kept: you bought no credits and used no bought credits.",
     "del.noCredits": "You have no bought credits left.",
@@ -951,22 +965,18 @@ const I18N = {
     /* hosted */
     // a lock that did not open (WTCrypto CryptError codes)
     /* /hosted */
-    "crypt.wrong_key": "This project was made with another key; this account's key does not open it.",
+    "crypt.wrong_key": "This project opens only in the browser where you made it.",
     "crypt.auth": "A file arrived damaged or does not belong here. Reload the page to ask for it again.",
     "crypt.bad_format": "A file arrived damaged. Reload the page to ask for it again.",
     "crypt.truncated": "A file arrived cut short. Reload the page to ask for it again.",
-    "crypt.bad_params": "The passphrase box has settings this page does not accept. Unlock with your key file.",
-    "crypt.bad_args": "The key is not ready in this page. Reload the page and unlock again.",
+    "crypt.bad_params": "Your comics could not be opened with a password from this page. Reload the page and try again.",
+    "crypt.bad_args": "This page is not ready yet. Reload it and try again.",
     "crypt.bad_code": "This code does not read. Check it letter by letter.",
     "crypt.too_large": "Too large to lock in one piece. Split the project.",
-    "crypt.no_storage": "This browser keeps no keys (a private window, or site data switched off): the key stays only until this page closes. Use a normal window to keep it.",
-    "crypt.unknown_key": "The service's lock changed. Reload the page and try again.",
-    "crypt.wrong_context": "A sealed task did not match its project. Reload the page and try again.",
-    "crypt.expired": "A sealed task waited too long. Try again.",
-    "crypt.future": "A sealed task was dated ahead. Try again.",
-    "crypt.unpinned_key": "This page is older than the service: it does not know the service's current lock key, so nothing was locked or sent. Reload the page, then try again.",
+    "crypt.no_storage": "This browser keeps nothing after you close it (a private window, or site data switched off). Use a normal window.",
+    "crypt.unpinned_key": "This page is older than the service, so nothing was sent. Reload the page, then try again.",
     "crypt.stale": "The service sent an older version of this project than this browser already opened; it was not used. The page asks again in a moment.",
-    "crypt.other": "Locking or opening failed ({code}). Reload the page and try again.",
+    "crypt.other": "That didn't work. Reload the page and try again.",
     /* hosted */
     // the Worker's refusals (deploy/worker/README.md "Error codes"); numbers come with the refusal
     /* /hosted */
@@ -1004,11 +1014,11 @@ const I18N = {
     "code.refund_block": "This account cannot start new work on projects at the moment: within 12 months, two purchases on this account or on an earlier account with the same e-mail address were refunded including credits already used. The note under your account says until when; you can still open and download your projects.",
     "code.nothing_to_continue": "This project is finished: there is nothing left to continue.",
     "code.too_many_pending": "{pending} projects were added and not started in the last 24 hours (at most {max}). Start one of them, or add this one later.",
-    "code.bad_key": "The project's key was not accepted. Add the project again.",
-    "code.bad_title": "The name is too long (at most {max_bytes} bytes once locked). Choose a shorter name.",
-    "code.key_exists": "This project has its key already. Reload the page.",
-    "code.wrong_account_key": "This project's key was made with another account key. Reload the page and unlock again.",
-    "code.no_key": "The project's key is not stored yet. Add the project again.",
+    "code.bad_key": "The project was not accepted. Add it again.",
+    "code.bad_title": "The name is too long. Choose a shorter one.",
+    "code.key_exists": "This project is here already. Reload the page.",
+    "code.wrong_account_key": "Your account changed on another device a moment ago. Try again.",
+    "code.no_key": "This project is not complete yet. Add it again.",
     "code.upload_incomplete": "The upload did not finish in time. Add the project again.",
     "code.uploads_missing": "{missing} files did not arrive. Add the project again.",
     "code.uploads_missing.one": "{missing} file did not arrive. Add the project again.",
@@ -1027,15 +1037,21 @@ const I18N = {
     "code.project_moved": "The project has changed since this page loaded it, so nothing was sent or charged. You now see the newest version. If your change is still needed, send it again.",
     "code.no_project": "This project is gone (deleted, or older than 14 days).",
     "code.no_file": "This file is gone (deleted, or older than 14 days).",
-    "code.no_keybox": "This account has no passphrase. Unlock with your key file.",
+    "code.no_keybox": "This account has no password for other devices yet.",
     "code.not_found": "Not found. Reload the page.",
     "code.no_stop": "Stopping is not available here: the project ends by itself.",
     "code.no_download": "The server-side download is not available here: use Download .cbz in the page.",
-    "code.bad_account_id": "The key's id was not accepted. Reload the page and try again.",
-    "code.bad_keybox": "The passphrase box was not accepted. Try again.",
-    "code.account_key_exists": "This account has a key already (made on another device). Unlock with it.",
-    "code.keybox_wrong_key": "The passphrase box belongs to another key. Unlock with your key file and set the passphrase again.",
+    "code.bad_account_id": "This was not accepted. Reload the page and try again.",
+    "code.bad_keybox": "The password was not saved. Try again.",
+    "code.account_key_exists": "This account is in use in another browser already. Reload the page.",
+    "code.keybox_wrong_key": "The password was not saved. Reload the page and try again.",
     "code.account_busy": "A project is at work right now. Try again when it is done.",
+    "code.keybox_changed": "Your password was changed on another device meanwhile. Reload the page and try again.",
+    "code.box_needed": "Your projects changed meanwhile. Reload the page and try again.",
+    "code.list_changed": "Your projects changed meanwhile. Nothing was deleted. Look at them and try again.",
+    "code.too_many_keys": "You have comics in 8 browsers already, and no more fit. Make new ones in one of those. Or, if you chose a password, type it here first (Settings).",
+    "code.deleting": "This project is being deleted.",
+    "code.bad_fresh": "Nothing was deleted. Reload the page and try again.",
     "code.changed_meanwhile": "Something changed at the same moment elsewhere. Try again.",
     "code.signin_missing": "Please sign in again.",
     "code.signin_invalid": "Please sign in again.",
@@ -1183,7 +1199,6 @@ const I18N = {
     "err.redoFailed": "The last re-translate or re-read of a page did not go through ({code}); the project is as it was before it.",
     "cloud.elsewhere": "You signed out in another tab. Sign in again to keep the lines you have not applied on this page.",
     "cloud.deleted": "Your account was deleted.",
-    "key.signOut": "Not your account? Sign out",
     "fault.over": "past the balloon's edge",
     "fault.overT": "The letters reach past the balloon's edge (or past your frame). Shorten the line, make the letters smaller, or move the text.",
     "fault.small": "small letters",
@@ -1406,8 +1421,8 @@ const I18N = {
 
     "list.h2": "プロジェクト",
     "list.empty": "まだプロジェクトがありません。",
-    "list.locked": "ロック中 · {id}",
-    "list.lockedTitle": "ロック中：このブラウザで暗号化の鍵をロック解除すると、名前が表示されます。",
+    "list.locked": "プロジェクト {id}",
+    "list.lockedTitle": "このプロジェクトの名前を読み取れません。新しい名前を付けられます。",
     "shell.library": "ライブラリ",
     "shell.new": "新しいプロジェクト",
     "shell.now": "処理中",
@@ -2046,7 +2061,7 @@ const I18N = {
     "cloud.howCheck": "確認する方法",
     "cloud.whatIs": "Willtoonとは？",
     "cloud.security": "セキュリティ",
-    "cloud.sealFile": "{name}：鍵をかけています…{pct}%（ファイル{i}/{n}）",
+    "cloud.sealFile": "{name}：暗号化しています…{pct}%（ファイル{i}/{n}）",
     "cloud.fileFail": "ファイルを取得できませんでした（{status}）。ページを再読み込みして、もう一度お試しください。",
     "about.title": "このページについて：ページとGPUジョブのリリース",
     "about.page": "このページのリリース：{build}",
@@ -2054,83 +2069,97 @@ const I18N = {
     "about.gpuNone": "処理済みのプロジェクトを開くと、GPUジョブのリリースがここに表示されます。",
     "about.key": "依頼はGPUジョブの鍵 {kid} で暗号化されます。この鍵はこのページのリリース（pipeline_keys.json）に固定されています。",
     "about.keyNone": "サービスが示す鍵は、このページに固定された鍵ではありません。依頼は送れません。ページを再読み込みしてください。",
-    "key.newH2": "あなたの漫画は、あなただけのもの",
-    "key.resetH2": "新しい鍵",
-    "key.newIntro": "漫画は鍵をかけて保存され、開けるのはあなたの鍵だけです。この小さなファイルは、新しいスマホや別のブラウザで使う予備の鍵です。",
-    "key.resetIntro": "この小さなファイルは、新しいスマホや別のブラウザで使う予備の鍵です。古い鍵は使えなくなります。",
-    "key.savedMsg": "ダウンロードフォルダに鍵のファイルがあるか、確認してください。",
-    "key.more": "その他のオプション",
-    "key.copy": "代わりにコピーする",
-    "key.copyNote": "コピーしたコードはクリップボード（履歴や、オンになっている場合はほかの端末との同期）に残ります。ファイルに保存するか画面から書き写せば、そうしたコピーは残りません。",
-    "key.copied": "コピーしました。安全な場所に貼り付けてください。",
-    "key.pressCopy": "コードを選択しました。Ctrl+C を押すか、コードを長押しして「コピー」を選んでください。",
-    "key.saveFile": "鍵を保存する",
-    "key.fileText": "Willtoon の鍵\n\n{code}\n\n鍵ID：{id}\nこのファイルは他人に見せないでください。このファイルとログイン情報があれば、保存されたプロジェクトを開けます。\n新しい端末では、ログインしてからこのコードを入力するか、このファイルを開いてください。",
-    "key.loss": "このファイルは大切に保管してください。新しいスマートフォンやブラウザで開くとき、またSafariで1週間アクセスがなかったときに必要です。ファイルがないと、当社でもプロジェクトを開けません。",
-    "key.passH": "パスフレーズ（任意）",
-    "key.passWhy": "パスフレーズがあれば、新しい端末ではコードの代わりにそれでロック解除できます。当社が保存するのは、それでしか開かない鍵付きの箱だけです。ほかで使っていない、12文字以上の弱くないものを選んでください。鍵付きの箱を手に入れた人は、当社に問い合わせずにパスフレーズを何度でも試せるからです。",
-    "key.pass1Ph": "新しいパスフレーズ",
-    "key.pass2Ph": "パスフレーズを再入力",
+    "pw.h": "ほかの端末で漫画を開く",
+    "pw.notSignIn": "ログイン用ではありません。ほかの端末で漫画を開くためのパスワードです。",
+    "pw.why": "12文字以上にしてください。当社がこのパスワードを見ることはありません。忘れた場合、漫画を開けるのはこのブラウザだけで、ブラウザのデータを消去するまでです。",
+    "pw.setWhy": "パスワードを決めて、ほかのスマートフォンやパソコンで入力してください。",
+    "pw.setOnly": "パスワードがない場合、漫画を開けるのはこのブラウザだけで、ブラウザのデータを消去するまでです。",
+    "pw.codeOnly": "パスワードがない場合、ほかの端末で漫画を開くには鍵のファイルが必要です。",
+    "pw.setDone": "ほかのスマートフォンやパソコンで、このパスワードを入力してください。",
+    "pw.setBare": "以前の漫画は、このブラウザでのみ開けます。鍵のファイルを保存してありますか？パスワードを変更するときに追加すると、ほかの端末でも開けます。",
+    "pw.typeWhy": "パスワードを一度入力すると、すべての漫画がこのブラウザで開きます。ここで作る漫画も、ほかの端末で開けます。",
+    "pw.choose": "パスワードを決める",
+    "pw.change": "パスワードを変更",
+    "pw.type": "パスワードを入力",
+    "pw.chooseNew": "新しいパスワードを決める",
+    "pw.l1": "新しいパスワード",
+    "pw.l2": "同じパスワードをもう一度",
+    "pw.save": "保存",
+    "pw.short": "パスワードは{n}文字以上にしてください。",
+    "pw.differ": "2つのパスワードが一致しません。",
+    "pw.weak": "このパスワードは推測されやすいです。互いに関係のない単語をいくつか並べてください。",
+    "pw.saved": "パスワードを保存しました。ほかの端末でログインして、このパスワードを入力してください。",
+    "pw.oldL": "これまでのパスワード",
+    "pw.oldLP": "これまでのパスワード（またはパスフレーズ）",
+    "pw.skip": "わからない場合は、空欄のままにしてください。今ここにある漫画は引き続きこのブラウザでのみ開け、新しい漫画は新しいパスワードで開けます。",
+    "pw.skipOther": "わからない場合は、空欄のままにしてください。新しいパスワードでこのブラウザの漫画は開けますが、別のブラウザの漫画は開けません。",
+    "pw.shut": "まだここで開けない漫画があります。",
+    "pw.shutType": "パスワードを入力すると、漫画がここで開きます。",
+    "pw.shutStore": "このブラウザに保存した情報を読み取れないため、漫画が開きません。ページを再読み込みするか、パスワードで開いてください。",
+    "pw.shutReload": "このブラウザに保存した情報を読み取れないため、漫画が開きません。ページを再読み込みしてください。",
+    "pw.openHere": "ここで開く",
+    "pw.openH": "漫画をここで開く",
+    "pw.typeL": "パスワードを入力してください",
+    "pw.typeLP": "パスワード（またはパスフレーズ）を入力してください",
+    "pw.open": "開く",
+    "pw.forgot": "お忘れですか？漫画を作ったブラウザで設定を開き、新しいパスワードを決めてください。そのブラウザのデータを消去した場合は、もう開けません。",
+    "pw.none": "漫画を作ったブラウザで設定を開き、パスワードを決めてください。それからここに戻り、もう一度「ここで開く」を押してください。",
+    "pw.there": "漫画を作ったブラウザで設定を開き、「パスワードを入力」を選んでください。すると、ここでも開けます。",
+    "pw.cleared": "このブラウザで作ったあとに、ブラウザのデータを消去しましたか？その場合は、もう開けません。",
+    "pw.bad": "このパスワードでは漫画を開けません。確認して、もう一度お試しください（大文字と小文字は区別されます）。",
+    "pw.boxBad": "漫画を開けませんでした。ページを再読み込みして、もう一度お試しください。",
+    "pw.opened": "すべての漫画がここで開けるようになりました。",
+    "pw.later": "ほかの端末では、まだこのブラウザの漫画を開けません。「開く」を押して、もう一度お試しください。",
+    "pw.partly": "一部の漫画がここで開けるようになりました。残りについては、上の案内をご覧ください。",
+    "pw.partlyType": "一部の漫画がここで開けるようになりました。残りを開くには、パスワードを入力してください。",
+    "pw.changed": "その間に、別の端末でパスワードが変更されました。新しいパスワードを入力してください。",
+    "pw.codeLink": "鍵のファイルを保存してあります",
+    "pw.thereFile": "鍵のファイルを保存してありますか？そのファイルで、以前の漫画をここで開けます。ない場合は、漫画を作ったブラウザで開けます。",
+    "pw.codeForgot": "お忘れですか？漫画を作ったブラウザで設定を開き、新しいパスワードを決めてください。鍵のファイルで開くこともできます。",
+    "pw.codeL": "鍵のファイルに書かれたコード",
+    "pw.fresh": "新しく始める",
+    "pw.freshH": "新しく始めますか？",
+    "pw.fresh1": "ここで開けない漫画{n}作品が完全に削除されます。まだ開けるブラウザからも削除されます。ここで開ける漫画、クレジット、アカウントはそのまま残ります。",
+    "pw.fresh1.one": "ここで開けない漫画{n}作品が完全に削除されます。まだ開けるブラウザからも削除されます。ここで開ける漫画、クレジット、アカウントはそのまま残ります。",
+    "pw.keep": "残す",
+    "pw.keep.one": "残す",
+    "pw.del": "削除する",
+    "pw.del.one": "削除する",
+    "pw.far": "別のブラウザの漫画：{n}作品",
+    "pw.far.one": "別のブラウザの漫画：{n}作品",
+    "pw.farFirst": "最初の漫画は{date}に削除されます",
+    "pw.freshed": "完了しました。以前の漫画を削除しました。",
+    "pw.offer": "パスワードを決めると、どの端末でも漫画を開けます。ない場合は、このブラウザでのみ開けます。",
+    "pw.week": "パスワードを決めると、いつでもどの端末でも漫画を開けます。ない場合、1週間アクセスがないとSafariが漫画を忘れます。",
+    "pw.weekThis": "パスワードを決めると、いつでもどの端末でも漫画を開けます。ない場合、1週間アクセスがないとこのブラウザが漫画を忘れます。",
+    "pw.gone": "これらの漫画はここでは開けません。",
+    "pw.help": "どうすればよいですか？",
+    "pw.goneWhy": "別のブラウザや別の端末で作りましたか？そちらの設定でパスワードを決めてから、ここで入力してください。",
+    "pw.goneWeek": "ここで作りましたか？1週間アクセスがないと、このブラウザは漫画を忘れ、もう開けなくなります。新しく始めて、今回はパスワードを決めてください。",
+    "pw.noStore": "このブラウザでは、閉じると何も残りません。パスワードがあれば、漫画をまた開けます。",
+    "pw.delAcct1": "アカウントを削除しますか？すべてのプロジェクト、パスワード、ログイン情報が削除されます。",
     "key.str_short": "短すぎます：{n}文字以上にしてください。",
     "key.str_weak": "強さ：弱い。長いほど安全です（いくつかの単語）。",
     "key.str_fair": "強さ：ふつう。",
     "key.str_strong": "強さ：強い。",
-    "key.passShort": "パスフレーズは{n}文字以上にしてください。",
-    "key.passDiffer": "2つのパスフレーズが一致しません。",
-    "key.passWeak": "このパスフレーズは弱いです。鍵付きの箱を手に入れた人に推測されるおそれがあります。よくある単語、キーボードの並び、末尾に数字を付けただけの単語は最初に試されます。複数の単語を並べるか、もっと長い組み合わせにしてください。",
-    "key.needTick": "先に鍵を保存してください。",
-    "key.go": "次へ",
-    "key.working": "少々お待ちください…",
-    "key.ready": "このブラウザで鍵が使えるようになりました。",
-    "key.unlocked": "鍵のロックを解除しました。プロジェクトがこのブラウザで開けます。",
-    "key.unlockH2": "ここで漫画を開く",
-    "key.unlockIntro": "漫画は鍵をかけて保存されていて、このブラウザにはまだあなたの鍵がありません。",
-    "key.unlockOther": "このブラウザにあるのは、このアカウントの古い鍵です。いちばん新しい鍵のファイルで開いてください。",
-    "key.passLabel": "パスフレーズ",
-    "key.passGo": "ロック解除",
     "key.or": "または",
-    "key.codeLabel": "コード（W1 で始まります）",
+    "key.working": "少々お待ちください…",
     "key.codePh": "W1XX-XXXX-…",
-    "key.codeGo": "コードで開く",
     "key.openFile": "鍵のファイルで開く",
-    "key.fileHint": "鍵を作ったときに保存した小さなファイル（willtoon-recovery-code-….txt）です。別の端末にある場合は、先にこの端末へコピーしてください。",
-    "key.codeSum": "代わりにコードを入力する",
-    "key.badPass": "このパスフレーズでは鍵が開けません。確認してもう一度お試しください（大文字・小文字は区別されます）。",
-    "key.boxBad": "このアカウントのパスフレーズを読み取れません。鍵のファイルで開いてください。",
-    "key.noBox": "このアカウントにはパスフレーズがありません。鍵のファイルで開いてください。",
     "key.codeLen": "コードは60文字ですが、入力されたのは{n}文字です。抜けや重複がないか確認してください。",
     "key.codeChar": "コードに使われない文字が含まれています。1文字ずつ確認してください。",
     "key.codeNot": "Willtoon の鍵のコードではありません（W1で始まります）。",
+    "key.fileHint": "鍵を作ったときに保存した小さなファイル（willtoon-recovery-code-….txt）です。別の端末にある場合は、先にこの端末へコピーしてください。",
+    "key.codeSum": "代わりにコードを入力する",
     "key.codeSlip": "どこかの文字が違います（入力ミス）。1文字ずつ確認してください。",
     "key.codeOther": "このコードはこのアカウントに合いません。別のアカウントのコードか、古い鍵のコードです。",
-    "key.fileOther": "この鍵のファイルはこのアカウントに合いません。別のアカウントのものか、古いものです。",
     "key.noFile": "これは鍵のファイルではありません。ファイル名は willtoon-recovery-code で始まります。",
-    "key.exists": "その間に別の端末でこのアカウントの鍵が作られました。その鍵でここを開いてください。",
-    "key.resetSum": "鍵をなくしましたか？新しい鍵でやり直す",
-    "key.resetText": "やり直すと新しい鍵を作成し、このアカウントの全プロジェクトを削除します。古い鍵がないと、プロジェクトは二度と開けなくなります。",
-    "key.resetBtn": "新しい鍵でやり直す",
-    "key.reset1": "新しい鍵でやり直しますか？このアカウントに保存されたプロジェクトはすべて削除されます。",
-    "key.reset2": "本当によろしいですか？削除したプロジェクトは戻せません。",
-    "key.setH": "暗号化の鍵",
-    "key.setId": "鍵ID：{id}（鍵の名前です。これだけでは何も開けません）",
-    "key.setBox": "パスフレーズで新しい端末の鍵を開けます。",
-    "key.setNoBox": "パスフレーズなし：新しい端末では鍵のファイルが必要です。",
-    "key.setCodeLabel": "鍵のファイルにあるコード（パスフレーズを設定するのに必要です。このブラウザの鍵は取り出せません）",
-    "key.setNeedCode": "先に鍵のファイルにあるコードを入力してください。そこからパスフレーズの箱を作成します。",
-    "key.setPassSave": "パスフレーズを保存",
-    "key.setPassChange": "パスフレーズを変更",
-    "key.setPassDel": "パスフレーズを削除",
-    "key.setPassDel1": "パスフレーズを削除しますか？新しい端末では鍵のファイルが必要になります。",
-    "key.passSaved": "パスフレーズを保存しました。",
-    "key.passRemoved": "パスフレーズを削除しました。",
-    "key.forget": "この端末の鍵を消す",
-    "key.forget1": "この端末から鍵を消しますか？再度プロジェクトを開くには、パスフレーズか鍵のファイルが必要です。",
+    "key.fileOther": "この鍵のファイルはこのアカウントに合いません。別のアカウントのものか、古いものです。",
     "key.delAcct": "アカウントを削除",
-    "key.delAcct1": "アカウントを削除しますか？すべてのプロジェクト、パスフレーズの箱、ログイン情報が削除されます。",
     "key.delAcct2": "本当にアカウントを削除しますか？元に戻せません。",
-    "key.delAcctNote": "アカウントを削除すると、すべてのプロジェクト、パスフレーズの箱、ログイン情報が一度に削除されます。",
+    "key.delAcctNote": "アカウントを削除すると、すべてのプロジェクト、パスワード、ログイン情報がすぐに削除されます。",
     "del.h": "アカウントを削除する前に",
-    "del.now": "すぐに削除されるもの：すべてのプロジェクト（ページとその翻訳）、パスフレーズの箱、設定、メールアドレスを含むログイン情報。メールアドレスについては鍵付きハッシュのみを、ご購入の注文番号とともに12か月間（その後に使用済みクレジットを含む返金があった場合は、その返金から12か月間）保存します。同じメールボックスに無料クレジットが再度付与されないようにし、使用済みクレジットの返金による制限がそのメールボックスに引き継がれるようにするためです。",
+    "del.now": "すぐに削除されるもの：すべてのプロジェクト（ページとその翻訳）、パスワード、設定、メールアドレスを含むログイン情報。メールアドレスについては鍵付きハッシュのみを、ご購入の注文番号とともに12か月間（その後に使用済みクレジットを含む返金があった場合は、その返金から12か月間）保存します。同じメールボックスに無料クレジットが再度付与されないようにし、使用済みクレジットの返金による制限がそのメールボックスに引き継がれるようにするためです。",
     "del.kept": "法律により{years}年間保管されるもの：購入（{purchases}件）、購入したクレジットを使ったプロジェクト（{projects}件）、退会時の残高の記録（日付、注文番号、ページ数、クレジット）。ページ、テキスト、タイトル、メールアドレス、ユーザーIDは含まれません。",
     "del.keptNone": "購入の記録は残りません：クレジットを購入しておらず、購入したクレジットも使っていません。",
     "del.noCredits": "購入済みのクレジットは残っていません。",
@@ -2152,22 +2181,18 @@ const I18N = {
     "cloud.gpuWait": "空きGPU待ち",
     "hist.btn": "クレジット履歴（CSV）",
     "hist.fail": "クレジット履歴をダウンロードできませんでした：{msg}",
-    "crypt.wrong_key": "このプロジェクトは別の鍵で作られたため、このアカウントの鍵では開きません。",
+    "crypt.wrong_key": "このプロジェクトは、作成したブラウザでのみ開けます。",
     "crypt.auth": "ファイルが壊れて届いたか、ここのものではありません。ページを再読み込みして取り直してください。",
     "crypt.bad_format": "ファイルが壊れて届きました。ページを再読み込みして取り直してください。",
     "crypt.truncated": "ファイルが途中までしか届きませんでした。ページを再読み込みして取り直してください。",
-    "crypt.bad_params": "パスフレーズの箱の設定がこのページでは使えません。鍵のファイルで開いてください。",
-    "crypt.bad_args": "このページで鍵の準備ができていません。ページを再読み込みして、もう一度鍵を開いてください。",
+    "crypt.bad_params": "このページでは、パスワードで漫画を開けませんでした。ページを再読み込みして、もう一度お試しください。",
+    "crypt.bad_args": "ページの準備がまだできていません。再読み込みして、もう一度お試しください。",
     "crypt.bad_code": "このコードは読めません。1文字ずつ確認してください。",
     "crypt.too_large": "大きすぎて一度に暗号化できません。プロジェクトを分けてください。",
-    "crypt.no_storage": "このブラウザは鍵を保存できません（プライベートウィンドウ、またはサイトデータが無効です）。鍵はこのページを閉じると消えます。保存するには通常のウィンドウを使ってください。",
-    "crypt.unknown_key": "サービスの鍵が変わりました。ページを再読み込みして、もう一度お試しください。",
-    "crypt.wrong_context": "暗号化した依頼がプロジェクトと合いません。ページを再読み込みして、もう一度お試しください。",
-    "crypt.expired": "暗号化した依頼の待ち時間が長すぎました。もう一度お試しください。",
-    "crypt.future": "暗号化した依頼の時刻が先になっていました。もう一度お試しください。",
-    "crypt.unpinned_key": "このページはサービスより古く、サービスの今の鍵を知りません。そのため何も暗号化・送信していません。ページを再読み込みしてから、もう一度お試しください。",
+    "crypt.no_storage": "このブラウザでは、閉じると何も残りません（プライベートウィンドウ、またはサイトデータが無効です）。通常のウィンドウをお使いください。",
+    "crypt.unpinned_key": "このページはサービスより古いため、何も送信していません。ページを再読み込みして、もう一度お試しください。",
     "crypt.stale": "このブラウザですでに開いたものより古いプロジェクトの版が届いたため、使いませんでした。少ししてからもう一度取りに行きます。",
-    "crypt.other": "暗号化または復号に失敗しました（{code}）。ページを再読み込みして、もう一度お試しください。",
+    "crypt.other": "うまくいきませんでした。ページを再読み込みして、もう一度お試しください。",
     "code.unknown": "サービスに断られました（{code}）。ページを再読み込みして、もう一度お試しください。続く場合はこのコードをお知らせください。",
     "code.bad_json": "サービスが依頼を読めませんでした。ページを再読み込みして、もう一度お試しください。",
     "code.body_too_large": "一度に送るデータ量が多すぎます（最大{max_kb}KB）。分けて送信してください。",
@@ -2201,11 +2226,11 @@ const I18N = {
     "code.refund_block": "12か月以内に、このアカウントまたは同じメールアドレスで以前作成されたアカウントで、使用済みクレジット分まで含めて返金された購入が2件あったため、このアカウントでは現在プロジェクトの新しい処理を開始できません。いつまでかはアカウント欄の案内をご覧ください。プロジェクトの閲覧とダウンロードはできます。",
     "code.nothing_to_continue": "このプロジェクトはもう終わっています。再開する残りはありません。",
     "code.too_many_pending": "この 24 時間に追加して開始していないプロジェクトが{pending}件あります（最大{max}件）。どれかを開始するか、時間をおいて追加してください。",
-    "code.bad_key": "プロジェクトの鍵が受け付けられませんでした。プロジェクトをもう一度追加してください。",
-    "code.bad_title": "名前が長すぎます（暗号化後で最大{max_bytes}バイト）。短い名前にしてください。",
-    "code.key_exists": "このプロジェクトにはもう鍵があります。ページを再読み込みしてください。",
-    "code.wrong_account_key": "このプロジェクトの鍵は別のアカウント鍵で作られています。ページを再読み込みして、もう一度鍵を開いてください。",
-    "code.no_key": "プロジェクトの鍵がまだ保存されていません。プロジェクトをもう一度追加してください。",
+    "code.bad_key": "プロジェクトを追加できませんでした。もう一度追加してください。",
+    "code.bad_title": "名前が長すぎます。もっと短い名前にしてください。",
+    "code.key_exists": "このプロジェクトはすでにあります。ページを再読み込みしてください。",
+    "code.wrong_account_key": "少し前に、別の端末でアカウントの情報が変わりました。もう一度お試しください。",
+    "code.no_key": "このプロジェクトはまだ完成していません。もう一度追加してください。",
     "code.upload_incomplete": "アップロードが時間内に終わりませんでした。プロジェクトをもう一度追加してください。",
     "code.uploads_missing": "{missing}件のファイルが届いていません。プロジェクトをもう一度追加してください。",
     "code.uploads_missing.one": "{missing}件のファイルが届いていません。プロジェクトをもう一度追加してください。",
@@ -2216,7 +2241,7 @@ const I18N = {
     "code.jobs_at_once": "あなたのプロジェクトが{running}件処理中です（同時に最大{max}件）。どれかが終わってから開始してください。",
     "code.bad_envelope": "暗号化した依頼が受け付けられませんでした。ページを再読み込みして、もう一度お試しください。",
     "code.envelope_too_large": "1回の依頼の量が多すぎます。一度に直すセリフを減らしてください。",
-    "code.envelope_key": "サービスの鍵が変わりました。ページを再読み込みして、もう一度お試しください。",
+    "code.envelope_key": "サービスの暗号化の設定が変わりました。ページを再読み込みして、もう一度お試しください。",
     "code.envelope_mismatch": "暗号化した依頼がプロジェクトと合いません。ページを再読み込みして、もう一度お試しください。",
     "code.envelope_expired": "暗号化した依頼が古すぎました。端末の時計を確認して、もう一度お試しください。",
     "code.envelope_future": "暗号化した依頼の時刻が先になっていました。端末の時計を確認して、もう一度お試しください。",
@@ -2224,15 +2249,21 @@ const I18N = {
     "code.project_moved": "このページで読み込んだあとにプロジェクトが変更されたため、何も送信・請求されていません。最新の内容を表示しました。変更がまだ必要な場合は、もう一度送ってください。",
     "code.no_project": "このプロジェクトはもうありません（削除されたか、14日を過ぎました）。",
     "code.no_file": "このファイルはもうありません（削除されたか、14日を過ぎました）。",
-    "code.no_keybox": "このアカウントにはパスフレーズがありません。鍵のファイルで開いてください。",
+    "code.no_keybox": "このアカウントには、ほかの端末用のパスワードがまだありません。",
     "code.not_found": "見つかりません。ページを再読み込みしてください。",
     "code.no_stop": "ここでは停止できません。プロジェクトは自動的に終わります。",
     "code.no_download": "ここではサーバーからのダウンロードは使えません。ページの「.cbz をダウンロード」を使ってください。",
-    "code.bad_account_id": "鍵IDが受け付けられませんでした。ページを再読み込みして、もう一度お試しください。",
-    "code.bad_keybox": "パスフレーズの箱が受け付けられませんでした。もう一度お試しください。",
-    "code.account_key_exists": "このアカウントにはもう鍵があります（別の端末で作成）。その鍵で開いてください。",
-    "code.keybox_wrong_key": "パスフレーズの箱が別の鍵のものです。鍵のファイルで開いて、パスフレーズを設定し直してください。",
+    "code.bad_account_id": "受け付けられませんでした。ページを再読み込みして、もう一度お試しください。",
+    "code.bad_keybox": "パスワードを保存できませんでした。もう一度お試しください。",
+    "code.account_key_exists": "このアカウントは、すでに別のブラウザで使われています。ページを再読み込みしてください。",
+    "code.keybox_wrong_key": "パスワードを保存できませんでした。ページを再読み込みして、もう一度お試しください。",
     "code.account_busy": "今処理中のプロジェクトがあります。終わってからもう一度お試しください。",
+    "code.keybox_changed": "その間に、別の端末でパスワードが変更されました。ページを再読み込みして、もう一度お試しください。",
+    "code.box_needed": "その間に、プロジェクトに変更がありました。ページを再読み込みして、もう一度お試しください。",
+    "code.list_changed": "その間に、プロジェクトに変更がありました。何も削除していません。確認してから、もう一度お試しください。",
+    "code.too_many_keys": "すでに8つのブラウザに漫画があり、これ以上は増やせません。新しい漫画は、そのどれかで作成してください。パスワードを決めてある場合は、先にここで入力してください（設定）。",
+    "code.deleting": "このプロジェクトは削除中です。",
+    "code.bad_fresh": "何も削除していません。ページを再読み込みして、もう一度お試しください。",
     "code.changed_meanwhile": "同時に別の場所で変更がありました。もう一度お試しください。",
     "code.signin_missing": "もう一度ログインしてください。",
     "code.signin_invalid": "もう一度ログインしてください。",
@@ -2245,7 +2276,7 @@ const I18N = {
     "code.accounts_unreachable": "アカウントサービスに今つながりません。少ししてから、もう一度お試しください。",
     "code.accounts_error": "アカウントサービスで問題が起きました。少ししてから、もう一度お試しください。",
     "code.translator_not_set_up": "翻訳サービスはまだ用意されていません。後でもう一度お試しください。",
-    "code.crypto_not_set_up": "翻訳サービスの鍵がまだ用意されていないため、今はプロジェクトを開始できません。後でもう一度お試しください。",
+    "code.crypto_not_set_up": "翻訳サービスの暗号化の準備がまだできていないため、今はプロジェクトを開始できません。後でもう一度お試しください。",
     "code.translator_unreachable": "翻訳サービスに今つながりません。少ししてから、もう一度お試しください。",
     "code.translator_refused": "翻訳サービスに依頼を断られました。少ししてから、もう一度お試しください。",
     "code.store_not_set_up": "ファイル置き場がまだ用意されていません。後でもう一度お試しください。",
@@ -2286,7 +2317,7 @@ const I18N = {
     "err.no_news": "連絡がないまま処理が止まりました（30分間更新なし）。再開で、もう一度お試しください。",
     "err.who_translated": "このページはすでにこのアプリが翻訳したので、このアプリの担当のままです。行にチェックを付けてAIエージェントにやり直してもらうか、ページを再翻訳してください。",
     "err.not_available": "この機能はこのサービスではオフになっています。",
-    "note.opening": "鍵のかかったファイルを開いています",
+    "note.opening": "暗号化されたファイルを開いています",
     "note.waiting": "GPUを待っています",
     "note.loading": "モデルを読み込んでいます",
     "note.cutting_strip": "縦スクロールをページに切り分けています",
@@ -2373,7 +2404,6 @@ const I18N = {
     "err.redoFailed": "直前に行ったページの再翻訳・読み直しは完了しませんでした（{code}）。プロジェクトは元の状態のままです。",
     "cloud.elsewhere": "別のタブでログアウトしました。このページのまだ反映していないセリフを残すには、もう一度ログインしてください。",
     "cloud.deleted": "アカウントを削除しました。",
-    "key.signOut": "別のアカウントですか？ログアウト",
     "fault.over": "吹き出しからはみ出し",
     "fault.overT": "文字が吹き出し（または指定したテキスト枠）の端からはみ出しています。セリフを短くするか、文字を小さくするか、文字を動かしてください。",
     "fault.small": "小さい文字",
@@ -2596,8 +2626,8 @@ const I18N = {
 
     "list.h2": "프로젝트",
     "list.empty": "아직 프로젝트가 없어요.",
-    "list.locked": "잠김 · {id}",
-    "list.lockedTitle": "잠김: 이 브라우저에서 암호화 열쇠를 잠금 해제하면 이름이 보여요.",
+    "list.locked": "프로젝트 {id}",
+    "list.lockedTitle": "이 프로젝트의 이름을 읽을 수 없어요. 새 이름으로 바꿀 수 있어요.",
     "shell.library": "서재",
     "shell.new": "새 프로젝트",
     "shell.now": "진행 중",
@@ -3162,7 +3192,7 @@ const I18N = {
     "keep.more.one": "완성된 프로젝트가 {n}개 더 있어요. 언제 삭제되는지는 목록에서 볼 수 있어요.",
     "keep.download": "지금 내려받기 (.cbz)",
     "keep.later": "나중에",
-    "keep.card": "{date} 삭제",
+    "keep.card": "{date}에 삭제돼요",
     "keep.cardSoon": "정해진 기간만 보관",
     "keep.inDays": "{n}일 후 삭제",
     "keep.inDays.one": "{n}일 후 삭제",
@@ -3244,83 +3274,97 @@ const I18N = {
     "about.gpuNone": "작업이 끝난 프로젝트를 열면 GPU 작업의 릴리스가 여기에 보여요.",
     "about.key": "작업 요청은 GPU 작업의 키 {kid}로 잠겨요. 이 키는 이 페이지의 릴리스(pipeline_keys.json)에 고정되어 있어요.",
     "about.keyNone": "서비스가 알려 준 키가 이 페이지에 고정된 키가 아니에요. 작업을 보낼 수 없어요. 페이지를 새로 고치세요.",
-    "key.newH2": "내 만화는 잠겨 있어요",
-    "key.resetH2": "새 열쇠",
-    "key.newIntro": "만화는 잠긴 채로 저장되고, 내 열쇠로만 열 수 있어요. 이 작은 파일은 새 휴대폰이나 다른 브라우저에서 쓸 보조 열쇠예요.",
-    "key.resetIntro": "이 작은 파일은 새 휴대폰이나 다른 브라우저에서 쓸 보조 열쇠예요. 예전 열쇠는 더 이상 쓸 수 없어요.",
-    "key.savedMsg": "다운로드 폴더를 확인해 주세요. 열쇠 파일이 있을 거예요.",
-    "key.more": "더 보기",
-    "key.copy": "대신 복사하기",
-    "key.copyNote": "복사한 코드는 클립보드(기록과, 동기화가 켜져 있다면 다른 기기 포함)에 남아요. 파일로 저장하거나 화면을 보고 적으면 그런 사본이 남지 않아요.",
-    "key.copied": "복사했어요. 안전한 곳에 붙여 넣어 두세요.",
-    "key.pressCopy": "코드를 선택했어요. Ctrl+C를 누르거나, 코드를 손가락으로 길게 눌러 ‘복사’를 선택하세요.",
-    "key.saveFile": "내 열쇠 저장",
-    "key.fileText": "Willtoon 열쇠\n\n{code}\n\n열쇠 ID: {id}\n이 파일은 남에게 보여 주지 마세요. 이 파일과 로그인 정보가 있으면 저장된 프로젝트를 열 수 있어요.\n새 기기에서는 로그인한 뒤 이 코드를 입력하거나 이 파일을 여세요.",
-    "key.loss": "이 파일을 잘 보관해 주세요. 새 휴대폰이나 새 브라우저에서, 그리고 Safari에서 일주일 동안 방문하지 않았을 때 필요해요. 파일이 없으면 저희도 프로젝트를 열 수 없어요.",
-    "key.passH": "암호 문구 (선택)",
-    "key.passWhy": "암호 문구가 있으면 새 기기에서 코드 대신 암호 문구로 잠금을 해제할 수 있어요. 저희는 이 문구로만 열리는 잠긴 상자만 보관해요. 다른 곳에서 쓰지 않는 12자 이상의 약하지 않은 문구로 정하세요. 잠긴 상자를 손에 넣은 사람은 저희에게 묻지 않고도 암호 문구를 계속 시도해 볼 수 있기 때문이에요.",
-    "key.pass1Ph": "새 암호 문구",
-    "key.pass2Ph": "암호 문구 다시 입력",
+    "pw.h": "다른 기기에서 내 만화 열기",
+    "pw.notSignIn": "로그인 비밀번호가 아니에요. 다른 기기에서 내 만화를 열 때 써요.",
+    "pw.why": "12자 이상으로 정해 주세요. 저희는 이 비밀번호를 볼 수 없어요. 잊어버리면 내 만화는 이 브라우저에서만, 그리고 브라우저 데이터를 지우기 전까지만 열려요.",
+    "pw.setWhy": "비밀번호를 정한 다음, 다른 휴대폰이나 컴퓨터에서 입력하면 돼요.",
+    "pw.setOnly": "비밀번호가 없으면 내 만화는 이 브라우저에서만, 그리고 브라우저 데이터를 지우기 전까지만 열려요.",
+    "pw.codeOnly": "비밀번호가 없으면 다른 기기에서는 열쇠 파일이 있어야 내 만화를 열 수 있어요.",
+    "pw.setDone": "다른 휴대폰이나 컴퓨터에서 내 비밀번호를 입력하면 돼요.",
+    "pw.setBare": "예전에 만든 만화는 이 브라우저에서만 열려요. 저장해 둔 열쇠 파일이 있나요? 비밀번호를 바꿀 때 함께 넣으면 다른 기기에서도 열려요.",
+    "pw.typeWhy": "비밀번호를 한 번만 입력하면 내 만화가 모두 이 브라우저에서 열려요. 여기서 만드는 만화도 다른 기기에서 열려요.",
+    "pw.choose": "비밀번호 정하기",
+    "pw.change": "비밀번호 바꾸기",
+    "pw.type": "비밀번호 입력하기",
+    "pw.chooseNew": "새 비밀번호 정하기",
+    "pw.l1": "새 비밀번호",
+    "pw.l2": "같은 비밀번호 한 번 더",
+    "pw.save": "저장",
+    "pw.short": "비밀번호는 {n}자 이상이어야 해요.",
+    "pw.differ": "두 비밀번호가 서로 달라요.",
+    "pw.weak": "짐작하기 쉬운 비밀번호예요. 서로 관계없는 단어를 여러 개 이어서 써 보세요.",
+    "pw.saved": "비밀번호를 저장했어요. 다른 기기에서 로그인한 뒤 이 비밀번호를 입력하세요.",
+    "pw.oldL": "지금까지 쓰던 비밀번호",
+    "pw.oldLP": "지금까지 쓰던 비밀번호(또는 암호 문구)",
+    "pw.skip": "기억나지 않으면 비워 두세요. 지금 여기 있는 만화는 그대로 이 브라우저에서만 열리고, 새로 만드는 만화는 새 비밀번호로 열려요.",
+    "pw.skipOther": "기억나지 않으면 비워 두세요. 그러면 새 비밀번호로 이 브라우저의 만화는 열리지만, 다른 브라우저에서 만든 만화는 열리지 않아요.",
+    "pw.shut": "아직 여기서 열리지 않는 만화가 있어요.",
+    "pw.shutType": "비밀번호를 입력하면 내 만화가 여기서 열려요.",
+    "pw.shutStore": "이 브라우저가 저장해 둔 내용을 읽지 못해 만화가 열리지 않아요. 페이지를 새로 고치거나 비밀번호로 열어 주세요.",
+    "pw.shutReload": "이 브라우저가 저장해 둔 내용을 읽지 못해 만화가 열리지 않아요. 페이지를 새로 고쳐 주세요.",
+    "pw.openHere": "여기서 열기",
+    "pw.openH": "여기서 내 만화 열기",
+    "pw.typeL": "비밀번호를 입력하세요",
+    "pw.typeLP": "비밀번호(또는 암호 문구)를 입력하세요",
+    "pw.open": "열기",
+    "pw.forgot": "잊어버렸나요? 만화를 만든 브라우저에서 설정을 열고 새 비밀번호를 정하세요. 그 브라우저의 데이터를 지웠다면 더는 열 수 없어요.",
+    "pw.none": "만화를 만든 브라우저에서 설정을 열고 비밀번호를 정하세요. 그런 다음 여기로 돌아와 “여기서 열기”를 다시 누르세요.",
+    "pw.there": "만화를 만든 브라우저에서 설정을 열고 “비밀번호 입력하기”를 누르세요. 그러면 여기서도 열려요.",
+    "pw.cleared": "이 브라우저에서 만든 뒤 브라우저 데이터를 지웠나요? 그렇다면 더는 열 수 없어요.",
+    "pw.bad": "이 비밀번호로는 만화가 열리지 않아요. 확인한 뒤 다시 입력해 보세요(대문자와 소문자를 구분해요).",
+    "pw.boxBad": "만화를 열지 못했어요. 페이지를 새로 고친 뒤 다시 해 보세요.",
+    "pw.opened": "이제 내 만화가 모두 여기서 열려요.",
+    "pw.later": "다른 기기에서는 아직 이 브라우저의 만화를 열 수 없어요. “열기”를 눌러 다시 해 보세요.",
+    "pw.partly": "이제 만화 일부가 여기서 열려요. 나머지는 위의 안내를 봐 주세요.",
+    "pw.partlyType": "이제 만화 일부가 여기서 열려요. 나머지는 비밀번호를 입력해 주세요.",
+    "pw.changed": "그사이 다른 기기에서 비밀번호가 바뀌었어요. 새 비밀번호를 입력해 주세요.",
+    "pw.codeLink": "저장해 둔 열쇠 파일이 있어요",
+    "pw.thereFile": "저장해 둔 열쇠 파일이 있나요? 그 파일로 예전 만화를 여기서 열 수 있어요. 파일이 없으면 만화를 만든 브라우저에서 열려요.",
+    "pw.codeForgot": "잊어버렸나요? 만화를 만든 브라우저에서 설정을 열고 새 비밀번호를 정하세요. 열쇠 파일로 열어도 돼요.",
+    "pw.codeL": "열쇠 파일에 적힌 코드",
+    "pw.fresh": "새로 시작하기",
+    "pw.freshH": "새로 시작할까요?",
+    "pw.fresh1": "여기서 열리지 않는 만화 {n}편이 완전히 삭제돼요. 아직 열리는 브라우저에서도 삭제돼요. 여기서 열리는 만화와 크레딧, 계정은 그대로 남아요.",
+    "pw.fresh1.one": "여기서 열리지 않는 만화 {n}편이 완전히 삭제돼요. 아직 열리는 브라우저에서도 삭제돼요. 여기서 열리는 만화와 크레딧, 계정은 그대로 남아요.",
+    "pw.keep": "그대로 두기",
+    "pw.keep.one": "그대로 두기",
+    "pw.del": "삭제하기",
+    "pw.del.one": "삭제하기",
+    "pw.far": "다른 브라우저에서 만든 만화 {n}편",
+    "pw.far.one": "다른 브라우저에서 만든 만화 {n}편",
+    "pw.farFirst": "첫 번째 만화는 {date}에 삭제돼요",
+    "pw.freshed": "다 됐어요. 예전 만화를 삭제했어요.",
+    "pw.offer": "비밀번호를 정하면 어느 기기에서나 내 만화를 열 수 있어요. 비밀번호가 없으면 이 브라우저에서만 열려요.",
+    "pw.week": "비밀번호를 정하면 언제든 어느 기기에서나 내 만화를 열 수 있어요. 비밀번호가 없으면 일주일 동안 들어오지 않았을 때 Safari가 만화를 잊어버려요.",
+    "pw.weekThis": "비밀번호를 정하면 언제든 어느 기기에서나 내 만화를 열 수 있어요. 비밀번호가 없으면 일주일 동안 들어오지 않았을 때 이 브라우저가 만화를 잊어버려요.",
+    "pw.gone": "이 만화들은 여기서 열리지 않아요.",
+    "pw.help": "어떻게 하면 되나요?",
+    "pw.goneWhy": "다른 브라우저나 다른 기기에서 만들었나요? 그곳의 설정에서 비밀번호를 정한 뒤 여기에 입력하세요.",
+    "pw.goneWeek": "여기서 만들었나요? 일주일 동안 들어오지 않으면 이 브라우저가 만화를 잊어버려서 더는 열 수 없어요. 새로 시작하고, 이번에는 비밀번호를 정해 주세요.",
+    "pw.noStore": "이 브라우저에서는 창을 닫으면 아무것도 남지 않아요. 비밀번호가 있으면 만화를 다시 열 수 있어요.",
+    "pw.delAcct1": "계정을 삭제할까요? 모든 프로젝트와 비밀번호, 로그인 정보가 삭제돼요.",
     "key.str_short": "너무 짧아요: {n}자 이상 입력하세요.",
     "key.str_weak": "강도: 약함. 길수록 좋아요 (단어 여러 개).",
     "key.str_fair": "강도: 보통.",
     "key.str_strong": "강도: 강함.",
-    "key.passShort": "암호 문구는 {n}자 이상이어야 해요.",
-    "key.passDiffer": "두 암호 문구가 달라요.",
-    "key.passWeak": "이 암호 문구는 약해요. 잠긴 상자를 손에 넣은 사람이 맞힐 수 있어요. 흔한 단어, 키보드 배열, 끝에 숫자만 붙인 단어는 가장 먼저 시도돼요. 단어 여러 개를 쓰거나 더 길게 섞으세요.",
-    "key.needTick": "먼저 열쇠를 저장해 주세요.",
-    "key.go": "계속",
-    "key.working": "잠시만요…",
-    "key.ready": "이 브라우저에서 열쇠를 쓸 준비가 됐어요.",
-    "key.unlocked": "잠금이 해제됐어요. 이제 이 브라우저에서 프로젝트를 열 수 있어요.",
-    "key.unlockH2": "여기서 내 만화 열기",
-    "key.unlockIntro": "만화는 잠긴 채로 저장되어 있고, 이 브라우저에는 아직 내 열쇠가 없어요.",
-    "key.unlockOther": "이 브라우저에 있는 것은 이 계정의 예전 열쇠예요. 가장 최근에 저장한 열쇠 파일로 열어 주세요.",
-    "key.passLabel": "암호 문구",
-    "key.passGo": "잠금 해제",
     "key.or": "또는",
-    "key.codeLabel": "내 코드 (W1로 시작해요)",
+    "key.working": "잠시만요…",
     "key.codePh": "W1XX-XXXX-…",
-    "key.codeGo": "코드로 열기",
     "key.openFile": "내 열쇠 파일로 열기",
-    "key.fileHint": "열쇠를 만들 때 저장한 작은 파일이에요: willtoon-recovery-code-….txt. 다른 기기에 있다면 먼저 이 기기로 복사해 주세요.",
-    "key.codeSum": "대신 코드 입력하기",
-    "key.badPass": "이 암호 문구로는 열쇠를 열 수 없어요. 확인한 뒤 다시 해 보세요(대소문자를 구분해요).",
-    "key.boxBad": "이 계정의 암호 문구를 읽을 수 없어요. 열쇠 파일로 열어 주세요.",
-    "key.noBox": "이 계정에는 암호 문구가 없어요. 열쇠 파일로 열어 주세요.",
     "key.codeLen": "코드는 60자인데 입력한 코드는 {n}자예요. 빠지거나 중복된 글자가 없는지 확인하세요.",
     "key.codeChar": "열쇠 코드에 쓰이지 않는 글자가 들어 있어요. 한 글자씩 확인하세요.",
     "key.codeNot": "Willtoon 열쇠의 코드가 아니에요 (W1로 시작해요).",
+    "key.fileHint": "열쇠를 만들 때 저장한 작은 파일이에요: willtoon-recovery-code-….txt. 다른 기기에 있다면 먼저 이 기기로 복사해 주세요.",
+    "key.codeSum": "대신 코드 입력하기",
     "key.codeSlip": "글자가 틀렸어요 (입력 실수). 한 글자씩 확인하세요.",
     "key.codeOther": "이 코드는 이 계정과 맞지 않아요. 다른 계정의 코드이거나 예전 열쇠의 코드예요.",
-    "key.fileOther": "이 열쇠 파일은 이 계정과 맞지 않아요. 다른 계정의 파일이거나 예전 파일이에요.",
     "key.noFile": "이 파일은 열쇠 파일이 아니에요. 열쇠 파일의 이름은 willtoon-recovery-code로 시작해요.",
-    "key.exists": "그사이 다른 기기에서 이 계정의 열쇠가 만들어졌어요. 여기서 그 열쇠로 잠금을 해제하세요.",
-    "key.resetSum": "열쇠를 잃어버렸나요? 새 열쇠로 다시 시작",
-    "key.resetText": "다시 시작하면 새 열쇠를 만들고 이 계정에 저장된 프로젝트를 모두 지워요. 이전 열쇠가 없으면 이제 아무도 열 수 없기 때문이에요.",
-    "key.resetBtn": "새 열쇠로 다시 시작",
-    "key.reset1": "새 열쇠로 다시 시작할까요? 이 계정에 저장된 프로젝트가 모두 지워져요.",
-    "key.reset2": "정말 다시 시작할까요? 지운 프로젝트는 되돌릴 수 없어요.",
-    "key.setH": "암호화 열쇠",
-    "key.setId": "열쇠 ID: {id} (열쇠의 이름일 뿐, 이것으로는 아무것도 열 수 없어요)",
-    "key.setBox": "암호 문구로 새 기기에서 잠금을 해제할 수 있어요.",
-    "key.setNoBox": "암호 문구 없음: 새 기기에서는 열쇠 파일이 필요해요.",
-    "key.setCodeLabel": "열쇠 파일 안의 코드 (암호 문구를 설정하려면 필요해요. 이 브라우저에 보관된 열쇠는 읽어 올 수 없어요)",
-    "key.setNeedCode": "먼저 열쇠 파일 안의 코드를 입력하세요. 암호 문구 상자는 그 코드로 만들어요.",
-    "key.setPassSave": "암호 문구 저장",
-    "key.setPassChange": "암호 문구 바꾸기",
-    "key.setPassDel": "암호 문구 지우기",
-    "key.setPassDel1": "암호 문구를 지울까요? 그러면 새 기기에서는 열쇠 파일이 필요해요.",
-    "key.passSaved": "암호 문구를 저장했어요.",
-    "key.passRemoved": "암호 문구를 지웠어요.",
-    "key.forget": "이 기기의 열쇠 지우기",
-    "key.forget1": "이 기기의 열쇠를 지울까요? 여기서 다시 프로젝트를 열려면 암호 문구나 열쇠 파일이 필요해요.",
+    "key.fileOther": "이 열쇠 파일은 이 계정과 맞지 않아요. 다른 계정의 파일이거나 예전 파일이에요.",
     "key.delAcct": "계정 삭제",
-    "key.delAcct1": "계정을 삭제할까요? 모든 프로젝트, 암호 문구 상자, 로그인 정보가 지워져요.",
     "key.delAcct2": "정말 계정을 삭제할까요? 되돌릴 수 없어요.",
-    "key.delAcctNote": "계정을 삭제하면 모든 프로젝트, 암호 문구 상자, 로그인 정보가 한꺼번에 지워져요.",
+    "key.delAcctNote": "계정을 삭제하면 모든 프로젝트와 비밀번호, 로그인 정보가 바로 삭제돼요.",
     "del.h": "계정을 삭제하기 전에",
-    "del.now": "바로 삭제되는 항목: 모든 프로젝트(페이지와 번역), 암호 문구 상자, 설정, 이메일 주소가 포함된 로그인 정보. 이메일 주소는 키 해시만 구매 주문번호와 함께 12개월 동안 보관돼요(그 뒤에 사용한 크레딧이 포함된 환불이 있으면 그 환불부터 12개월). 같은 메일함에 무료 크레딧이 다시 제공되지 않게 하고, 사용한 크레딧 환불에 따른 제한이 그 메일함에 이어지게 하기 위해서예요.",
+    "del.now": "바로 삭제되는 항목: 모든 프로젝트(페이지와 번역), 비밀번호, 설정, 이메일 주소가 포함된 로그인 정보. 이메일 주소는 키 해시만 구매 주문번호와 함께 12개월 동안 보관돼요(그 뒤에 사용한 크레딧이 포함된 환불이 있으면 그 환불부터 12개월). 같은 메일함에 무료 크레딧이 다시 제공되지 않게 하고, 사용한 크레딧 환불에 따른 제한이 그 메일함에 이어지게 하기 위해서예요.",
     "del.kept": "법령에 따라 {years}년 동안 보관되는 항목: 구매({purchases}건), 구매한 크레딧을 사용한 프로젝트({projects}개), 탈퇴 시점의 잔액에 관한 간단한 기록(날짜, 주문번호, 페이지 수, 크레딧). 페이지, 텍스트, 제목, 이메일 주소, 사용자 ID는 포함되지 않아요.",
     "del.keptNone": "보관되는 구매 기록이 없어요. 크레딧을 구매하거나 구매한 크레딧을 사용한 적이 없어요.",
     "del.noCredits": "남은 구매 크레딧이 없어요.",
@@ -3342,22 +3386,18 @@ const I18N = {
     "cloud.gpuWait": "GPU 대기 중",
     "hist.btn": "크레딧 내역 (CSV)",
     "hist.fail": "크레딧 내역을 내려받지 못했어요: {msg}",
-    "crypt.wrong_key": "이 프로젝트는 다른 열쇠로 만들어져서 이 계정의 열쇠로는 열 수 없어요.",
+    "crypt.wrong_key": "이 프로젝트는 처음 만든 브라우저에서만 열려요.",
     "crypt.auth": "파일이 손상되었거나 여기에 속한 파일이 아니에요. 페이지를 새로 고쳐 다시 받아 보세요.",
     "crypt.bad_format": "전달된 파일이 손상됐어요. 페이지를 새로 고쳐 다시 받아 보세요.",
     "crypt.truncated": "파일이 끝까지 전달되지 않았어요. 페이지를 새로 고쳐 다시 받아 보세요.",
-    "crypt.bad_params": "암호 문구 상자의 설정을 이 페이지에서 지원하지 않아요. 열쇠 파일로 잠금을 해제하세요.",
-    "crypt.bad_args": "이 페이지에서 열쇠가 준비되지 않았어요. 페이지를 새로 고친 뒤 다시 잠금을 해제하세요.",
+    "crypt.bad_params": "이 페이지에서는 비밀번호로 만화를 열지 못했어요. 페이지를 새로 고친 뒤 다시 해 보세요.",
+    "crypt.bad_args": "페이지가 아직 준비되지 않았어요. 새로 고친 뒤 다시 해 보세요.",
     "crypt.bad_code": "이 코드를 읽을 수 없어요. 한 글자씩 확인하세요.",
     "crypt.too_large": "너무 커서 한 번에 잠글 수 없어요. 프로젝트를 나누세요.",
-    "crypt.no_storage": "이 브라우저는 열쇠를 저장하지 않아요 (시크릿 창이거나 사이트 데이터가 꺼져 있어요). 열쇠는 이 페이지를 닫을 때까지만 남아요. 저장하려면 일반 창을 쓰세요.",
-    "crypt.unknown_key": "서비스의 잠금 키가 바뀌었어요. 페이지를 새로 고친 뒤 다시 해 보세요.",
-    "crypt.wrong_context": "잠근 작업 요청이 프로젝트와 맞지 않아요. 페이지를 새로 고친 뒤 다시 해 보세요.",
-    "crypt.expired": "잠근 작업 요청이 너무 오래 대기했어요. 다시 해 보세요.",
-    "crypt.future": "잠근 작업 요청의 시각이 현재보다 앞서 있어요. 다시 해 보세요.",
-    "crypt.unpinned_key": "이 페이지가 서비스보다 이전 버전이에요. 서비스의 현재 잠금 키를 알지 못해 아무것도 잠그거나 보내지 않았어요. 페이지를 새로 고친 뒤 다시 해 보세요.",
+    "crypt.no_storage": "이 브라우저에서는 창을 닫으면 아무것도 남지 않아요(시크릿 창이거나 사이트 데이터 저장이 꺼져 있어요). 일반 창을 사용해 주세요.",
+    "crypt.unpinned_key": "이 페이지가 서비스보다 오래된 버전이라 아무것도 보내지 않았어요. 페이지를 새로 고친 뒤 다시 해 보세요.",
     "crypt.stale": "이 브라우저에서 이미 연 것보다 오래된 프로젝트 버전이 와서 쓰지 않았어요. 잠시 뒤에 다시 받아 올게요.",
-    "crypt.other": "잠그거나 여는 데 실패했어요 ({code}). 페이지를 새로 고친 뒤 다시 해 보세요.",
+    "crypt.other": "잘되지 않았어요. 페이지를 새로 고친 뒤 다시 해 보세요.",
     "code.unknown": "서비스가 거절했어요 ({code}). 페이지를 새로 고친 뒤 다시 해 보세요. 계속되면 이 코드를 알려 주세요.",
     "code.bad_json": "서비스가 요청을 이해하지 못했어요. 페이지를 새로 고친 뒤 다시 해 보세요.",
     "code.body_too_large": "한 번에 보내는 양이 너무 많아요 (최대 {max_kb} KB). 나눠서 보내세요.",
@@ -3391,11 +3431,11 @@ const I18N = {
     "code.refund_block": "12개월 안에 이 계정이나 같은 이메일 주소로 전에 만든 계정에서 사용한 크레딧까지 환불된 구매가 두 건 있어서, 이 계정은 지금 프로젝트의 새 작업을 시작할 수 없어요. 언제까지인지는 계정 칸의 안내를 확인하세요. 프로젝트 보기와 내려받기는 할 수 있어요.",
     "code.nothing_to_continue": "이미 끝난 프로젝트예요. 이어서 할 부분이 없어요.",
     "code.too_many_pending": "최근 24시간 동안 추가하고 시작하지 않은 프로젝트가 {pending}개예요 (최대 {max}개). 그중 하나를 시작하거나 나중에 다시 추가해 주세요.",
-    "code.bad_key": "프로젝트 키가 수락되지 않았어요. 프로젝트를 다시 추가하세요.",
-    "code.bad_title": "이름이 너무 길어요 (잠근 뒤 최대 {max_bytes}바이트). 더 짧은 이름으로 하세요.",
-    "code.key_exists": "이 프로젝트에는 이미 키가 있어요. 페이지를 새로 고치세요.",
-    "code.wrong_account_key": "이 프로젝트의 키는 다른 계정 키로 만들어졌어요. 페이지를 새로 고친 뒤 다시 잠금을 해제하세요.",
-    "code.no_key": "프로젝트 키가 아직 저장되지 않았어요. 프로젝트를 다시 추가하세요.",
+    "code.bad_key": "프로젝트를 추가하지 못했어요. 다시 추가해 주세요.",
+    "code.bad_title": "이름이 너무 길어요. 더 짧은 이름으로 해 주세요.",
+    "code.key_exists": "이미 있는 프로젝트예요. 페이지를 새로 고쳐 주세요.",
+    "code.wrong_account_key": "방금 다른 기기에서 계정 정보가 바뀌었어요. 다시 해 보세요.",
+    "code.no_key": "프로젝트가 아직 다 추가되지 않았어요. 다시 추가해 주세요.",
     "code.upload_incomplete": "업로드가 제시간에 끝나지 않았어요. 프로젝트를 다시 추가하세요.",
     "code.uploads_missing": "파일 {missing}개가 도착하지 않았어요. 프로젝트를 다시 추가하세요.",
     "code.uploads_missing.one": "파일 {missing}개가 도착하지 않았어요. 프로젝트를 다시 추가하세요.",
@@ -3406,7 +3446,7 @@ const I18N = {
     "code.jobs_at_once": "내 프로젝트 {running}개가 작업 중이에요 (동시에 최대 {max}개). 하나가 끝나면 시작하세요.",
     "code.bad_envelope": "잠근 작업 요청이 수락되지 않았어요. 페이지를 새로 고친 뒤 다시 해 보세요.",
     "code.envelope_too_large": "한 번의 작업 요청이 너무 커요. 한 번에 고치는 대사를 줄이세요.",
-    "code.envelope_key": "서비스의 잠금 키가 바뀌었어요. 페이지를 새로 고친 뒤 다시 해 보세요.",
+    "code.envelope_key": "서비스의 암호화 설정이 바뀌었어요. 페이지를 새로 고친 뒤 다시 해 보세요.",
     "code.envelope_mismatch": "잠근 작업 요청이 프로젝트와 맞지 않아요. 페이지를 새로 고친 뒤 다시 해 보세요.",
     "code.envelope_expired": "잠근 작업 요청이 너무 오래됐어요. 기기 시계를 확인하고 다시 해 보세요.",
     "code.envelope_future": "잠근 작업 요청의 시각이 현재보다 앞서 있어요. 기기 시계를 확인하고 다시 해 보세요.",
@@ -3414,15 +3454,21 @@ const I18N = {
     "code.project_moved": "이 화면에서 불러온 뒤에 프로젝트가 바뀌어서, 아무것도 보내거나 청구하지 않았어요. 지금은 최신 내용이 보여요. 변경이 아직 필요하면 다시 보내 주세요.",
     "code.no_project": "이 프로젝트는 이제 없어요 (지웠거나 14일이 지났어요).",
     "code.no_file": "이 파일은 이제 없어요 (지웠거나 14일이 지났어요).",
-    "code.no_keybox": "이 계정에는 암호 문구가 없어요. 열쇠 파일로 잠금을 해제하세요.",
+    "code.no_keybox": "이 계정에는 아직 다른 기기에서 쓸 비밀번호가 없어요.",
     "code.not_found": "찾을 수 없어요. 페이지를 새로 고치세요.",
     "code.no_stop": "여기서는 멈출 수 없어요. 프로젝트는 저절로 끝나요.",
     "code.no_download": "여기서는 서버 내려받기를 쓸 수 없어요. 페이지의 ‘.cbz 내려받기’를 쓰세요.",
-    "code.bad_account_id": "열쇠 ID가 수락되지 않았어요. 페이지를 새로 고친 뒤 다시 해 보세요.",
-    "code.bad_keybox": "암호 문구 상자가 수락되지 않았어요. 다시 해 보세요.",
-    "code.account_key_exists": "이 계정에는 이미 열쇠가 있어요(다른 기기에서 만듦). 그 열쇠로 잠금을 해제하세요.",
-    "code.keybox_wrong_key": "암호 문구 상자가 다른 열쇠의 것이에요. 열쇠 파일로 잠금을 해제한 뒤 암호 문구를 다시 설정하세요.",
+    "code.bad_account_id": "요청을 처리하지 못했어요. 페이지를 새로 고친 뒤 다시 해 보세요.",
+    "code.bad_keybox": "비밀번호를 저장하지 못했어요. 다시 해 보세요.",
+    "code.account_key_exists": "이 계정은 이미 다른 브라우저에서 쓰고 있어요. 페이지를 새로 고쳐 주세요.",
+    "code.keybox_wrong_key": "비밀번호를 저장하지 못했어요. 페이지를 새로 고친 뒤 다시 해 보세요.",
     "code.account_busy": "지금 작업 중인 프로젝트가 있어요. 끝난 뒤 다시 해 보세요.",
+    "code.keybox_changed": "그사이 다른 기기에서 비밀번호가 바뀌었어요. 페이지를 새로 고친 뒤 다시 해 보세요.",
+    "code.box_needed": "그사이 프로젝트에 바뀐 내용이 있어요. 페이지를 새로 고친 뒤 다시 해 보세요.",
+    "code.list_changed": "그사이 프로젝트에 바뀐 내용이 있어서 아무것도 삭제하지 않았어요. 확인한 뒤 다시 해 보세요.",
+    "code.too_many_keys": "이미 브라우저 8개에 내 만화가 있어서 더 늘릴 수 없어요. 새 만화는 그중 한 곳에서 만들어 주세요. 비밀번호를 정해 두었다면 먼저 여기에 입력해 주세요(설정).",
+    "code.deleting": "이 프로젝트를 삭제하는 중이에요.",
+    "code.bad_fresh": "아무것도 삭제되지 않았어요. 페이지를 새로 고친 뒤 다시 해 보세요.",
     "code.changed_meanwhile": "동시에 다른 곳에서 바뀐 내용이 있어요. 다시 해 보세요.",
     "code.signin_missing": "다시 로그인해 주세요.",
     "code.signin_invalid": "다시 로그인해 주세요.",
@@ -3435,7 +3481,7 @@ const I18N = {
     "code.accounts_unreachable": "지금 계정 서비스에 연결할 수 없어요. 잠시 뒤 다시 해 보세요.",
     "code.accounts_error": "계정 서비스에 문제가 생겼어요. 잠시 뒤 다시 해 보세요.",
     "code.translator_not_set_up": "번역 서비스가 아직 준비되지 않았어요. 나중에 다시 해 보세요.",
-    "code.crypto_not_set_up": "번역 서비스의 잠금 키가 아직 준비되지 않아서 지금은 프로젝트를 시작할 수 없어요. 나중에 다시 해 보세요.",
+    "code.crypto_not_set_up": "번역 서비스의 암호화가 아직 준비되지 않아서 지금은 프로젝트를 시작할 수 없어요. 나중에 다시 해 보세요.",
     "code.translator_unreachable": "지금 번역 서비스에 연결할 수 없어요. 잠시 뒤 다시 해 보세요.",
     "code.translator_refused": "번역 서비스가 작업 요청을 거절했어요. 잠시 뒤 다시 해 보세요.",
     "code.store_not_set_up": "파일 저장소가 아직 준비되지 않았어요. 나중에 다시 해 보세요.",
@@ -3563,7 +3609,6 @@ const I18N = {
     "err.redoFailed": "마지막 페이지 다시 번역·다시 읽기가 반영되지 않았어요({code}). 프로젝트는 이전 상태 그대로예요.",
     "cloud.elsewhere": "다른 탭에서 로그아웃했어요. 이 페이지에서 아직 적용하지 않은 대사를 유지하려면 다시 로그인해 주세요.",
     "cloud.deleted": "계정이 삭제됐어요.",
-    "key.signOut": "다른 계정인가요? 로그아웃",
     "fault.over": "말풍선 밖으로 넘침",
     "fault.overT": "글자가 말풍선(또는 직접 정한 텍스트 상자) 가장자리를 넘어가요. 대사를 줄이거나 글자를 작게 하거나 글자를 옮기세요.",
     "fault.small": "작은 글자",
@@ -4312,7 +4357,7 @@ try { i18nShowSooner(); } catch (e) { /* shown at DOMContentLoaded, as before */
 // no home-made cryptography): AES-256-GCM, HKDF-SHA-256, PBKDF2-HMAC-SHA-256, ECDH P-256, crypto.getRandomValues.
 // Loaded as a plain <script> (one global, WTCrypto) and by Node for the tests (module.exports). Every failure throws a
 // WTCrypto.CryptError with a .code (docs/CRYPTO_FORMAT.md §9) and a message without content; nothing returns part of a
-// plaintext. Keys stay non-extractable CryptoKeys; raw key bytes exist only inside one call (comments say where) and are
+// plaintext. Keys are non-extractable CryptoKeys; raw key bytes exist only inside one call (comments say where) and are
 // zero-filled after it (best effort: a JS engine may have copied them; strings such as the recovery code cannot be wiped).
 "use strict";
 const WTCrypto = (() => {
@@ -4441,15 +4486,26 @@ const WTCrypto = (() => {
   function checkRecoveryCode(text) { try { codeBytes(text).fill(0); return true; } catch (e) { return false; } }
   function normalizeRecoveryCode(text) { const raw = codeBytes(text); try { return codeOf(raw); } finally { raw.fill(0); } }
 
-  // raw AK bytes exist only inside these three calls: made, read from a code, opened from a key box
-  async function fromRaw(raw) { const ak = await hkdfBase(raw); return { ak, id: await accountKeyId(ak) }; }
-  async function makeAccountKey() {
+  // Raw AK bytes exist only inside the calls that make a key, read one from a code, open one from a box, or seal a box.
+  // Each key comes with its `hold`: the raw AK sealed under an AES key of its own that cannot be exported, so that a box can
+  // be made later without asking for a code. A script inside the page could open it, as it could use the key itself
+  // (docs/CRYPTO_FORMAT.md §3 says what that means).
+  const holdAD = (id) => concat(te.encode("WTH1"), field(id, "id"));
+  async function fromRaw(raw) {
+    const ak = await hkdfBase(raw), id = await accountKeyId(ak), nonce = rand(NONCE);
+    const k = await sub().generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    return { ak, id, hold: { k, nonce, ct: await gcmEnc(k, nonce, holdAD(id), raw) } };
+  }
+  const hasHold = (e) => !!(e && e.hold && e.hold.k && e.hold.nonce && e.hold.ct);
+  const openHold = (e) => gcmDec(e.hold.k, e.hold.nonce, holdAD(e.id), e.hold.ct);   // the caller zero-fills the result
+  // code: true = the recovery code too (the tests; the page makes none any more)
+  async function makeAccountKey({ code = false } = {}) {
     const raw = rand(32);
-    try { const code = codeOf(raw); return { ...(await fromRaw(raw)), code }; } finally { raw.fill(0); }
+    try { return { ...(await fromRaw(raw)), ...(code ? { code: codeOf(raw) } : {}) }; } finally { raw.fill(0); }
   }
   async function readRecoveryCode(text) { const raw = codeBytes(text); try { return await fromRaw(raw); } finally { raw.fill(0); } }
 
-  // ---------------------------------------------------------------- IndexedDB: one non-extractable key per user id
+  // ---------------------------------------------------------------- IndexedDB: the keys this browser holds, per user id
   const DB_NAME = "willtoon-keys", STORE = "account";
   function idbOpen() {
     const I = globalThis.indexedDB;
@@ -4462,32 +4518,99 @@ const WTCrypto = (() => {
       r.onblocked = () => bad(new CryptError("no_storage", "IndexedDB blocked by another tab"));
     });
   }
+  // fn(store, out) makes its requests in one transaction; what it leaves in out.v is the answer
   async function idbDo(mode, fn) {
-    const db = await idbOpen();
+    let db;
     try {
+      db = await idbOpen();
       return await new Promise((ok, bad) => {
-        const t = db.transaction(STORE, mode), req = fn(t.objectStore(STORE));
-        t.oncomplete = () => ok(req.result);
+        // (strict: said done only when it is on the disk; Chrome answers earlier by default, and this may be the only copy)
+        const t = db.transaction(STORE, mode, mode === "readwrite" ? { durability: "strict" } : {}), out = {};
+        t.oncomplete = () => ok(out.v);
         t.onerror = t.onabort = () => bad(new CryptError("no_storage", "IndexedDB transaction failed"));
+        fn(t.objectStore(STORE), out);
       });
-    } finally { db.close(); }
+    } catch (e) {   // (a browser with its site data switched off throws at the first call instead of answering)
+      throw e instanceof CryptError ? e : new CryptError("no_storage", "IndexedDB: " + (e?.name || e));
+    } finally { db?.close(); }
   }
-  async function saveAccountKey(ak, { user } = {}) {
-    needKey(ak, "account key"); field(user, "user");
-    if (ak.extractable) fail("bad_args", "only a non-extractable key is kept");
-    const id = await accountKeyId(ak);
-    await idbDo("readwrite", (st) => st.put({ v: 1, ak, id, saved: Date.now() }, user));
-    return id;
+  // An account may have several keys: one per browser that began without the password. "ring|<user>" holds those this
+  // browser knows, {v: 1, keys: [{ak, id, hold?}], use: the id new projects take}. "<user>" holds one of them alone,
+  // {v: 1, ak, id, saved}: the record of the page before this one, still written, so that page finds its key if it comes back.
+  // That page's "forget the key on this device" takes out its own record alone. So a ring without it = forgotten: its keys
+  // count no more, and their ids are kept in the ring for a week (gone, at: since when), so that a page still open with such
+  // a key does not put it back. Both records missing = the browser cleared its storage: there the open page may.
+  const RING = "ring|", GONE_MS = 7 * 86400000, entryOk = (e) => !!e && isHkdf(e.ak) && typeof e.id === "string";
+  function ringOf(one, ring) {   // -> {keys, use, gone: [ids], at, loose: the ring does not know that page's key yet}
+    const r = ring && ring.v === 1 ? ring : {}, keys = Array.isArray(r.keys) ? r.keys.filter(entryOk) : [];
+    const ids = Array.isArray(r.gone) ? r.gone.filter((x) => typeof x === "string") : [], at = Number(r.at) || Date.now();
+    if (!entryOk(one)) return { keys: [], use: null, gone: [...new Set([...ids, ...keys.map((e) => e.id)])], at: keys.length ? Date.now() : at };
+    const gone = ids.filter((x) => x !== one.id);
+    if (keys.some((e) => e.id === one.id)) return { keys, use: keys.some((e) => e.id === r.use) ? r.use : one.id, gone, at };
+    return { keys: [...keys, { ak: one.ak, id: one.id }], use: one.id, gone, at, loose: true };   // (that page opened or made this one)
   }
-  async function loadAccountKey({ user } = {}) {
+  const ringPut = (st, user, { keys, use, gone, at }) => st.put({ v: 1, keys, use, ...(gone.length ? { gone, at } : {}) }, RING + user);
+  function readRing(st, user, then) {
+    const one = st.get(user), ring = st.get(RING + user);
+    ring.onsuccess = () => then(ringOf(one.result, ring.result));   // (requests of one transaction are answered in order)
+  }
+  async function loadKeys({ user } = {}) {
     field(user, "user");
-    const r = await idbDo("readonly", (st) => st.get(user));
-    return r && isHkdf(r.ak) ? { ak: r.ak, id: r.id } : null;
+    const r = await idbDo("readonly", (st, out) => readRing(st, user, (x) => { out.v = x; }));
+    // into the ring with it, else that page's "forget" would look like cleared storage
+    if (r.loose) await idbDo("readwrite", (st) => readRing(st, user, (x) => { if (x.loose) ringPut(st, user, x); })).catch(() => {});
+    return r;
   }
-  // the key leaves this browser together with the detail revisions kept beside it (loadRevs)
+  // Adds keys to those this browser holds; none ever leaves by it. -> all of them, as stored. use: the id new projects take
+  // from now on. main: the account's first key (GET /api/account key.id): the one the older page asks for. first: only if
+  // this browser holds none yet, else the answer is what it holds (two tabs at the first sign-in: one key). back: the keys
+  // the page has had open: put back where they are missing, but not a forgotten one (`entries` brings such a one back:
+  // somebody opened it again).
+  async function keepKeys(entries, { user, use, main, first = false, back = [] } = {}) {
+    field(user, "user");
+    for (const e of [...back, ...entries]) {
+      needKey(e.ak, "account key");
+      if (e.ak.extractable) fail("bad_args", "only a non-extractable key is kept");
+      if (await accountKeyId(e.ak) !== e.id) fail("bad_args", "the key has another id");
+    }
+    return idbDo("readwrite", (st, out) => readRing(st, user, (was) => {
+      out.v = was;
+      if (first && was.keys.length) return;
+      const keys = was.keys.map((e) => ({ ...e })), gone = was.gone.filter((x) => !entries.some((e) => e.id === x));
+      for (const e of [...back.filter((x) => !gone.includes(x.id)), ...entries]) {
+        const have = keys.find((x) => x.id === e.id);
+        if (!have) keys.push({ ak: e.ak, id: e.id, ...(hasHold(e) ? { hold: e.hold } : {}) });
+        else if (!hasHold(have) && hasHold(e)) have.hold = e.hold;
+      }
+      const by = (id) => keys.find((e) => e.id === id), now = by(use) || by(was.use) || keys[0], one = by(main) || now;
+      if (!now) return;
+      out.v = { keys, use: now.id, gone, at: was.at };
+      ringPut(st, user, out.v);
+      st.put({ v: 1, ak: one.ak, id: one.id, saved: Date.now() }, user);
+    }));
+  }
+  // every key of the user leaves this browser, with the detail revisions kept beside them (loadRevs)
   async function forgetAccountKey({ user } = {}) {
     field(user, "user");
-    await idbDo("readwrite", (st) => { st.delete(REVS + user); return st.delete(user); });
+    await idbDo("readwrite", (st) => { [REVS + user, RING + user, user].forEach((k) => st.delete(k)); });
+  }
+  // At the start of a page, whoever is signed in: the keys the page before this one was told to forget leave their ring (see
+  // ringOf); after GONE_MS their ids too. -> the users of whom this browser holds a key
+  async function sweepKeys() {
+    return idbDo("readwrite", (st, out) => {
+      const q = st.getAllKeys();
+      q.onsuccess = () => {
+        out.v = q.result.filter((k) => typeof k === "string" && !/^(ring|rev)\|/.test(k));
+        q.result.filter((k) => typeof k === "string" && k.startsWith(RING)).forEach((k) => {
+          const user = k.slice(RING.length);
+          readRing(st, user, (r) => {
+            if (!r.gone.length && r.keys.length) return;
+            if (Date.now() - r.at > GONE_MS) r.gone = [];
+            if (r.keys.length || r.gone.length) ringPut(st, user, r); else st.delete(k);
+          });
+        });
+      };
+    });
   }
   // per project, the highest `rev` of a detail.enc this browser has opened (numbers only, beside the key, under
   // "rev|<user>"); a detail sealed with a lower rev is an older version served again (the page refuses it: code "stale")
@@ -4496,15 +4619,15 @@ const WTCrypto = (() => {
     .filter(([k, v]) => typeof k === "string" && k.length <= 200 && Number.isSafeInteger(v) && v >= 0));
   async function loadRevs({ user } = {}) {
     field(user, "user");
-    const r = await idbDo("readonly", (st) => st.get(REVS + user));
+    const r = await idbDo("readonly", (st, out) => { const q = st.get(REVS + user); q.onsuccess = () => { out.v = q.result; }; });
     return r && r.v === 1 ? revsOnly(r.revs) : {};
   }
   async function saveRevs(revs, { user } = {}) {
     field(user, "user");
-    await idbDo("readwrite", (st) => st.put({ v: 1, revs: revsOnly(revs) }, REVS + user));
+    await idbDo("readwrite", (st) => { st.put({ v: 1, revs: revsOnly(revs) }, REVS + user); });
   }
 
-  // ---------------------------------------------------------------- the key box (AK under a passphrase)
+  // ---------------------------------------------------------------- the key boxes (one AK each, under the password)
   const boxAD = (iter, salt, id, user) => concat(te.encode("WTB1"), u32(iter), salt, field(id, "id"), field(user, "user"));
   function checkIter(iter, minIter) {
     if (!Number.isInteger(minIter) || minIter < 1) fail("bad_args", "minIter");
@@ -4516,31 +4639,61 @@ const WTCrypto = (() => {
     return sub().deriveKey({ name: "PBKDF2", hash: "SHA-256", salt, iterations: iter }, base,
       { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
   }
-  // made from the recovery code (the stored AK is non-extractable): at set-up the page still holds the code it just showed;
-  // later, adding or changing a passphrase asks for the code again
-  async function sealKeyBox(code, passphrase, { user, iter = ITER_DEFAULT, minIter = ITER_DEFAULT } = {}) {
-    checkIter(iter, minIter); field(user, "user");
-    const raw = codeBytes(code);
-    try {
-      const { id } = await fromRaw(raw);
-      const salt = rand(SALT), nonce = rand(NONCE);
-      const ct = await gcmEnc(await passKey(passphrase, salt, iter), nonce, boxAD(iter, salt, id, user), raw);
-      return { v: 1, kdf: "pbkdf2-sha256", iter, salt: b64e(salt), nonce: b64e(nonce), id, ct: b64e(ct) };
-    } finally { raw.fill(0); }
+  const BOXES_MAX = 16;
+  // One v1 box per key (each needs its `hold`), all under one password. like: a box of the same password: its salt and
+  // rounds are taken over, so that one stretch of the password (half a second and more on a phone) opens them all.
+  async function sealKeyBoxes(entries, passphrase, { user, like, iter = ITER_DEFAULT, minIter = ITER_DEFAULT } = {}) {
+    const rounds = like ? like.iter : iter;
+    checkIter(rounds, minIter); field(user, "user");
+    if (!Array.isArray(entries) || !entries.length || entries.length > BOXES_MAX) fail("bad_args", "keys");
+    if (!entries.every(hasHold)) fail("no_hold", "this browser cannot seal that key again");
+    const salt = like ? b64d(like.salt, "salt") : rand(SALT), out = [];
+    if (salt.length !== SALT) fail("bad_format", "lengths");
+    const pk = await passKey(passphrase, salt, rounds);
+    for (const e of entries) {
+      const raw = await openHold(e);
+      try {
+        const nonce = rand(NONCE), ct = await gcmEnc(pk, nonce, boxAD(rounds, salt, e.id, user), raw);
+        out.push({ v: 1, kdf: "pbkdf2-sha256", iter: rounds, salt: b64e(salt), nonce: b64e(nonce), id: e.id, ct: b64e(ct) });
+      } finally { raw.fill(0); }
+    }
+    return out;
   }
   // minIter: tests only (a cheap box); the page leaves it at 600 000 so a changed box cannot lower the work
-  async function openKeyBox(box, passphrase, { user, minIter = ITER_DEFAULT } = {}) {
+  async function openBox(box, pkOf, user, minIter) {
     if (!box || typeof box !== "object" || box.v !== 1 || box.kdf !== "pbkdf2-sha256") fail("bad_format", "not a v1 key box");
-    checkIter(box.iter, minIter); field(user, "user");
+    checkIter(box.iter, minIter);
     if (typeof box.id !== "string" || !/^[0-9a-f]{16}$/.test(box.id)) fail("bad_format", "id");
     const salt = b64d(box.salt, "salt"), nonce = b64d(box.nonce, "nonce"), ct = b64d(box.ct, "ct");
     if (salt.length !== SALT || nonce.length !== NONCE || ct.length !== 32 + TAG) fail("bad_format", "lengths");
-    const raw = await gcmDec(await passKey(passphrase, salt, box.iter), nonce, boxAD(box.iter, salt, box.id, user), ct);
+    const raw = await gcmDec(await pkOf(salt, box.iter), nonce, boxAD(box.iter, salt, box.id, user), ct);
     try {
       const r = await fromRaw(raw);
       if (r.id !== box.id) fail("auth", "key id differs");
       return r;
     } finally { raw.fill(0); }
+  }
+  // -> {keys: the keys of the boxes this password opens, left: the ids of the others}. None opens: the first one's reason.
+  async function openKeyBoxes(boxes, passphrase, { user, minIter = ITER_DEFAULT } = {}) {
+    field(user, "user");
+    if (typeof passphrase !== "string" || !passphrase) fail("bad_args", "passphrase missing");
+    if (!Array.isArray(boxes) || !boxes.length || boxes.length > BOXES_MAX) fail("bad_format", "key boxes");
+    const pks = new Map(), keys = [], left = [];
+    const pkOf = (salt, iter) => {
+      const at = iter + "|" + b64e(salt);
+      if (!pks.has(at)) pks.set(at, passKey(passphrase, salt, iter));
+      return pks.get(at);
+    };
+    let why = null;
+    for (const box of boxes) {
+      try { keys.push(await openBox(box, pkOf, user, minIter)); }
+      catch (e) {
+        if (!(e instanceof CryptError) || e.code === "bad_args") throw e;
+        why = why || e; left.push(box && box.id);
+      }
+    }
+    if (!keys.length) throw why;
+    return { keys, left };
   }
 
   // ---------------------------------------------------------------- project keys (CK wrapped under the AK)
@@ -4697,8 +4850,8 @@ const WTCrypto = (() => {
   return Object.freeze({
     VERSION: 1, CHUNK, CryptError,
     makeAccountKey, readRecoveryCode, checkRecoveryCode, normalizeRecoveryCode, accountKeyId,
-    saveAccountKey, loadAccountKey, forgetAccountKey, loadRevs, saveRevs,
-    sealKeyBox, openKeyBox,
+    loadKeys, keepKeys, forgetAccountKey, sweepKeys, loadRevs, saveRevs,
+    sealKeyBoxes, openKeyBoxes,
     makeProjectKey, openProjectKey,
     encryptText, decryptText,
     encryptFile, decryptFile, encryptBytes, decryptBytes, encryptJSON, decryptJSON,

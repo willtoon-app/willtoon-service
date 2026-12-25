@@ -1,6 +1,6 @@
 // /static/account_i18n.js
 // SPDX-License-Identifier: AGPL-3.0-only
-// The words of the account screens (sign-in, your pages, the key dialogs) in English, Japanese and Korean: the same keys in
+// The words of the account screens (sign-in, your pages) in English, Japanese and Korean: the same keys in
 // all three. They join the page's dictionary (web/i18n.js I18N) once the page's scripts have loaded (this file is loaded in
 // <head>, before i18n.js), so data-i18n attributes and t() find them like any other word.
 // Counts: a key followed by "One" and the names of the counts that are 1 ("exp.lineOneN", "exp.lineOneNDays") is the form
@@ -9,8 +9,6 @@
 const ACCOUNT_I18N = {
   en: {
     "acct.codeLabel": "Code from the e-mail",
-    "acct.pass1Label": "New passphrase",
-    "acct.pass2Label": "The passphrase again",
     "acct.hPages": "Credits",
     "acct.hAccount": "Your account",
     "acct.histNote": "Every change of your credits, with dates and order numbers, as a spreadsheet file.",
@@ -39,8 +37,6 @@ const ACCOUNT_I18N = {
   },
   ja: {
     "acct.codeLabel": "メールに届いたコード",
-    "acct.pass1Label": "新しいパスフレーズ",
-    "acct.pass2Label": "パスフレーズを再入力",
     "acct.hPages": "クレジット",
     "acct.hAccount": "アカウント",
     "acct.histNote": "クレジットの増減を、日付と注文番号つきの表計算ファイルで保存します。",
@@ -69,8 +65,6 @@ const ACCOUNT_I18N = {
   },
   ko: {
     "acct.codeLabel": "메일로 받은 코드",
-    "acct.pass1Label": "새 암호 문구",
-    "acct.pass2Label": "암호 문구 다시 입력",
     "acct.hPages": "크레딧",
     "acct.hAccount": "내 계정",
     "acct.histNote": "모든 크레딧 변동 내역을 날짜·주문번호와 함께 스프레드시트 파일로 저장해요.",

@@ -36,7 +36,7 @@ export const REFUSE = {
   paused: "Your Willtoon tab is paused for this agent; nothing was changed. The person can press ▶ Resume in the tab's 🤖 box.",
   out_of_scope: "This project is not shared with your agent (its address does not include it); nothing was changed. The person can add it in the tab's 🤖 box.",
   pictures_off: "The person has not allowed this agent to see the page pictures; nothing was sent. Work with get_page_lines, or ask them to switch pictures on in the tab.",
-  locked: "The Willtoon tab has no key unlocked; the person must unlock it there. Nothing was changed.",
+  locked: "The Willtoon tab is not ready; the person must sign in there. Nothing was changed.",
   not_signed_in: "The Willtoon tab is signed out; the person must sign in there. Nothing was changed.",
   unknown_tool: "This tool does not exist on Willtoon's hosted service; nothing was changed.",
   unknown_method: "The Willtoon tab does not answer this kind of request; nothing was changed.",

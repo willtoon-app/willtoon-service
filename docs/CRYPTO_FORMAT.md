@@ -25,7 +25,7 @@ published). Enough to write a third implementation; where this text and the code
 | `CHUNK` | 1 048 576 bytes of plaintext per file chunk |
 | `TAG` | 16 bytes; nonce 12 bytes; file salt 16 bytes; key-box salt 16 bytes |
 | HKDF info strings | `"willtoon file v1"`, `"willtoon wrap v1"`, `"willtoon text v1"`, `"willtoon account id v1"`, `"willtoon task v1"` |
-| AD tags | `"WTN1"` file, `"WTB1"` key box, `"WTK1"` wrapped project key, `"WTS1"` short text, `"WTT1"` task envelope |
+| AD tags | `"WTN1"` file, `"WTB1"` key box, `"WTH1"` the AK's sealed copy in the browser, `"WTK1"` wrapped project key, `"WTS1"` short text, `"WTT1"` task envelope |
 | PBKDF2 rounds | made with 600 000; a reader refuses fewer than 600 000 or more than 10 000 000 (`bad_params`) |
 | Envelope age | at most 600 s old, at most 60 s ahead of the clock it is checked against (§9.3 step 4: the start endpoint's clock; the GPU job measures against the task's arrival time) |
 | Limits | file: at most 2^32 chunks; short text: 65 536 UTF-8 bytes; envelope plaintext: 1 048 576 bytes |
@@ -42,24 +42,50 @@ published). Enough to write a third implementation; where this text and the code
 | names key | 32 bytes | `HKDF(CK, "", "willtoon hist names v1", 32)` (GPU job only, `crypt.names_key`): names the page history's kept file contents, `hist/<page>/` + hex `HMAC-SHA-256(names key, utf8(page) ‖ 0x00 ‖ hex SHA-256 of the plain content)` + `.png` / `.json` (§8) |
 | Pipeline key pair | ECDH P-256 | private: PKCS#8 PEM in the GPU job's secret store; public: `{"kid", "pub"}` (§9.1) |
 
-**Where raw key bytes exist (page).** The AK is kept as a **non-extractable** `CryptoKey` (algorithm HKDF) in IndexedDB
-(database `willtoon-keys`, version 1, object store `account`, record key = the user id, value
-`{v: 1, ak: CryptoKey, id, saved}`). Raw AK bytes exist only inside `makeAccountKey` (made → recovery code → imported),
-`readRecoveryCode`, `sealKeyBox` (read from the code) and `openKeyBox` (decrypted → imported), and are zero-filled before
-the call returns. The **recovery code** string is the AK in another spelling: the page shows it once and must drop every
-reference to it after the user confirms (JS strings cannot be wiped). Raw CK bytes exist only inside `makeProjectKey`,
+**Several AKs per account.** A browser that signs in without holding a key makes one, silently, and goes on at once; it does
+not wait for a key made elsewhere. So an account may have several AKs. Every project is wrapped under exactly one (`id`, §6;
+the list row names it as `kid`), and none is ever wrapped again under another. The password (§5) brings the AKs of several
+browsers together. The projects of an account are under at most 8 AKs (an AK without a project does not count); the Worker
+refuses a ninth before anything is uploaded.
+
+**What the browser keeps.** IndexedDB, database `willtoon-keys`, version 1, object store `account`:
+- `"ring|" + user id`: `{v: 1, keys: [{ak: CryptoKey, id, hold?}], use: id, gone?: [id], at?}`: every AK this browser holds
+  for the user; `use` = the one new projects take; `gone` = ids of AKs forgotten here (next point), since `at` (ms), dropped
+  7 days later: a page still open with such an AK does not store it again. A password or a code that opens it does.
+- the user id alone: `{v: 1, ak, id, saved}`: one of them, the record of releases before several AKs (the account's first
+  key if this browser holds it). Still written, so that such a page finds its key; an AK found only here is added to the
+  ring when it is read. When this record is missing and the ring is there,
+  such a page was told to forget the key: the AKs in the ring count no more and leave it. When both are missing, the browser
+  cleared its storage: a page still open stores its AKs again before its next project.
+
+`ak` is a **non-extractable** `CryptoKey` (algorithm HKDF). `hold = {k, nonce, ct}` is the AK sealed for this browser alone:
+`k` = a fresh non-extractable AES-256-GCM `CryptoKey`, `ct = GCM(k, nonce, "WTH1" || lp(id), AK)`. It exists so that a
+password can be chosen later without asking for a code. An AK kept by an older release has no `hold` until it is opened
+once from a code or a box.
+
+**What this protects, and what not.** "Non-extractable" means that WebCrypto refuses `exportKey`. It does not keep the key
+from a script that runs inside the page: such a script can derive the wrap key's bits from `ak` (`deriveBits`) and open
+every project key with them, and it can open `hold` and read the AK. It does not keep it from someone who can read the
+browser's profile on the disk either: the browsers tested (Chromium, Firefox, WebKit on Linux) store the key's bytes there in
+the clear, `k` beside `ct`. What guards the key in the browser is the page's own code (its release and Content Security
+Policy) and the device's own lock. The service and its storage never get it.
+
+**Where raw key bytes exist (page).** Raw AK bytes exist only inside `makeAccountKey`, `readRecoveryCode`, `openKeyBoxes`
+(decrypted → imported) and `sealKeyBoxes` (from `hold`), and are zero-filled before the call returns. Raw CK bytes exist only inside `makeProjectKey`,
 `openProjectKey` and `sealTask`; everywhere else the CK is a non-extractable HKDF `CryptoKey`. Every derived key (file,
 wrap, text, passphrase, envelope) is a non-extractable `CryptoKey` and never bytes. The ECDH secret inside `sealTask` is
 zero-filled after HKDF. Zero-filling is best effort: an engine may have made copies.
 
-Because the stored AK cannot be exported, **a key box can only be made from the recovery code**: at set-up (the page still
-holds the code it just showed) or later by asking the user to type the code again.
+**A key box is made from `hold`**, so for a key without one the page asks once for the recovery code or the present password.
 
 **GPU side.** `deploy/crypt.py` never sees AK, the wrap key or the text key. The CK reaches it only inside a task envelope
 and lives as Python `bytes` in a `Task` object for that task (`repr` hides it); Python cannot wipe bytes, so the job drops
 every reference when the task ends.
 
 ## 4. The recovery code
+The AK in another spelling. Releases before several AKs showed it once when the account's first key was made; no code is made or
+shown any more, but every code still opens its key. Since `hold` (§3) a script that runs inside the page can read the AK, and
+so spell its code; the service and its storage cannot.
 - Alphabet (Crockford base32, value = position): `0123456789ABCDEFGHJKMNPQRSTVWXYZ` (no I, L, O, U).
 - Values (60 five-bit numbers): `28, 1` (the letters `W1`: Willtoon, version 1) · 52 values = the 256 bits of AK, most
   significant bit first, followed by 4 zero bits · 6 check values.
@@ -79,7 +105,9 @@ every reference when the task ends.
 - What the check catches: any error touching at most 4 letters (BIP-173's guarantee for this code length); the tests try
   every single wrong letter (1 860) and every swapped neighbour pair: all refused.
 
-## 5. The key box (AK under a passphrase), `u/<user>/keybox.json`
+## 5. The key boxes (AKs under the password), `u/<user>/keybox.json`
+One box per AK, all under one password. The file is the first box (the account's first key's, if there is one for it) with the
+others beside it as `"more": [box, …]`; 8 at most. `null` = no box (a removed password). One box:
 ```json
 {"v": 1, "kdf": "pbkdf2-sha256", "iter": 600000, "salt": "<b64url 16 B>", "nonce": "<b64url 12 B>",
  "id": "<account id, 16 hex>", "ct": "<b64url 48 B>"}
@@ -89,7 +117,12 @@ every reference when the task ends.
 - Opening: `v`, `kdf` exact; `iter` an integer in [600 000, 10 000 000] (`bad_params`; tests may lower the minimum
   explicitly); lengths exact (`bad_format`); a wrong passphrase, another user, a changed `iter`, `salt` or `id`, or any flipped
   bit: `auth`; the opened AK's account id must equal `id` (`auth`).
-- Salt and nonce are fresh random bytes for every box.
+- The salt is fresh whenever a password is set; every box of that password shares it (one stretch of the password opens
+  them all; to try a password costs an attacker the same with one box or with several). The nonce is fresh for every box.
+- `openKeyBoxes` opens each box by itself: a box of another password, or a broken one, stays shut and is named.
+- The Worker writes a new set of boxes only over the set the page had read (it names their nonces), so two devices never
+  undo each other's change; and it refuses a set that leaves out the box of an AK that has a project. A page that sets a new
+  password sends the boxes it cannot open along unchanged: they go on opening with the password they were made under.
 - The format accepts any non-empty passphrase. The page asks for at least 12 characters and refuses one its own check
   calls weak (`web/keys.js` `KEY_PASS_MIN`, `kLevel`), because whoever gets the box can try passphrases on it offline.
 
@@ -296,6 +329,7 @@ refuses a sealed / clear pair that does not match (`deploy/pipeline.py` `_check_
 | `bad_code` | a recovery code that is malformed or fails its check letters |
 | `too_large` | over a limit of §2 |
 | `no_storage` | the browser keeps no keys (IndexedDB missing or refused) |
+| `no_hold` | the key was kept by an older release without its sealed copy (§3): a box needs the code or the present password first |
 | `unknown_key`, `wrong_context`, `expired`, `future` | envelope opening, §9.3 |
 | `unpinned_key` | page only: the GPU-job key the API names is not pinned in this page's release (§9.1); nothing is sealed |
 | `stale` | page only: a `detail.enc` whose sealed `rev` is lower than one this browser already opened (§8) |
@@ -318,7 +352,8 @@ refuses a sealed / clear pair that does not match (`deploy/pipeline.py` `_check_
    window the same envelope can be sent to the job again (a re-run of the same task for the same job, nothing new
    readable). → The Worker accepts each envelope once (it keeps the hash of `ct` for 660 s, that of a sent task for a day), and the window is measured
    at the start endpoint, with the job opening against the arrival time (§9.3 step 4).
-8. A key box can only be made from the recovery code (§3), since the stored AK is non-extractable.
+8. A key box needs the raw AK, and the stored `ak` cannot be exported. → a sealed copy beside it (`hold`, §3). It gives a script
+   in the page the AK itself, where `ak` alone gives it every derived key: the same projects open either way.
 9. **A page that takes the pipeline key from the API** would let whoever controls the Worker name its own key and open
    every task. → The key is pinned in the page's release (§9.1).
 10. **An older `detail.enc` served again** would open silently. → a sealed `rev`, refused when lower (§8); the

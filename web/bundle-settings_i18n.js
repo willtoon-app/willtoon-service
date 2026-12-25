@@ -4160,8 +4160,10 @@ async function drawOverlay(img, cid, page) {
   }
   img.after(ov);
   drOvPlace(img, ov);
-  if (typeof ResizeObserver === "function") { const ro = new ResizeObserver(() => { if (!ov.isConnected) ro.disconnect(); else drOvPlace(img, ov); }); ro.observe(img); }
-  img.addEventListener("load", () => drOvPlace(img, ov));
+  // (a picture that stays while the page is drawn anew, web/projects.js mgPicKeep: what watched it for the layers before these ends)
+  img._drOff?.abort(); const off = img._drOff = new AbortController();
+  if (typeof ResizeObserver === "function") { const ro = new ResizeObserver(() => { if (!ov.isConnected) ro.disconnect(); else drOvPlace(img, ov); }); ro.observe(img); off.signal.addEventListener("abort", () => ro.disconnect()); }
+  img.addEventListener("load", () => drOvPlace(img, ov), { signal: off.signal });
 }
 /** Every translated picture marked data-dr="<page>" under root gets its layers. */
 function drOverlays(root) {
@@ -5897,7 +5899,7 @@ function fdBuild() {
   $("#fd-names-sw").onclick = () => { fdMenu(false); fdTab(FD.tab === "names" ? "find" : "names", true); };
   $("#fd-name-add").onclick = () => {
     fdMenu(false); Object.assign(FD.nm, { edit: null, add: true, addSrc: "", addTr: "", at: "list" });
-    fdTab("names", false); $("#nm-add-src")?.focus();
+    fdTab("names", false); $("#nm-add-src")?.focus(); nmSee();
   };
   $("#fd-q").onkeydown = (e) => {
     if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); if (FD.timer) fdRun().then(() => fdStep(e.shiftKey ? -1 : 1)); else fdStep(e.shiftKey ? -1 : 1); }
@@ -6484,7 +6486,10 @@ function nmEditStart(src) {
   Object.assign(FD.nm, { edit: src, tr: row.reading, also: "", add: false, at: FD.tab === "names" ? "list" : "card" });
   nmRedraw();
   const f = nmBox()?.querySelector(".nm-in-tr"); if (f) { f.focus(); f.select(); }
+  nmSee();
 }
+/** A form just opened, its buttons too, into sight: the list or the card scrolls as far as that needs, no further. */
+function nmSee() { nmBox()?.querySelector(".nm-form:not([hidden]) .nm-form-btns")?.scrollIntoView({ block: "nearest" }); }
 function nmEditEnd(focus) {
   const src = FD.nm.edit, add = FD.nm.add;
   Object.assign(FD.nm, { edit: null, tr: "", also: "", add: false, addSrc: "", addTr: "" });
@@ -6548,7 +6553,7 @@ async function nmSave() {
 async function nmSet(src, value, key) {   // null = not a name; "" = may be a name again
   if (FD.busy || !nmCanChange()) return;
   await nmSend({ set: { [src]: value } }, [], () => ({ text: () => fdW(key, { src }) }));
-  if (value === "" && FD.open && FD.tab === "names") { Object.assign(FD.nm, { add: true, addSrc: src, addTr: "" }); fdNames(); $("#nm-add-tr")?.focus(); }
+  if (value === "" && FD.open && FD.tab === "names") { Object.assign(FD.nm, { add: true, addSrc: src, addTr: "" }); fdNames(); $("#nm-add-tr")?.focus(); nmSee(); }
 }
 async function nmLaterDo() {
   const items = nmLater(); if (!items.length || FD.busy || fdActive() || !nmCanChange()) return;
@@ -6726,7 +6731,7 @@ function fdNamesWire() {
       else if (on(".nm-restore")) nmSet(srcOf(e.target), "", "names.restored");
       else if (on(".nm-cancel")) nmEditEnd(true);
       else if (on(".nm-save")) nmSave();
-      else if (on("#nm-add-sw")) { const open = !FD.nm.add; Object.assign(FD.nm, { edit: null, add: open, addSrc: "", addTr: "" }); fdNames(); (open ? $("#nm-add-src") : $("#nm-add-sw"))?.focus(); }
+      else if (on("#nm-add-sw")) { const open = !FD.nm.add; Object.assign(FD.nm, { edit: null, add: open, addSrc: "", addTr: "" }); fdNames(); (open ? $("#nm-add-src") : $("#nm-add-sw"))?.focus(); if (open) nmSee(); }
       else if (on("#nm-later-do")) nmLaterDo();
       else if (on("#nm-again")) nmAgain();
       else if (on("#nm-show")) lines(FD.nm.msg?.src);
@@ -8701,6 +8706,8 @@ async function boxQuoteConfirm(go, q) {
       return;
     }
     if (!e.cancelled) boxQuoteRender(typeof cryptText === "function" ? cryptText(e) : e.message);
+    // (confirmed in another window: the project as it is now, which closes this one)
+    if (e.status === 409 && MG.job === j) mgOpen(j.id, true).catch(() => {});
     return;
   }
   ovClose("box-quote", false);

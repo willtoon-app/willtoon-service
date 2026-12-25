@@ -53,6 +53,8 @@ E_NARROW = 0.7       # rule e: ... and it is at most this part of the caption's 
 E_SIZE = 1.6         # rule e: ... with letters of the caption's size (detect._merge_columns' own ratio; reading aids are half as large)
 F_EDGE = 0.15        # rule f: boxes cut out of one: edge to edge and level at the top to this part of the narrower one's width
                      # (of two letters at most: beside a caption of many columns a gap of one letter is under this part of its width)
+F_OVER = 0.6         # rule f: ... or one lies over the next by up to this part of the narrower one's width (the finder pushed
+                     # both to a side), when they read nothing twice
 G_PAST = 2.0         # rule g: a box runs on past its caption by more than so many letters (measured on 112 captions: 0.8 at
                      # most, and 4.8 and 6.8 where it ran on into a drawing), and by one more for each sign it reads more ...
 G_MORE = 1.1         # rule g: ... and has at most this many times the caption's letters (more: the reader missed the rest)
@@ -64,6 +66,9 @@ NEAR = 10            # net: a glyph pixel at most this far (px) outside a box is
                      # shows as much round the box (translate.PIECE_CROP_MARGIN), and an outlined letter's mask is that wide
 G_PAPER = 0.25       # run_on: a caption goes on while a window one letter high shows this share of its paper and ink (measured on 191
                      # captions: 0.36 of paper at least where letters stand on some, 0.0 in the drawing two boxes ran on into)
+G_TURN = 24          # run_on: the paper's colour in the caption's first and last row of letters lies this far apart (sum over R, G, B): a gradient,
+                     # its colour goes on in a straight line past the caption
+G_PLAIN = 0.6        # run_on: paper and ink hold less of the caption than this: it stands on a picture, nothing tells its end: the box stays
 
 
 def area(b):
@@ -225,18 +230,23 @@ def columns_on(added, src):
     return out
 
 
-def cut(boxes, size):
-    """Whether boxes, right to left, are one box cut into columns: each starts where the one before ends, all level at the top.
-    (Two captions beside each other have a gap between them.) `size`: their letters' height."""
-    return len(boxes) > 1 and all(max(abs(a[0] - b[2]), abs(a[1] - b[1])) <= F_EDGE * min(a[2] - a[0], b[2] - b[0], 2 * size)
-                                  for a, b in zip(boxes, boxes[1:]))
+def cut(boxes, size, over=F_OVER):
+    """Whether boxes, right to left, are one box cut into columns: each starts where the one before ends, or a little under it,
+    all level at the top. (Two captions beside each other have a gap between them.) `size`: their letters' height;
+    `over` 0: edge to edge only."""
+    def follows(a, b):
+        w = min(a[2] - a[0], b[2] - b[0])
+        near = F_EDGE * min(w, 2 * size)
+        return abs(a[1] - b[1]) <= near and -max(near, over * w) <= a[0] - b[2] <= near
+    return len(boxes) > 1 and all(follows(a, b) for a, b in zip(boxes, boxes[1:]))
 
 
 def run_on(im, box, b, words, src):
     """Rules f, g: where a find's `box` begins and ends that runs on past the reader's caption `b` by more than G_PAST letters and one
     for each sign it reads more (`words`: letters, a long dash, dots). The reader's block can end before the caption does, and what
     lies past the cut is neither read nor erased: the box keeps the room of those signs, and on the caption's own paper everything
-    drawn there. Empty paper and what lies past the paper (the next panel) go. -> (top, end)"""
+    drawn there. Empty paper and what lies past the paper (the next panel) go. A caption written on a picture has no paper: its box
+    stays. -> (top, end)"""
     from . import detect
     size = detect._letter_px(b["bbox"], b["src"], src)
     more = max(0, len("".join(words.split())) - len("".join(b["src"].split())))
@@ -246,17 +256,31 @@ def run_on(im, box, b, words, src):
 
     def part(x, y, u, v):
         return im[max(0, int(y)):max(0, int(v)), max(0, int(x)):max(0, int(u))].astype(np.int32)
-    tint, n = np.unique(part(left, top, right, end).reshape(-1, 3) >> 4, axis=0, return_counts=True)
-    tint = tint * 16 + 8
+    own, k = part(left, top, right, end), max(1, int(size))
+    first, last = (np.median(a, axis=(0, 1)) for a in (own[:k], own[-k:]))   # (the paper's colour there: letters hold less than half)
+    if np.abs(last - first).sum() < G_TURN:
+        last = first
+
+    def level(a, start):
+        """Rows of the picture from `start` (0 = the caption's first) without the gradient of the caption's paper"""
+        y = (start + np.arange(len(a)) - k / 2)[:, None, None] / max(1, len(own) - k)
+        return (a - np.clip(first + y * (last - first), 0, 255) + (first + last) / 2).round().astype(np.int32) if last is not first else a
+    own, over, under = level(own, 0), level(part(x0, y0, x1, top), -len(part(x0, y0, x1, top)))[::-1], level(part(x0, end, x1, y1), len(own))
+    tint, n = np.unique((own.clip(0, 255) >> 4) @ (256, 16, 1), return_counts=True)   # (one number a pixel: rows of three took 5 times as long)
+    tint = np.stack([tint >> 8, tint >> 4 & 15, tint & 15], axis=1) * 16 + 8
     two, out = [tint[n.argmax()]], []   # the caption's paper and its ink (fat letters can hold more of the block than the paper does)
     other = np.abs(tint - two[0]).sum(axis=1) > 120
     if other.any():
         two.append(tint[other][n[other].argmax()])
-    for far, strip in ((top - y0, part(x0, y0, x1, top)[::-1]), (y1 - end, part(x0, end, x1, y1))):
+
+    def from_two(a):
+        return np.stack([np.abs(a - c).sum(axis=2) for c in two])
+    if (from_two(own).min(axis=0) <= 60).mean() < G_PLAIN:
+        return y0, y1
+    for far, strip in ((top - y0, over), (y1 - end, under)):
         if far > (G_PAST + more) * size:
-            off = np.stack([np.abs(strip - c).sum(axis=2) for c in two])
+            off, rows = from_two(strip), len(strip)
             on = np.concatenate([[0], np.cumsum((off.min(axis=0) <= 60).mean(axis=1))])
-            k, rows = max(1, int(size)), len(strip)
             gone = [y for y in range(rows) if on[min(rows, y + k)] - on[y] < G_PAPER * (min(rows, y + k) - y)]
             drawn = np.flatnonzero((off[:, :gone[0] if gone else rows] > 90).sum(axis=2).min(axis=0) >= 2)   # (a row of one colour is empty)
             far = min(far, NEAR + max(1.25 * more * size, drawn[-1] + 1 if len(drawn) else 0))
@@ -274,9 +298,10 @@ def cut_groups(added, blocks, src):
             continue
         fs = sorted((f for f in added if f["bubble"] is None and f["kind"] != "sfx" and f["id"] not in used
                      and overlaps(f["bbox"], b["bbox"])), key=lambda f: -(f["bbox"][0] + f["bbox"][2]))
-        words = "".join(f["src"] for f in fs)
-        if len(letters_of(words)) * C_FULL <= len(letters_of(b["src"])) and held(words, b["src"]) >= C_HELD \
-                and cut([f["bbox"] for f in fs], detect._letter_px(b["bbox"], b["src"], src)):
+        words, at, size = "".join(f["src"] for f in fs), [f["bbox"] for f in fs], detect._letter_px(b["bbox"], b["src"], src)
+        if len(letters_of(words)) * C_FULL <= len(letters_of(b["src"])) and held(words, b["src"]) >= C_HELD and cut(at, size) \
+                and (cut(at, size, 0) or all(held(f["src"], b["src"]) >= C_HELD for f in fs)   # (over one another: no other caption's box)
+                     and not any(held(f["src"], g["src"]) for f, g in zip(fs, fs[1:]))):   # (what lies under both is read once)
             used |= {f["id"] for f in fs}
             out.append((fs, b))
     return out

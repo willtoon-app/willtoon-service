@@ -3145,6 +3145,182 @@ class Lama:
         return y
 
 
+GRAIN = 1.2          # paper_grain: paper whose fine unevenness (std of a channel round its local mean) is less is even: a fill stays as painted
+GRAIN_OFF = 9        # paper_grain: ... measured this far (px) off every line and letter: the shimmer a JPEG has round them is no grain
+GRAIN_CELLS = (24, 16, 10)   # paper_grain: the side (px) of the pieces of clean paper the grain is taken from
+GRAIN_NEAR = 90      # paper_grain: paper beside a fill: within this (sum over R, G, B) of the fill's colour
+GRAIN_TINT = 20      # paper_grain: ... and no print of another tint (their colours differ by less than this (sum) once the brightness is taken off)
+GRAIN_SAME = 36      # paper_grain: paper past a drawn box's line is the box's paper too: their colours differ by less than this (sum) ...
+GRAIN_LIKE = 1.2     # ... and its grain is at most this many times what the box's own ground had between the letters (more: a dot screen)
+GRAIN_FEW = 0.1      # paper_grain: ... and the pieces cover at least this part of the fill's size of it: the same few over and over are a pattern, no grain
+GRAIN_LEFT = 0.6     # paper_grain: a place of the eraser model with less than this part of the grain beside it is a smooth patch too
+GRAIN_PALE = 12      # paper_grain: ... and so is what it painted in a fill's colour where the paper's own lies this far (sum) from it
+
+
+def apart(a, b):
+    """How far two pictures (uint8), or a picture and one colour, lie apart at each pixel: the sum over R, G, B, 255 at most."""
+    import cv2
+    r, g, b = cv2.split(cv2.absdiff(a, b if isinstance(b, np.ndarray) else tuple(float(round(v)) for v in b) + (0.0,)))
+    return cv2.add(cv2.add(r, g), b)
+
+
+def places(mask, margin):
+    """The places of a page's mask (uint8, 0 / 1), found on a quarter of its size: what lies within some 6 px is one place. ->
+    for each: its crop of the page, `margin(its longer side)` px round it, and its own pixels there (uint8, 0 / 1)."""
+    import cv2
+    h, w = mask.shape
+    low = cv2.resize(cv2.copyMakeBorder(mask * 255, 0, -h % 4, 0, -w % 4, cv2.BORDER_CONSTANT, value=0), None, fx=0.25, fy=0.25, interpolation=cv2.INTER_AREA)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(cv2.dilate(cv2.min(low, 1), np.ones((3, 3), np.uint8)), connectivity=8)
+    for i in range(1, n):
+        x, y, a, b = (int(v) for v in st[i, :4])
+        g = margin(4 * max(a, b)) // 4
+        y0, y1, x0, x1 = max(0, y - g), y + b + g, max(0, x - g), x + a + g
+        one = cv2.resize(cv2.inRange(lab[y0:y1, x0:x1], i, i), None, fx=4, fy=4, interpolation=cv2.INTER_NEAREST)
+        z = np.s_[4 * y0:min(h, 4 * y1), 4 * x0:min(w, 4 * x1)]
+        yield z, cv2.min(mask[z], one[:z[0].stop - z[0].start, :z[1].stop - z[1].start])
+
+
+def smooth_ground(sub, pc):
+    """The ground's colour at every pixel of a crop `sub`, from its clean paper `pc` (uint8, 1 = paper) alone: 8 px means, and
+    where there is no paper the means of ever wider surroundings. -> uint8, the crop's shape."""
+    import cv2
+    h, w = pc.shape
+    small = lambda a: cv2.boxFilter(a, cv2.CV_16U, (8, 8), anchor=(0, 0), normalize=False, borderType=cv2.BORDER_CONSTANT)[::8, ::8].astype(np.float32) / 64
+    steps = [np.dstack([small(cv2.copyTo(sub, pc)), small(pc)])]
+    while min(steps[-1].shape[:2]) > 1:
+        a = steps[-1]
+        steps.append(cv2.resize(a, ((a.shape[1] + 1) // 2, (a.shape[0] + 1) // 2), interpolation=cv2.INTER_AREA))
+    col = np.zeros(steps[-1].shape[:2] + (3,), np.float32) + np.float32(cv2.mean(sub, pc)[:3])
+    for a in reversed(steps):
+        col = cv2.resize(col, (a.shape[1], a.shape[0]), interpolation=cv2.INTER_LINEAR).reshape(a.shape[:2] + (3,))
+        k = np.minimum(1.0, a[..., 3:] / 0.25)   # (a mean of a few pixels counts less)
+        col = col * (1 - k) + k * a[..., :3] / np.maximum(a[..., 3:], 1e-6)
+    col = np.clip(np.round(cv2.blur(col, (3, 3))), 0, 255).astype(np.uint8).reshape(col.shape)
+    return cv2.resize(col, None, fx=8, fy=8, interpolation=cv2.INTER_LINEAR)[:h, :w]
+
+
+def fine(sub, pc):
+    """The fine unevenness of a crop's clean paper `pc` (uint8, 1 = paper): what is left of it round its mean over 15 px. ->
+    (that, int16, 0 off `pc`; its std, the mean of the three channels)."""
+    import cv2
+    num = cv2.boxFilter(cv2.copyTo(sub, pc), cv2.CV_16U, (15, 15), normalize=False)   # (225 px x 255 at most)
+    den = cv2.max(cv2.boxFilter(pc, cv2.CV_16U, (15, 15), normalize=False), 1)
+    rest = cv2.subtract(sub, cv2.divide(num, cv2.merge([den, den, den]), dtype=cv2.CV_8U), mask=pc, dtype=cv2.CV_16S)
+    return rest, float(cv2.meanStdDev(rest, mask=pc)[1].mean())
+
+
+def smooth_places(out, im, redrawn):
+    """What the eraser model left smooth on grainy paper in its places `redrawn`, with far less grain than the source's paper
+    round them: a whole place in one colour (no line, no drawing in it), or the part of one where it went on with a fill
+    beside it, in the fill's colour; with a grain of its own too where the paper is darker there (or lighter) than the fill:
+    beside the fill's own new shade it stood as a pale spot. -> bool, the page's shape."""
+    import cv2
+    got = np.zeros(redrawn.shape, bool)
+    for z, one in places(redrawn.astype(np.uint8), lambda size: 24):
+        sub, pic = im[z], out[z]
+        hue = cv2.mean(pic, one)[:3]
+        kept = (pic == sub).all(axis=2)
+        paper = (apart(sub, hue) < GRAIN_NEAR) & ~redrawn[z] & kept
+        paper = cv2.erode(paper.astype(np.uint8), np.ones((7, 7), np.uint8))   # (3 px off every line and letter)
+        if cv2.countNonZero(paper) < 200:
+            continue
+        rest, dev = fine(pic, one)
+        least = GRAIN_LEFT * fine(sub, paper)[1]
+        if dev < least and cv2.minMaxLoc(apart(pic, hue), mask=one)[1] < GRAIN_SAME:
+            got[z] |= one > 0
+            continue
+        fill = (~(kept | redrawn[z])).astype(np.uint8)
+        if not fill.any():
+            continue
+        nine = lambda a: cv2.boxFilter(a, cv2.CV_32F, (9, 9), normalize=False)   # (its unevenness over 9 px)
+        still = one & (nine(np.square(rest, dtype=np.float32).mean(axis=2)) < least * least * nine(one))
+        mean = np.clip(nine(cv2.copyTo(pic, one)) / np.maximum(nine(one), 1)[:, :, None], 0, 255).astype(np.uint8)
+        a, b = smooth_ground(pic, fill), smooth_ground(sub, paper)
+        near = apart(mean, a)
+        line = cv2.dilate((apart(pic, a) >= GRAIN_NEAR).astype(np.uint8), np.ones((9, 9), np.uint8))
+        pale = one & ~line & (cv2.add(near, near) < apart(mean, b)) & (apart(a, b) >= GRAIN_PALE)
+        for parts, rim in ((still, 13), (pale, 9)):   # (with a rim: the 9 px reached past it. No line is that near)
+            n, lab = cv2.connectedComponents(cv2.morphologyEx(parts, cv2.MORPH_OPEN, np.ones((9, 9), np.uint8)))
+            for i in range(1, n):
+                part = cv2.inRange(lab, i, i) & 1
+                wide = cv2.dilate(part, np.ones((rim, rim), np.uint8))
+                by = wide & fill
+                if not by.any() or parts is still and cv2.minMaxLoc(apart(pic, cv2.mean(pic, by)[:3]), mask=part)[1] >= GRAIN_SAME:
+                    continue   # (smooth, but not all of it in the fill's colour: a soft shade is the model's own)
+                got[z] |= (wide & one) > 0
+    return got
+
+
+def paper_grain(out, im, redrawn):
+    """What the paper fills painted on the erased picture `out` (of the eraser model's places `redrawn` only the smooth ones)
+    gets the grain of the paper beside it, and its shade where the paper darkens: one even colour stood as a smooth patch on an
+    old scan. The grain is the source's own (`im`): pieces of clean paper near the fill, taken and turned over by a fixed seed
+    (the same page gives the same picture). A drawn box filled up to its line has no paper left, or a small rest: it gets the
+    grain of the same paper past the line, if its own ground showed such a grain between the letters. White and even paper has
+    none: nothing is changed there. `out` is changed in place."""
+    import cv2
+    flat = cv2.inRange(cv2.absdiff(out, im), (0, 0, 0), (0, 0, 0)) ^ 255
+    redrawn = redrawn & ~smooth_places(out, im, redrawn)
+    flat[redrawn] = 0
+    if not flat.any():
+        return
+    flat &= 1
+    grow = lambda a, r: cv2.dilate(a, np.ones((2 * r + 1, 2 * r + 1), np.uint8))
+    for z, mine in places(flat, lambda size: 32 + min(32, size // 4)):
+        fz, sub = flat[z], im[z]
+        hue = cv2.mean(out[z], mine)[:3]
+        off = (apart(sub, hue) >= GRAIN_NEAR).astype(np.uint8)
+        # clean paper: near the fill's colour, 3 px off every line, letter and drawing, outside the fills; first what is joined to
+        # this one, then any (past the line of a drawn box)
+        line = grow(off, 3)
+        clean = (line | grow(fz | redrawn[z], 1)) ^ 1
+        _, cl = cv2.connectedComponents((clean | grow(mine, 4)) & (grow(off & (fz ^ 1), 3) ^ 1), connectivity=4)
+        near = np.zeros(int(cl.max()) + 1, np.uint8)
+        near[cl[mine > 0]] = 1
+        near[0] = 0
+        for pc, own in ((clean & near[cl], True), (clean, False)):
+            if cv2.countNonZero(pc) < 200:
+                continue
+            far = np.subtract(cv2.mean(sub, pc)[:3], hue)
+            if np.abs(far - far.mean()).sum() >= GRAIN_TINT or not own and np.abs(far).sum() >= GRAIN_SAME:
+                continue
+            rest, dev = fine(sub, pc)
+            bare = pc & (grow(off, GRAIN_OFF) ^ 1)
+            if cv2.countNonZero(bare) < 50 or cv2.meanStdDev(rest, mask=bare)[1].mean() < GRAIN:
+                continue
+            if not own:
+                ground = mine & (line ^ 1)
+                if cv2.countNonZero(ground) < 60 or dev > GRAIN_LIKE * fine(sub, ground)[1]:
+                    continue
+            for c in GRAIN_CELLS:   # (the top left corners of the pieces that hold clean paper only)
+                piece = np.ones((c, c), np.uint8)
+                at = cv2.erode(pc, piece, anchor=(0, 0), borderType=cv2.BORDER_CONSTANT, borderValue=0)
+                if cv2.countNonZero(cv2.dilate(at, piece, anchor=(c - 1, c - 1))) >= max(200, GRAIN_FEW * cv2.countNonZero(mine)):
+                    break
+            else:
+                continue
+            at = np.flatnonzero(at)
+            most = int(np.ceil(3 * dev))
+            rest = np.clip(rest, -most, most)   # (no speck twice)
+            x0, y0, bw, bh = cv2.boundingRect(mine)
+            m, pic = mine[y0:y0 + bh, x0:x0 + bw], out[z][y0:y0 + bh, x0:x0 + bw]
+            if own:
+                shade = smooth_ground(sub, pc)[y0:y0 + bh, x0:x0 + bw]
+                cv2.copyTo(shade, m * (apart(shade, pic) < 60), pic)   # (past a fold the paper has another shade: the fill's own colour)
+            grain = np.zeros((bh, bw, 3), np.int16)
+            cells = np.add.reduceat(np.add.reduceat(m, np.arange(0, bh, c), axis=0, dtype=np.int32), np.arange(0, bw, c), axis=1)
+            cy, cx = np.nonzero(cells)
+            dice = np.random.default_rng(0)
+            # (turned over by chance: out of a small rest of paper the same specks came in rows)
+            at, turn = at[dice.integers(len(at), size=len(cy))], dice.choice((-1, 1), (len(cy), 2))
+            for a, b, p, (v, u) in zip((cy * c).tolist(), (cx * c).tolist(), at.tolist(), turn.tolist()):
+                sy, sx = divmod(p, pc.shape[1])
+                to = grain[a:a + c, b:b + c]
+                to[:] = rest[sy:sy + c, sx:sx + c][::v, ::u][:to.shape[0], :to.shape[1]]
+            cv2.add(pic, grain, dst=pic, mask=m, dtype=cv2.CV_8U)
+            break
+
+
 def erase_picture(im, lay, tlab, blab, mask, ids, lama=None, load=None):
     """The erase itself, on one picture: a page (inpaint) or a part of one (boxes.erase), by the same steps. `im` HxWx3
     uint8, `tlab` / `blab` the text and balloon label maps and `mask` / `ids` what is to go (erase_mask), all of the
@@ -3600,6 +3776,7 @@ def erase_picture(im, lay, tlab, blab, mask, ids, lama=None, load=None):
             if part is not None:
                 out[part & ~(no & ~rims)] = np.clip(np.round(med), 0, 255).astype(np.uint8)   # (rims: the soft edge kept with the line)
         out[kept] = im[kept]
+        paper_grain(out, im, todo)
     return out, lama
 
 

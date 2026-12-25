@@ -54,6 +54,9 @@ Usage (Python 3.8+, standard library only, no account):
    that hash, and each picture fetched from it has that hash, Access-Control-Allow-Origin: * (the page asks with
    crossorigin="anonymous") and Strict-Transport-Security: max-age=31536000 (make_media.py's _headers). Pictures it
    keeps that this release does not list are named, not failed.
+12. The address where the MCP Registry reads the line that proves the domain (/.well-known/mcp-registry-auth): when
+   release.json lists its file (make_release.py --mcp-registry), it must answer what the registry needs (200 without a
+   redirect, plain text, the repo's one line); else 404.
 Requests look like an ordinary browser's (its User-Agent, Accept and compression headers; no cookies).
 Prints one line per check and exits 0 only if everything matches.
 
@@ -898,6 +901,30 @@ def check_media(origins, files, line, label=""):
          f"first: {nohsts[0]})")
 
 
+def check_mcp_registry(site, src, files, line):
+    """Step 12: make_release.MCP_PATH, no redirect followed (the MCP Registry follows none)."""
+    path, rel = make_release.MCP_PATH, make_release.MCP_FILE
+    try:
+        req = urllib.request.Request(site + path, headers={**BROWSER, "Accept": "text/plain", "Accept-Encoding": "identity"})
+        with OPENER_NO_REDIRECT.open(req, timeout=TIMEOUT) as r:
+            code, body, kind = r.status, r.read(4097), r.headers.get("Content-Type") or ""
+    except urllib.error.HTTPError as e:
+        code, body, kind = e.code, b"", ""
+    except (OSError, urllib.error.URLError) as e:
+        line(False, path, f"no answer ({type(e).__name__})")
+        return
+    if rel not in files:
+        line(code == 404, path, "404 (the release has no line for the MCP Registry)" if code == 404 else
+             f"answers {code}, but the release lists no {rel}")
+        return
+    text = body.decode("utf-8", "replace")
+    why = ([f"answers {code}, not 200"] if code != 200 else
+           [w for ok, w in ((kind.split(";")[0].strip().lower() == "text/plain", f"Content-Type {kind or '(none)'}, not text/plain"),
+                            (make_release.mcp_line_ok(text.strip()), "not the registry's one line"),
+                            (body == src.read(rel), f"not the repo's {src.folder}/{rel}")) if not ok])
+    line(not why, path, "; ".join(why) or text.strip())
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Compare what a Willtoon site serves with the public repo.")
     ap.add_argument("site", help="the site's address, e.g. https://willtoon.willtoon.workers.dev")
@@ -944,6 +971,7 @@ def main(argv=None):
     check_integrity(site, served, line)
     check_headers(site, src, page_headers, origins, line, front=True)
     check_media(origins, files, line)
+    check_mcp_registry(site, src, files, line)
 
     # the GPU job's key: /api/info must name a key the release pins (the page seals tasks only to those)
     pinned = None

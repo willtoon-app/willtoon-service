@@ -697,6 +697,8 @@ async function boxQuoteConfirm(go, q) {
       return;
     }
     if (!e.cancelled) boxQuoteRender(typeof cryptText === "function" ? cryptText(e) : e.message);
+    // (confirmed in another window: the project as it is now, which closes this one)
+    if (e.status === 409 && MG.job === j) mgOpen(j.id, true).catch(() => {});
     return;
   }
   ovClose("box-quote", false);

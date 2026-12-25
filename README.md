@@ -21,7 +21,7 @@ The app for your own computer is its own repository: https://github.com/willtoon
 | `deploy/withheld.json` | what is left out of this repository, file by file, and why |
 
 ## Check the live site against a release
-Each live release has its own tag here, `release-<7 letters>` (the first letters of the release's commit, which its `release.json` names as `"commit"`); the site's `release.json` names the tag (`"source"`). This one is `release-81483fa`. With Python 3.8 or newer and git, no account:
+Each live release has its own tag here, `release-<7 letters>` (the first letters of the release's commit, which its `release.json` names as `"commit"`); the site's `release.json` names the tag (`"source"`). This one is `release-51b5653`. With Python 3.8 or newer and git, no account:
 
 ```
 git clone https://github.com/willtoon-app/willtoon-service

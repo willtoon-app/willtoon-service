@@ -55,7 +55,7 @@ async function keysEnsure() {
       if (CLOUD.epoch !== epoch) return false;
     }
   }
-  CLOUD.acct = a; KEYS.acct = { id: a.key?.id || null, box: !!a.key?.box };
+  CLOUD.acct = a; KEYS.acct = { id: a.key?.id || null, box: !!a.key?.box, code: !!a.key?.code };
   let local = null, noStore = false;
   try { local = await WTCrypto.loadAccountKey({ user }); } catch (e) { noStore = true; }
   if (CLOUD.epoch !== epoch) return false;
@@ -165,7 +165,7 @@ async function kNewHere() {
     const own = await WTCrypto.loadAccountKey({ user }); if (!own) return;
     const a = await api("/api/account");
     if (a.key?.id !== own.id || KEYS.user !== user || KEYS.made !== m || KEYS.busy) return;
-    KEYS.acct = { id: own.id, box: !!a.key.box }; keysFinish(own.ak, own.id);
+    KEYS.acct = { id: own.id, box: !!a.key.box, code: !!a.key.code }; keysFinish(own.ak, own.id);
   } catch (e) { /* the page stays as it is; Continue finds it out */ }
 }
 async function kNewGo() {
@@ -179,7 +179,7 @@ async function kNewGo() {
     // the account learns the key's id (a reset deletes every project and the key box first), then the optional box
     if (KEYS.mode === "reset") await postJSON("/api/key/reset", { id: m.id }); else await putJSON("/api/key", { id: m.id });
     if (pass) await putJSON("/api/keybox", await WTCrypto.sealKeyBox(m.code, pass, { user }));
-    KEYS.acct = { id: m.id, box: !!pass };
+    KEYS.acct = { id: m.id, box: !!pass, code: true };
     try { await WTCrypto.saveAccountKey(m.ak, { user }); } catch (e) { toast(tLater(t, "crypt.no_storage"), true, 9000); }
     keysFinish(m.ak, m.id);   // (the recovery code leaves the page's memory here)
     toast(tLater(t, "key.ready"), false, 5000);
@@ -188,7 +188,7 @@ async function kNewGo() {
     if (e.body?.code === "account_key_exists") {   // another device, or another tab, made the account's key meanwhile
       KEYS.made = null; $("#k-code").textContent = "";
       let own = null;
-      try { const a = await api("/api/account"); KEYS.acct = { id: a.key?.id || null, box: !!a.key?.box }; own = await WTCrypto.loadAccountKey({ user }); } catch (err) { /* shown below */ }
+      try { const a = await api("/api/account"); KEYS.acct = { id: a.key?.id || null, box: !!a.key?.box, code: !!a.key?.code }; own = await WTCrypto.loadAccountKey({ user }); } catch (err) { /* shown below */ }
       if (KEYS.user !== user) return;
       if (own && own.id === KEYS.acct.id) { keysFinish(own.ak, own.id); return; }   // (a tab of this browser: the key is here)
       keysShow("unlock", { exists: true }); return;
@@ -292,6 +292,8 @@ function keysSetRender() {
   $("#sk-box").textContent = t(KEYS.acct?.box ? "key.setBox" : "key.setNoBox");
   $("#sk-pass-del").hidden = !KEYS.acct?.box;
   $("#sk-pass-save").textContent = t(KEYS.acct?.box ? "key.setPassChange" : "key.setPassSave");
+  // an account whose key was made without a recovery code (release 118's page): forgotten here, it could be gone for good
+  $("#sk-forget").hidden = !KEYS.acct?.code;
 }
 window.keysSetRender = keysSetRender;
 async function kSetPass() {

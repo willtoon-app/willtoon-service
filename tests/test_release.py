@@ -527,6 +527,7 @@ class Site:
                      "faces": self.faces}   # GET /api/info
         self.agents = []         # the User-Agent of every request
         self.redirects = []      # "<path> -> <location>" of every 307 sent
+        self.txt_type = "text/plain; charset=utf-8"
         # the seller box's route (deploy/worker/src/seller.js): seller(origin) -> (status, JSON object, headers), None =
         # no such route (404); robots_api: the API host's /robots.txt text (None = the folder's file, if any)
         self.seller = None
@@ -645,6 +646,8 @@ class Site:
                 for k, v in site.headers(path):
                     if k != site.drop_header:
                         self.send_header(k, other.get(k, v))
+                if rel.endswith(".txt"):   # (Cloudflare: by the file's own name, also behind a rewrite)
+                    self.send_header("Content-Type", site.txt_type)
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
@@ -1502,6 +1505,83 @@ def test_hosted_page(root):
         site.close()
 
 
+def test_mcp_registry(root):
+    """--mcp-registry: the line at /.well-known/mcp-registry-auth, there only while a release is given one."""
+    web, repo_web = os.path.join(root, "mcp", "web"), os.path.join(root, "mcp", "repo", "web")
+    make_hosted(web)
+    rules = get(os.path.join(web, "_redirects")).decode()
+    line, name = "v=MCPv1; k=ed25519; p=" + base64.b64encode(bytes(range(32))).decode(), make_release.MCP_FILE
+    path, own = make_release.MCP_PATH, os.path.join(web, name)
+    args = ["--web", web, "--commit", "c0ffee", "--made", "2026-11-24T00:00:00Z", "--api", API, "--signin", SIGNIN, "--storage", STORAGE,
+            "--relay", RELAY]
+    given = args + ["--mcp-registry", line]
+    code, out = run(make_release.main, given)
+    check(code == 2 and "web/_redirects has no rule" in out and not os.path.exists(own),
+          f"--mcp-registry without the rule that serves the file: refused, nothing written ({code})")
+    put(os.path.join(web, "_redirects"), rules + " ".join(make_release.MCP_ROUTE) + "\n")
+    code, out = run(make_release.main, args)
+    plain = json.loads(get(os.path.join(web, "release.json")))["files"]
+    check(code == 0 and name not in plain and not os.path.exists(own), f"a release without a line: no such file, none listed ({code})")
+    for bad in (line[:-1], line + "\nx", line.replace("ed25519", "ecdsap384"), line[:-2] + "9=", "<script>alert(1)</script>", "p=" + line[-44:]):
+        code, out = run(make_release.main, args + ["--mcp-registry", bad])
+        check(code == 2 and "not the registry's line" in out and not os.path.exists(own), f"refused as the line: {bad[:60]!r} ({code})")
+
+    shutil.copytree(web, repo_web)
+    site = Site(web)
+    vs = lambda: run(verify_site.main, [site.url, "--web", repo_web, "--api", site.url])   # noqa: E731
+    said = lambda out: next((l for l in out.splitlines() if l[5:].startswith(path + "  ")), "")   # noqa: E731
+
+    def both(*a):
+        res = run(make_release.main, list(a))
+        shutil.rmtree(repo_web)
+        shutil.copytree(web, repo_web)
+        return res
+
+    try:
+        code, out = vs()
+        check(code == 0 and said(out).startswith("ok   ") and "404" in said(out), f"verify_site, no line given: the address answers 404 ({code}; {said(out)})")
+        put(own, "something else\n")   # (a file of that name nobody gave a release)
+        code, out = vs()
+        check(code == 1 and said(out).startswith("FAIL ") and "answers 200" in said(out), f"verify_site: something served there without a line: exit 1 ({said(out)})")
+        code, out = run(make_release.main, args)
+        check(code == 2 and "not a file it wrote" in out and os.path.exists(own), "make_release: that file is refused, not removed")
+        os.remove(own)
+
+        code, out = both(*given)
+        listed = json.loads(get(os.path.join(web, "release.json")))["files"]
+        check(code == 0 and get(own) == (line + "\n").encode() and listed.get(name) == hashlib.sha256(get(own)).hexdigest(),
+              f"--mcp-registry: the line is written and listed ({code})")
+        code, out = run(make_release.main, given + ["--check"])
+        check(code == 0 or "uncommitted" in out, f"--check with the same line: nothing stale ({code}: {out.strip()[-120:]})")
+        code, out = run(make_release.main, args + ["--check"])
+        check(code == 1 and f"stale: {name} (an earlier release's" in out, "--check without it: the file is named")
+        with verify_site.OPENER_NO_REDIRECT.open(site.url + path) as r:
+            check(r.status == 200 and r.read() == (line + "\n").encode(), "the emulated site answers the address itself, no redirect")
+        code, out = vs()
+        check(code == 0 and "ALL MATCH" in out and said(out) == f"ok   {path}  {line}", f"verify_site: the line is served as the registry needs it ({code}; {said(out)})")
+        check(all(a.startswith("Mozilla/5.0") for a in site.agents if not a.startswith("Python-urllib")),
+              "asked with an ordinary browser's User-Agent like every other file")
+        for what, why, do, undo in (
+                ("another type", "not text/plain", lambda: setattr(site, "txt_type", "application/octet-stream"), lambda: setattr(site, "txt_type", "text/plain")),
+                ("another line", "not the repo's", lambda: site.tamper.update({name: (line[:-4] + "AAA=\n").encode()}), lambda: site.tamper.clear()),
+                ("a page in its place", "not the registry's one line", lambda: site.tamper.update({name: b"<!doctype html>" * 400}), lambda: site.tamper.clear()),
+                ("no rule", "answers 404, not 200", lambda: put(os.path.join(web, "_redirects"), rules),
+                 lambda: put(os.path.join(web, "_redirects"), rules + " ".join(make_release.MCP_ROUTE) + "\n")),
+                ("a redirect", "answers 301, not 200", lambda: put(os.path.join(web, "_redirects"), rules + f"{path} /{name} 301\n"),
+                 lambda: put(os.path.join(web, "_redirects"), rules + " ".join(make_release.MCP_ROUTE) + "\n"))):
+            do()
+            code, out = vs()
+            check(code == 1 and said(out).startswith("FAIL ") and why in said(out), f"verify_site: {what}: exit 1 ({said(out)[:160]})")
+            undo()
+        code, out = both(*args)
+        check(code == 0 and f"removed {name}" in out and not os.path.exists(own)
+              and name not in json.loads(get(os.path.join(web, "release.json")))["files"], "the next release without it: the file is gone")
+        code, out = vs()
+        check(code == 0 and "404" in said(out), f"and the address answers 404 again ({code}; {said(out)})")
+    finally:
+        site.close()
+
+
 def test_verify_stored(root):
     with open(VECTORS, encoding="utf-8") as f:
         vec = json.load(f)["sections"]
@@ -1990,6 +2070,7 @@ def main():
     test_pin(root)
     test_verify_site(root, web)
     test_hosted_page(root)
+    test_mcp_registry(root)
     test_verify_stored(root)
     test_key_boxes(root)
     test_stored_rows(root)

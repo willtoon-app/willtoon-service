@@ -14,6 +14,8 @@ if (typeof tLater !== "function") window.tLater = (f, ...a) => () => f(...a);
 // ---------------------------------------------------------------- utilities
 // msg: the words, or their recipe (tLater(t, "key", vars) or () => …): a toast still showing is worded again in a new
 // page language (web/i18n.js tSay). -> the note that says it
+// a failure stands as long as it takes to read it: 50 ms a character, twice that for Korean, Japanese and Chinese, 12 s at most
+const toastMs = (text, ms) => Math.max(ms, Math.min(12000, [...text].reduce((n, c) => n + (c > "\u2e7f" ? 100 : 50), 0)));
 function toast(msg, err = false, ms = 3500) {
   /* hosted */
   // the cloud, signed out: the sign-in box says what happened; a refusal of a call made before is not news
@@ -22,7 +24,7 @@ function toast(msg, err = false, ms = 3500) {
   const d = document.createElement("div");
   if (typeof tSay === "function") tSay(d, msg); else d.textContent = typeof msg === "function" ? msg() : msg;
   if (!d.textContent) return;
-  if (err) d.className = "err";
+  if (err) { d.className = "err"; ms = toastMs(d.textContent, ms); }
   // news is read out politely, a failure at once: two live regions inside #toast (made again if something emptied #toast)
   const box = $("#toast"); if (!box) return;
   const id = err ? "toast-alert" : "toast-say";
@@ -38,6 +40,7 @@ function toast(msg, err = false, ms = 3500) {
   if (same) { same.stand = Math.max(same.stand, ms); if (!same.hidden) toastStand(same); return same; }
   q.appendChild(d);
   if (!err) { setTimeout(() => d.remove(), ms); return d; }
+  d.onclick = () => { clearTimeout(d.timer); d.remove(); toastTurn(); };   // (it may lie over a button: a tap puts it away)
   d.hidden = true; d.stand = ms; toastTurn();
   return d;
 }
@@ -921,7 +924,13 @@ async function appStart() {
   try { APP.info = infoGood(await window.INFO_EARLY?.()) || infoGood(await api("/api/info")); if (HOSTED_PAGE && !APP.info) throw appUnknown(); }
   /* /hosted */
   /* oss: try { APP.info = await api("/api/info"); } */
-  catch (e) { APP.noServer = e.message; $("#mg-noview").textContent = t("view.noServer", { msg: e.message }); return; }
+  catch (e) {
+    infoNone(e);
+    /* hosted */
+    if (HOSTED_PAGE) await infoAgain(); else
+    /* /hosted */
+    return;
+  }
   fontFaces();
   /* hosted */
   // the cloud, signed out: the sign-in box; the rest (appRest) runs once the visitor has signed in
@@ -933,6 +942,9 @@ async function appStart() {
     // the leftover-text feature (web/missed.js) follows the info and the cloud being on; its first pass (DOMContentLoaded)
     // may have come before either was known, so once more now that both are
     try { window.msSync?.(); } catch (e) { /* the box works without */ }
+    // signed out, and pressed before the answer: the sign-in box, once, as the same press opens it from now on
+    if (INFO.pressed && document.body.classList.contains("signed-out") && $("#signin").hidden) siShow();
+    INFO.pressed = false;
     window.whyFirst?.();   // web/about.js: a new visitor's "Why Willtoon?" window
     return;
   }
@@ -943,6 +955,58 @@ async function appStart() {
   window.whyFirst?.();   // ("opening soon": the page without an account)
   /* /hosted */
 }
+function infoNone(e) { APP.noServer = e.message; $("#mg-noview").textContent = t("view.noServer", { msg: e.message }); }
+/* hosted */
+// The hosted page while GET /api/info has not answered. After an error it asks again by itself, a few times with growing
+// pauses; at once when the browser is online again, and at any press. A press on what waits for the answer is kept until it
+// is there, or told when that try fails too. Translate never starts by itself: its price is not on the button yet. Pages
+// dropped meanwhile stay and stand in the form once it works (appRest)
+const INFO_PAUSES = [2, 5, 10, 20, 40, 80], INFO_WAITS = "#mg-drop, #nc-pick, #mg-go, #mg-new";
+// files: [{f, who}], typed: {field: who}: who was signed in when it came (sessWho), until the form is the page's own (done)
+const INFO = { ask: null, n: 0, pressed: false, files: [], typed: {}, done: false };
+// who is signed in in this browser, as its stored session says (web/cloud.js SESS_KEY): "" = nobody, "?" = not to be read
+function sessWho() {
+  let s = null; try { s = localStorage.getItem("transapp_session_v1"); } catch (e) { return ""; }   // (storage blocked: no session is kept)
+  try { const k = JSON.parse(s || "null")?.access_token; return k ? JSON.parse(atob(k.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub || "?" : ""; }
+  catch (e) { return "?"; }
+}
+// (dropped again because nothing seemed to happen: once)
+function infoTake(list) {
+  const who = sessWho(), same = (f) => INFO.files.some((x) => x.who === who && x.f.name === f.name && x.f.size === f.size && x.f.lastModified === f.lastModified);
+  INFO.files.push(...[...list].filter((f) => !same(f)).map((f) => ({ f, who })));
+}
+// The page starts for `user` ("" = signed out). Another tab may have changed the account since the page was opened: of what
+// waits in the form only this person's stays, and what came with nobody signed in; also nothing the browser filled in again
+function infoMine(user) {
+  const mine = (who) => !HOSTED_PAGE || who === "" || who === user;
+  INFO.files = INFO.files.filter((x) => mine(x.who)); $("#mg-file").value = "";
+  for (const id of ["mg-title", "mg-urls"]) if (!mine(INFO.typed[id])) $("#" + id).value = "";
+}
+async function infoAgain() {
+  while (!APP.info) {
+    let own = 0;   // (only a pause that ran out counts: presses use up none of the page's own tries)
+    await new Promise((ok) => { INFO.ask = ok; if (INFO.n < INFO_PAUSES.length) own = setTimeout(() => { INFO.n++; ok(); }, INFO_PAUSES[INFO.n] * 1000); });
+    clearTimeout(own); INFO.ask = null;
+    try { APP.info = infoGood(await api("/api/info")); if (!APP.info) throw appUnknown(); }
+    catch (e) { infoNone(e); if (INFO.pressed) { INFO.pressed = false; toast(tLater(t, "toast.netFail"), true); } }
+  }
+  APP.noServer = null; $("#mg-noview").textContent = t("view.empty");
+}
+const infoWaits = () => HOSTED_PAGE && !APP.started && !document.body.classList.contains("signed-out");
+const infoPress = (e) => { if (!infoWaits()) return; if (e.target.closest?.(INFO_WAITS)) INFO.pressed = true; INFO.ask?.(); };
+document.addEventListener("click", infoPress, true);
+document.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.closest?.("#mg-drop")) infoPress(e); }, true);
+addEventListener("online", () => { INFO.n = 0; INFO.ask?.(); });
+// (until appRest: without this a dropped picture would open in the tab in place of the page)
+document.addEventListener("dragover", (e) => { if (HOSTED_PAGE && !APP.started && [...(e.dataTransfer?.types || [])].includes("Files")) e.preventDefault(); });
+document.addEventListener("drop", (e) => {
+  if (!infoWaits() || !e.dataTransfer?.files?.length) return;
+  e.preventDefault(); infoTake(e.dataTransfer.files); INFO.pressed = true; INFO.ask?.();
+}, true);
+// (chosen or typed before the form is the page's own: projects.js mgWire)
+document.addEventListener("change", (e) => { if (INFO.done || e.target.id !== "mg-file") return; e.stopPropagation(); infoTake(e.target.files); e.target.value = ""; }, true);
+document.addEventListener("input", (e) => { if (!INFO.done && /^mg-(title|urls)$/.test(e.target.id)) INFO.typed[e.target.id] = sessWho(); }, true);
+/* /hosted */
 async function appRest() {
   if (APP.started) return;
   APP.started = true;
@@ -953,8 +1017,13 @@ async function appRest() {
   // a page-wide drop adds the files to the new project
   document.addEventListener("dragover", (e) => { if ([...(e.dataTransfer?.types || [])].includes("Files")) e.preventDefault(); });
   document.addEventListener("drop", (e) => { if (e.dataTransfer?.files?.length && !e.defaultPrevented) { e.preventDefault(); window.mgAddFiles?.(e.dataTransfer.files); } });
+  /* hosted */
+  // (mgShow wires the form first, then loads the list: what is chosen or typed meanwhile is in the form at once)
+  infoMine(typeof CLOUD === "undefined" ? "" : CLOUD.user); INFO.done = true;
+  /* /hosted */
   await window.mgShow();
   /* hosted */
+  if (INFO.files.length) { window.mgAddFiles(INFO.files.splice(0).map((x) => x.f)); window.ncShow?.(true); }   // (dropped or chosen before the page could take them)
   window.scReady?.();   // 📚 a sample may open now (the account's page is loaded: web/showcase.js)
   /* /hosted */
 }

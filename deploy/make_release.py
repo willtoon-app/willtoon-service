@@ -46,6 +46,9 @@ Usage (standard library only; run from anywhere):
 Options: --web DIR (default: this repo's web/), --commit SHA and --made TIME (default: git HEAD of the repo, now in UTC;
 without --made a second run that would change nothing but a release.json's "made" time keeps that release.json as it is, so
 a release stays one file per commit and a tag made from it keeps matching the site).
+--mcp-registry "v=MCPv1; k=ed25519; p=…" is for the release whose agent connector is listed in the MCP Registry: the site
+answers <site>/.well-known/mcp-registry-auth with that line (MCP_FILE below; RUNBOOK P2). A release without it takes the
+file out again, and the address answers 404.
 --source-repo https://github.com/OWNER/NAME [--source-app https://github.com/OWNER/NAME] [--source-tag TAG]: the public
 repository of the hosted service and the tag that holds this release's files, written into release.json as
 "source" {repo, tag, app?}: deploy/verify_site.py checks the tag it is given against it, and the page's code links
@@ -84,6 +87,16 @@ PIPELINE_KEYS = "pipeline_keys.json"
 # P-256 (SEC 2 / FIPS 186-4): y^2 = x^3 - 3x + b over GF(p); a pinned point must lie on it
 P256_P = 2 ** 256 - 2 ** 224 + 2 ** 192 + 2 ** 96 - 1
 P256_B = 0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b
+
+# The MCP Registry takes a name under this site's domain only while the site answers MCP_PATH with one line of text: the
+# public half of the key the entry is signed in with (github.com/modelcontextprotocol/registry, docs: HTTP
+# authentication; status 200, no redirect, at most 4096 bytes). A release given that line (--mcp-registry) writes it into
+# MCP_FILE; web/_redirects serves the file at MCP_PATH as a rewrite, since dot folders are never uploaded
+# (web/.assetsignore). Without the file MCP_PATH answers 404 like any unknown address.
+MCP_FILE = "mcp-registry-auth.txt"
+MCP_PATH = "/.well-known/mcp-registry-auth"
+MCP_ROUTE = [MCP_PATH, "/" + MCP_FILE, "200"]   # its web/_redirects rule
+MCP_LINE = re.compile(r"v=MCPv1; k=ed25519; p=([A-Za-z0-9+/]{43}=)")
 
 # The response headers of every file of the page. Why each part (PRIVACY_DESIGN §7a):
 # - scripts only from the site itself, no inline script, no eval: a page that tried to load or run other code is stopped;
@@ -733,9 +746,14 @@ def made_here(rel):
     return rel == HOSTED_PAGE or bool(BUNDLE_FILE.fullmatch(rel))
 
 
+def has_route(redirects_text, route):
+    """True if web/_redirects (its text) holds that rule."""
+    return any(line.split() == route for line in redirects_text.splitlines() if not line.lstrip().startswith("#"))
+
+
 def hosts_site_page(redirects_text):
     """True if web/_redirects (its text) serves HOSTED_PAGE at /."""
-    return any(line.split() == HOSTED_ROUTE for line in redirects_text.splitlines() if not line.lstrip().startswith("#"))
+    return has_route(redirects_text, HOSTED_ROUTE)
 
 
 def css_apart(t):
@@ -881,11 +899,21 @@ def bundle_page(text, rules, data_of):
     return page[:first] + HOSTED_NOTE + "\n" + page[first:], bundles, apart
 
 
+def mcp_line_ok(text):
+    """True for the one line the MCP Registry reads at MCP_PATH: an Ed25519 public key, 32 bytes in base64."""
+    m = MCP_LINE.fullmatch(text)
+    return bool(m) and base64.b64encode(base64.b64decode(m.group(1))).decode() == m.group(1)
+
+
 def leftovers(web, new):
-    """Files an earlier release wrote (site.html, joined files) that this one does not -> [rel] (main removes them);
-    ReleaseError for such a name that holds anything else (never removed)."""
+    """Files an earlier release wrote (site.html, joined files, MCP_FILE) that this one does not -> [rel] (main removes
+    them); ReleaseError for such a name that holds anything else (never removed)."""
     out = []
     for rel in web_files(web):
+        if rel == MCP_FILE and rel not in new:
+            if not mcp_line_ok(read(os.path.join(web, rel)).decode("utf-8", "replace").strip()):
+                raise ReleaseError(f"web/{rel}: a name this script writes, but not a file it wrote: rename it")
+            out.append(rel)
         if made_here(rel) and rel not in new:
             data = read(os.path.join(web, rel))
             if not (HOSTED_NOTE.encode() in data if rel == HOSTED_PAGE else data.startswith(BUNDLE_HEAD)):
@@ -952,12 +980,12 @@ def git_head(repo, folders=None):
 
 # ---------------------------------------------------------------- the run
 def plan(web, commit, made, origins, digest, deployed=False, allow_empty_keys=False, allow_blanks=False, soon=False,
-         source=None, later=False):
+         source=None, later=False, mcp=""):
     """-> {path: new bytes} of everything this release writes (HTML first, then site.html and its joined files, then
     release.json over them all)."""
     pinned_kids(web, allow_empty_keys)
     rules = redirect_rules(web)
-    every = [f for f in web_files(web) if not made_here(f)]   # (site.html and the joined files: made below)
+    every = [f for f in web_files(web) if not made_here(f) and f != MCP_FILE]   # (site.html, the joined files, MCP_FILE: made below)
     ignored = assets_ignored(web)
     files = [f for f in every if f not in ignored]
     htmls = [f for f in every if f.endswith(".html")]
@@ -986,6 +1014,13 @@ def plan(web, commit, made, origins, digest, deployed=False, allow_empty_keys=Fa
         out[HOSTED_PAGE] = page.encode("utf-8")
         out.update(joined)
         files = sorted(files + [HOSTED_PAGE, *joined])
+    if mcp:
+        if not mcp_line_ok(mcp):
+            raise ReleaseError("--mcp-registry: not the registry's line \"v=MCPv1; k=ed25519; p=<the public key, 44 characters>\"")
+        if not os.path.exists(redirects) or not has_route(read(redirects).decode("utf-8"), MCP_ROUTE):
+            raise ReleaseError(f"--mcp-registry: web/_redirects has no rule \"{' '.join(MCP_ROUTE)}\"")
+        out[MCP_FILE] = (mcp + "\n").encode("utf-8")
+        files = sorted(files + [MCP_FILE])
     missing, broken = soon_problems(web, htmls, out)
     bad = broken + (missing if soon and deployed and not allow_blanks else [])   # (without the flag no line shows)
     if bad:
@@ -1090,6 +1125,9 @@ def main(argv=None):
                     help="the service is open, but no credit pack is on sale yet: the pricing page and the landing pages' "
                     "price answer say so (with a Worker built without packs; RUNBOOK §6a); without it they are as always "
                     "(the day buying goes on). Not together with --opening-soon. Give --check the same")
+    ap.add_argument("--mcp-registry", default="", metavar="LINE", help="the public line that proves this domain to the MCP "
+                    f"Registry (\"v=MCPv1; k=ed25519; p=…\"), served at {MCP_PATH}; without it that address answers 404. "
+                    "Give --check the same")
     ap.add_argument("--source-repo", default="", help="the hosted service's public repository, "
                     "https://github.com/OWNER/NAME (the tag is written: release-<this release's commit's first 7 letters>)")
     ap.add_argument("--source-tag", default="", help="the tag there that holds this release's files: only that same "
@@ -1112,7 +1150,7 @@ def main(argv=None):
         source = check_source(a.source_repo, a.source_tag, a.source_app, commit)
         made = a.made or datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
         new = plan(web, commit, made, origins, digest, deployed, a.allow_empty_keys, a.allow_blanks, a.opening_soon,
-                   source, a.packs_later)
+                   source, a.packs_later, a.mcp_registry.strip())
         if not a.made:   # a second run with nothing changed but the time: release.json stays as it is
             new[RELEASE] = keep_made(os.path.join(web, RELEASE), new[RELEASE])
         old = leftovers(web, new)

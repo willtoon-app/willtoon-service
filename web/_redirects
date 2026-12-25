@@ -9,6 +9,9 @@
 /site / 301
 / /site 200
 /static/* /:splat 200
+# The line that proves this domain to the MCP Registry: a file only while a release is given one (deploy/make_release.py
+# --mcp-registry), else 404. A rewrite, since a dot folder is not uploaded (web/.assetsignore).
+/.well-known/mcp-registry-auth /mcp-registry-auth.txt 200
 # Short addresses people type or other sites link: the pricing and legal pages live under /legal/ (one address each, so
 # a 301; there are no pricing pages per language).
 /pricing /legal/pricing 301

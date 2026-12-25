@@ -267,7 +267,7 @@ test("the page: ▶ Continue sends the view's limit with its numbers, sealed and
     vm.runInContext("boxHeadRender(MG.job)", c);
     return head.hidden ? "" : head.innerHTML;
   };
-  assert.match(says({ limit: 800 }), /Your limit: up to 800 more credits are held for the text boxes\./);
+  assert.match(says({ limit: 800 }), /Your limit: up to 800 more credits are reserved for the text boxes\./);
   assert.deepEqual([says({}), says({ limit: 800 }, true)], ["", ""], "no limit, or no ▶ Continue to press: nothing said");
 });
 
@@ -372,5 +372,22 @@ test("a free undo goes to the processor-only class; of more than 200 pages only 
     assert.equal(r.status, 200, JSON.stringify(r.data));
     const t = w.modal.tasks.at(-1);
     assert.deepEqual([t.move, t.light || 0], [1, light], JSON.stringify([state, n_pages]));
+  }
+});
+
+test("a page action and the style note go to the processor-only class and take none of the day's tasks, whatever the project's size and state", async () => {
+  const w = await makeWorld({ env: V2 });
+  const ch = await lettered(w);
+  const was = w.r2.json(`ch/${USER}/${ch.id}/status.json`), day = (f) => (w.r2.json(`u/${USER}/${f}.json`) || { n: 0 }).n;
+  let rev = was.rev, i = 0;
+  const t0 = day("tasks"), m0 = day("moves");
+  for (const [state, n_pages, n_done] of [["done", 500, 500], ["awaiting", 500, 0], ["awaiting", 500, 1], ["awaiting", 500, 499],
+    ["failed", 201, 201], ["awaiting", 3, 1]]) {
+    w.advance(5);
+    await statusWrites(w, ch.id, { ...was, task: undefined, state, n_pages, n_done, rev: ++rev, updated: w.now / 1000 });
+    w.advance(5);
+    const r = await edit(w, ch, i % 2 ? { style_note: "made-up note" } : { page: "001", page_action: "hide" }, { light: 1 });
+    assert.equal(r.status, 200, JSON.stringify([state, n_pages, n_done, r.data]));
+    assert.deepEqual([w.modal.tasks.at(-1).light, day("tasks"), day("moves")], [1, t0, m0 + ++i], JSON.stringify([state, n_pages, n_done]));
   }
 });

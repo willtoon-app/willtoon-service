@@ -38,7 +38,7 @@ const MG_ICO_LOCK = '<svg class="ico mg-lock" aria-hidden="true"><use href="#i-l
 // the note and the error of a project in the page's words: the local server's sentences, the cloud's codes (cloud.js)
 const mgNoteText = (j) => (inCloud() ? cloudNoteText(j) : j.note ? srvText(j.note) : "");
 // a project's state in words; one that asks for its page language waits for an answer (web/lang_ask.js); in the cloud
-// "Waiting for a free GPU" in place of "Waiting in line", and what one at its quote waits for (cloud.js cloudStateWord)
+// a task no container has taken yet, and what one at its quote waits for (cloud.js cloudStateWord)
 const mgStateWord = (j) => (window.langqWaits?.(j) ? t("langq.waits") : (inCloud() && cloudStateWord(j)) || mgStateName(j.state));
 // the open project, read again: locally GET /api/projects/{id}; the cloud opens its sealed detail and title (cloud.js)
 const mgFetch = (id, poll) => (inCloud() ? cloudJob(id, poll) : api(`/api/projects/${encodeURIComponent(id)}`)).then(mgClean);
@@ -62,6 +62,53 @@ function mgClean(j) {
 const mgIsHidden = (p) => !!p && p.hidden === true;
 const mgHiddenOf = (j) => (Array.isArray(j?.pages_hidden) ? j.pages_hidden : []);
 
+// Where the person stopped reading: this browser keeps, for each account and project, the number of the page last looked at (here
+// or in Reader mode), and this tab the id of its last project. Ids and numbers only (on the own PC an id is the folder's name).
+// Opening a project goes to that page (mgOpen); after a reload the tab opens its last project again (mgShow). The first page
+// needs no entry. An entry goes when its project has left the list (mgpTidy)
+const MGP_KEY = "transapp_page_v1", MGP_TAB = "transapp_tab_v1", MGP_USERS = 8, MGP = { last: "", tab: "" };
+/* hosted */
+const mgpUser = () => (inCloud() ? CLOUD.user || "" : "me");
+/* /hosted */
+/* oss: const mgpUser = () => "me"; */
+const mgpObj = (o) => (o && typeof o === "object" && !Array.isArray(o) ? o : {});
+function mgpAll() { try { return mgpObj(JSON.parse(localStorage.getItem(MGP_KEY) || "{}")); } catch (e) { return {}; } }   // (blocked or damaged: begun again)
+/** change(this account's {project id: page index}), written only when that changed something; accounts not seen for long go first. */
+function mgpSave(u, change) {
+  const all = mgpAll(), mine = { ...mgpObj(all[u]) }, was = JSON.stringify(mine);
+  change(mine);
+  if (JSON.stringify(mine) === was) return;
+  delete all[u]; if (Object.keys(mine).length) all[u] = mine;
+  Object.keys(all).slice(0, -MGP_USERS).forEach((k) => { delete all[k]; });
+  try { if (Object.keys(all).length) localStorage.setItem(MGP_KEY, JSON.stringify(all)); else localStorage.removeItem(MGP_KEY); } catch (e) { /* storage blocked: projects open at their first page */ }
+}
+/** The page on the screen (i = its index): called with every drawing of the project page and of the reader. */
+function mgpKeep(i) {
+  const j = MG.job, u = mgpUser(); if (!j || j.sample || !u || !j.pages?.length) return;
+  const now = `${u}|${j.id}|${i}`; if (now === MGP.last) return;
+  MGP.last = now;
+  mgpSave(u, (mine) => { if (i > 0) mine[j.id] = i; else delete mine[j.id]; });
+}
+function mgpAt(id) { const mine = mgpObj(mgpAll()[mgpUser()]), n = Object.hasOwn(mine, id) ? mine[id] : 0; return Number.isInteger(n) && n > 0 ? n : 0; }
+/** The list was read: pages of projects that are gone are forgotten. */
+function mgpTidy() {
+  const u = mgpUser(); if (!u) return;
+  const there = new Set(MG.jobs.map((j) => j.id));
+  /* hosted */
+  if (inCloud()) KEYS.shut.forEach((j) => there.add(j.id));   // (those that only don't open in this browser stay)
+  /* /hosted */
+  mgpSave(u, (mine) => { Object.keys(mine).forEach((id) => { if (!there.has(id)) delete mine[id]; }); });
+}
+function mgpTabKeep(id) {
+  const now = JSON.stringify([mgpUser(), id]); if (now === MGP.tab) return;
+  MGP.tab = now; try { sessionStorage.setItem(MGP_TAB, now); } catch (e) { /* storage blocked: the top of the list, as in a new tab */ }
+}
+function mgpTabLast() { try { const [u, id] = JSON.parse(sessionStorage.getItem(MGP_TAB) || "[]"); return u === mgpUser() && MG.jobs.some((j) => j.id === id) ? id : null; } catch (e) { return null; } }
+/* hosted */
+// an account deleted in this browser (web/cloud.js cloudKeepForget)
+window.mgpForget = (u) => { if (u) mgpSave(u, (mine) => { Object.keys(mine).forEach((id) => { delete mine[id]; }); }); MGP.last = MGP.tab = ""; try { sessionStorage.removeItem(MGP_TAB); } catch (e) { /* storage blocked */ } };
+/* /hosted */
+
 async function mgShow() {
   if (!MG.ready) { MG.ready = true; mgWire(); mgrWire(); }
   /* hosted */
@@ -69,12 +116,12 @@ async function mgShow() {
   /* /hosted */
   const gen0 = mgOpenGen;   // the opens in flight (or finished) while the list loads: this fallback only fills an empty screen
   await mgLoad();
-  // The top of the list (★ first) — only when nothing is open and no other open was started while the list was loading.
-  // A caller's open can be in flight across that await; this fallback opens without keepPage, so it would take the screen
-  // and reset the reader to page 1 on a project the person is already reading.
+  // This tab's last project (a reload), else the top of the list (★ first) — only when nothing is open and no other open was
+  // started while the list was loading. A caller's open can be in flight across that await; this fallback would take the screen
+  // from a project the person is already reading.
   if (!MG.job && mgOpenGen === gen0 && MG.jobs.length) {
     // (a new project begun while the list was loading keeps the screen: this one opens behind it)
-    const form = MG.begun || MG.files.length > 0 || mgHiddenBehind(), open = mgOpen(favSort(mgOrdered(), "projects", (j) => j.id)[0].id);
+    const form = MG.begun || MG.files.length > 0 || mgHiddenBehind(), open = mgOpen(mgpTabLast() || favSort(mgOrdered(), "projects", (j) => j.id)[0].id);
     if (form) window.ncShow?.(true, true);
     await open;
     if (form && mgHiddenBehind()) window.ncShow(true, true);   // (its ✕, now that there is a project to go back to)
@@ -90,6 +137,7 @@ async function mgLoad() {
   catch (e) { if (!e.stale) toast(tLater(t, "toast.loadFail", { msg: e.message }), true); return; }
   MG.info = { ...APP.info, ...list };
   MG.jobs = list.jobs.map(mgRowKeep);
+  mgpTidy();
   mgFillOptions();
   mgRenderJobs();
   const ins = APP.info?.installed || {}, ok = !!(ins.layout && ins.lama && ins.llm);
@@ -299,9 +347,9 @@ async function mgOpen(id, keepPage = false, around = null) {
   // the network chooses, not the order they were asked in. The generation is taken before the fetch: when a newer open
   // has started by the time this answer lands, this answer belongs to a project the person has left — it is dropped
   // whole (before MG.job, MG.knownState and MG.page are written) so it cannot take the screen.
-  // `was` = the project in force before the fetch: re-opening THAT project keeps the reader's page (mgOpen without
-  // keepPage resets it, and the automatic open on load can land after a page was turned). A page turned during a fetch
-  // for ANOTHER project says nothing about that project, so it never carries a page number across.
+  // `was` = the project in force before the fetch: re-opening THAT project keeps the reader's page (the automatic open on
+  // load can land after a page was turned). A page turned during a fetch for ANOTHER project says nothing about that
+  // project, so it never carries a page number across: that one opens at its own page last looked at (mgpAt).
   const was = MG.job?.id, gen = ++mgOpenGen;
   let fresh;
   try { fresh = await mgFetch(id); } catch (e) { if (!e.stale) toast(e.message, true); return; }
@@ -315,7 +363,8 @@ async function mgOpen(id, keepPage = false, around = null) {
   // as they always were.
   const sameProject = was === id;
   if (!sameProject && was && kpOn()) kpDrop(was);
-  if (!keepPage) { if (!sameProject) MG.page = 0; MG.dirty.clear(); }
+  if (!keepPage) { if (!sameProject) MG.page = mgpAt(id); MG.dirty.clear(); }
+  mgpTabKeep(id);
   if (sameProject || MG_BACK.size) kpSync();   // (changes kept of its pages: what the project has by now is none any more)
   // the project's own page turning (from its source language; the direction button changes and saves it)
   MG.rtl = MGR.rtl = !!MG.job.reader?.rtl; MGR.strip = !!MG.job.reader?.strip;
@@ -466,7 +515,7 @@ function mgRenderHead() {
   /* hosted */
   // the online service: the same pages as a plain .zip beside it (cloud.js cloudZip "zip"); on your own PC that is in Export
   $("#mg-download-zip").hidden = !inCloud() || $("#mg-download").hidden;
-  $("#mg-pdf").hidden = !inCloud() || $("#mg-download").hidden;
+  $("#mg-download-jpg").hidden = $("#mg-pdf").hidden = !inCloud() || $("#mg-download").hidden;
   /* /hosted */
   // 🙈 Hide this page / Delete this page for good (the open page; mgPageAct): refused while the project is at work, so
   // greyed with the reason; Delete also when it is the project's only page (a project keeps one: delete the project).
@@ -485,7 +534,7 @@ function mgRenderHead() {
   // Sec-Fetch-Mode for it)
   $("#mg-download").href = inCloud() ? "#" : apiUrl(`/api/projects/${encodeURIComponent(j.id)}/download?link=1`);
   mgLooksRender();
-  window.exRender?.();   // Export (web/exports.js): shown as the .cbz is, and never in the cloud
+  window.exRender?.();   // Export (web/exports.js): shown as the .cbz is
   window.pfRender?.();   // Save to continue later (web/projfile.js), where it is switched on
   window.langqRender?.(); // 🈯 the question on the page language (web/lang_ask.js)
   window.whoRender?.();   // 🤖 / ✍ who translates: waiting lines, page grid, style note (web/who.js)
@@ -793,6 +842,7 @@ function mgRender() {
   const j = MG.job;
   $("#mg-viewer").hidden = !j; $("#mg-noview").hidden = !!j;
   if (!j) { prTitle(); return; }
+  if (!MGR.open) mgpKeep(MG.page);   // (Reader mode turns its own pages: web/reader.js)
   mgRenderHead();
   const p = mgCur();
   // #mg-prev / #mg-next = the left / right button; right to left (manga, the default): the left one goes to the next page

@@ -1787,23 +1787,20 @@ export function freeOf(body, action, v2) {
  * (deploy/modal_app.py spawn_target). A clear label beside the envelope that picks the machine only: what is held,
  * counted and billed is what a free ↶ / ↷ gets (one of the day's moves, no credits), and the job
  * refuses a marked task whose sealed kind is another (deploy/pipeline.py light_kind: bad_task, the project as it was).
- * `st` = the project's status now (rc.status): the mark goes on only for a project at rest (done, or its pages waiting
- * for their words) with every page lettered (n_done = n_pages), where the job fetches the named page's pictures only
- * (pipeline.py _Run._lazy_ok wants every page's lettered picture); otherwise it fetches the whole project (up to 200
- * pages; a quote's 🙈 before any page is lettered) and the task goes to the GPU class unmarked, as before the light run,
- * one of the day's tasks.
+ * The mark goes on in every state an edit is taken in (every page lettered, or the project waits: for the yes to its price,
+ * say), whatever the project's size: the light class holds the whole project the job fetches then.
  * `on` = the Worker's switch (price.js lightOn, LIGHT_RUN): off, the mark is dropped unread, as before the light run.
  * (A free ↶ / ↷ gets the mark from the Worker itself, never from the page, in every state it is sent in: boxTask. It
  * goes to the GPU class while the switch is on only when the light class just said move_letters: the
  * light class holds a whole project's fetch beside its saved pages, deploy/modal_app.py LIGHT.)
  * -> {light: 1} to go with the task, or {} (no mark); 400 bad_task_kind for a mark on anything but such an edit.
  */
-export function lightOf(body, action, st, on) {
+export function lightOf(body, action, on) {
   if (!on || body.light === undefined || body.light === null) return {};
   const holds = ["quote", "extra", "fix", "next", "who_n", "finish_rest", "translator"].some((k) => body[k] !== undefined && body[k] !== null);
   if (body.light !== 1 || action !== "edit" || holds)
     throw err(400, "bad_task_kind", "light: 1, with an edit that holds nothing only");
-  return atRest(st || {}) ? { light: 1 } : {};
+  return { light: 1 };
 }
 /** Does the project rest with every page lettered (the light class then fetches the named page only)? */
 const atRest = (s) => (s.state === "done" || s.state === AWAITING) && int(s.n_pages) > 0 && int(s.n_done) >= int(s.n_pages);
@@ -1862,7 +1859,7 @@ async function taskOf(cx, id, route, request, claim) {
   //   finish_rest true        "finish the rest with this app's model"
   //   translator "gemma"      Hy4 could not be reached and the person chose Gemma 4 for the project
   //   neither                 a plain continue after a stop or a failure
-  const light = lightOf(body, action, rc.status, lightOn(cx.env));   // 🪶 checked before anything is taken (the envelope, a task of the day)
+  const light = lightOf(body, action, lightOn(cx.env));   // 🪶 checked before anything is taken (the envelope, a task of the day)
   // the task's time, written with its claim: never before the status read for it (the GPU container's clock may be ahead
   // of the Worker's), so that status counts as written before the task and the row stays busy until the pipeline writes.
   // B2: it stays the task's time: the rows written later (the hold, the row after the send) keep it, never a later

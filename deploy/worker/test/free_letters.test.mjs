@@ -520,6 +520,74 @@ test("a task marked light is one of the day's free changes, not of its tasks; us
   assert.deepEqual([r.status, r.data.code, r.data.moves, n(w, "tasks"), n(w, "moves")], [429, "too_many_tasks", 1, t0, 2]);
 });
 
+/** A project whose pages are read and that waits for the yes to its price. */
+async function waiting(w) {
+  const ch = await newProject(w, { files: pics(PAGES.length), options: { src: "ja", dst: "ko" } });
+  assert.equal((await sendTask(w, ch, "start", { title: "made-up" })).status, 200);
+  const gpu = new BoxGpu(w, ch, PAGES);
+  await gpu.run();
+  const d = await detail(w, ch);
+  assert.ok(d.state === "awaiting" && d.box.quote, JSON.stringify([d.state, d.box]));
+  w.advance(5);
+  return { ch, gpu };
+}
+/** The end of a page action, a style note or a names list of a waiting project: it waits as before. */
+async function restsAgain(w, ch, was) {
+  w.advance(5);
+  await statusWrites(w, ch.id, { ...was, rev: (w.r2.json(`ch/${USER}/${ch.id}/status.json`).rev || 1) + 1, updated: w.now / 1000, ...taskMark(w, ch.id) });
+  w.advance(5);
+}
+const FREE = [["hide a page", { page: "001", page_action: "hide" }], ["show it", { page: "001", page_action: "show" }],
+  ["the style note", { style_note: "made-up note" }], ["the names alone", { edits: [], what: "names", names: { set: { "マドアップ": "Madeup" } } }],
+  ["delete a page", { page: "002", page_action: "delete", confirm: true }]];
+
+test("while the project waits for the yes to its price: hide, show, delete a page, the style note and the names take none of the day's tasks, start no card and hold nothing", async () => {
+  const w = await makeWorld({ env: V2 });
+  const { ch, gpu } = await waiting(w);
+  const was = w.r2.json(`ch/${USER}/${ch.id}/status.json`);
+  const [t0, u0, h0] = [n(w, "tasks"), used(w, ch.id), held(w, ch.id)];
+  for (const [i, [what, fields]] of FREE.entries()) {
+    const r = await post(w, ch, fields, { light: 1 });
+    assert.equal(r.status, 200, what + JSON.stringify(r.data));
+    const t = last(w);
+    assert.deepEqual([t.light, t.own, "quote" in t, "fix" in t, "extra" in t], [1, 0, false, false, false], what + ": the processor-only class, nothing of a price in it");
+    assert.deepEqual([n(w, "tasks"), n(w, "moves")], [t0, i + 1], what + ": one of the day's free changes, none of its tasks");
+    assert.deepEqual([used(w, ch.id), held(w, ch.id)], [u0, h0], what + ": no credits");
+    await restsAgain(w, ch, was);
+  }
+  // the yes to the price after all of them: a task of the day, at the price shown
+  const q = (await detail(w, ch)).box.quote;
+  const r = await w.call("POST", `/api/projects/${ch.id}/resume`,
+    { body: { envelope: await sealFor(w, ch, "continue", { quote_ok: { n: q.n, a: q.a } }), quote: { n: q.n, a: q.a, credits: q.credits } } });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.deepEqual([n(w, "tasks"), n(w, "moves"), held(w, ch.id) - h0], [t0 + 1, FREE.length, q.credits]);
+  assert.ok(gpu);
+});
+
+test("... also with all of the day's tasks used up; their own daily number holds, and says so (moves 1)", async () => {
+  const w = await makeWorld({ env: { ...V2, LIMIT_FREE_TASKS_PER_DAY: "1", LIMIT_FREE_MOVES_PER_DAY: "2" } });
+  const { ch } = await waiting(w);   // (its start was the day's one task)
+  const was = w.r2.json(`ch/${USER}/${ch.id}/status.json`);
+  for (const fields of [FREE[0][1], FREE[1][1]]) {
+    const r = await post(w, ch, fields, { light: 1 });
+    assert.equal(r.status, 200, JSON.stringify(r.data));
+    await restsAgain(w, ch, was);
+  }
+  const sent = w.modal.tasks.length;
+  const r = await post(w, ch, FREE[0][1], { light: 1 });
+  assert.deepEqual([r.status, r.data.code, r.data.moves, r.data.max, w.modal.tasks.length], [429, "too_many_tasks", 1, 2, sent]);
+  const q = await post(w, ch, FREE[0][1]);   // (without its mark: a task of the day, and there is none left)
+  assert.deepEqual([q.status, q.data.code, "moves" in q.data, w.modal.tasks.length], [429, "too_many_tasks", false, sent]);
+});
+
+test("... and with the light run switched off they go to the GPU class as tasks of the day: a card is never started outside the day's tasks", async () => {
+  const w = await makeWorld({ env: { ...V2, LIGHT_RUN: "0" } });
+  const { ch } = await waiting(w);
+  const t0 = n(w, "tasks");
+  assert.equal((await post(w, ch, FREE[0][1], { light: 1 })).status, 200);
+  assert.deepEqual(["light" in last(w), n(w, "tasks"), n(w, "moves")], [false, t0 + 1, 0]);
+});
+
 test("cleanBx: own is a whole number, 0 too (left out = not told), and no part of what is charged", () => {
   const bx = { v: 1, rd: { app: 1 }, ok: { app: 2 }, n: { app: 2 } };
   for (const own of [0, 3]) assert.equal(cleanBx({ ...bx, own }, 1).own, own);

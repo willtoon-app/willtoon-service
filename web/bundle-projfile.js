@@ -456,6 +456,8 @@ document.addEventListener("DOMContentLoaded", () => {
     return !lost && MG.files === files && files.length > 0;
   };
   window.bigSay = say;
+  // is a JPEG the picture it was made from? (also "Pages as JPG", cloud.js pageJpg)
+  window.picLook = look; window.picSame = same;
   // the size of the file the person chose ("the same files again", cloud.js cloudUpload)
   window.bigWas = (f) => made.get(f);
   document.addEventListener("visibilitychange", () => mark(run?.f));
@@ -676,12 +678,10 @@ document.addEventListener("DOMContentLoaded", () => {
     CLOUD.upLeft = false;   // (as for a new upload: it has its question again)
     if (!KEYS.ak) throw new Error(t("crypt.bad_args"));
     await keyReady();
-    if (keepAckCheck()) throw new Error(t("keep.ackErr"));   // (the first project's box: asked before a long file is read)
     const x = await takeApart(f, live, (pct) => show("checking", pct)), pages = x.man.pages;
     const [options, notes] = optionsOf(x.project);
     const title = NameCap.cut(NameCap.clean(typeof x.project.title === "string" ? x.project.title : "")) || cloudDefaultName([], options);
     await keyPipe();   // the start task could not be sealed to a pinned key: refused before anything is sent
-    await keepAckSend();   // the first project: the box's tick, as for an upload
     live();
     const objs = pages.map((_, i) => "f" + String(i + 1).padStart(3, "0"));
     const bundles = pages.map((p) => new Blob(x.per.get(p).map((e) => f.slice(e.at, e.at + e.size))));

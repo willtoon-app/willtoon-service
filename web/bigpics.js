@@ -271,6 +271,8 @@
     return !lost && MG.files === files && files.length > 0;
   };
   window.bigSay = say;
+  // is a JPEG the picture it was made from? (also "Pages as JPG", cloud.js pageJpg)
+  window.picLook = look; window.picSame = same;
   // the size of the file the person chose ("the same files again", cloud.js cloudUpload)
   window.bigWas = (f) => made.get(f);
   document.addEventListener("visibilitychange", () => mark(run?.f));

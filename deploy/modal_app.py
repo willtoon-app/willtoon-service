@@ -163,16 +163,17 @@ GPU = {"gpu": "L40S", "max_containers": 8 if BIG else 5, "scaledown_window": 2, 
 # ↶ / ↷ (pricing v2, the Worker's `move` mark; projects.js boxTask gives it `light` in every state): its files put back from
 # the step's saved pages, nothing erased or lettered; a move whose plan would letter a page is refused there
 # (move_letters, pipeline._light_move), nothing changed, and comes back to the GPU class, free all the same.
-# memory: the process (about 0.1 GB) + the project in /dev/shm. The Worker marks one of the light kinds only while
-# its project is at rest with every page lettered (projects.js lightOf: done or awaiting, n_done = n_pages), where the job
-# fetches the small files and the named pages' pictures only (pipeline._Run._lazy_ok); a free move in every state it
-# sends one in (boxTask: every page lettered, done / failed / stopped, or the project waiting). A project that fails
+# memory: the process (about 0.1 GB) + the project in /dev/shm. The Worker marks one of the light kinds, and a free move,
+# in every state it sends one in (projects.js lightOf, boxTask: every page lettered, done / failed / stopped, or the project
+# waiting, for the yes to its price, say); a free move of more than 200 pages only at rest. At rest with every page
+# lettered the job fetches the small files and the named pages' pictures only (pipeline._Run._lazy_ok). A project that fails
 # _lazy_ok (not at rest, a page not lettered yet, a pending redo, an uncut strip, a page without its history index or its
 # picture) is fetched whole: 200 pages x 8.6 MB = 1.7 GB. A free move also fetches the saved pages it puts back: at
 # most a whole group's (Replace all over 200 pages: the lines and the lettered picture of each, about 4 MB a page =
 # 0.8 GB), and those that put a page a stopped store write left otherwise back first (pipeline._mend_fetch: the same
 # files, of those pages only). So 0.1 + 1.7 + 0.8 = 2.6 GB, + 0.3 on their way (r2sync.AT_ONCE), + 25 %: 4 GiB.
-# 500 pages (BIG): one free ↶ of a Replace all fetches 500 x (8.6 + 3.9 MB) = 6.3 GB, + 0.4: 8 GiB.
+# 500 pages (BIG): one free ↶ of a Replace all fetches 500 x (8.6 + 3.9 MB) = 6.3 GB, + 0.4: 8 GiB. A page hidden while such
+# a project waits fetches it whole: 4.3 GB, 5.9 GB with uploads at their limit (2 GB, limits.js projectBytes), + 0.4.
 # An int `memory` on Modal is a request, not a hard limit (the container may use more when its host has room, billed by use). One core (billed by request or use,
 # whichever is higher). max_containers 8, for all users: the opening of a project file runs here too, and a large one takes
 # minutes, so four of them would hold up every page action. timeout 15 minutes: an opening has 9 at most (openfile.OPEN_MOST),

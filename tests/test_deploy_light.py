@@ -47,6 +47,11 @@ def pip_name(spec):
     return spec.split("==")[0].split("[")[0].lower()
 
 
+def waits_now(st):
+    """What the clear status says of a project's price and pages."""
+    return [st["state"], st["note_code"], st["error_code"], st["n_pages"], st["n_done"], {k: v for k, v in sorted(st["bx"].items())}]
+
+
 # ---------------------------------------------------------------- the child: the light container's process, by its imports
 if len(sys.argv) > 2 and sys.argv[1] == "--light-child":
     deny = set(json.loads(os.environ["LIGHT_DENY"]))
@@ -101,6 +106,18 @@ if len(sys.argv) > 2 and sys.argv[1] == "--light-child":
             out.append({"label": f"{label} ({ends})", "ok": res.get("state") == ends and not res.get("error_code")
                         and "trans/001.json" in (res.get("pushed") or []) and (res.get("pulled") or {}).get("lazy") is (ends == "done"),
                         "code": res.get("error_code") or res.get("refused") or "", "seconds": round(time.time() - a, 3)})
+    # ... and the light kinds of a project that waits for the yes to its price (no page lettered): fetched whole, its price
+    # counted anew
+    ck4 = bytes.fromhex(S["ck4"])
+    for label, fields in S["waits"]:
+        env = crypt.seal_task(S["pub"], ck4, S["user"], S["job4"], "edit", fields)
+        tk = {"user": S["user"], "job": S["job4"], "action": "edit", "envelope": env, "arrived": int(time.time()), "light": 1, "bx": 2, "own": 0}
+        a = time.time()
+        res = pipeline.work(tk, store, cfg, [S["pem"]], keep=keep, mem_dir=S["mem"], require_memory=False, build="abc123",
+                            log=lambda *x: None, light=True)
+        st = json.loads(store[0].get_object(Bucket=S["bucket"], Key=f"ch/{S['user']}/{S['job4']}/status.json")["Body"].read())
+        out.append({"label": f"{label} (waiting)", "ok": res.get("ok") and st["state"] == "awaiting", "now": waits_now(st),
+                    "code": res.get("error_code") or res.get("refused") or "", "seconds": round(time.time() - a, 3)})
     third = sorted({m.split(".")[0] for m, mod in list(sys.modules.items())
                     if mod is not None and any(s in (getattr(mod, "__file__", None) or "") for s in ("site-packages", "dist-packages"))}
                    - OWN)
@@ -401,6 +418,17 @@ finished(U, J3, 4)
 J4 = "20261212-061500_light4"
 CH4 = boxed(U, J4)
 lines4, f4 = ojson(CH4 + "trans/001.json")["units"]["1"]["tr"], status(CH4)["bx"].get("fix")
+# (two that wait for the yes to their price, made alike: the light child changes the first, the GPU class the second)
+J6W, J7W = "20261212-061700_light6", "20261212-061800_light7"
+WAITS = [["hide", {"page": "002", "page_action": "hide"}], ["show", {"page": "002", "page_action": "show"}],
+         ["style note", {"style_note": "made-up note"}], ["names list", {"edits": [], "what": "names", "names": {"set": {"マドアップ": "Madeup"}}}],
+         ["hide", {"page": "001", "page_action": "hide"}], ["delete", {"page": "003", "page_action": "delete", "confirm": True}]]
+for j in (J6W, J7W):
+    upload(U, j, 4)
+    run(task(U, j, "start", {"title": ""}, bx=2, options={"src": "ja", "dst": "en"}))
+CH6W, CH7W = f"ch/{U}/{J6W}/", f"ch/{U}/{J7W}/"
+check(waits_now(status(CH6W)) == waits_now(status(CH7W)) and status(CH6W)["state"] == "awaiting" and status(CH6W)["n_done"] == 0
+      and status(CH6W)["bx"]["q"]["app"] > 0, f"two projects wait for the yes to the same price ({waits_now(status(CH6W))})")
 J5 = "20261212-061600_light5"   # (the same, its last run ended failed after every page was lettered)
 CH5 = boxed(U, J5)
 job5 = ojson(CH5 + "job.json")
@@ -413,7 +441,8 @@ lines5, f5 = ojson(CH5 + "trans/001.json")["units"]["1"]["tr"], st5["bx"].get("f
 setup = os.path.join(root, "light_child.json")
 with open(setup, "w") as f:
     json.dump({"pem": PEM, "pub": PUB, "ck": CKS[J3].hex(), "user": U, "job": J3, "bucket": B, "ck2": CKS[J4].hex(),
-               "job2": J4, "ck3": CKS[J5].hex(), "job3": J5, "store": os.path.join(root, "store"),
+               "job2": J4, "ck3": CKS[J5].hex(), "job3": J5, "ck4": CKS[J6W].hex(), "job4": J6W, "waits": WAITS,
+               "store": os.path.join(root, "store"),
                "mem": os.path.join(root, "mem_child"), "cfg": cfg}, f)
 deny = sorted({PIP_IMPORT[p] for p in gpu_pkgs - light_pkgs} | {"defusedxml"})
 env = {**os.environ, "LIGHT_DENY": json.dumps(deny), "CUDA_VISIBLE_DEVICES": ""}
@@ -423,7 +452,7 @@ line = next((x for x in r.stdout.splitlines() if x.startswith("LIGHT-CHILD ")), 
 got = json.loads(line[len("LIGHT-CHILD "):]) if line else {}
 runs = got.get("runs") or []
 print("light child:", json.dumps(got)[:900] if got else (r.stdout[-600:] + r.stderr[-1200:]))
-check(len(runs) == 9 and all(x["ok"] for x in runs),
+check(len(runs) == 9 + len(WAITS) and all(x["ok"] for x in runs),
       f"a fresh process without {len(deny)} packages of the GPU image runs hide / show / style note / delete and a free "
       f"↶ / ↷, of a finished project (its named page fetched) and of one whose last run failed (fetched whole) "
       f"({[(x['label'], x['code']) for x in runs]})")
@@ -431,6 +460,24 @@ check(ojson(CH4 + "trans/001.json")["units"]["1"]["tr"] == lines4 and status(CH4
       and status(CH4)["state"] == "done" and ojson(CH5 + "trans/001.json")["units"]["1"]["tr"] == lines5
       and status(CH5)["bx"].get("fix") == f5 and status(CH5)["state"] == "failed",
       "... the free ↶ / ↷ there: the page as it was after both, nothing counted, each project's state kept")
+# ... the waiting one: after each change the price and the counts the GPU class says for its twin, nothing lettered; and the yes
+# to that price afterwards letters the pages that are left, for that price
+twin = []
+for label, fields in WAITS:
+    run(task(U, J7W, "edit", fields, bx=2, own=0))
+    twin.append(waits_now(status(CH7W)))
+said = [x["now"] for x in runs if x["label"].endswith("(waiting)")]
+check(said == json.loads(json.dumps(twin)) and len({json.dumps(x) for x in said}) > 2,
+      f"... of a project that waits for the yes to its price: the same price after each change as on the GPU class ({said} / {twin})")
+check(not [k for k in client.keys(CH6W) if "/out/" in k or "/trans/" in k] and ojson(CH6W + "job.json")["hidden"] == ["001"]
+      and not [k for k in client.keys(CH6W) if "003" in k.split("/")[-1]], "... no page lettered, page 001 hidden, page 003 and its files gone")
+ends = []
+for j, ch in ((J6W, CH6W), (J7W, CH7W)):
+    q = status(ch)["bx"]
+    res, _, _, _ = run(task(U, j, "continue", {"quote_ok": {"n": q["q"]["app"], "a": q["qa"]["app"]}}, bx=2,
+                            quote={"n": q["q"]["app"], "a": q["qa"]["app"], "credits": q.get("credits", 0)}))
+    ends.append([res["ok"], res["state"], sorted(k.split("/")[-1] for k in client.keys(ch + "out/") if k.endswith(".png")), waits_now(status(ch))])
+check(ends[0] == ends[1] and ends[0][:3] == [True, "done", ["002.png", "004.png"]], f"... and the yes afterwards letters the two pages left, both alike ({ends})")
 # ---- a free ↶ asks the store for no more than it needs, and a file that does not come changes nothing
 before = {k: client.raw(k) for k in client.keys(CH4) if k != CH4 + "status.json"}
 client.lost = "/hist/002.json"

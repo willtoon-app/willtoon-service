@@ -13,7 +13,7 @@ const ACCOUNT_I18N = {
     "acct.hAccount": "Your account",
     "acct.histNote": "Every change of your credits, with dates and order numbers, as a spreadsheet file.",
     "acct.delOpen": "Delete my account…",
-    "acct.delNote": "Shows first what a deletion removes, what is kept and what can be refunded; nothing is deleted before you confirm.",
+    "acct.delNote": "First you see what is deleted, what is kept and what you get back. Nothing is deleted before you confirm.",
     "cloud.packOneN": "{n} page",
     "cloud.freeBackOneMax": "{max} free page comes back on {date}.",
     "big.done": "{n} pictures were over {mb} MB. They were compressed to fit.",
@@ -32,7 +32,7 @@ const ACCOUNT_I18N = {
     "exp.lineTodayOneN": "{n} bought page expires today ({date}). Use it, or have it refunded below.",
     "del.paidOneN": "You have {n} bought credit left unused. Its purchase below shows what it gives back if you have it refunded now.",
     "del.paidNoneOneN": "You have {n} bought credit left unused.",
-    "del.forfeitOneN": "{n} of these bought credits was bought more than {rdays} days ago: deleting your account forfeits it, with no refund. Keep your account to go on using it.",
+    "del.forfeitOneN": "{n} of these bought credits was bought more than {rdays} days ago and is not refunded. It is lost when you delete the account. Keep your account to use it.",
     "del.freeNOneN": "Your {n} free credit is deleted and not refunded.",
   },
   ja: {
@@ -41,7 +41,7 @@ const ACCOUNT_I18N = {
     "acct.hAccount": "アカウント",
     "acct.histNote": "クレジットの増減を、日付と注文番号つきの表計算ファイルで保存します。",
     "acct.delOpen": "アカウントを削除…",
-    "acct.delNote": "削除されるもの、残るもの、返金できるものを先に表示します。確認するまで何も削除されません。",
+    "acct.delNote": "何が削除され、何が残り、何が返金されるかを先に表示します。確認するまで何も削除されません。",
     "cloud.packOneN": "{n}ページ",
     "cloud.freeBackOneMax": "{date}に無料ページが{max}ページに戻ります。",
     "big.done": "{mb} MBを超える画像が{n}枚ありました。上限に収まるように圧縮しました。",
@@ -60,7 +60,7 @@ const ACCOUNT_I18N = {
     "exp.lineTodayOneN": "購入したページのうち{n}ページが今日（{date}）失効します。使うか、下から返金を受けてください。",
     "del.paidOneN": "使っていない購入済みのクレジットが{n}クレジットあります。今返金した場合に戻る金額は、下の購入内容に表示されています。",
     "del.paidNoneOneN": "使っていない購入済みのクレジットが{n}クレジットあります。",
-    "del.forfeitOneN": "このうち{n}クレジットはご購入から{rdays}日を過ぎています。退会するとこれらは失効します（返金されません）。引き続き使うにはアカウントを残してください。",
+    "del.forfeitOneN": "このうち{n}クレジットはご購入から{rdays}日を過ぎているため、返金されません。アカウントを削除すると失われます。使い続けるにはアカウントを残してください。",
     "del.freeNOneN": "無料クレジット（{n}）は削除され、返金されません。",
   },
   ko: {
@@ -69,7 +69,7 @@ const ACCOUNT_I18N = {
     "acct.hAccount": "내 계정",
     "acct.histNote": "모든 크레딧 변동 내역을 날짜·주문번호와 함께 스프레드시트 파일로 저장해요.",
     "acct.delOpen": "계정 삭제…",
-    "acct.delNote": "삭제되는 항목, 보관되는 항목, 환불받을 수 있는 항목을 먼저 보여 줘요. 확인하기 전에는 아무것도 삭제되지 않아요.",
+    "acct.delNote": "무엇이 삭제되고, 무엇이 남고, 무엇을 돌려받는지 먼저 보여 드려요. 확인하기 전에는 아무것도 삭제되지 않아요.",
     "cloud.packOneN": "{n}페이지",
     "cloud.freeBackOneMax": "{date}에 무료 페이지가 {max}페이지로 다시 채워져요.",
     "big.done": "{mb} MB가 넘는 이미지 {n}장을 한도에 맞게 압축했어요.",
@@ -88,7 +88,7 @@ const ACCOUNT_I18N = {
     "exp.lineTodayOneN": "구매한 페이지 중 {n}페이지가 오늘({date}) 만료돼요. 쓰거나, 아래에서 환불받으세요.",
     "del.paidOneN": "쓰지 않은 구매 크레딧이 {n}개 있어요. 지금 환불하면 구매마다 돌려받는 금액은 아래와 같아요.",
     "del.paidNoneOneN": "쓰지 않은 구매 크레딧이 {n}개 있어요.",
-    "del.forfeitOneN": "이 중 {n}크레딧은 구매 후 {rdays}일이 지났어요. 탈퇴하면 소멸돼요(환불되지 않아요). 계속 쓰려면 계정을 유지하세요.",
+    "del.forfeitOneN": "이 중 {n}크레딧은 구매한 지 {rdays}일이 지나 환불되지 않아요. 계정을 삭제하면 사라져요. 계속 쓰려면 계정을 유지하세요.",
     "del.freeNOneN": "무료 크레딧 {n}개는 삭제되며 환불되지 않아요.",
   },
 };
@@ -454,9 +454,12 @@ const EXPORTS_I18N = {
   en: {
     "ex.open": "Export",
     "ex.openTitle": "The script, the cleaned pages and layered Photoshop files of this project",
+    "ex.openOnline": "The script of this project for Excel or Word, and its pages without text",
     "ex.h2": "Export",
     "ex.script": "Script",
     "ex.scriptNote": "Every lettered line in one table: page, number, original, translation, font and size.",
+    "ex.scriptOnline": "The file is a copy for you: what you change in it does not change the project.",
+    "ex.txt": "Text (.txt)",
     "ex.scriptAs": "Script as {ext}",
     "ex.back": "Send translations back",
     "ex.backNote": "Choose a script exported here and edited elsewhere. Only the translation column is written, and only to lines that did not change since the export. Each page is lettered again and gets one undo step.",
@@ -464,7 +467,13 @@ const EXPORTS_I18N = {
     "ex.pages": "Pages",
     "ex.clean": "Cleaned pages (.zip)",
     "ex.cleanNote": "Each page with its text erased, and a mask that shows what was erased.",
+    "ex.noText": "Pages without text (.zip)",
+    "ex.noTextNote": "The pages with their text erased and no translation on them, as PNG pictures: for writing the text yourself in another program.",
+    "ex.noTextLeft": "Not in the file, because there is no picture without text: page {pages}",
     "ex.pagesNote": "The lettered pages as PNG pictures: the same pages as the .cbz.",
+    "ex.jpg": "Pages as JPG (.zip, smaller file)",
+    "ex.jpgNote": "The same pages as JPG pictures. The file is much smaller, and you will hardly see a difference. Some websites only take JPG.",
+    "ex.jpgAsPng": "Could not be made into JPG, so in the file as PNG: page {pages}",
     "ex.pdf": "Pages as one PDF (.pdf)",
     "ex.pdfNote": "The same lettered pages as one PDF file, lossless, opening right to left for a manga project.",
     "ex.psd": "Layered PSD",
@@ -476,6 +485,7 @@ const EXPORTS_I18N = {
     "ex.what.script": "the script ({ext})",
     "ex.what.clean": "the cleaned pages",
     "ex.what.pages": "the pages as pictures",
+    "ex.what.jpg": "the pages as JPG",
     "ex.what.pdf": "the pages as one PDF",
     "ex.what.psd": "the layered PSD",
     "ex.what.psdPage": "the layered PSD of page {n}",
@@ -527,9 +537,12 @@ const EXPORTS_I18N = {
   ja: {
     "ex.open": "書き出し",
     "ex.openTitle": "このプロジェクトの台本、文字を消したページ、レイヤー付きの Photoshop ファイル",
+    "ex.openOnline": "このプロジェクトの台本（Excel・Word 用）と、文字なしのページ",
     "ex.h2": "書き出し",
     "ex.script": "台本",
     "ex.scriptNote": "写植したすべてのセリフを1つの表に：ページ、番号、原文、訳文、フォント、サイズ。",
+    "ex.scriptOnline": "保存されるのは手元用のコピーです。ファイルを書き換えても、プロジェクトは変わりません。",
+    "ex.txt": "テキスト（.txt）",
     "ex.scriptAs": "台本を {ext} で",
     "ex.back": "訳文を戻す",
     "ex.backNote": "ここで書き出し、ほかのソフトで直した台本を選んでください。書き込むのは訳文の列だけで、書き出しのあと変わっていないセリフだけです。各ページは写植し直され、ページごとに「元に戻す」の手順が1つ残ります。",
@@ -537,7 +550,13 @@ const EXPORTS_I18N = {
     "ex.pages": "ページ",
     "ex.clean": "文字を消したページ（.zip）",
     "ex.cleanNote": "文字を消した各ページと、消した場所を示すマスク。",
+    "ex.noText": "文字なしのページ（.zip）",
+    "ex.noTextNote": "文字を消し、訳文も入れていないページを PNG 画像で。ほかのソフトで自分で文字を入れるときに使えます。",
+    "ex.noTextLeft": "文字なしの画像がないため、入っていないページ：{pages}",
     "ex.pagesNote": "写植したページを PNG 画像で。.cbz と同じページです。",
+    "ex.jpg": "ページを JPG で（.zip、小さいファイル）",
+    "ex.jpgNote": "同じページを JPG 画像で。ファイルがずっと小さくなり、違いはほとんど見えません。JPG しか受け付けないサイトもあります。",
+    "ex.jpgAsPng": "JPG にできず、PNG のまま入れたページ：{pages}",
     "ex.pdf": "ページを1つの PDF で（.pdf）",
     "ex.pdfNote": "写植した同じページを1つの PDF ファイルで。無劣化で、マンガのプロジェクトでは右から左に開きます。",
     "ex.psd": "レイヤー付き PSD",
@@ -549,6 +568,7 @@ const EXPORTS_I18N = {
     "ex.what.script": "台本（{ext}）",
     "ex.what.clean": "文字を消したページ",
     "ex.what.pages": "画像のページ",
+    "ex.what.jpg": "JPG のページ",
     "ex.what.pdf": "ページをまとめた PDF",
     "ex.what.psd": "レイヤー付き PSD",
     "ex.what.psdPage": "{n}ページのレイヤー付き PSD",
@@ -600,9 +620,12 @@ const EXPORTS_I18N = {
   ko: {
     "ex.open": "내보내기",
     "ex.openTitle": "이 프로젝트의 대본, 글자를 지운 페이지, 레이어가 있는 포토샵 파일",
+    "ex.openOnline": "이 프로젝트의 대본(Excel·Word용)과 글자 없는 페이지",
     "ex.h2": "내보내기",
     "ex.script": "대본",
     "ex.scriptNote": "식자된 모든 대사를 표 하나로: 페이지, 번호, 원문, 번역, 글꼴, 크기.",
+    "ex.scriptOnline": "파일은 내가 보관하는 사본이에요. 파일을 고쳐도 프로젝트는 바뀌지 않아요.",
+    "ex.txt": "텍스트 (.txt)",
     "ex.scriptAs": "{ext} 대본",
     "ex.back": "번역 되돌려 보내기",
     "ex.backNote": "여기서 내보낸 뒤 다른 곳에서 고친 대본을 고르세요. 번역 열만 반영하며, 내보낸 뒤 바뀌지 않은 대사에만 써요. 페이지마다 다시 식자되고, 실행 취소 단계가 하나씩 생겨요.",
@@ -610,7 +633,13 @@ const EXPORTS_I18N = {
     "ex.pages": "페이지",
     "ex.clean": "글자를 지운 페이지 (.zip)",
     "ex.cleanNote": "글자를 지운 각 페이지와, 지운 곳을 보여 주는 마스크.",
+    "ex.noText": "글자 없는 페이지 (.zip)",
+    "ex.noTextNote": "글자를 지우고 번역도 넣지 않은 페이지를 PNG 이미지로. 다른 프로그램에서 직접 글자를 넣을 때 쓰세요.",
+    "ex.noTextLeft": "글자 없는 이미지가 없어 넣지 못한 페이지: {pages}",
     "ex.pagesNote": "식자한 페이지를 PNG 이미지로. .cbz와 같은 페이지예요.",
+    "ex.jpg": "페이지를 JPG로 (.zip, 더 작은 파일)",
+    "ex.jpgNote": "같은 페이지를 JPG 이미지로. 파일이 훨씬 작아지고, 차이는 거의 보이지 않아요. JPG만 받는 사이트도 있어요.",
+    "ex.jpgAsPng": "JPG로 만들지 못해 PNG로 넣은 페이지: {pages}",
     "ex.pdf": "페이지를 PDF 하나로 (.pdf)",
     "ex.pdfNote": "식자한 같은 페이지를 PDF 파일 하나로. 무손실이고, 만화 프로젝트에서는 오른쪽에서 왼쪽으로 열려요.",
     "ex.psd": "레이어 PSD",
@@ -622,6 +651,7 @@ const EXPORTS_I18N = {
     "ex.what.script": "대본 ({ext})",
     "ex.what.clean": "글자를 지운 페이지",
     "ex.what.pages": "이미지 페이지",
+    "ex.what.jpg": "JPG 페이지",
     "ex.what.pdf": "PDF 하나로 묶은 페이지",
     "ex.what.psd": "레이어 PSD",
     "ex.what.psdPage": "{n}페이지의 레이어 PSD",
@@ -680,14 +710,18 @@ if (typeof I18N !== "undefined") exportsI18nJoin(); else document.addEventListen
 ;
 // /static/exports.js
 // SPDX-License-Identifier: AGPL-3.0-only
-// 📤 Export: the project's pages as pictures (the .cbz's pages as a plain .zip), its script (five formats) and its way
+// 📤 Export: the project's pages as pictures (the .cbz's pages as a plain .zip, PNG or JPG), its script (five formats) and its way
 // back in, the cleaned pages, and the layered Photoshop files (all pages or the open one, with or without editable text).
 // The ⋯ menu's Export item (#ex-open, next to the .cbz)
 // opens the #ex box; each button there asks GET /api/projects/<id>/download?what=… (docs/CONTRACT.md §5) and the
 // browser saves what comes back. The words: web/exports_i18n.js (en / ja / ko) and the packs' EXPORTS_I18N.
 //
-// Shown only where the server makes the file: not in the cloud (it has no server-side download; its pages are lettered
-// in the browser), and only once a page of the project is lettered (as the .cbz). Each group shows only when the server
+/* hosted */
+// The online service: the box has the script for Excel, Word or as plain text and the pages without text, both written in
+// this tab (web/exports_cloud.js); a script is not sent back in there, and there are no Photoshop files. The pages as
+// pictures, JPG and PDF are in the ⋯ menu itself.
+/* /hosted */
+// Shown only once a page of the project is lettered (as the .cbz). Each group shows only when the server
 // lists its kind in GET /api/info `exports` (exKinds; a layered PSD the server does not build yet is no dead button), and
 // the Export item only when one group does. With an access key the address is a
 // one-time ticket (POST …/download-ticket, as web/access.js does for the .cbz): the key goes in a header, never in an
@@ -703,7 +737,7 @@ const exId = (j) => encodeURIComponent(j.id);
 // the query of one export: what the server's download_kind reads (format; page = a page's name; text=1 = editable text)
 function exQuery(kind, fmt, page) {
   if (kind === "script") return `what=script&format=${fmt}`;
-  if (kind === "clean" || kind === "pages" || kind === "pdf") return `what=${kind}`;
+  if (kind === "clean" || kind === "pages" || kind === "jpg" || kind === "pdf") return `what=${kind}`;
   return "what=psd" + (page ? `&page=${encodeURIComponent(page.name)}` : "") + (kind === "psdText" ? "&text=1" : "");
 }
 // what is being made, as a recipe (worded again in a new page language)
@@ -711,6 +745,7 @@ function exWhat(kind, fmt, n) {
   if (kind === "script") return () => t("ex.what.script", { ext: fmt.toUpperCase() });
   if (kind === "clean") return () => t("ex.what.clean");
   if (kind === "pages") return () => t("ex.what.pages");
+  if (kind === "jpg") return () => t("ex.what.jpg");
   if (kind === "pdf") return () => t("ex.what.pdf");
   const k = kind === "psdText" ? "ex.what.psdText" : "ex.what.psd";
   return n ? () => t(k + "Page", { n }) : () => t(k);
@@ -769,8 +804,14 @@ function exBusy(on) {
   exRender();
 }
 
+// "Pages as JPG": the pages that are in the file as PNG after all (their names), as a recipe; none -> null
+const jpgAsPng = (names) => (names.length ? () => t("ex.jpgAsPng", { pages: names.slice(0, 12).join(", ") + (names.length > 12 ? " …" : "") }) : null);
+
 // ---------------------------------------------------------------- one download
 async function exGet(kind, fmt, onePage) {
+  /* hosted */
+  if (inCloud()) return window.exportsCloud?.get(kind, fmt);
+  /* /hosted */
   const j = MG.job;
   if (!j || inCloud() || EX.run || !exKinds().has(exKindOf(kind))) return;   // (a kind this server does not build: no button)
   const page = onePage ? mgCur() : null;
@@ -792,8 +833,8 @@ async function exGet(kind, fmt, onePage) {
       exSay(m, d); exTell(m, true);
       return;
     }
-    const ext = kind === "script" ? fmt : kind === "pdf" ? "pdf" : kind === "clean" || kind === "pages" || !page ? "zip" : "psd";
-    const file = exFileName(r.headers.get("Content-Disposition"), `${j.id}-${kind === "script" ? "script" : kind === "clean" || kind === "pages" || kind === "pdf" ? kind : "psd"}.${ext}`);
+    const ext = kind === "script" ? fmt : kind === "pdf" ? "pdf" : kind === "clean" || kind === "pages" || kind === "jpg" || !page ? "zip" : "psd";
+    const file = exFileName(r.headers.get("Content-Disposition"), `${j.id}-${["script", "clean", "pages", "jpg", "pdf"].includes(kind) ? kind : "psd"}.${ext}`);
     const blob = await r.blob();
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = file; a.hidden = true;
@@ -802,7 +843,9 @@ async function exGet(kind, fmt, onePage) {
     const saved = () => t("ex.saved", { file });
     // (its signs are still being improved: the file has them as they are now, and none is made again by itself)
     const plain = kind !== "script" && kind !== "clean" && !!window.signsLater?.works(MG.job) && MG.job.id === j.id;
-    exSay(saved, plain ? () => t("prog.signs") : null); exTell(plain ? () => `${saved()} ${t("prog.signs")}` : saved);
+    const asPng = kind === "jpg" ? jpgAsPng((r.headers.get("X-Willtoon-Png") || "").split(",").filter(Boolean).map(decodeURIComponent)) : null;
+    const more = plain || asPng ? () => [asPng?.(), plain ? t("prog.signs") : ""].filter(Boolean).join(" ") : null;
+    exSay(saved, more); exTell(more ? () => `${saved()} ${more()}` : saved);
   } catch (e) {
     if (e?.name === "AbortError") { exSay(() => t("ex.stopped", { what: tWords(what) })); return; }
     // a refusal of the ticket (api() threw with the server's answer), else the network
@@ -874,6 +917,9 @@ async function exImport(file) {
 // clean, psd and psd_text). A server without the field builds the script and the cleaned pages, never a PSD
 const EX_KINDS_UNLISTED = ["script", "clean"];
 function exKinds() {
+  /* hosted */
+  if (inCloud()) return new Set(window.exportsCloud?.kinds || []);
+  /* /hosted */
   const k = typeof APP !== "undefined" ? APP.info?.exports : null;
   return new Set(Array.isArray(k) ? k : EX_KINDS_UNLISTED);
 }
@@ -883,12 +929,16 @@ const exKindOf = (kind) => (kind === "psdText" ? "psd_text" : kind);   // a butt
 function exRender() {
   const open = $("#ex-open"), box = $("#ex");
   if (!open || !box) return;
-  // each part of the box needs one of its data-kind kinds; the Export item needs one shown group
-  const kinds = exKinds();
-  box.querySelectorAll("[data-kind]").forEach((el) => { el.hidden = !el.dataset.kind.split(" ").some((k) => kinds.has(k)); });
-  const groups = ["pages", "pdf", "script", "clean", "psd", "psd_text"].some((k) => kinds.has(k));
+  // each part of the box needs one of its data-kind kinds, and one with data-at is only for the app on your own PC ("own")
+  // or only for the online page; the Export item needs one shown group
+  const kinds = exKinds(), placed = (el) => !el.dataset.at || (el.dataset.at === "own") !== inCloud();
+  box.querySelectorAll("[data-kind]").forEach((el) => { el.hidden = !placed(el) || !el.dataset.kind.split(" ").some((k) => kinds.has(k)); });
+  /* hosted */
+  open.dataset.i18nTitle = inCloud() ? "ex.openOnline" : "ex.openTitle"; open.title = t(open.dataset.i18nTitle);
+  /* /hosted */
+  const groups = ["pages", "jpg", "pdf", "script", "clean", "psd", "psd_text"].some((k) => kinds.has(k));
   const j = typeof MG !== "undefined" ? MG.job : null;
-  const show = groups && !!j && !inCloud() && (j.pages || []).some((p) => p.done);
+  const show = groups && !!j && (j.pages || []).some((p) => p.done);
   open.hidden = !show;
   if (!show && !box.hidden && !EX.run) ovClose("ex");
   const cur = typeof mgCur === "function" ? mgCur() : null, here = !!cur?.done, busy = !!EX.run;

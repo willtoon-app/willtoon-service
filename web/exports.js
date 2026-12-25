@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// 📤 Export: the project's pages as pictures (the .cbz's pages as a plain .zip), its script (five formats) and its way
+// 📤 Export: the project's pages as pictures (the .cbz's pages as a plain .zip, PNG or JPG), its script (five formats) and its way
 // back in, the cleaned pages, and the layered Photoshop files (all pages or the open one, with or without editable text).
 // The ⋯ menu's Export item (#ex-open, next to the .cbz)
 // opens the #ex box; each button there asks GET /api/projects/<id>/download?what=… (docs/CONTRACT.md §5) and the
 // browser saves what comes back. The words: web/exports_i18n.js (en / ja / ko) and the packs' EXPORTS_I18N.
 //
-// Shown only where the server makes the file: not in the cloud (it has no server-side download; its pages are lettered
-// in the browser), and only once a page of the project is lettered (as the .cbz). Each group shows only when the server
+/* hosted */
+// The online service: the box has the script for Excel, Word or as plain text and the pages without text, both written in
+// this tab (web/exports_cloud.js); a script is not sent back in there, and there are no Photoshop files. The pages as
+// pictures, JPG and PDF are in the ⋯ menu itself.
+/* /hosted */
+// Shown only once a page of the project is lettered (as the .cbz). Each group shows only when the server
 // lists its kind in GET /api/info `exports` (exKinds; a layered PSD the server does not build yet is no dead button), and
 // the Export item only when one group does. With an access key the address is a
 // one-time ticket (POST …/download-ticket, as web/access.js does for the .cbz): the key goes in a header, never in an
@@ -22,7 +26,7 @@ const exId = (j) => encodeURIComponent(j.id);
 // the query of one export: what the server's download_kind reads (format; page = a page's name; text=1 = editable text)
 function exQuery(kind, fmt, page) {
   if (kind === "script") return `what=script&format=${fmt}`;
-  if (kind === "clean" || kind === "pages" || kind === "pdf") return `what=${kind}`;
+  if (kind === "clean" || kind === "pages" || kind === "jpg" || kind === "pdf") return `what=${kind}`;
   return "what=psd" + (page ? `&page=${encodeURIComponent(page.name)}` : "") + (kind === "psdText" ? "&text=1" : "");
 }
 // what is being made, as a recipe (worded again in a new page language)
@@ -30,6 +34,7 @@ function exWhat(kind, fmt, n) {
   if (kind === "script") return () => t("ex.what.script", { ext: fmt.toUpperCase() });
   if (kind === "clean") return () => t("ex.what.clean");
   if (kind === "pages") return () => t("ex.what.pages");
+  if (kind === "jpg") return () => t("ex.what.jpg");
   if (kind === "pdf") return () => t("ex.what.pdf");
   const k = kind === "psdText" ? "ex.what.psdText" : "ex.what.psd";
   return n ? () => t(k + "Page", { n }) : () => t(k);
@@ -88,8 +93,14 @@ function exBusy(on) {
   exRender();
 }
 
+// "Pages as JPG": the pages that are in the file as PNG after all (their names), as a recipe; none -> null
+const jpgAsPng = (names) => (names.length ? () => t("ex.jpgAsPng", { pages: names.slice(0, 12).join(", ") + (names.length > 12 ? " …" : "") }) : null);
+
 // ---------------------------------------------------------------- one download
 async function exGet(kind, fmt, onePage) {
+  /* hosted */
+  if (inCloud()) return window.exportsCloud?.get(kind, fmt);
+  /* /hosted */
   const j = MG.job;
   if (!j || inCloud() || EX.run || !exKinds().has(exKindOf(kind))) return;   // (a kind this server does not build: no button)
   const page = onePage ? mgCur() : null;
@@ -111,8 +122,8 @@ async function exGet(kind, fmt, onePage) {
       exSay(m, d); exTell(m, true);
       return;
     }
-    const ext = kind === "script" ? fmt : kind === "pdf" ? "pdf" : kind === "clean" || kind === "pages" || !page ? "zip" : "psd";
-    const file = exFileName(r.headers.get("Content-Disposition"), `${j.id}-${kind === "script" ? "script" : kind === "clean" || kind === "pages" || kind === "pdf" ? kind : "psd"}.${ext}`);
+    const ext = kind === "script" ? fmt : kind === "pdf" ? "pdf" : kind === "clean" || kind === "pages" || kind === "jpg" || !page ? "zip" : "psd";
+    const file = exFileName(r.headers.get("Content-Disposition"), `${j.id}-${["script", "clean", "pages", "jpg", "pdf"].includes(kind) ? kind : "psd"}.${ext}`);
     const blob = await r.blob();
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = file; a.hidden = true;
@@ -121,7 +132,9 @@ async function exGet(kind, fmt, onePage) {
     const saved = () => t("ex.saved", { file });
     // (its signs are still being improved: the file has them as they are now, and none is made again by itself)
     const plain = kind !== "script" && kind !== "clean" && !!window.signsLater?.works(MG.job) && MG.job.id === j.id;
-    exSay(saved, plain ? () => t("prog.signs") : null); exTell(plain ? () => `${saved()} ${t("prog.signs")}` : saved);
+    const asPng = kind === "jpg" ? jpgAsPng((r.headers.get("X-Willtoon-Png") || "").split(",").filter(Boolean).map(decodeURIComponent)) : null;
+    const more = plain || asPng ? () => [asPng?.(), plain ? t("prog.signs") : ""].filter(Boolean).join(" ") : null;
+    exSay(saved, more); exTell(more ? () => `${saved()} ${more()}` : saved);
   } catch (e) {
     if (e?.name === "AbortError") { exSay(() => t("ex.stopped", { what: tWords(what) })); return; }
     // a refusal of the ticket (api() threw with the server's answer), else the network
@@ -193,6 +206,9 @@ async function exImport(file) {
 // clean, psd and psd_text). A server without the field builds the script and the cleaned pages, never a PSD
 const EX_KINDS_UNLISTED = ["script", "clean"];
 function exKinds() {
+  /* hosted */
+  if (inCloud()) return new Set(window.exportsCloud?.kinds || []);
+  /* /hosted */
   const k = typeof APP !== "undefined" ? APP.info?.exports : null;
   return new Set(Array.isArray(k) ? k : EX_KINDS_UNLISTED);
 }
@@ -202,12 +218,16 @@ const exKindOf = (kind) => (kind === "psdText" ? "psd_text" : kind);   // a butt
 function exRender() {
   const open = $("#ex-open"), box = $("#ex");
   if (!open || !box) return;
-  // each part of the box needs one of its data-kind kinds; the Export item needs one shown group
-  const kinds = exKinds();
-  box.querySelectorAll("[data-kind]").forEach((el) => { el.hidden = !el.dataset.kind.split(" ").some((k) => kinds.has(k)); });
-  const groups = ["pages", "pdf", "script", "clean", "psd", "psd_text"].some((k) => kinds.has(k));
+  // each part of the box needs one of its data-kind kinds, and one with data-at is only for the app on your own PC ("own")
+  // or only for the online page; the Export item needs one shown group
+  const kinds = exKinds(), placed = (el) => !el.dataset.at || (el.dataset.at === "own") !== inCloud();
+  box.querySelectorAll("[data-kind]").forEach((el) => { el.hidden = !placed(el) || !el.dataset.kind.split(" ").some((k) => kinds.has(k)); });
+  /* hosted */
+  open.dataset.i18nTitle = inCloud() ? "ex.openOnline" : "ex.openTitle"; open.title = t(open.dataset.i18nTitle);
+  /* /hosted */
+  const groups = ["pages", "jpg", "pdf", "script", "clean", "psd", "psd_text"].some((k) => kinds.has(k));
   const j = typeof MG !== "undefined" ? MG.job : null;
-  const show = groups && !!j && !inCloud() && (j.pages || []).some((p) => p.done);
+  const show = groups && !!j && (j.pages || []).some((p) => p.done);
   open.hidden = !show;
   if (!show && !box.hidden && !EX.run) ovClose("ex");
   const cur = typeof mgCur === "function" ? mgCur() : null, here = !!cur?.done, busy = !!EX.run;

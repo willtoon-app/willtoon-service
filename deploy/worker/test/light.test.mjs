@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // 🪶 The light run (src/projects.js lightOf, deploy/modal_app.py spawn_target, deploy/pipeline.py
 // light_kind): the page marks a page action (🙈 hide / show, 🗑 delete) or the style note alone `light: 1` beside the
-// envelope; the Worker takes the mark only on an edit that holds nothing and passes it on with the task while the project
-// is at rest (the Modal start then runs it on the processor-only class; in any other state the task goes on unmarked, to
-// the GPU class, which holds a whole project). The mark changes nothing of what is held, counted or billed: one of the
-// day's tasks and no credits, as the same edit unmarked. A mark on anything else (a continue, a redo, a value other than
+// envelope; the Worker takes the mark only on an edit that holds nothing and passes it on with the task (the Modal start
+// then runs it on the processor-only class) in every state an edit is taken in: a finished project, one whose last run
+// failed with every page lettered, one that waits for the yes to its price, of any size. A marked task costs no credits
+// and is one of the day's free changes, never of its tasks. A mark on anything else (a continue, a redo, a value other than
 // the number 1, beside a fix / extra / quote / next) is refused, 400 bad_task_kind, before anything is taken: no task of
 // the day, no envelope used up, nothing sent. Made-up projects only.
 import "../testlib/webcrypto.mjs";
@@ -19,31 +19,22 @@ const post = (w, ch, action, envelope, clear = {}) =>
   w.call("POST", `/api/projects/${ch.id}/${ROUTE[action]}`, { body: { envelope, ...clear } });
 const HIDE = { page: "002", page_action: "hide" };
 const ON = { LIGHT_RUN: "1" };   // the Worker's switch (wrangler.toml LIGHT_RUN, price.js lightOn); off by default
-const at = (state, n_pages = 3, n_done = n_pages) => ({ state, n_pages, n_done });   // a status as task() reads it
 
-test("lightOf: {light: 1} for a marked edit that holds nothing on a lettered project at rest, {} without a mark, not at rest, not lettered or switched off, bad_task_kind otherwise", () => {
-  assert.deepEqual(lightOf({}, "edit", at("done"), true), {});
-  assert.deepEqual(lightOf({ light: null }, "edit", at("done"), true), {});
-  assert.deepEqual(lightOf({ light: 1 }, "edit", at("done"), true), { light: 1 });
-  assert.deepEqual(lightOf({ light: 1 }, "edit", at("awaiting"), true), { light: 1 });
-  // not at rest: the job would fetch the whole project (the GPU class's memory): the task goes on unmarked
-  for (const state of ["failed", "stopped", "queued", "", undefined])
-    assert.deepEqual(lightOf({ light: 1 }, "edit", at(state), true), {}, String(state));
-  // N1: at rest, but a page not lettered (a quote's 🙈 before the confirm; a page that failed): fetched whole: unmarked
-  for (const st of [at("awaiting", 3, 0), at("awaiting", 3, 2), at("done", 3, 2), at("done", 0, 0), null, {}])
-    assert.deepEqual(lightOf({ light: 1 }, "edit", st, true), {}, JSON.stringify(st));
+test("lightOf: {light: 1} for a marked edit that holds nothing; {} without a mark or switched off; bad_task_kind otherwise", () => {
+  assert.deepEqual(lightOf({}, "edit", true), {});
+  assert.deepEqual(lightOf({ light: null }, "edit", true), {});
+  assert.deepEqual(lightOf({ light: 1 }, "edit", true), { light: 1 });
   const bad = [[{ light: 1 }, "continue"], [{ light: 1 }, "redo"], [{ light: 1 }, "start"], [{ light: 2 }, "edit"],
     [{ light: "1" }, "edit"], [{ light: true }, "edit"], [{ light: 0 }, "edit"], [{ light: [1] }, "edit"],
     [{ light: 1, fix: { p: 1, b: 0, credits: 43 } }, "edit"], [{ light: 1, extra: { n: 1, credits: 2 } }, "edit"],
     [{ light: 1, quote: { n: 1, a: 0, credits: 2 } }, "edit"], [{ light: 1, next: { credits: 0, up_to: 0 } }, "edit"],
     [{ light: 1, who_n: { app: 1, agent: 0, me: 0 } }, "edit"], [{ light: 1, finish_rest: true }, "edit"],
     [{ light: 1, translator: "gemma" }, "edit"]];
-  for (const [body, action] of bad)
-    for (const st of [at("done"), at("failed"), at("awaiting", 3, 0)]) {
-      assert.throws(() => lightOf(body, action, st, true), (e) => e.status === 400 && e.code === "bad_task_kind", JSON.stringify([body, action, st]));
-      // N2 / N3: the Worker's switch off: the mark is dropped unread, as before the light run (no refusal either)
-      for (const off of [false, undefined]) assert.deepEqual(lightOf(body, action, st, off), {}, JSON.stringify([body, action, st, off]));
-    }
+  for (const [body, action] of bad) {
+    assert.throws(() => lightOf(body, action, true), (e) => e.status === 400 && e.code === "bad_task_kind", JSON.stringify([body, action]));
+    // the Worker's switch off: the mark is dropped unread (no refusal either)
+    for (const off of [false, undefined]) assert.deepEqual(lightOf(body, action, off), {}, JSON.stringify([body, action, off]));
+  }
 });
 
 test("the Worker's switch off (LIGHT_RUN left out or \"0\"): a mark, right or wrong, is dropped unread and the task taken as before the light run", async () => {
@@ -64,7 +55,7 @@ test("the Worker's switch off (LIGHT_RUN left out or \"0\"): a mark, right or wr
   }
 });
 
-test("a marked hide on a project that is not at rest (every page lettered, its last run failed) goes to the job unmarked, taken the same", async () => {
+test("a marked hide on a project that is not at rest (every page lettered, its last run failed) goes marked too, one of the day's free changes", async () => {
   const w = await makeWorld({ env: ON });
   const ch = await startedProject(w, { files: pics(3) });
   await runLastTask(w);
@@ -80,7 +71,7 @@ test("a marked hide on a project that is not at rest (every page lettered, its l
   const r = await post(w, ch, "edit", await sealFor(w, ch, "edit", HIDE), { light: 1 });
   assert.equal(r.status, 200, JSON.stringify(r.data));
   assert.equal(w.modal.tasks.length, n0 + 1, "sent");
-  assert.equal("light" in w.modal.tasks.at(-1), false, "without the mark: the GPU class, which holds a whole project");
+  assert.equal(w.modal.tasks.at(-1).light, 1, "with the mark: the processor-only class, which holds a project of this size");
 });
 
 test("page rule: a marked hide goes with light 1 and is counted as one of the day's free changes; a wrong mark takes nothing", async () => {
@@ -143,7 +134,7 @@ async function lettered(w) {
   return { ch, gpu };
 }
 
-test("N1, pricing v2: a marked 🙈 of a project that waits for its quote (no page lettered) goes unmarked, to the GPU class", async () => {
+test("pricing v2: a marked 🙈 of a project that waits for its quote (no page lettered) goes marked: no card is started for it", async () => {
   const w = await makeWorld({ env: { ...V2, ...ON } });
   const ch = await newProject(w, { files: pics(PAGES3.length), options: { src: "ja", dst: "ko" } });
   assert.equal((await sendTask(w, ch, "start", { title: "made-up" })).status, 200);
@@ -156,7 +147,7 @@ test("N1, pricing v2: a marked 🙈 of a project that waits for its quote (no pa
   const r = await post(w, ch, "edit", await sealFor(w, ch, "edit", HIDE), { light: 1 });
   assert.equal(r.status, 200, JSON.stringify(r.data));
   assert.equal(w.modal.tasks.length, n0 + 1, "sent");
-  assert.equal("light" in w.modal.tasks.at(-1), false, "the job would fetch every page: the GPU class, as before the light run");
+  assert.equal(w.modal.tasks.at(-1).light, 1, "the job fetches every page: the processor-only class holds that");
 });
 
 test("pricing v2: a marked hide / style note holds nothing and goes with bx 2 + light 1; beside a fix or an extra: refused", async () => {

@@ -5860,7 +5860,32 @@ class Jobs:
             return {"unit": u["id"], "queued": bool(e.get("redo")) or busy, "existing": True}
         return None
 
-    def write_cbz(self, jid, f, wait=None, gone=None, ext=".cbz", comic=True):
+    def _jpg_into(self, z, jid, page, wait=None, gone=None):
+        """The finished page as `<page>.jpg` into the open archive z, its 🎨 drawing in it as in the .cbz -> True; False =
+        the page has a side a JPG cannot have (draw.JPG_SIDE): nothing was written. Decoded holding a place at the picture
+        gate, as a flattened page is."""
+        size = draw.page_size(self.path(jid), page)
+        if not size or max(size) > draw.JPG_SIDE:
+            return False
+
+        def into():
+            return z.open(_cbz_entry(f"{page}.jpg"), "w")
+        if self.drawings and draw.rev(self.path(jid), page) and draw.export_page(
+                self.path(jid), page, wait, into=into, gone=gone, save=draw.save_jpg):
+            return True
+        with picture_gate.held(wait, gone):
+            try:
+                canvas = draw.page_canvas(self.path(jid, "out", page + ".png"))
+            except (OSError, ValueError):
+                return False   # (a damaged picture: handed out as it is, as the .cbz does)
+            try:
+                with into() as f:
+                    draw.save_jpg(canvas, f)
+            finally:
+                canvas.close()
+        return True
+
+    def write_cbz(self, jid, f, wait=None, gone=None, ext=".cbz", comic=True, jpg=None):
         """The finished pages as a .cbz, written into f (a file open for writing that can seek) -> its file name
         "<title>_<dst>.cbz". A hidden page is never in it (visible_pages). A page with a 🎨 drawing goes in flattened
         (the stored out/<page>.png is not changed);
@@ -5881,7 +5906,10 @@ class Jobs:
         disk: a page with no finished picture is left out (the loop skips it), and a count of the project's pages would
         call an empty .cbz a two-page comic. A project with no finished page writes the empty archive it always wrote
         (the entries loop writes none and no ComicInfo is written: comicinfo_xml refuses a page count of 0, and an
-        empty archive has nothing for a reader to read anyway)."""
+        empty archive has nothing for a reader to read anyway).
+
+        jpg = a list: every page goes in as `<page>.jpg` instead (the download's what=jpg); a page that cannot (_jpg_into)
+        goes in as the PNG it is, and its name is added to the list."""
         job = self.read(jid)
         with zipfile.ZipFile(f, "w", zipfile.ZIP_STORED) as z:
             written = 0   # the pictures actually in the archive (the ComicInfo page count)
@@ -5891,6 +5919,11 @@ class Jobs:
                 path = self.path(jid, "out", p + ".png")
                 if not os.path.isfile(path):
                     continue
+                if jpg is not None:
+                    if self._jpg_into(z, jid, p, wait, gone):
+                        written += 1
+                        continue
+                    jpg.append(p)
                 name = f"{p}.png"
                 if self.drawings and draw.rev(self.path(jid), p) and draw.export_page(
                         self.path(jid), p, wait, into=lambda name=name: z.open(_cbz_entry(name), "w"), gone=gone):
@@ -6467,14 +6500,14 @@ class Jobs:
         Image.fromarray(np.where(m, 255, 0).astype("uint8"), mode="L").save(buf, "PNG")
         return buf.getvalue()
 
-    def zip_file(self, jid, wait=None, gone=None, ext=".cbz", comic=True):
+    def zip_file(self, jid, wait=None, gone=None, ext=".cbz", comic=True, jpg=None):
         """The .cbz of the download -> (an open temporary file holding it, at its start; its file name); the caller closes
         the file. Made in the user's folder (the disk of the projects, not a /tmp that may live in memory) and, where the
         system allows it, without a name on the disk at all: it goes when it is closed or when the server stops, so a
-        download the client leaves half-way leaves nothing behind. wait, gone, ext, comic: as write_cbz."""
+        download the client leaves half-way leaves nothing behind. wait, gone, ext, comic, jpg: as write_cbz."""
         f = tempfile.TemporaryFile(dir=self.user_dir, prefix="cbz-", suffix=".tmp")
         try:
-            name = self.write_cbz(jid, f, wait, gone, ext, comic)
+            name = self.write_cbz(jid, f, wait, gone, ext, comic, jpg)
             f.seek(0)
         except BaseException:
             f.close()

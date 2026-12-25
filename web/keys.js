@@ -507,10 +507,11 @@ function pwLineKind() {
 const pwFiled = () => !!KEYS.acct?.code && pwMine().every((e) => e.id === KEYS.acct.id);
 // The line's words, true wherever it stands: a password there is already is typed, not chosen; one that opens none of the
 // shut comics is not asked for; what a key file opens too is not bound to this browser; and whether comics that don't open
-// were made in another browser, or here before its data was cleared, nobody can tell
+// were made in another browser, or here before its data was cleared, nobody can tell. Where this browser keeps nothing, a
+// reload may help; what surely does comes first: the password, or (none there) the key file
 function pwLineSay(kind) {
   if (kind === "none") return "pw.noStore";
-  if (kind === "shut") return KEYS.noStore ? (KEYS.acct.box ? "pw.shutStore" : "pw.shutReload") : pwLost() ? "pw.gone" : KEYS.shut.some((j) => KEYS.acct.boxes.includes(keyIdOf(j.id))) ? "pw.shutType" : "pw.shut";
+  if (kind === "shut") return KEYS.noStore ? (KEYS.acct.box ? "pw.shutStore" : pwFile() ? "pw.thereFile" : "pw.shutReload") : pwLost() ? "pw.gone" : KEYS.shut.some((j) => KEYS.acct.boxes.includes(keyIdOf(j.id))) ? "pw.shutType" : "pw.shut";
   if (pwState() === "type") return "pw.typeWhy";
   if (pwForgets()) return /Version\//.test(navigator.userAgent) ? "pw.week" : "pw.weekThis";
   return pwFiled() ? "pw.codeOnly" : "pw.offer";

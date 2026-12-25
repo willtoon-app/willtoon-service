@@ -253,12 +253,12 @@ const FG_EN = {
   "cloud.siCheckNeed": "Please finish the quick check above first.",
   "cloud.siCheckLoad": "The check could not load. Please reload the page and try again.",
   "cloud.siCheckFail": "The check did not pass. Please do the check again, then send again.",
-  "acct.freeBlock.mailbox": "No free credits on this account: free credits were already used by another account with this e-mail address. Bought credits work as usual.",
-  "acct.freeBlock.disposable": "No free credits on this account: free credits are not given to addresses of throwaway or forwarding e-mail services. Bought credits work as usual.",
-  "acct.freeBlock.ip": "No free credits on this account for now: several new accounts got free credits from the same network in the last few days. We look again once a day. Bought credits work as usual.",
+  "acct.freeBlock.mailbox": "No free credits on this account: this e-mail address has already had them on another account. Bought credits work as usual.",
+  "acct.freeBlock.disposable": "There are no free credits for this kind of e-mail address. Bought credits work as usual.",
+  "acct.freeBlock.ip": "There are no free credits on this account for now, because several new accounts came from the same network. We look again every day. Bought credits work as usual.",
   "acct.freeBlock.no_mail": "No free credits on this account: it has no e-mail address. Bought credits work as usual.",
-  "acct.refused": "This account cannot be used. If you think this is a mistake, please write to contact@willtoon.com.",
-  "cloud.gpuWait": "Waiting for a free GPU",
+  "acct.refused": "This account can't be used right now. If you think this is a mistake, please write to contact@willtoon.com.",
+  "cloud.gpuWait": "Waiting in line",
 };
 const fgT = (k, vars) => (I18N.en && k in I18N.en ? t(k, vars) : FG_EN[k] || k);
 // the account's block on buying in words ("" for none): {why: "refunds", until} or {why: "dispute", days} (days: the
@@ -844,6 +844,7 @@ function siShow(msg, err = !!msg) {
   $("#signin").hidden = false; ovClose("refund", false); ovClose("acct", false); ovClose("settings", false); ovClose("about", false);
   // (boxes that lie above this one and name a project or its pages, or hold what somebody writes; panels and notices of the same kind: web/style.css)
   ["keep-ask", "box-ask", "box-quote", "rp", "whoc-box", "agent-box", "contact"].forEach((id) => ovClose(id, false)); keepBlank();
+  window.exportsCloud?.wipe();   // (the Export box as well, and what it is writing)
   document.body.classList.add("signed-out"); $("#acct-chip").hidden = true;
   document.body.classList.toggle("si-cover", !!CLOUD.wasIn);   // a session was on this page (not "opening soon"'s guest)
   setTimeout(() => (live ? $("#si-code") : $("#si-email")).focus(), 0);
@@ -884,6 +885,7 @@ function cloudWipe() {
   if (typeof PF !== "undefined") PF.queue = [];   // (project files still to be opened: web/projfile.js)
   INFO.files = []; INFO.pressed = false; $("#mg-file").value = "";   // (pages dropped or chosen before the page had started: web/app.js)
   window.contactWipe?.();   // contact.js: the address, the name, the message
+  window.exportsCloud?.wipe();   // exports_cloud.js: the Export box, what it says and what it is writing
   window.keysWipe?.();
   window.agentWipe?.();   // agent.js: the agent links, the relay socket, the activity list
   window.drawCloudWipe?.();   // draw_cloud.js: the drawing's revs, its queue and opened layers (draw.js drWipe: the rest)
@@ -898,7 +900,7 @@ function cloudWipe() {
   buyEnd(); CLOUD.buyHere = false;   // (a purchase on its way)
   CLOUD.open.forEach((rec) => clearTimeout(rec.timer)); CLOUD.open.clear(); CLOUD.begun = null;
   window.mgPagesLine?.();
-  keepBanner(false); keepAckShow();   // (the banner and the first project's box: nothing of this account)
+  keepBanner(false);   // (the banner: nothing of this account)
   FAV = { projects: {} }; favLoaded = null; ORD = { projects: [] }; ordLoaded = null;
   ovClose("refund", false); ovClose("acct", false); ovClose("settings", false); ovClose("about", false); ovClose("keep-ask", false); ovClose("box-ask", false);
   keepBlank();
@@ -1207,6 +1209,7 @@ function cloudWire() {
   // 📥 the .cbz: zipped here from the pictures (the cloud has no server-side download); the same pages as a plain .zip
   $("#mg-download").addEventListener("click", (e) => { if (!CLOUD.on) return; e.preventDefault(); cloudZip(); });
   $("#mg-download-zip").addEventListener("click", () => { if (CLOUD.on) cloudZip(MG.job, $("#mg-download-zip"), "zip"); });
+  $("#mg-download-jpg").addEventListener("click", () => { if (CLOUD.on) cloudZip(MG.job, $("#mg-download-jpg"), "jpg"); });
   $("#mg-pdf").addEventListener("click", () => { if (CLOUD.on) cloudPdf(MG.job, $("#mg-pdf")); });
   // ⬇ "download this project now?": Download now (.cbz) / Pages as pictures (.zip) / Later; Esc = Later. While it is open no
   // key but Tab (app.js keeps the focus inside it) reaches the page behind it: the reader's arrows and Esc, the drawing's
@@ -1321,7 +1324,7 @@ async function cloudOpenFile(path) {
   if (!o) throw new Error("no such file");
   let r = await storeFetch(await cloudLink(path));
   if (!r.ok) r = await storeFetch(await cloudLink(path, true));   // the link ran out meanwhile (the store said so)
-  if (!r.ok) throw new Error(t("cloud.fileFail", { status: r.status }));
+  if (!r.ok) throw Object.assign(new Error(t("cloud.fileFail", { status: r.status })), { file: r.status });
   const sealed = new Uint8Array(await r.arrayBuffer());
   if (CLOUD.epoch !== epoch) throw staleErr();
   const { ck } = await keyCk(o.job, MG.job?.id === o.job ? MG.job.key : null);
@@ -1618,7 +1621,7 @@ function cloudErrText(j) {
 }
 const cloudNoteText = (j) => (j.note_code && tHas("note." + j.note_code) ? t("note." + j.note_code) : "");
 // ⏳ a task that waits for a free GPU (the Worker's note_code "gpu_wait", deploy/worker/src/projects.js gpuWaits): the
-// state's words say so in place of "Waiting in line" (no place in line: nothing tells it truly); "" for any other
+// state's words say "Waiting in line" (no place in line: nothing tells it truly); "" for any other
 const cloudStateWord = (j) => (!j ? "" : j.state === "queued" && j.note_code === "gpu_wait" ? fgT("cloud.gpuWait")
   : j.state === "awaiting" && j.note_code === "quote" ? t("box.quoteWaits") : "");
 const cloudUseless = (j) => (j.state !== "done" && CLOUD_USELESS.includes(j.error_code || "")) || !!j.lock;
@@ -1949,7 +1952,6 @@ async function cloudAcctLoad() {
   buySeen(); needSeen();
   if (KEYS.ak) { keyAcct(CLOUD.acct); keysShelf(); }
   acctRender();
-  keepAckShow();   // (the first project's box: asked when the account says ack_at null)
 }
 const fmtN = (n) => Number(n || 0).toLocaleString(uiLang());
 // a text with counts in it: counts = {name: the number} of the {name}s that count something ("1 page", "2 pages"). When
@@ -2519,7 +2521,6 @@ const cloudMaxMB = (name) => +(KIND(name) === "page" ? cloudLimits().page_mb : c
 // null = fine; else the reason, in the page's words (the Worker checks everything again); true = the account box opened
 // with the reason and what to do (projects.js mgStart shows no toast then)
 function cloudCheckFiles(files) {
-  if (keepAckCheck()) return true;   // the first project: its box not ticked (its own line says so; keepAckCheck)
   const L = cloudLimits(), pics = files.filter((f) => KIND(f.name) === "page").length;
   const big = files.find((f) => cloudMaxMB(f.name) && f.size > cloudMaxMB(f.name) * 1048576 && !window.bigTakes?.(f));   // (web/bigpics.js: being compressed)
   if (big) return t("srv.largerThan", { name: big.name, mb: cloudMaxMB(big.name) });
@@ -2616,7 +2617,6 @@ async function cloudUpload(title, options, files, onPct) {
   const long = title && mgNameTooLong(title);
   if (long) throw new Error(long);
   await keyPipe();   // the start task could not be sealed to a pinned key: refused before anything is sent
-  await keepAckSend();   // the first project: the box's tick to the account first (refused = nothing is sent)
   gone();
   // 🤖 ✍ who translates (who_cloud.js): the style note is sealed into the start task, never a clear option; a project
   // the person's AI agent translates begins with the consent step (cancelled = nothing is made)
@@ -2757,7 +2757,35 @@ function zipStore(files, type = "application/vnd.comicbook+zip") {
   return new Blob([...parts, ...dir, e], { type });
 }
 const ZIP_KINDS = { cbz: { ext: "cbz", type: "application/vnd.comicbook+zip", comic: true },
-                     zip: { ext: "zip", type: "application/zip" } };
+                     zip: { ext: "zip", type: "application/zip" },
+                     jpg: { ext: "zip", type: "application/zip", jpg: true } };
+const JPG_QUALITY = 0.92;   // (the app on your own PC: transapp/draw.py JPG_QUALITY)
+// a page's PNG -> its JPG (a Blob), or null where this browser cannot make one: a page larger than its canvas may be stays
+// an empty canvas without a word (older iPhones: 16.7 megapixels), a browser set to hide itself hands out made-up pixels
+// instead of the canvas's own, and one short of memory leaves out the page or a part of it. The first two are seen by reading
+// back what was painted; and no JPG leaves before it was opened again and is the page (bigpics.js picLook, picSame)
+async function pageJpg(bytes) {
+  const c = document.createElement("canvas");
+  let bm = null;
+  try {
+    bm = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+    const w = c.width = bm.width, h = c.height = bm.height, x = c.getContext("2d", { willReadFrequently: true });   // (in main memory, as in bigpics.js)
+    if (String([w, h]) !== String(pngSize(bytes))) return null;
+    const holds = (rgb) => { const d = x.getImageData(w - 1, h - 1, 1, 1).data; return d[3] === 255 && rgb.every((v, i) => Math.abs(d[i] - v) < 9); };
+    for (const rgb of [[40, 120, 200], [255, 255, 255]]) {   // (the white stays under the page: a JPG has no see-through)
+      x.fillStyle = `rgb(${rgb})`; x.fillRect(0, 0, w, h);
+      if (!holds(rgb)) return null;
+    }
+    x.drawImage(bm, 0, 0);
+    const page = window.picLook(bm);
+    bm.close(); bm = null;   // (one full picture at a time from here)
+    const b = await new Promise((ok) => { c.toBlob(ok, "image/jpeg", JPG_QUALITY); });
+    c.width = c.height = 0;
+    if (!b?.size || b.type !== "image/jpeg") return null;
+    bm = await createImageBitmap(b);
+    return bm.width === w && bm.height === h && window.picSame(page, window.picLook(bm)) ? b : null;
+  } catch (e) { return null; } finally { bm?.close(); c.width = c.height = 0; }
+}
 // One step of a download (a page fetched, its drawing). The service answers so many requests a minute and no more, and a
 // project of more than 300 pages can ask faster than that: refused as "too many requests" (429), the step waits and is done
 // again, for two minutes without an answer at most; after a connection that dropped, three times. The button goes on
@@ -2781,7 +2809,7 @@ async function cloudDlPage(j, p, drawn) {
 }
 const cloudDrawn = (j) => (window.drawStore?.hosted && window.drawCloudFlatten ? cloudGoOn(() => window.drawStore.list(j.id)) : new Map());
 // j: the project (the open one by default; the "download now?" box passes the one it asks about); btn: the button that shows
-// the progress; kind: "cbz" or "zip" (ZIP_KINDS). -> true once the file was handed to the browser
+// the progress; kind: "cbz", "zip" or "jpg" (ZIP_KINDS). -> true once the file was handed to the browser
 async function cloudZip(j = MG.job, btn = $("#mg-download"), kind = "cbz") {
   const zk = ZIP_KINDS[kind];
   if (!j || !zk) return false;
@@ -2796,11 +2824,13 @@ async function cloudZip(j = MG.job, btn = $("#mg-download"), kind = "cbz") {
   try {
     // each lettered page fetched sealed and opened here, then moved into the blob store at once (not kept twice in memory);
     // a page with a saved drawing goes in flattened (draw_cloud.js drawCloudFlatten: the page × mul, top, frames)
-    const files = [], drawn = await cloudDrawn(j);
+    const files = [], drawn = await cloudDrawn(j), asPng = [];
     for (let i = 0; i < pages.length; i++) {
       btn.textContent = t("cloud.zipping", { i: i + 1, n: pages.length });
-      const p = pages[i], bytes = await cloudDlPage(j, p, drawn);
-      files.push({ name: `${p.name}.png`, crc: crc32(bytes), size: bytes.length, blob: new Blob([bytes]) });
+      const p = pages[i], png = await cloudDlPage(j, p, drawn), pic = zk.jpg ? await pageJpg(png) : null;
+      if (zk.jpg && !pic) asPng.push(p.name);
+      const bytes = pic ? new Uint8Array(await pic.arrayBuffer()) : png;
+      files.push({ name: `${p.name}.${pic ? "jpg" : "png"}`, crc: crc32(bytes), size: bytes.length, blob: new Blob([bytes]) });
     }
     // a .cbz carries ComicInfo.xml so a comic reader opens a manga project right-to-left (the same bytes the app's
     // server writes: web/comicinfo.js is the page's copy of transapp/comicinfo.py). A .zip of pictures gets none: it is
@@ -2808,9 +2838,10 @@ async function cloudZip(j = MG.job, btn = $("#mg-download"), kind = "cbz") {
     if (zk.comic) files.push({ name: "ComicInfo.xml", bytes: new TextEncoder().encode(window.ComicInfo.xml(
       pages.length, !!j.reader?.rtl, j.options?.dst || j.options?.lang || null)) });
     const a = document.createElement("a"), url = URL.createObjectURL(zipStore(files, zk.type));
-    a.href = url; a.download = `${String(mgName(j)).replace(/[\\/:*?"<>|]+/g, "_").slice(0, 100)}.${zk.ext}`;
+    a.href = url; a.download = `${String(mgName(j)).replace(/[\\/:*?"<>|]+/g, "_").slice(0, 100)}${zk.jpg && asPng.length < pages.length ? " (JPG)" : ""}.${zk.ext}`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
+    if (asPng.length) toast(jpgAsPng(asPng), false, 12000);
     return true;
   } catch (e) { if (!e.stale) toast(() => t("cloud.zipFail", { msg: e instanceof WTCrypto.CryptError ? cryptText(e) : e.message }), true, 8000); return false; }
   finally { CLOUD.zipping = false; btn.textContent = label; }
@@ -2978,47 +3009,9 @@ function keepPaint() {
   keepMarkBtns(["#mg-download", "#rd-more"], open ? keepLevel(open) : "");
   const box = CLOUD.keep && keepJob(CLOUD.keep.id);
   keepMarkBtns(["#keep-dl"], box ? keepLevel(box) : "");
-  keepAckShow();
   if (any && !document.hidden) CLOUD.keepCd = setTimeout(keepPaint, wait + 25);   // (+25 ms: past the minute, not just before)
 }
 window.cloudKeepPaint = keepPaint;
-// ---------------------------------------------------------------- ☑ the first project's acknowledgement
-// On the start screen of an account's FIRST project only: a required box "each project is deleted for good 14 days after
-// I start it …" (keep.ack); Start with it unticked says keep.ackErr under it and starts nothing. The tick's time is kept
-// on the account (POST /api/account/ack, schema.sql account_ack; GET /api/account ack_at), so no other device asks
-// again. Asked only when: the cloud is on, the account says ack_at null (a service without the column says nothing: no
-// box), and the account has no project in its list (an account with projects is never asked; one whose projects all
-// ended is asked once, as a new one). The
-// box is the page's own gate; the service keeps the time and nothing else.
-const keepAckNeeded = () => !!(CLOUD.on && CLOUD.acct && Object.hasOwn(CLOUD.acct, "ack_at") && CLOUD.acct.ack_at === null
-  && typeof MG !== "undefined" && MG.info && Array.isArray(MG.jobs) && !MG.jobs.length);   // (MG.info: the list has loaded)
-function keepAckShow() {
-  const row = $("#keep-ack-row"); if (!row) return;
-  const box = $("#keep-ack"), err = $("#keep-ack-err");
-  if (box && !box.onchange) box.onchange = () => { if (box.checked && err) err.hidden = true; };   // (ticked: its line goes)
-  const need = keepAckNeeded();
-  if (row.hidden === !need) return;
-  row.hidden = !need;
-  if (!need && err) err.hidden = true;
-}
-window.cloudKeepAckShow = keepAckShow;
-// Start pressed: null = go on; true = the box is not ticked (its line shown, the box focused; nothing else said)
-function keepAckCheck() {
-  if (!keepAckNeeded()) return null;
-  const box = $("#keep-ack"), err = $("#keep-ack-err");
-  if (box && box.checked) { if (err) err.hidden = true; return null; }
-  if (err) err.hidden = false;
-  box?.focus();
-  return true;
-}
-// before the first project's upload: the tick's time to the account (once; a failure stops the start with its reason).
-// Sent only while the box IS ticked (unticked meanwhile: refused with its line, nothing sent): never a tick not given.
-async function keepAckSend() {
-  if (!keepAckNeeded()) return;
-  if (keepAckCheck()) throw new Error(t("keep.ackErr"));
-  const r = await api("/api/account/ack", { method: "POST" });
-  if (CLOUD.acct && r && typeof r.ack_at === "string") CLOUD.acct.ack_at = r.ack_at;
-}
 // -> {<user>: [ids]}; null when this browser's storage cannot be read (then nothing counts as answered)
 function keepStore() {
   let s; try { s = localStorage.getItem(KEEP_KEY); } catch (e) { return null; }
@@ -3034,7 +3027,7 @@ function keepForget(u) {
   delete all[u];
   if (Object.keys(all).length) keepSave(all); else { try { localStorage.removeItem(KEEP_KEY); } catch (e) { /* storage blocked */ } }
 }
-window.cloudKeepForget = (u) => { upKeep([]); keepForget(u); };
+window.cloudKeepForget = (u) => { upKeep([]); keepForget(u); window.mgpForget?.(u); };
 const keepIds = (all, u) => (all && Array.isArray(all[u]) ? all[u].filter((x) => typeof x === "string") : []);
 function keepMark(...marked) {
   const u = CLOUD.user;
@@ -3689,10 +3682,11 @@ function pwLineKind() {
 const pwFiled = () => !!KEYS.acct?.code && pwMine().every((e) => e.id === KEYS.acct.id);
 // The line's words, true wherever it stands: a password there is already is typed, not chosen; one that opens none of the
 // shut comics is not asked for; what a key file opens too is not bound to this browser; and whether comics that don't open
-// were made in another browser, or here before its data was cleared, nobody can tell
+// were made in another browser, or here before its data was cleared, nobody can tell. Where this browser keeps nothing, a
+// reload may help; what surely does comes first: the password, or (none there) the key file
 function pwLineSay(kind) {
   if (kind === "none") return "pw.noStore";
-  if (kind === "shut") return KEYS.noStore ? (KEYS.acct.box ? "pw.shutStore" : "pw.shutReload") : pwLost() ? "pw.gone" : KEYS.shut.some((j) => KEYS.acct.boxes.includes(keyIdOf(j.id))) ? "pw.shutType" : "pw.shut";
+  if (kind === "shut") return KEYS.noStore ? (KEYS.acct.box ? "pw.shutStore" : pwFile() ? "pw.thereFile" : "pw.shutReload") : pwLost() ? "pw.gone" : KEYS.shut.some((j) => KEYS.acct.boxes.includes(keyIdOf(j.id))) ? "pw.shutType" : "pw.shut";
   if (pwState() === "type") return "pw.typeWhy";
   if (pwForgets()) return /Version\//.test(navigator.userAgent) ? "pw.week" : "pw.weekThis";
   return pwFiled() ? "pw.codeOnly" : "pw.offer";

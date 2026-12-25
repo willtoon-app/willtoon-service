@@ -96,6 +96,7 @@ function mgrImg(kind, p, cls) { return `<img class="${cls}"${mgCors(mgUrl(kind, 
 function mgrRender() {
   const j = MG.job, p = j?.pages?.[MGR.page];
   if (!p) return;
+  if (MGR.open) mgpKeep(MGR.page);
   const n = j.pages.length, lang = mgrLang();
   $("#mgr-title").textContent = mgName(j);
   $("#mgr-pageno").textContent = `${MGR.page + 1} / ${n}`;
@@ -188,7 +189,7 @@ function mgrStripScroll() {   // which page is at the middle of the window
   const st = $("#mgr-stage"), mid = st.scrollTop + st.clientHeight / 2;
   let cur = MGR.page;
   for (const el of st.querySelectorAll(".mgr-strip-page")) { if (el.offsetTop <= mid) cur = +el.dataset.i; else break; }
-  if (cur !== MGR.page) { MGR.page = cur; const n = MG.job.pages.length; $("#mgr-pageno").textContent = `${cur + 1} / ${n}`; $("#mgr-slider").value = cur + 1; mgrLeftRender(); }
+  if (cur !== MGR.page) { MGR.page = cur; mgpKeep(cur); const n = MG.job.pages.length; $("#mgr-pageno").textContent = `${cur + 1} / ${n}`; $("#mgr-slider").value = cur + 1; mgrLeftRender(); }
 }
 // 👀 the page on screen was left out of the run (skip_plain; projects.js mgLeftOut): its kind and "translate it anyway",
 // under the top bar (its height measured: the bar's tools can make it taller), still there while the bars are away

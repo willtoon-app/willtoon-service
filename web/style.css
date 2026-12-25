@@ -708,13 +708,6 @@ body.cloud #llm-chip { display: none; }   /* the hosted translator starts and st
 /* the banner above the project list while a project is red (cloud.js keepBanner) */
 .keep-banner { margin: 6px 0 12px; padding: 9px 12px; border: 1px solid var(--accent-line); border-left: 4px solid var(--accent);
   border-radius: 10px; background: var(--accent-soft); color: var(--ink); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
-/* the first project's box (cloud.js keepAckShow / keepAckCheck), right above Translate; a sentence, not a field label
-   (newproject.css .nc-card label's capitals, size and grey are undone here) */
-.keep-ack-row { margin: 10px 0 12px; }
-.nc-card label.keep-ack, .keep-ack { display: flex; gap: 9px; align-items: flex-start; margin: 0; font-size: 14px; font-weight: 400;
-  line-height: 1.45; color: var(--ink); text-transform: none; letter-spacing: 0; overflow-wrap: anywhere; cursor: pointer; }
-.keep-ack input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
-.keep-ack-err { margin: 5px 0 0 27px; color: var(--accent); font-weight: 700; font-size: 13.5px; overflow-wrap: anywhere; }
 @media (forced-colors: active) { .keep-cd.keep-crit, .keep-banner { border: 1px solid CanvasText; } }
 #rd-more.keep-warn, #keep-dl.keep-warn { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--warn); }
 #rd-more.keep-crit, #keep-dl.keep-crit { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }

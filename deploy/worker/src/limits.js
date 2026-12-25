@@ -32,8 +32,8 @@ export const plainSize = (s) => Math.max(0, s - 20 - 16 * Math.max(1, Math.ceil(
 export function limitsFrom(env = {}) {
   const L = {
     // tasksPerDay: tasks sent to the GPU job per account and UTC day (start, continue, edit, redo: each one runs the GPU);
-    // movesPerDay: "Undo this change" and ➖ (projects.js freeOf), and the free ↶ / ↷ moves on the light class (moveOf / boxTask: sent without a fix, they letter
-    // nothing), counted apart; with the light run switched off a move goes to the GPU and is one of the day's tasks;
+    // movesPerDay: "Undo this change" and ➖ (projects.js freeOf), and on the light class the free ↶ / ↷ moves (moveOf / boxTask) and a page hidden, shown or
+    // deleted, the style note and a names list (lightOf): they letter nothing. Counted apart; with the light run switched off these go to the GPU, each one of the day's tasks;
     // ownPagesPerDay: the pages the free steps may have lettered on the service's own cost (projects.js ownTake). Twice
     // the largest project: a running edit holds its whole project, and two of the largest fit at once;
     // opensPerDay: the project files (.willtoon) opened as new projects (projects.js opensTake); the ones that failed count from the third on

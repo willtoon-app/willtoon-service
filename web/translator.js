@@ -51,11 +51,11 @@ function trFormBox() {
   if (box.dataset.built !== "1") {
     box.dataset.built = "1";
     // the chosen one's words (#tr-desc) are read out when the choice changes (aria-live); its Fireworks and price lines
-    // follow, then the 14-day line, then the side note while both cost the same
-    box.innerHTML = `<fieldset class="tr-pick" aria-describedby="tr-keep"><legend id="tr-legend"></legend>${trSegHtml("tr-pick", "", "tr-legend", TR_CHOICES)}
+    // follow, then the side note while both cost the same (how long a project is kept: the line under the upload box)
+    box.innerHTML = `<fieldset class="tr-pick"><legend id="tr-legend"></legend>${trSegHtml("tr-pick", "", "tr-legend", TR_CHOICES)}
       <p class="mg-hint tr-desc" id="tr-desc" aria-live="polite"></p>
       <p class="mg-hint tr-sends" id="tr-sends" hidden></p><p class="mg-hint tr-rate" id="tr-rate" hidden></p>
-      <p class="mg-hint tr-keep" id="tr-keep"></p><p class="mg-hint tr-same" id="tr-same" hidden></p></fieldset>`;
+      <p class="mg-hint tr-same" id="tr-same" hidden></p></fieldset>`;
     box.querySelectorAll('input[name="tr-pick"]').forEach((r) => r.addEventListener("change", () => {
       TR.pick = r.value; TR.touched = true; trFormTexts();
     }));
@@ -78,7 +78,6 @@ function trFormTexts() {
   if ($("#tr-desc").textContent !== d) $("#tr-desc").textContent = d;
   $("#tr-sends").textContent = trNb(t("tr.sends")); $("#tr-sends").hidden = !hy4;
   $("#tr-rate").textContent = trNb(t("tr.rate", { pct: rate })); $("#tr-rate").hidden = !hy4 || rate === 100;
-  $("#tr-keep").textContent = trNb(t("tr.keep"));
   $("#tr-same").textContent = trNb(t("tr.same")); $("#tr-same").hidden = rate !== 100;
 }
 window.trFormTexts = trFormTexts;

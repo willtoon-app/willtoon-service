@@ -190,7 +190,7 @@ WHY_FIRST = "0"
 # Gemma 4 / Hy4 at New project and in Settings. "0" = every project is Gemma 4's, a request for Hy4 is refused.
 HY4_TRANSLATOR = "1"
 # 🪶 "1" = the Worker passes the page's `light: 1` mark on with a page action (🙈 🗑), the style note or a change of the
-# names list alone of a finished project (src/projects.js lightOf) and gives every free ↶ ↷ (`move: 1`) its own mark, whatever the project's state
+# names list alone (src/projects.js lightOf) and gives every free ↶ ↷ (`move: 1`) its own mark, whatever the project's state
 # (boxTask), and the GPU job's service runs them on its processor-only class (deploy/modal_app.py LIGHT_RUN, which must
 # be True too; a GPU job deployed from before free moves or names lists ran there refuses them: deploy it first). "0" = the Worker
 # drops the mark unread, as before the light run: every task goes to the GPU class, free moves too, each then one of

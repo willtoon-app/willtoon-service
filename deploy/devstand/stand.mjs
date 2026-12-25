@@ -24,8 +24,8 @@
 // STAND_SITE_PAGE=1 = the page at / is web/site.html (index.html with its scripts and style sheets joined, as the site
 // serves it: deploy/make_release.py), also when set in the stand's own environment.
 // STAND_ACK=1 = the database has the first project's acknowledgement (profiles.ack_at, account_ack: GET /api/account
-// ack_at, POST /api/account/ack; the page then asks a new account's first project for the box, web/cloud.js
-// keepAckShow); off by default (the stand's database as before the column: the page asks nothing), also POST
+// ack_at, POST /api/account/ack; the page asks nothing and does not call it); off by default (the stand's database
+// as before the column), also POST
 // /devstand/ack?on=0|1 while running (the page reads /api/account again at its next load).
 // BOX_BILLING=1 = new projects are priced by their text boxes (the Worker marks their tasks bx: 1): the stand's pipeline
 // rests each at its quote after the reading, letters only confirmed boxes and up to 3 added ones per page, takes a

@@ -7,6 +7,7 @@ import os
 import numpy as np
 from PIL import Image
 
+from .. import langs
 from .common import (device, dilate, emit, job_options, keep_of, load_rgb, models_dir, pages_of, read_json,
                      save_picture, src_path,
                      trans_text, write_json)
@@ -58,7 +59,12 @@ def erase_mask(job, page, lay, opts, first=False):
 
 SIDE = 0.4           # box_sides: a row of the box's paper that fills this share of a side belongs to the box, not to its tail
 UPRIGHT = 0.15       # box_sides: a box tilted by less than this (rise by run) is measured upright
+BOX_FULL = 0.85      # box_body: the shape fills this share of the rectangle round it (letters on the line can cut two corners off it)
 CORNER_PAPER = 0.3   # box_lines: at least this share of a corner letters cut off is the box's paper
+CORNER_THIN = (0.3, 2.5)   # box_lines: such a corner under a third as wide as long is this wide at least and this long at most, in letters
+                     # (measured on 106 drawn boxes: corners 0.4 wide and up to 2.0 long; a crooked box's line 0.2 wide, what lies past
+                     # its line 3.0 long and more)
+CORNER_ROUND = 0.35   # box_lines: ... and so far round it, in letters, the masks stay as they are
 LINE_W = 6   # complete_glyphs: a drawn line (a frame, a balloon's outline) is at most about this thick (px)
 
 
@@ -1075,12 +1081,13 @@ def paper_balloon(im, inb, erase, kept, whole, own, others=None, foreign=None, t
             if taken:   # ... and in the box's own map, which has no tail: a letter on its line is one dark shape with the tail's lines
                 bites |= bitten(cut & sin)
                 # the line itself stays, as thick as it is where it meets clean paper, measured from what lies outside the box
+                # (letters that stand free are no part of it: near the line they made it look twice as thick, and a letter's foot stayed)
                 dark = (diff > 90) & inkc
                 n_o, lo = cv2.connectedComponents(cv2.morphologyEx((~P & ~dark).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)), connectivity=4)
-                out = np.isin(lo, np.unique(lo[~dilate(sin, 2)])) & (lo > 0)
+                out = opened(np.isin(lo, np.unique(lo[~dilate(sin, 2)])) & (lo > 0), LINE_W, op=3)   # (also behind a drawn line that ends on it)
                 dist = cv2.distanceTransform((~out).astype(np.uint8), cv2.DIST_L2, 3)
-                edge_px = dark & dilate(P, 1) & ~dilate(bites, 3) & (dist <= 0.15 * min(bw, bh))
-                if bites.any() and edge_px.sum() >= 20:
+                edge_px = dark & dilate(P, 1) & ~hole[hl] & ~dilate(bites, 3) & (dist <= 0.15 * min(bw, bh))
+                if bites.any() and edge_px.sum() >= 4:   # (on a soft line few points are left, 4 to 17 of them on 5 boxes of 75, and they are right)
                     line = dist <= float(np.median(dist[edge_px])) + 1
         if bites.any():
             # not the wedge between a tail and the balloon (a text mask that is a whole box reaches over the outline there: the
@@ -1358,6 +1365,8 @@ def found_balloon(im, box, avoid):
 
 ART_TALL = 1.5      # ink this many times the caption's own letter height, inside its box, is art and not a stroke of
                     # the caption (a paper fill leaves it): the page-6 smudge, MissedText slice 4
+HALF_MARKED = 0.05  # half_letters: the piece's text mask holds at least this share of the letter's ink
+HALF_INK = 90        # … and its colour is at most this far (sum of the three) from the ink of the piece's own letters (they lie at 4 to 48, a drawn frame at 258)
 BOX_MASK = 0.6   # a glyph mask covering this share of its text box is the box itself (no letter shapes)
 STROKE_PAPER = 0.8   # box_balloons: a "balloon" whose paper is nowhere wider than this times its letters' height is a stroke
 BALLOON_LETTERS = 3   # box_balloons: at least one balloon closes in this many letters with its own paper (or marks)
@@ -1586,6 +1595,46 @@ def letters_on_paper(im, box, tm, kept):
     return out, np.median(sub[ring], axis=0).astype(np.uint8), left
 
 
+def half_letters(im, going, tm, box, n, avoid):
+    """Letters of a piece off balloons that its text mask `tm` marks and the erase (`going`: every pixel it changes) would take
+    a part of only: a caption's last column of one letter, which the finder's box stands beside. The rest of it stood on the
+    clean page as a speck. Only a blob in the ink of the piece's letters that stands alone on plain paper, no larger than they
+    are (`n` of them in its `box`), and not on `avoid` (kept text, other pieces' boxes, balloons). -> (those letters, grown by 2 px, the
+    paper's colour) or None."""
+    import cv2
+    ys, xs = _span(tm)
+    if not len(ys):
+        return None
+    size = max(8.0, ((box[2] - box[0]) * (box[3] - box[1]) / (max(1, n) * 1.25)) ** 0.5, letter_size(im, tm) or 0)
+    g, (H, W) = int(2 * size), tm.shape
+    y0, y1, x0, x1 = max(0, ys.min() - g), min(H, ys.max() + 1 + g), max(0, xs.min() - g), min(W, xs.max() + 1 + g)
+    z = np.s_[y0:y1, x0:x1]
+    sub, go, own = im[z].astype(np.int32), going[z], tm[z]
+    q = sub.reshape(-1, 3) >> 4
+    vals, cnt = np.unique((q[:, 0] << 8) | (q[:, 1] << 4) | q[:, 2], return_inverse=True, return_counts=True)[1:]
+    paper = np.median(sub.reshape(-1, 3)[vals == cnt.argmax()], axis=0)
+    off = np.abs(sub - paper).sum(axis=2)
+    num, lab, st, _ = cv2.connectedComponentsWithStats((off > 90).astype(np.uint8), connectivity=8)
+    area = st[:, cv2.CC_STAT_AREA]
+    taken, marked = (np.bincount(lab[m], minlength=num) for m in (go, own))
+    ok = (taken > 0) & (taken < area) & (marked >= HALF_MARKED * area) & (area >= 12) \
+        & (np.maximum(st[:, cv2.CC_STAT_WIDTH], st[:, cv2.CC_STAT_HEIGHT]) <= 1.6 * size)
+    ok[np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1], lab[avoid[z]]]))] = False
+    ok[0] = False
+    out, cols = np.zeros((H, W), bool), []
+    ink = np.median(sub[own & (off > 90)], axis=0) if ok.any() else None
+    for i in np.nonzero(ok)[0]:
+        blob = lab == i
+        if np.abs(np.median(sub[blob], axis=0) - ink).sum() > HALF_INK:   # (a drawing beside the letters)
+            continue
+        ring = dilate(blob, 5) & ~dilate(blob, 2) & ~(dilate(off > 90, 2) & ~dilate(blob, 2))
+        if ring.sum() < 0.6 * (dilate(blob, 5) & ~dilate(blob, 2)).sum() or np.percentile(np.abs(sub[ring] - np.median(sub[ring], axis=0)).sum(axis=1), 90) >= 60:
+            continue
+        out[z] |= dilate(blob, 2)
+        cols.append(sub[ring])
+    return (out & ~avoid, np.median(np.concatenate(cols), axis=0).astype(np.uint8)) if cols else None
+
+
 def on_tone(sub, paper, let, lsz):
     """Letters on plain paper that run onto screentone or art: the letter-sized squares (`lsz`) whose ground, up to
     half a letter around the letters `let`, is more than 15 % off the paper colour -> the letters there, grown by 4 px
@@ -1766,7 +1815,7 @@ def box_body(inside, short):
         if body is None or (inside & body).sum() < 0.9 * inside.sum():
             continue
         w, h = cv2.minAreaRect(np.argwhere(body)[:, ::-1].astype(np.float32))[1]
-        if body.sum() >= 0.9 * (w + 1) * (h + 1):
+        if body.sum() >= BOX_FULL * (w + 1) * (h + 1):
             return body
     return None
 
@@ -1805,7 +1854,8 @@ def box_lines(im, lay, tlab, blab, ids, r):
     boxes' own lines and of the art past them. The finder's mask of such a piece is often one rectangle, wider than the box: the line under
     it got the paper's colour with the letters. The map of a taken box ends at its line, so its letters lie in the map or, where they
     touch the line, in a bay they cut into it (closed straight across) or in a corner they cut off (there the box's paper shows between
-    them; a long thin rest along a side is the line of a box that is drawn crooked). -> bool map of the picture's size, or None: nothing."""
+    them; a long thin rest along a side is the line of a box that is drawn crooked, or the ground past it: CORNER_THIN). -> bool map of
+    the picture's size, or None: nothing."""
     import cv2
     off, H, W = None, *tlab.shape
     for i, b in enumerate(lay.get("bubbles") or []):
@@ -1834,12 +1884,20 @@ def box_lines(im, lay, tlab, blab, ids, r):
         paper = np.median(im[z][inside].astype(np.int32), axis=0)
         light = np.abs(im[z].astype(np.int32) - paper).sum(axis=2) <= 90
         n, lab = cv2.connectedComponents(rest.astype(np.uint8), connectivity=4)
+        size = max(((k["bbox"][2] - k["bbox"][0]) * (k["bbox"][3] - k["bbox"][1]) / (1.25 * langs.text_em(k.get("src") or "", lay.get("src") or langs.DEFAULT_SRC))) ** 0.5
+                   for k in lay["blocks"] if k["id"] in mine)   # (the letters' height, as detect._letter_px)
+        thin = np.zeros(rest.shape, bool)
         for j in range(1, n):
             one = lab == j
-            w, h = cv2.minAreaRect(np.argwhere(one)[:, ::-1].astype(np.float32))[1]
-            if min(w, h) + 1 < (max(w, h) + 1) / 3 or light[one].mean() < CORNER_PAPER:
+            w, h = (v + 1 for v in sorted(cv2.minAreaRect(np.argwhere(one)[:, ::-1].astype(np.float32))[1]))
+            line = w < h / 3 and not (w >= CORNER_THIN[0] * size and h <= CORNER_THIN[1] * size)
+            if line or light[one].mean() < CORNER_PAPER:
                 rest[one] = False
+            elif w < h / 3:
+                thin |= one
         text = inside | bays | (dilate(rest, 2) & ~dilate(~rect, 3))
+        if thin.any():   # (the box is drawn crooked, its corner wider than the rectangle: nothing is cut round it, or the strokes' ends stay)
+            text |= dilate(thin, max(2, int(CORNER_ROUND * size)))
         near = np.isin(tlab[z], mine)
         cut = dilate(near, r) & ~text & ~dilate((tlab[z] > 0) & ~near, r)
         off = np.zeros((H, W), bool) if off is None else off
@@ -2391,6 +2449,8 @@ OUTLINE_OPEN = 0.10  # past_outline: ... and at most this part of what lies behi
 OUTLINE_GAP = (100, 0.28, 0.3)   # past_outline: letters between the map and the line: at least so many px, and the parts of it that are
 #                      paper and strong ink (measured: letters 0.34-0.41 and 0.36-0.56, art 0.17-0.22 paper or 0.22-0.25 ink)
 OUTLINE_TURN = 0.4   # past_outline: the outline turns into the balloon where less of what is round it (18 px) lies outside
+LINE_HOLLOW = 0.1    # line_letters: so much of a find on a drawn box's line is ground from outside: the line itself, drawn round it (128 finds on
+# saved pages: 0.22 the one place that was the line, 0 every letter)
 LINE_LETTER = 4      # line_letters: a letter on the line sticks out of it at least so far (px); less is the line's own unevenness
 OUTLINE_LETTER = 8   # past_outline: letters that stick out of the line: so many px of their ink (more on a large page), and the mask is
 #                      not cut
@@ -2651,12 +2711,13 @@ def line_stubs(out, im, tm, inb, paper, redrawn):
     return res
 
 
-def line_letters(im, tm, inb, txt):
+def line_letters(im, tm, inb, txt, box=False):
     """A piece's letters that stand on its balloon's drawn outline (a letter's top or foot touches the line): ink that sticks out
     of the line into the balloon. The line and what lies behind it are one mass that the balloon's paper does not reach (as in
     past_outline); what is too thin for that mass and hangs on it, farther out than the line is uneven, under the piece's text
     mask `tm` and in its letters' colour, is a letter (`txt`: every piece's mask). Not where the outline itself turns into the
-    balloon (a cloud's corner), and not ink that runs on past the mask (art, a tail's line).
+    balloon (a cloud's corner), and not ink that runs on past the mask (art, a tail's line). `box`: a drawn box; where its tail
+    begins its line can go round a bit of the ground outside (LINE_HOLLOW), that is no letter either.
     -> those letters down to the line, with their soft edge on the paper (HxW bool), or None."""
     import cv2
     ys, xs = _span(tm & inb)
@@ -2755,6 +2816,17 @@ def line_letters(im, tm, inb, txt):
     slim = ok & (np.minimum(wide, high) <= 0.6 * ssz)
     if slim.sum() >= max(4, 0.7 * ok.sum()):
         ok &= ~slim
+    if box:   # (under a letter the line goes on: the ground outside does not come into it. An open line: no answer, a letter)
+        d = np.abs(sub - paper).sum(axis=2)
+        for i in np.flatnonzero(ok):
+            one = lab == i
+            clear = d < 0.5 * np.median(d[one & (d >= np.percentile(d[one], 70))])
+            k, ground = cv2.connectedComponents(clear.astype(np.uint8), connectivity=4)
+            home = np.bincount(ground[b & clear], minlength=k)
+            # (20 px: not a pale speck in the line itself, a letter's foot can stand on one)
+            outside = (np.bincount(ground[mass & clear], minlength=k) >= 20) & (home < 0.1 * max(1, home.sum()))
+            outside[0] = False
+            ok[i] = outside[ground[one]].mean() < LINE_HOLLOW
     if not ok.any():
         return None
     got = ok[lab]
@@ -2788,17 +2860,21 @@ def halved_letters(im, tm, inb, cut):
     return res
 
 
-def past_outline(im, tm, inb, r):
+def past_outline(im, tm, inb, r, box=None):
     """The part of a piece's text mask `tm` (grown by `r`) that lies past its balloon's drawn outline. A line the finder
     found has its whole box for a mask, and a box can reach over the balloon's outline (a tail's line read as a letter, a
     text wider than it is): the outline and the art behind it got the paper's colour. Only a mask that is a box, and only
-    where the balloon's map `inb` ends at a drawn line all along the way the mask leaves it: a map that stops short of
+    where the balloon's map `inb` ends at a drawn line all along the way the mask leaves it (`box`: the piece's own box; the
+    reader's letters beside it are no box, but the finder's box under them is one): a map that stops short of
     letters has paper and a letter here and there on that way, and stays. -> (that part, the outline's own pixels under the
     mask: the map often holds its inner edge, the outline's ink past the map, the letters between the two), HxW bools of the
     picture's size; None: nothing to cut; False: a letter stands on the outline (line_reach), nothing may be cut."""
     import cv2
     ys, xs = _span(tm)
-    if not len(ys) or float(tm[ys.min():ys.max() + 1, xs.min():xs.max() + 1].mean()) < 0.90:
+    if not len(ys):
+        return None
+    part = tm[max(0, int(box[1])):int(box[3]), max(0, int(box[0])):int(box[2])] if box is not None else tm[:0]
+    if max(float(tm[ys.min():ys.max() + 1, xs.min():xs.max() + 1].mean()), float(part.mean()) if part.size else 0.0) < 0.90:
         return None
     H, W = tm.shape
     m = r + LINE_W + 4
@@ -2910,7 +2986,7 @@ def outline_cuts(im, lay, tlab, blab, ids, kept):
         if b["id"] not in ids or b.get("bubble") is None or b["bubble"] in held:
             continue
         inb = blab == b["bubble"] + 1
-        res = past_outline(im, tlab == b["id"], inb, rm) if inb.sum() >= 100 else None
+        res = past_outline(im, tlab == b["id"], inb, rm, b["bbox"]) if inb.sum() >= 100 else None
         if res is False:
             held.add(b["bubble"])   # (one answer for the whole balloon: erased as if nothing of it were known)
         elif res is not None:
@@ -2936,11 +3012,10 @@ def outline_cuts(im, lay, tlab, blab, ids, kept):
     lines = box_lines(im, lay, tlab, blab, ids, rm)
     if lines is not None:
         out, off, short = np.where(lines, 0, out), off | lines, short & ~lines
-    taken = {i for i, b in enumerate(lay.get("bubbles") or []) if b.get("taken")}   # (a drawn box: box_lines has its line)
-    for b in lay["blocks"]:
-        if b["id"] in ids and b.get("kind") == "text" and b.get("bubble") is not None and b["bubble"] not in taken:
+    for b in lay["blocks"]:   # (a drawn box too: box_lines has its line, and what stands on that line is a letter there as well)
+        if b["id"] in ids and b.get("kind") == "text" and b.get("bubble") is not None:
             tm, inb = tlab == b["id"], blab == b["bubble"] + 1
-            for got in (line_letters(im, tm, inb, tlab > 0), halved_letters(im, tm, inb, off)):
+            for got in (line_letters(im, tm, inb, tlab > 0, bool(lay["bubbles"][b["bubble"]].get("taken"))), halved_letters(im, tm, inb, off)):
                 if got is not None:
                     stand |= got & ~kept
     if lines is not None:
@@ -3077,12 +3152,14 @@ def erase_picture(im, lay, tlab, blab, mask, ids, lama=None, load=None):
     rings are measured by the page's, also on a part of it). `load`: makes the eraser model when it is needed (Lama).
     -> (the erased picture, the eraser model: None when it was not needed)."""
     import cv2
-    # boxes of the erased text blocks (to catch strokes the glyph mask missed, e.g. a long "ー")
-    boxm = np.zeros(mask.shape, bool)
-    for b in lay["blocks"]:
-        if b["id"] in ids:
+    def box_map(blocks):
+        m = np.zeros(mask.shape, bool)
+        for b in blocks:
             bx0, by0, bx1, by1 = [int(v) for v in b["bbox"]]
-            boxm[max(0, by0 - 4):by1 + 4, max(0, bx0 - 4):bx1 + 4] = True
+            m[max(0, by0 - 4):by1 + 4, max(0, bx0 - 4):bx1 + 4] = True
+        return m
+    # boxes of the erased text blocks (to catch strokes the glyph mask missed, e.g. a long "ー")
+    boxm = box_map([b for b in lay["blocks"] if b["id"] in ids])
     out = im.copy()
     plain_fill = []   # (pixels, paper colour) of captions on plain paper
     if mask.any():
@@ -3291,7 +3368,7 @@ def erase_picture(im, lay, tlab, blab, mask, ids, lama=None, load=None):
                     back &= ~res[0]
                     todo &= ~(res[0] | res[2])
                 todo |= still_ink(out, inb, mask) & ~kept   # letters the fill missed: LaMa's after all
-                edge_pass.append((mine, own, kept | others | foreign, med, inb))
+                edge_pass.append((mine, own, kept | others | foreign, med, inb, None))
             else:
                 # the ring around the text is not plain (or too small): letters larger than their masks pollute it.
                 # Plain closed paper after all -> paper fill; else (screentone, gradient, art) LaMa below
@@ -3305,7 +3382,7 @@ def erase_picture(im, lay, tlab, blab, mask, ids, lama=None, load=None):
                     todo &= ~(res[0] | res[2] | (inb & dilate(own, 8) & ~foreign))
                     was_cut = ((tlab != whole_tlab) & np.isin(whole_tlab, [b["id"] for b in mine])).any()
                     todo |= still_ink(out, inb, mask, res[1], rims if was_cut else None) & ~(kept | past_line)
-                    edge_pass.append((mine, own, kept | others | foreign, res[1], inb))
+                    edge_pass.append((mine, own, kept | others | foreign, res[1], inb, res[3] if bi - 1 in taken else None))
         # 1a) a balloon's erased letters that its map leaves out (a map stopping short of the drawn outline: the
         # paper-box clip above took them off the mask, the first letters of a line stayed beside the new text): the
         # reader's own glyph pixels next to the map and off every map, with their 1 px rim of light pixels (not the
@@ -3367,6 +3444,8 @@ def erase_picture(im, lay, tlab, blab, mask, ids, lama=None, load=None):
         # around its letters is its balloon; only the letters go (paper fill), its outline and the art around stay
         onmap = blab > 0
         boxed = np.zeros(mask.shape, bool)   # the ground boxes whose letters were filled (ground_box), + 2 px
+        line_of = {i: u["blocks"] for u in lay.get("units") or [] for i in u["blocks"]}
+        bare = ~np.isin(tlab, list(ids))   # (no letter of an erased piece)
         for b in lay["blocks"]:
             if b["id"] not in ids or (b.get("bubble") is not None and (blab == b["bubble"] + 1).any()):
                 continue
@@ -3380,6 +3459,12 @@ def erase_picture(im, lay, tlab, blab, mask, ids, lama=None, load=None):
             tm = tlab == b["id"]
             foreign = boxm & ~own
             mine = (own | dilate(tm, ring_r + 2)) & ~foreign   # the piece's whole erase mask, not a neighbour's
+            # the columns of one caption are no strangers to each other: a letter's tip past the seam of two column boxes was
+            # painted by neither (its own column kept out of the other's box, the other took it for ink running on)
+            beside = [x for x in lay["blocks"] if x["id"] in ids and x["id"] in line_of.get(b["id"], ()) and x is not b]
+            if beside:
+                foreign &= ~box_map(beside)
+            done = mine & (tm | bare)   # (not the letters of another piece in the margin round the box: those are that piece's to take)
             if b["id"] in inner_of:
                 # its balloons' insides (box_balloons), not the box: their paper colour over the letters (a closed
                 # balloon of its own, so a neighbour's text box reaching into it does not hold it back)
@@ -3389,7 +3474,7 @@ def erase_picture(im, lay, tlab, blab, mask, ids, lama=None, load=None):
                 if pap.any():
                     med = np.median(im[inb][pap], axis=0)
                 out[inb] = med.astype(np.uint8)
-                todo &= ~mine
+                todo &= ~(done | mine & inb)
                 continue
             inb = found_balloon(im, b["bbox"], onmap)
             res = None
@@ -3403,7 +3488,7 @@ def erase_picture(im, lay, tlab, blab, mask, ids, lama=None, load=None):
                 reg = out[ry, rx]
                 f = res[0][ry, rx]
                 reg[f] = col[f]
-                todo &= ~(res[0] | res[2] | mine)
+                todo &= ~(res[0] | res[2] | done)
                 todo |= still_ink(out, inb, mask) & ~kept
                 more = strokes_in(im, inb, tm & own, kept | onmap | foreign, res[1])
                 if more is not None:
@@ -3430,7 +3515,7 @@ def erase_picture(im, lay, tlab, blab, mask, ids, lama=None, load=None):
                 # had the sign's frame redrawn)
                 tm = tm & ~dilate(gb[1], 3)
                 lp = letters_on_paper(im, b["bbox"], tm, kept | boxed) if tm.sum() >= 30 else None
-                todo &= ~mine
+                todo &= ~done
                 if lp is not None:
                     out[lp[0] & ~foreign & ~lp[2] & ~boxed] = lp[1]
                     todo |= lp[2] & ~foreign
@@ -3441,7 +3526,21 @@ def erase_picture(im, lay, tlab, blab, mask, ids, lama=None, load=None):
             if lp is not None:   # its part on tone or art (lp[2]) is LaMa's: a paper fill there leaves a flat blot
                 out[lp[0] & ~foreign & ~lp[2]] = lp[1]
                 todo |= lp[2] & ~foreign
-                todo &= ~((lp[0] | mine) & ~lp[2])
+                todo &= ~((lp[0] | done) & ~lp[2])
+        upright = bool(lay.get("src")) and langs.source(lay["src"]).vertical_text   # (a column of one letter is square: not marked `vertical`)
+        going = None
+        for b in lay["blocks"]:   # letters of upright writing off balloons that would go by halves
+            if b["id"] in ids and b.get("kind") == "text" and (upright or b.get("vertical")) and b["id"] not in outl and b["id"] not in inner_of \
+                    and b["id"] not in gboxes and not (b.get("bubble") is not None and (blab == b["bubble"] + 1).any()):
+                mates = line_of.get(b["id"], (b["id"],))
+                if going is None:
+                    going = todo | (out != im).any(axis=2)
+                half = half_letters(im, going, tlab == b["id"], b["bbox"], sum(c.isalnum() for c in b.get("src") or ""),
+                                    kept | onmap | box_map([x for x in lay["blocks"] if x["id"] in ids and x["id"] not in mates]))
+                if half is not None:
+                    out[half[0]] = half[1]
+                    todo &= ~half[0]
+                    going |= half[0]
         # a found line's strokes past its mask (found_past) are LaMa's, also where its letters went as letters on
         # paper above (they lie past the box it paints in: they stayed)
         for bid, fp in past.items():
@@ -3459,9 +3558,13 @@ def erase_picture(im, lay, tlab, blab, mask, ids, lama=None, load=None):
         out[kept] = im[kept]
         # the letters that stand on a kept line: the balloon's paper (LaMa painted scraps of them, from the line and what
         # was left of the letters beside it)
-        for _mine, own, avoid, med, _inb in edge_pass:
+        for _mine, own, avoid, med, _inb, near in edge_pass:
             part = stand & own & ~(avoid | past_line)
             out[part] = np.clip(np.round(med), 0, 255).astype(np.uint8)
+            if near is not None:   # a drawn box on an old scan: its paper's colour at that place, as the rest of it (one colour shows the letters' shape)
+                ry, rx, col = near
+                f = part[ry, rx]
+                out[ry, rx][f] = col[f]
             todo &= ~part
         # 2) The rest (text on artwork, screentone, gradients): LaMa per region with context around it
         if todo.any():
@@ -3489,7 +3592,7 @@ def erase_picture(im, lay, tlab, blab, mask, ids, lama=None, load=None):
         # 3) letters still drawn at the edge of a paper-filled balloon, on the finished picture (the fills above
         # took the rest, so they stand alone now)
         redrawn = todo & (blab == 0)
-        for mine, own, avoid, med, inb in edge_pass:   # (the paper is read round the mask: a mask cut at the outline has the outline there)
+        for mine, own, avoid, med, inb, _near in edge_pass:   # (the paper is read round the mask: a mask cut at the outline has the outline there)
             box = any(b.get("bubble") in taken for b in mine)   # (a drawn box: its line is box_lines')
             no = avoid if lines is None else avoid | lines
             edge_letters(out, whole_tlab, mine, ids, own, im, no | past_line, med, None if box else redrawn)

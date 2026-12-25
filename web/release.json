@@ -1,7 +1,7 @@
 {
  "v": 1,
- "commit": "529f7617139b695fb93322b5e2db834db2b37657",
- "made": "2026-12-25T07:38:37Z",
+ "commit": "81483faeeb6d30d8569bc26db3df2e7851f68b5f",
+ "made": "2026-12-25T08:50:55Z",
  "files": {
   "about.css": "d6ec1daaf1eeb30944d3c862afbc80a91dbcf978eb484ca31aa27a5a1debe95a",
   "about.js": "64ff96af85279151be048256dbabc4fc2f6e1f026ccabe06f0cc23707f67cf6a",
@@ -126,7 +126,7 @@
   "marks_cloud.js": "1374fa27f7cb3b1543fdfb14a3edbe419738ea7fd3ad134810a5be48883b83ce",
   "marks_i18n.js": "ff75cc8b8bdc8a8ad3b094a9a4d06d36fb214c32a839df1da371844af18a94d4",
   "mcp/draw_core.mjs": "a419c3f604ff489ae1faef7ca145485b3e17dd5c944b9562025bb37e650e409a",
-  "mcp/find_core.mjs": "a5f6bae88f965aa8cb4cd3ab5f67459c29b9397681fe2783657785818186a1a2",
+  "mcp/find_core.mjs": "9fc06a986cbd73afabb692a56a3d6c0470a5628d44a183c9a9b6e01ec48765a9",
   "mcp/letter_tools.mjs": "cd25cc10b0bc65fa64afd286cb1efe2d8b88f3bb5e76582b6fb6f08da42a8446",
   "mcp/lettering.json": "6f97bcfcdf42be2abb703186cb99af4d6442b2a74f0808849122e8a2e985e05a",
   "mcp/review_core.mjs": "321c6410d2f49df628c8265a335fe69167cec7ae5e4b70206548b6477c121c73",
@@ -326,7 +326,7 @@
  },
  "source": {
   "repo": "https://github.com/willtoon-app/willtoon-service",
-  "tag": "release-529f761",
+  "tag": "release-81483fa",
   "app": "https://github.com/willtoon-app/willtoon"
  }
 }

@@ -486,7 +486,7 @@ function keysWire() {
   $("#k-ufile").onchange = () => { const f = $("#k-ufile").files[0]; $("#k-ufile").value = ""; kCodeFile(f); };
   $("#k-reset").onclick = kReset;
   // the key step and the unlock step have a way out: the wrong e-mail, or a shared computer without the code
-  $$("#keys [data-k-out]").forEach((b) => { b.onclick = () => cloudSignOut(false); });
+  $$("#keys [data-k-out]").forEach((b) => { b.onclick = () => cloudSignOut(); });
   $("#sk-pass-save").onclick = kSetPass;
   $("#sk-pass-del").onclick = kDelPass;
   $("#sk-forget").onclick = kForget;

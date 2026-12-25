@@ -648,7 +648,8 @@ body.cloud #mg-skip-row, body.cloud #mg-skip-hint { display: none; }   /* the ho
 /* ---- hosted route: sign-in, account, key, legal footer ---- */
 /* signed out, the sign-in box lies over the main screen and the whole top bar (web/account.css); after a session on this
    page (body.si-cover: signed out elsewhere, a 401) it covers the page as before */
-body.signed-out.si-cover main { visibility: hidden; }
+body.signed-out.si-cover main,
+body.signed-out.si-cover > :is(.now-pop, #now-live, .mk-pop, .mk-scrim, .mk-dlg, .mk-peek-card, .agent-live) { visibility: hidden; }
 /* the header stays above the sign-in box (z-index under the header's 20) */
 #signin { z-index: 15; padding-top: calc(5vh + var(--top-h)); background: var(--paper); text-wrap-style: auto; }   /* (its lines are set piece by piece: web/cloud.js siRender) */
 body.signed-out.si-cover #btn-settings, body.signed-out.si-cover .topnav { display: none; }
@@ -748,7 +749,6 @@ body.key-wait #btn-settings, body.key-wait #acct-chip, body.key-wait .topnav { d
 /* hosted */
 .k-code { font: 600 18px/1.6 ui-monospace, "SFMono-Regular", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono", monospace; letter-spacing: .04em;
   background: var(--paper2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; word-spacing: .25em; user-select: all; overflow-wrap: anywhere; }
-.k-loss { border: 1px solid var(--warn-line); }
 .k-or { margin: 6px 0 0; text-align: center; }
 #k-pass-part { display: flex; flex-direction: column; gap: 6px; }
 #k-pass-part[hidden] { display: none; }
@@ -767,8 +767,6 @@ body.key-wait #btn-settings, body.key-wait #acct-chip, body.key-wait .topnav { d
 .sk-del #sk-del-body { display: flex; flex-direction: column; gap: 4px; }
 .sk-del .acct-line.err { color: var(--accent); font-weight: 600; }
 .sk-del a { color: var(--accent); }
-.so-ask { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
-.so-ask .hint { margin-left: 0; }
 /* the refund line: purchases with unused bought pages, the expiry notice, the claim */
 .lots { list-style: none; margin: 2px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .lot { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 14px; overflow-wrap: anywhere; background: var(--card); }

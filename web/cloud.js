@@ -759,7 +759,7 @@ async function soonCheck() {
 }
 function soonHold() {
   try { sessionStorage.setItem(SOON_MARK, "1"); } catch (e) { /* the page then says nothing */ }
-  cloudSignOut(false);
+  cloudSignOut();
 }
 function siRender() {
   const ck = $("#si-check"); if (ck) ck.title = cT("checkTitle");   // the check's name for a screen reader (web/contact_i18n.js)
@@ -837,6 +837,8 @@ function siShow(msg, err = !!msg) {
   if ($("#signin").hidden || !SI.token) siCheckLoad();
   $("#keys").hidden = true; document.body.classList.remove("key-wait");
   $("#signin").hidden = false; ovClose("refund", false); ovClose("acct", false); ovClose("settings", false); ovClose("about", false);
+  // (boxes that lie above this one and name a project or its pages; panels and notices of the same kind: web/style.css)
+  ["keep-ask", "box-ask", "box-quote", "rp", "whoc-box", "agent-box"].forEach((id) => ovClose(id, false)); keepBlank();
   document.body.classList.add("signed-out"); $("#acct-chip").hidden = true;
   document.body.classList.toggle("si-cover", !!CLOUD.wasIn);   // a session was on this page (not "opening soon"'s guest)
   setTimeout(() => (live ? $("#si-code") : $("#si-email")).focus(), 0);
@@ -889,7 +891,7 @@ function cloudWipe() {
   keepBanner(false); keepAckShow();   // (the banner and the first project's box: nothing of this account)
   FAV = { projects: {} }; favLoaded = null; ORD = { projects: [] }; ordLoaded = null;
   ovClose("refund", false); ovClose("acct", false); ovClose("settings", false); ovClose("about", false); ovClose("keep-ask", false); ovClose("box-ask", false);
-  $("#keep-name").textContent = $("#keep-text").textContent = $("#keep-more").textContent = "";   // (its box keeps the last project's name when it closes)
+  keepBlank();
   CLOUD.rf = null; $("#rf-body").innerHTML = $("#rf-more-body").innerHTML = ""; $("#acct-refund-row").hidden = true;
   $("#acct-chip").hidden = true; $("#acct-chip-n").textContent = ""; $("#acct-chip-n").dataset.s = ""; acctWait(false);
   $("#acct-chip").title = ""; $("#acct-chip").removeAttribute("aria-label"); $$(".acct-av").forEach((e) => { e.dataset.l = ""; });
@@ -946,13 +948,11 @@ async function cloudLangSync() {
   return true;
 }
 window.cloudLangSync = cloudLangSync;
-// forget = the key leaves this browser too (a shared device); kept by default (the sign-out box asks)
 // The sign-out ends this browser's session only (scope=local; Supabase Auth's default would end every device's session,
 // and another device would lose its unsaved edits at its next refresh).
-async function cloudSignOut(forget = false) {
+async function cloudSignOut() {
   if (!mgLeaveOk()) return;
-  const tok = cloudToken(), user = cloudUser();
-  if (forget && user) { try { await WTCrypto.forgetAccountKey({ user }); } catch (e) { /* this browser kept none */ } }
+  const tok = cloudToken();
   if (tok) { try { await authCall("/logout?scope=local", {}, tok); } catch (e) { /* signed out here anyway */ } }
   try { await agentLinksForget(); } catch (e) { /* (agent.js) no links kept */ }
   sessClear();
@@ -971,11 +971,15 @@ async function agentLinksForget() {
   });
 }
 // unsaved edits on the page: asked once (the page's own words) before a reload that drops them; yes = no second question
-// from the browser
+// from the browser. A running upload (a new project's pages, a project file being opened) would be cut off: said in the same
+// question, and only while it runs
 function mgLeaveOk() {
-  if (typeof MG === "undefined" || !MG.dirty?.size) return true;
-  if (!confirm(kpLeaveWords())) return false;
-  MG.dirty.clear();
+  if (typeof MG === "undefined") return true;
+  const up = !CLOUD.upLeft && (MG.uploading != null || window.pfcOpening?.size > 0);
+  const ask = [MG.dirty?.size ? kpLeaveWords() : "", up ? t("cloud.upLeave") : ""].filter(Boolean).join("\n\n");
+  if (ask && !confirm(ask)) return false;
+  MG.dirty?.clear();
+  if (up) CLOUD.upLeft = true;
   return true;
 }
 
@@ -1051,7 +1055,7 @@ function cloudWire() {
   $("#acct-close").onclick = () => acctHide();
   $("#acct").onclick = (e) => { if (e.target.id === "acct") acctHide(); };
   // 🚪 one tap, no question; the key stays in this browser (Settings can forget it)
-  $("#acct-signout").onclick = () => cloudSignOut(false);
+  $("#acct-signout").onclick = () => cloudSignOut();
   $("#acct-hist").onclick = cloudHistory;
   // 🗑 from the account screen: Settings opens at your key and asks the Worker first what a deletion would do (keys.js)
   $("#acct-del").onclick = () => {
@@ -1088,6 +1092,7 @@ function cloudWire() {
     if (u !== CLOUD.user) {
       if (typeof MG !== "undefined" && MG.dirty?.size) {
         CLOUD.held = true; CLOUD.sess = null; clearTimeout(CLOUD.timer);   // (the stored session is the other tab's now: left alone)
+        $("#toast").innerHTML = "";   // ("… is ready")
         siShow(() => t("cloud.elsewhere")); return;
       }
       location.reload(); return;
@@ -2035,9 +2040,11 @@ function rfRender() {
   $("#rf-btns").hidden = $("#rf-go").hidden = $("#rf-cancel").hidden = !!r.done;
   if (r.done) {   // the answer of the real call
     const back = d.refunded || [], skipped = d.skipped || [], owed = totalsText(d.totals), several = back.length + skipped.length > 1;
-    // (a purchase it left out: its line says so; the reason with its order number is under Details)
-    const left = skipped.map((s) => lots.find((l) => l.order === s.order)).filter(Boolean);
-    body.innerHTML = list([...back.map((l) => rfRow(l, { several })), ...left.map((l) => rfRow(l, { why: t("rf.notBack") }))])
+    // (a purchase it left out: its line says so; the reason with its order number is under Details. Nothing unused in it any
+    // more: refunded before, by a press whose answer was lost, or used)
+    const not = (s) => t(s.code === "nothing_unused" ? "rf.already" : "rf.notBack");
+    const left = skipped.map((s) => [lots.find((l) => l.order === s.order), not(s)]).filter(([l]) => l);
+    body.innerHTML = list([...back.map((l) => rfRow(l, { several })), ...left.map(([l, why]) => rfRow(l, { why }))])
       + (owed ? `<div id="rf-sum" class="rf-back">${esc(t("rf.back", { amounts: owed }))}</div><div class="hint rf-arrives">${esc(t("rf.arrives", { days }))}</div>`
         : back.length ? rfLines([t("lot.unknownNote")]) : left.length ? "" : rfLines([t("rf.notBack")]));
     more.innerHTML = list(back.map((l) => lotHtml(l))) + rfLines([
@@ -2057,6 +2064,13 @@ function rfRender() {
   rfTotal();
 }
 const rfTicked = () => $$("#rf-body input[data-order]:checked").map((b) => b.dataset.order);
+// drawn again (another language, a refund that did not get through): the ticks stay as the person set them
+function rfAgain() {
+  const keep = new Set(rfTicked()), had = !CLOUD.rf?.done && $$("#rf-body input[data-order]").length;
+  rfRender();
+  if (had) $$("#rf-body input[data-order]").forEach((b) => { b.checked = keep.has(b.dataset.order); });
+  rfTotal();
+}
 function rfTotal() {
   const r = CLOUD.rf; if (!r || r.done) return;
   const all = r.dry.lots || [], on = new Set(rfTicked()), lots = all.filter((l) => on.has(l.order)), back = totalsText(lotsTotals(lots));
@@ -2080,7 +2094,7 @@ async function rfGo() {
     r.err = e.message;
     if (e.body?.code === "account_busy") r.dry = { ...r.dry, busy: true };
   } finally { CLOUD.rfBusy = false; }
-  rfRender();
+  rfAgain();
   if (r.done) { $("#rf-close").focus(); cloudAcctLoad(); }
 }
 OV.onClose.refund = () => { CLOUD.rf = null; $("#rf-body").innerHTML = $("#rf-more-body").innerHTML = ""; $("#rf-msg").hidden = true; };
@@ -2717,6 +2731,8 @@ function keepShow(j, more = []) {
   keepRender();
   ovOpen("keep-ask", true);   // (over a box that is open: that one comes back when this one closes)
 }
+// (its box keeps the last project's name when it closes)
+function keepBlank() { $("#keep-name").textContent = $("#keep-text").textContent = $("#keep-more").textContent = ""; }
 function keepRender() {
   const j = CLOUD.keep && keepJob(CLOUD.keep.id); if (!j) return;
   $("#keep-name").textContent = mgName(j);
@@ -2758,7 +2774,6 @@ window.cloudRelang = () => {
   acctRender();
   if (!$("#about").hidden) aboutRender();
   if (CLOUD.keep) keepRender();
-  if (!$("#refund").hidden) { const keep = new Set(rfTicked()), all = !CLOUD.rf?.done && $$("#rf-body input[data-order]").length;
-    rfRender(); if (all) $$("#rf-body input[data-order]").forEach((b) => { b.checked = keep.has(b.dataset.order); }); rfTotal(); }
+  if (!$("#refund").hidden) rfAgain();
   window.keysRelang?.();
 };

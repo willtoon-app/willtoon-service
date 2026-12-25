@@ -834,7 +834,20 @@ body.key-wait #btn-settings, body.key-wait #acct-chip, body.key-wait .topnav { d
 .lot-tick { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
 .lot-tick input { margin-top: 3px; flex: none; }
 .lot-tick > span { display: flex; flex-direction: column; min-width: 0; }
-.del-total, .rf-total { font-weight: 600; }
+.del-total { font-weight: 600; }
+/* the refund box: purchase, amount, buttons, and Details below them */
+#rf-body, #rf-more-body { display: flex; flex-direction: column; gap: 10px; }
+.rf-line { display: flex; flex: 1; flex-direction: row; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+#rf-body .lot-tick { width: 100%; }
+#rf-body .lot-tick > .rf-line { flex-direction: row; gap: 2px 12px; }
+.rf-line > :first-child { font-weight: 600; }
+.rf-back { font-size: 24px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.rf-back.rf-plain { font-size: 15px; font-weight: 600; }
+#refund .rf-arrives { margin-left: 0; font-size: 14px; }
+.rf-more { border-top: 1px solid var(--line); padding-top: 10px; }
+.rf-more summary { cursor: pointer; font-size: 14px; color: var(--ink2); min-height: 24px; }
+.rf-more .acct-line { font-size: 14px; color: var(--ink2); }
+#rf-more-body { margin-top: 8px; }
 .exp-chip { background: var(--warn-soft); color: var(--warn); margin-left: 4px; white-space: normal; }
 .exp-line { color: var(--warn); }
 #refund .acct-line.err { color: var(--accent); font-weight: 600; }
@@ -1251,13 +1264,13 @@ html:lang(ja) .acct-packs .acct-pack { word-break: normal; }   /* (style.css kee
 .k-code { background: var(--paper2); border: 1px dashed var(--ink3); border-radius: var(--r); padding: 14px 16px; text-align: center; user-select: all;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
 .k-loss { background: var(--warn-soft); color: var(--warn); border-radius: 10px; }
-.keys-box .k-big { width: 100%; min-height: 48px; font-size: 17px; }
+.keys-box .k-big { width: 100%; min-height: 48px; font-size: 17px; justify-content: center; text-align: center; }
 .k-done { color: var(--ok); font-weight: 600; text-align: center; }
 .k-copy { align-self: center; }
 .k-more { border-top: 1px solid var(--line); padding-top: 10px; }
 .k-more > summary { cursor: pointer; color: var(--ink3); font-size: 14px; }
 .k-more > * + * { margin-top: 12px; }
-.k-calm { text-align: center; }
+.keys-box .k-calm { text-align: center; margin-left: 0; }
 .k-or { color: var(--ink3); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
 .k-reset { border-radius: 0; }
 .k-reset[open] { color: var(--ink2); }

@@ -10,8 +10,9 @@
 // ak / id: the account key of the signed-in user (null until unlocked); acct: what GET /api/account says {id, box};
 // cks: job -> {ck, wrapped}; titles: "job|title_enc" -> {title} | {locked}; made: the new key while its code is shown
 // revs: job -> the highest detail rev opened in this browser (loadRevs; null until read); pins: web/pipeline_keys.json
+// files: the addresses of the saved key file (kSaveFile)
 const KEYS = { ak: null, id: "", user: "", acct: null, cks: new Map(), titles: new Map(), made: null, mode: "", done: null, busy: false,
-  revs: null, pins: null };
+  revs: null, pins: null, files: [] };
 // whoever gets the key box (storage, a break-in at the sign-in service, the user's e-mail) can try passphrases on
 // it offline, as fast as PBKDF2 allows: at least 12 characters, and the page's own "weak" verdict is refused
 const KEY_PASS_MIN = 12;
@@ -23,6 +24,7 @@ function keysWipe() {
   if ($("#sk-del")) $("#sk-del").hidden = true;
   ["#k-code", "#sk-id", "#sk-box", "#sk-del-body"].forEach((s) => { const el = $(s); if (el) el.textContent = ""; });
   ["#k-pass1", "#k-pass2", "#k-upass", "#k-ucode", "#sk-code", "#sk-pass1", "#sk-pass2"].forEach((s) => { const el = $(s); if (el) el.value = ""; });
+  KEYS.files.splice(0).forEach((u) => URL.revokeObjectURL(u));   // (the saved key file)
   const d = KEYS.done; KEYS.done = null;
   if (d) { keysHide(); d(false); }
 }
@@ -78,9 +80,13 @@ function keysShow(mode, o = {}) {
     kMsg("unlock", o.msg || (o.exists ? () => t("key.exists") : o.noStore ? () => t("crypt.no_storage") : ""), !!(o.msg || o.noStore));
     keyFocus(KEYS.acct?.box ? "#k-upass" : "#k-ucode");
   } else {
-    $("#k-new-h2").textContent = t(mode === "reset" ? "key.resetH2" : "key.newH2");
-    kMsg("new", o.noStore ? () => t("crypt.no_storage") : "", !!o.noStore);
+    kNewWords(); kMsg("new", o.noStore ? () => t("crypt.no_storage") : "", !!o.noStore);
   }
+}
+// the first page's title and sentence; after "start over" its own
+function kNewWords() {
+  const again = KEYS.mode === "reset";
+  $("#k-new-h2").textContent = t(again ? "key.resetH2" : "key.newH2"); $("#k-new-why").textContent = t(again ? "key.resetIntro" : "key.newIntro");
 }
 // (not while the release window lies over the step: it has the keyboard, cloud.js aboutAt)
 const keyFocus = (s) => { setTimeout(() => { if ($("#about").hidden) $(s).focus(); }, 0); };
@@ -175,7 +181,8 @@ async function kNewGo() {
     kMsg("new", e instanceof WTCrypto.CryptError ? () => cryptText(e) : e.message, true);
   } finally { KEYS.busy = false; btn.disabled = false; }
 }
-// the key was saved (how: the sentence's name) or not yet (""): only then the way on shows
+// the key was saved (how: the sentence's name) or not yet (""): only then the way on shows. The keyboard goes to Continue,
+// which has the sentence as its description: a screen reader says both
 function kSavedSet(how) {
   KEYS.how = how; $("#k-saved").checked = !!how;
   $("#k-done").hidden = !how; $("#k-done").textContent = how ? t(how) : "";
@@ -185,8 +192,9 @@ function kSavedSet(how) {
 }
 function kCopy() {
   const code = KEYS.made?.code; if (!code) return;
-  navigator.clipboard.writeText(code).then(() => kSavedSet("key.copied"), () => {
-    $("#k-more").open = true; kSavedSet("key.pressCopy");
+  // (a refused copy saved nothing: the code is shown and selected, and counts once it was copied by hand: keysWire)
+  Promise.resolve().then(() => navigator.clipboard.writeText(code)).then(() => kSavedSet("key.copied"), () => {
+    $("#k-more").open = true; kMsg("new", () => t("key.pressCopy"));
     const r = document.createRange(); r.selectNodeContents($("#k-code")); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
   });
 }
@@ -195,7 +203,7 @@ function kSaveFile() {
   const a = document.createElement("a"), url = URL.createObjectURL(new Blob([t("key.fileText", { code: m.code, id: m.id }).replace(/\n/g, "\r\n") + "\r\n"], { type: "text/plain" }));
   a.href = url; a.download = `willtoon-recovery-code-${m.id}.txt`;
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  KEYS.files.push(url);   // (kept until the page is left or the account signs out: Safari on a phone asks first and reads the file after the answer)
   kSavedSet("key.savedMsg");
 }
 
@@ -458,6 +466,7 @@ function keysWire() {
   $("#k-new-go").onclick = kNewGo;
   $("#k-copy").onclick = kCopy;
   $("#k-save").onclick = kSaveFile;
+  document.addEventListener("copy", () => { const code = KEYS.made?.code; if (code && String(getSelection()).includes(code)) setTimeout(() => kSavedSet("key.copied"), 0); });
   // beside 📋, one line on what the clipboard keeps (its history, its sync to other devices); translated with the
   // page's static texts (data-i18n)
   const copyRow = $("#k-code");
@@ -493,8 +502,7 @@ function keysWire() {
 window.keysWire = keysWire;
 window.keysRelang = () => {
   if (!$("#keys").hidden) {
-    $("#k-new-h2").textContent = t(KEYS.mode === "reset" ? "key.resetH2" : "key.newH2");
-    if (KEYS.how) $("#k-done").textContent = t(KEYS.how);
+    kNewWords(); if (KEYS.how) $("#k-done").textContent = t(KEYS.how);
     if (!$("#k-unlock").hidden) $("#k-unlock-why").textContent = t(KEYS.why || "key.unlockIntro");
     if ($("#k-pass1").value) $("#k-strength").textContent = kStrength($("#k-pass1").value);
   }

@@ -890,7 +890,7 @@ function cloudWipe() {
   FAV = { projects: {} }; favLoaded = null; ORD = { projects: [] }; ordLoaded = null;
   ovClose("refund", false); ovClose("acct", false); ovClose("settings", false); ovClose("about", false); ovClose("keep-ask", false); ovClose("box-ask", false);
   $("#keep-name").textContent = $("#keep-text").textContent = $("#keep-more").textContent = "";   // (its box keeps the last project's name when it closes)
-  CLOUD.rf = null; $("#rf-body").innerHTML = ""; $("#acct-refund-row").hidden = true;
+  CLOUD.rf = null; $("#rf-body").innerHTML = $("#rf-more-body").innerHTML = ""; $("#acct-refund-row").hidden = true;
   $("#acct-chip").hidden = true; $("#acct-chip-n").textContent = ""; $("#acct-chip-n").dataset.s = ""; acctWait(false);
   $("#acct-chip").title = ""; $("#acct-chip").removeAttribute("aria-label"); $$(".acct-av").forEach((e) => { e.dataset.l = ""; });
   ["#acct-body", "#acct-msg", "#acct-buy"].forEach((s) => { $(s).innerHTML = ""; });
@@ -1961,14 +1961,11 @@ function lotRefundText(l) {
   if (!lotPriced(l)) return t("lot.priceUnknown", { kind });
   return t("lot.amount", { amount: fmtMoney(l.amount_minor, l.currency), kind });
 }
-// one purchase with unused bought pages (a lot, oldest first): the day and order number, then what it gives back; tick =
-// a checkbox for the refund list (ticked; a purchase that cannot be refunded has none)
-function lotHtml(l, tick = false) {
+// one purchase with unused bought pages (a lot, oldest first): the day and order number, then what it gives back
+function lotHtml(l) {
   const head = `${esc(fmtDay(l.day))} · ${esc(t("lot.order"))} <code translate="no">${esc(l.order)}</code>`;
   const body = `${esc(tCount("lot.unused", { n: fmtN(l.unused), of: fmtN(l.credits) }, { of: l.credits }))} → ${esc(lotRefundText(l))}`;
-  if (!tick) return `<li class="lot"><div>${head}</div><div class="hint">${body}</div></li>`;
-  const box = lotRefundable(l) ? `<input type="checkbox" data-order="${esc(l.order)}" checked>` : `<input type="checkbox" disabled>`;
-  return `<li class="lot"><label class="lot-tick">${box}<span><span class="lot-head">${head}</span><span class="hint">${body}</span></span></label></li>`;
+  return `<li class="lot"><div>${head}</div><div class="hint">${body}</div></li>`;
 }
 window.lotHtml = lotHtml;
 // [{currency, amount_minor}] -> "$9.31 · ₩9,405" ("" for none)
@@ -1996,8 +1993,11 @@ function lotNotes(lots, totals, past12 = true) {
 window.lotNotes = lotNotes;
 
 // ---------------------------------------------------------------- 💳 a refund without deleting the account
-// The dry call lists the purchases with unused bought pages (all ticked); Confirm sends the ticked order numbers; the
-// answer (pages taken off, amounts owed, 3 business days) replaces the list and the balance follows.
+// From top to bottom, before and after: the purchase ("900 credits, December 25, 2026"), "You get back $2.99", the buttons,
+// and below them "Details", folded: order numbers, how the amount came about, the rules in one line + the link (no long
+// number and no rule between the purchase, the amount and the button).
+// The dry call lists the purchases with unused bought pages (all ticked; one alone needs no tick box); Refund sends the
+// ticked order numbers; the answer (pages taken off, amounts, 3 business days) replaces the list and the balance follows.
 async function rfAsk() {
   if (CLOUD.rfBusy) return;
   CLOUD.rfBusy = true;
@@ -2006,50 +2006,64 @@ async function rfAsk() {
   catch (e) { if (!e.stale) toast(e.message, true, 8000); return; }
   finally { CLOUD.rfBusy = false; }
   if (CLOUD.epoch !== epoch) return;
+  $("#rf-more").open = false;
   rfRender();
   ovOpen("refund", true);
-  ($("#rf-body input[data-order]") || $("#rf-cancel")).focus();
+  ($("#rf-body input[data-order]:not([hidden])") || $("#rf-cancel")).focus();
 }
+// one purchase in a line: its credits and day, and beside them its own amount when there are several, or why it has none
+function rfRow(l, { several = false, tick = false, why = "" } = {}) {
+  const note = why || (lotPriced(l) ? (several ? fmtMoney(l.amount_minor, l.currency) : "") : lotRefundText(l));
+  const text = `<span class="rf-line"><span>${esc(tn("rf.line", Number(l.unused), { n: fmtN(l.unused), date: fmtDay(l.day) }))}</span>`
+    + (note ? `<span class="hint">${esc(note)}</span>` : "") + `</span>`;
+  if (tick) return `<li class="lot"><label class="lot-tick inline"><input type="checkbox" ${lotRefundable(l) ? `data-order="${esc(l.order)}" checked` : "disabled"}>${text}</label></li>`;
+  return `<li class="lot">${text}</li>`;
+}
+const rfLines = (lines) => lines.map((s) => `<div class="acct-line">${esc(s)}</div>`).join("");
 function rfRender() {
   const r = CLOUD.rf; if (!r) return;
-  const msg = $("#rf-msg");
+  const msg = $("#rf-msg"), body = $("#rf-body"), more = $("#rf-more-body"), d = r.done || r.dry;
+  const say = (s) => { msg.hidden = !s; msg.textContent = s || ""; msg.classList.toggle("err", !!s); };
+  const days = fmtN(d.payout_business_days || 3), rdays = fmtN(r.dry.refund_days ?? REFUND_DEFAULTS.refund_days);
+  const pct = Number(r.dry.fee_percent ?? REFUND_DEFAULTS.fee_percent);
+  // the rules in one short line + the refund page
+  const rules = `<div class="acct-line">${esc(t("rf.rules", { back: fmtN(100 - pct), days: fmtN(r.dry.full_refund_days ?? REFUND_DEFAULTS.full_refund_days), rdays,
+    years: fmtN(r.dry.kr_refund_years ?? REFUND_DEFAULTS.kr_refund_years) }))}`
+    + (CLOUD.f.legal ? ` <a href="legal/refund.html" target="_blank" rel="noopener">${esc(t("cloud.buyTermsLink"))}</a>` : "") + `</div>`;
+  const list = (rows) => (rows.length ? `<ul class="lots">${rows.join("")}</ul>` : "");
+  const lots = Array.isArray(r.dry.lots) ? r.dry.lots : [];
+  $("#rf-btns").hidden = $("#rf-go").hidden = $("#rf-cancel").hidden = !!r.done;
   if (r.done) {   // the answer of the real call
-    const d = r.done, lines = [];
-    const owed = totalsText(d.totals);
-    lines.push(tCount("rf.done", { n: fmtN(d.credits_taken) }, { n: d.credits_taken }));
-    if (owed) lines.push(t("rf.owed", { amounts: owed, days: fmtN(d.payout_business_days || 3) }));
-    if ((d.refunded || []).some((l) => !lotPriced(l))) lines.push(t("lot.unknownNote"));
-    (d.skipped || []).forEach((s) => lines.push(t("rf.skip_" + (["not_found", "nothing_unused", "past_12_months", "jp_restricted"].includes(s.code) ? s.code : "not_found"),
-      { order: s.order, rdays: fmtN(REFUND_DEFAULTS.refund_days) })));
-    lines.push(t("rf.balance", { n: fmtN(d.paid_credits) }));
-    $("#rf-body").innerHTML = (d.refunded?.length ? `<ul class="lots">${d.refunded.map((l) => lotHtml(l)).join("")}</ul>` : "")
-      + lines.map((s) => `<div class="acct-line">${esc(s)}</div>`).join("");
-    $("#rf-go").hidden = true; $("#rf-cancel").hidden = true;
-    msg.hidden = true; msg.textContent = "";
+    const back = d.refunded || [], skipped = d.skipped || [], owed = totalsText(d.totals), several = back.length + skipped.length > 1;
+    // (a purchase it left out: its line says so; the reason with its order number is under Details)
+    const left = skipped.map((s) => lots.find((l) => l.order === s.order)).filter(Boolean);
+    body.innerHTML = list([...back.map((l) => rfRow(l, { several })), ...left.map((l) => rfRow(l, { why: t("rf.notBack") }))])
+      + (owed ? `<div id="rf-sum" class="rf-back">${esc(t("rf.back", { amounts: owed }))}</div><div class="hint rf-arrives">${esc(t("rf.arrives", { days }))}</div>`
+        : back.length ? rfLines([t("lot.unknownNote")]) : left.length ? "" : rfLines([t("rf.notBack")]));
+    more.innerHTML = list(back.map((l) => lotHtml(l))) + rfLines([
+      tCount("rf.done", { n: fmtN(d.credits_taken) }, { n: d.credits_taken }),
+      ...(owed && back.some((l) => !lotPriced(l)) ? [t("lot.unknownNote")] : []),
+      ...skipped.map((s) => t("rf.skip_" + (["not_found", "nothing_unused", "past_12_months", "jp_restricted"].includes(s.code) ? s.code : "not_found"), { order: s.order, rdays })),
+      t("rf.balance", { n: fmtN(d.paid_credits) })]) + rules;
+    say("");
     return;
   }
-  const d = r.dry, lots = Array.isArray(d.lots) ? d.lots : [];
-  const pct = Number(d.fee_percent ?? REFUND_DEFAULTS.fee_percent);
-  const fee = { fee: fmtN(pct), back: fmtN(100 - pct), days: fmtN(d.full_refund_days ?? REFUND_DEFAULTS.full_refund_days),
-    rdays: fmtN(d.refund_days ?? REFUND_DEFAULTS.refund_days), years: fmtN(d.kr_refund_years ?? REFUND_DEFAULTS.kr_refund_years) };
-  const head = [tCount("rf.intro", { n: fmtN(d.paid_credits) }, { n: d.paid_credits }), t("rf.fee", fee)];
-  $("#rf-body").innerHTML = head.map((s) => `<div class="acct-line">${esc(s)}</div>`).join("")
-    + (lots.length ? `<ul class="lots rf-lots">${lots.map((l) => lotHtml(l, true)).join("")}</ul>` : `<div class="acct-line">${esc(t("rf.none"))}</div>`)
-    + `<div id="rf-sum"></div>`
-    + `<div class="acct-line">${esc(t("rf.payout", { days: fmtN(d.payout_business_days ?? 3) }))}</div>`
-    + (d.busy ? `<div class="acct-line err">${esc(t("rf.busy"))}</div>` : "");
-  $("#rf-go").hidden = false; $("#rf-cancel").hidden = false;
-  msg.hidden = !r.err; msg.textContent = r.err || ""; msg.classList.toggle("err", !!r.err);
+  const several = lots.length > 1, tick = lots.filter(lotRefundable).length > 1;
+  // (one refundable purchase: no tick box to read, its order number is sent all the same)
+  const rows = lots.map((l) => rfRow(l, { several, tick }) + (!tick && lotRefundable(l) ? `<input type="checkbox" hidden data-order="${esc(l.order)}" checked>` : ""));
+  body.innerHTML = (lots.length ? list(rows) : rfLines([t("rf.none")])) + `<div id="rf-sum" class="rf-back" role="status"></div>`;
+  more.innerHTML = list(lots.map((l) => lotHtml(l))) + rfLines([...lotNotes(lots, []), t("rf.payout", { days })]) + rules;
+  say(r.err || (d.busy ? t("rf.busy") : ""));
   rfTotal();
 }
 const rfTicked = () => $$("#rf-body input[data-order]:checked").map((b) => b.dataset.order);
 function rfTotal() {
   const r = CLOUD.rf; if (!r || r.done) return;
-  const all = r.dry.lots || [], on = new Set(rfTicked()), lots = all.filter((l) => on.has(l.order));
-  // the ticked purchases' total (or "tick one" while some can be ticked), then why the others give nothing back
-  const notes = [...(on.size ? lotNotes(lots, lotsTotals(lots)) : all.some(lotRefundable) ? [t("rf.tickOne")] : []),
-    ...lotNotes(all.filter((l) => !lotRefundable(l)), [])];
-  const sum = $("#rf-sum"); if (sum) sum.innerHTML = notes.map((s) => `<div class="acct-line rf-total">${esc(s)}</div>`).join("");
+  const all = r.dry.lots || [], on = new Set(rfTicked()), lots = all.filter((l) => on.has(l.order)), back = totalsText(lotsTotals(lots));
+  // what the ticked purchases give back (none with a known price: we look it up), or "tick one" while some can be ticked
+  const sum = $("#rf-sum");
+  sum.textContent = back ? t("rf.back", { amounts: back }) : on.size ? t("lot.unknownNote") : all.some(lotRefundable) ? t("rf.tickOne") : "";
+  sum.classList.toggle("rf-plain", !back); sum.hidden = !sum.textContent;
   $("#rf-go").disabled = !on.size || !!r.dry.busy || !!CLOUD.rfBusy;
 }
 async function rfGo() {
@@ -2069,7 +2083,7 @@ async function rfGo() {
   rfRender();
   if (r.done) { $("#rf-close").focus(); cloudAcctLoad(); }
 }
-OV.onClose.refund = () => { CLOUD.rf = null; $("#rf-body").innerHTML = ""; $("#rf-msg").hidden = true; };
+OV.onClose.refund = () => { CLOUD.rf = null; $("#rf-body").innerHTML = $("#rf-more-body").innerHTML = ""; $("#rf-msg").hidden = true; };
 
 // ---------------------------------------------------------------- a refund claim after the account was deleted (no sign-in)
 // The answer is the same whether or not the order exists (the Worker's fixed claim_received): said in the page's words.

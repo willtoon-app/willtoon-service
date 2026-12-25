@@ -16,6 +16,9 @@ const mgFontName = (key) => fontLabel(mgDst(), key);
 // a server without ⏹ (the cloud: features.stop false): no stop buttons; a project ends by itself
 const mgNoStop = () => APP.info?.features?.stop === false;
 const mgActive = (s) => ["queued", "downloading", "waiting", "reading", "translating", "erasing", "lettering"].includes(s);
+// why a page has no translated picture yet: at work, waiting for the user (the quote: after the OK), failed, or stopped
+const mgPageWhy = (j) => (j.state === "awaiting" ? (j.note_code === "quote" ? "view.afterOk" : "view.notYet")
+  : mgActive(j.state) ? "view.notYet" : j.state === "failed" ? "view.failedPage" : "view.notLettered");
 // A cloud project whose upload never finished (the tab was closed or the connection lost after it was added):
 // the Worker shows it queued with note_code "waiting_uploads", then failed with error_code "upload_incomplete". Its upload
 // links run out after 15 minutes, so from then on it is shown as cut off: not busy, not in ⏳ Now, no ▶ Continue, only 🗑.
@@ -762,7 +765,7 @@ function mgRender() {
   // (relettering: the page's lines were changed by a find and replace or a name change and it is not lettered again yet)
   const relet = p.relettering ? ` <span class="mg-pend mg-relet">${esc(t("unit.relettering"))}</span>` : "";
   const tr = p.done ? `<figure class="mg-fig mg-tr"><div class="mg-imgwrap"><img${mgCors(mgUrl("out", p))} src="${mgUrl("out", p)}" alt="${esc(t("view.altTr"))}" data-dr="${esc(p.name)}">${mgBoxes(p)}</div><figcaption>${esc(langName(mgDst()))}${relet}</figcaption></figure>`
-    : `<figure class="mg-fig mg-tr"><div class="mg-wait">${esc(t(mgActive(j.state) ? "view.notYet" : j.state === "failed" ? "view.failedPage" : "view.notLettered"))}</div><figcaption>${esc(langName(mgDst()))}</figcaption></figure>`;
+    : `<figure class="mg-fig mg-tr"><div class="mg-wait">${esc(t(mgPageWhy(j)))}</div><figcaption>${esc(langName(mgDst()))}</figcaption></figure>`;
   // side by side: always the original on the left (first on a phone), the translation on the right, in every page language
   // and both reading directions (the reading direction only turns the pages)
   stage.innerHTML = MG.view === "src" ? orig : MG.view === "tr" ? tr : orig + tr;

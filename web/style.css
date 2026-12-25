@@ -777,7 +777,20 @@ body.key-wait #btn-settings, body.key-wait #acct-chip, body.key-wait .topnav { d
 .lot-tick { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
 .lot-tick input { margin-top: 3px; flex: none; }
 .lot-tick > span { display: flex; flex-direction: column; min-width: 0; }
-.del-total, .rf-total { font-weight: 600; }
+.del-total { font-weight: 600; }
+/* the refund box: purchase, amount, buttons, and Details below them */
+#rf-body, #rf-more-body { display: flex; flex-direction: column; gap: 10px; }
+.rf-line { display: flex; flex: 1; flex-direction: row; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+#rf-body .lot-tick { width: 100%; }
+#rf-body .lot-tick > .rf-line { flex-direction: row; gap: 2px 12px; }
+.rf-line > :first-child { font-weight: 600; }
+.rf-back { font-size: 24px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.rf-back.rf-plain { font-size: 15px; font-weight: 600; }
+#refund .rf-arrives { margin-left: 0; font-size: 14px; }
+.rf-more { border-top: 1px solid var(--line); padding-top: 10px; }
+.rf-more summary { cursor: pointer; font-size: 14px; color: var(--ink2); min-height: 24px; }
+.rf-more .acct-line { font-size: 14px; color: var(--ink2); }
+#rf-more-body { margin-top: 8px; }
 .exp-chip { background: var(--warn-soft); color: var(--warn); margin-left: 4px; white-space: normal; }
 .exp-line { color: var(--warn); }
 #refund .acct-line.err { color: var(--accent); font-weight: 600; }

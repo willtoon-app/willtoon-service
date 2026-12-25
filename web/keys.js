@@ -105,9 +105,9 @@ async function keysNew(mode, noStore = false) {
   try { KEYS.made = await WTCrypto.makeAccountKey(); }
   catch (e) { keysShow(mode, { noStore }); kMsg("new", () => cryptText(e), true); return; }
   $("#k-code").textContent = KEYS.made.code;
-  $("#k-saved").checked = false; $("#k-pass1").value = ""; $("#k-pass2").value = ""; $("#k-strength").textContent = "";
+  kSavedSet(""); $("#k-more").open = false; $("#k-pass1").value = ""; $("#k-pass2").value = ""; $("#k-strength").textContent = "";
   keysShow(mode, { noStore });
-  keyFocus("#k-copy");
+  keyFocus("#k-save");
 }
 // Guessers try these first: the most common passwords and words in them, the app's own name, keyboard and counting runs.
 const KEY_COMMON = ["password", "passwort", "passw0rd", "passphrase", "qwerty", "qwertz", "azerty", "iloveyou", "letmein",
@@ -152,7 +152,8 @@ function kPassOf(which, a, b) {
 }
 async function kNewGo() {
   const m = KEYS.made; if (!m || KEYS.busy) return;
-  if (!$("#k-saved").checked) { kMsg("new", () => t("key.needTick"), true); $("#k-saved").focus(); return; }
+  if (!$("#k-saved").checked) { kMsg("new", () => t("key.needTick"), true); $("#k-save").focus(); return; }
+  if ($("#k-pass1").value || $("#k-pass2").value) $("#k-more").open = true;
   const pass = kPassOf("new", "#k-pass1", "#k-pass2"); if (pass === null) return;
   const user = KEYS.user, btn = $("#k-new-go");
   KEYS.busy = true; btn.disabled = true; kMsg("new", () => t("key.working"));
@@ -174,11 +175,19 @@ async function kNewGo() {
     kMsg("new", e instanceof WTCrypto.CryptError ? () => cryptText(e) : e.message, true);
   } finally { KEYS.busy = false; btn.disabled = false; }
 }
+// the key was saved (how: the sentence's name) or not yet (""): only then the way on shows
+function kSavedSet(how) {
+  KEYS.how = how; $("#k-saved").checked = !!how;
+  $("#k-done").hidden = !how; $("#k-done").textContent = how ? t(how) : "";
+  $("#k-new-go").hidden = !how;
+  $("#k-save").classList.toggle("primary", !how); $("#k-save").classList.toggle("ghost", !!how);
+  if (how) { kMsg("new", ""); $("#k-new-go").focus(); }
+}
 function kCopy() {
   const code = KEYS.made?.code; if (!code) return;
-  navigator.clipboard.writeText(code).then(() => toast(tLater(t, "key.copied")), () => {
+  navigator.clipboard.writeText(code).then(() => kSavedSet("key.copied"), () => {
+    $("#k-more").open = true; kSavedSet("key.pressCopy");
     const r = document.createRange(); r.selectNodeContents($("#k-code")); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
-    toast(tLater(t, "key.pressCopy"), true);
   });
 }
 function kSaveFile() {
@@ -187,6 +196,7 @@ function kSaveFile() {
   a.href = url; a.download = `willtoon-recovery-code-${m.id}.txt`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
+  kSavedSet("key.savedMsg");
 }
 
 // ---------------------------------------------------------------- unlock on this device: passphrase or recovery code
@@ -450,7 +460,7 @@ function keysWire() {
   $("#k-save").onclick = kSaveFile;
   // beside 📋, one line on what the clipboard keeps (its history, its sync to other devices); translated with the
   // page's static texts (data-i18n)
-  const copyRow = $("#k-copy").closest(".si-row");
+  const copyRow = $("#k-code");
   if (copyRow && !$("#k-copy-note")) {
     const n = document.createElement("div");
     n.id = "k-copy-note"; n.className = "hint"; n.setAttribute("data-i18n", "key.copyNote"); n.textContent = t("key.copyNote");
@@ -484,6 +494,7 @@ window.keysWire = keysWire;
 window.keysRelang = () => {
   if (!$("#keys").hidden) {
     $("#k-new-h2").textContent = t(KEYS.mode === "reset" ? "key.resetH2" : "key.newH2");
+    if (KEYS.how) $("#k-done").textContent = t(KEYS.how);
     if (!$("#k-unlock").hidden) $("#k-unlock-why").textContent = t(KEYS.why || "key.unlockIntro");
     if ($("#k-pass1").value) $("#k-strength").textContent = kStrength($("#k-pass1").value);
   }

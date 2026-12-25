@@ -888,7 +888,7 @@ function cloudWipe() {
   window.mgPagesLine?.();
   keepBanner(false); keepAckShow();   // (the banner and the first project's box: nothing of this account)
   FAV = { projects: {} }; favLoaded = null; ORD = { projects: [] }; ordLoaded = null;
-  ovClose("refund", false); ovClose("acct", false); ovClose("settings", false); ovClose("about", false); ovClose("keep-ask", false); ovClose("box-ask", false); $("#so-ask").hidden = true;
+  ovClose("refund", false); ovClose("acct", false); ovClose("settings", false); ovClose("about", false); ovClose("keep-ask", false); ovClose("box-ask", false);
   $("#keep-name").textContent = $("#keep-text").textContent = $("#keep-more").textContent = "";   // (its box keeps the last project's name when it closes)
   CLOUD.rf = null; $("#rf-body").innerHTML = ""; $("#acct-refund-row").hidden = true;
   $("#acct-chip").hidden = true; $("#acct-chip-n").textContent = ""; $("#acct-chip-n").dataset.s = ""; acctWait(false);
@@ -1050,10 +1050,8 @@ function cloudWire() {
   $("header .topnav").addEventListener("click", () => ovClose("acct", false));   // (the bar's tabs lead to the page under it)
   $("#acct-close").onclick = () => acctHide();
   $("#acct").onclick = (e) => { if (e.target.id === "acct") acctHide(); };
-  // 🚪 asks first what happens to the key in this browser (keep: the first button)
-  $("#acct-signout").onclick = () => { $("#so-ask").hidden = false; $("#so-keep").focus(); };
-  $("#so-keep").onclick = () => cloudSignOut(false);
-  $("#so-forget").onclick = () => cloudSignOut(true);
+  // 🚪 one tap, no question; the key stays in this browser (Settings can forget it)
+  $("#acct-signout").onclick = () => cloudSignOut(false);
   $("#acct-hist").onclick = cloudHistory;
   // 🗑 from the account screen: Settings opens at your key and asks the Worker first what a deletion would do (keys.js)
   $("#acct-del").onclick = () => {
@@ -2112,7 +2110,7 @@ function acctShow(need = null) {   // need = {n, left} | {none: true}: why the b
   ovOpen("acct");   // (app.js: focus inside, Tab kept in the box, Esc closes)
 }
 function acctHide() { ovClose("acct"); }
-OV.onClose.acct = () => { document.body.classList.remove("acct-open"); CLOUD.need = null; $("#so-ask").hidden = true; acctRender(); };   // (✕, a click beside the box, Esc)
+OV.onClose.acct = () => { document.body.classList.remove("acct-open"); CLOUD.need = null; acctRender(); };   // (✕, a click beside the box, Esc)
 // "not enough pages" in plain words: how many are left, when the free ones come back, and what can be done
 function acctMsgRender() {
   const m = $("#acct-msg"), need = CLOUD.need, a = CLOUD.acct || {};

@@ -226,7 +226,13 @@ html:lang(ja) .acct-packs .acct-pack { word-break: normal; }   /* (style.css kee
 .k-code { background: var(--paper2); border: 1px dashed var(--ink3); border-radius: var(--r); padding: 14px 16px; text-align: center; user-select: all;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
 .k-loss { background: var(--warn-soft); color: var(--warn); border-radius: 10px; }
-#k-new-go { align-self: flex-start; min-width: 160px; min-height: 42px; }
+.keys-box .k-big { width: 100%; min-height: 48px; font-size: 17px; }
+.k-done { color: var(--ok); font-weight: 600; text-align: center; }
+.k-copy { align-self: center; }
+.k-more { border-top: 1px solid var(--line); padding-top: 10px; }
+.k-more > summary { cursor: pointer; color: var(--ink3); font-size: 14px; }
+.k-more > * + * { margin-top: 12px; }
+.k-calm { text-align: center; }
 .k-or { color: var(--ink3); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
 .k-reset { border-radius: 0; }
 .k-reset[open] { color: var(--ink2); }

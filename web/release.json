@@ -1,7 +1,7 @@
 {
  "v": 1,
- "commit": "f15eaf40e45f2ff715969120d37fb84a6d98350d",
- "made": "2026-12-25T13:07:08Z",
+ "commit": "eb25b338eafac11629f35ce4b505908f6c6f1386",
+ "made": "2026-12-25T13:59:06Z",
  "files": {
   "about.css": "d6ec1daaf1eeb30944d3c862afbc80a91dbcf978eb484ca31aa27a5a1debe95a",
   "about.js": "64ff96af85279151be048256dbabc4fc2f6e1f026ccabe06f0cc23707f67cf6a",
@@ -112,9 +112,9 @@
   "lang_boot.js": "421eeafe2ea6ea8d7d1fafdf140e4e78d77d91bb1600f3441759ed98482dce31",
   "layout_i18n.js": "8fccc85d86d8c001b94fd34aff8047f7f52cbe30dd9e8353c51ff1e8bc3e03e6",
   "legal/pricing.html": "25bb491076aaf32d52f5372eee424960f5b08b64352d5a8098eff5fda0b6763b",
-  "legal/privacy.html": "9729a06478c3e4154de51b9acc14065d779d11f85f7b82b0683f8edd5e12991e",
-  "legal/refund.html": "8788fce56c1e9f79683159bdc3b39212ac8763fdc62ef9336931054e5b8dae4f",
-  "legal/terms.html": "254750c6dd4eca325e4e53d42e8750c7548f59e1977ebbceae836622af39d6f6",
+  "legal/privacy.html": "46d7fec24dd1a5e8b886b58770d28d17e9e1905bfac1d84c4814389ed638040f",
+  "legal/refund.html": "8b8433f26e7251058764ef949881878bd2670bf8d4881ae64746f21f2d57c65f",
+  "legal/terms.html": "50be95d72fa95cf1bcfb618d0a2812945d3853ec05d8ee757542e4abc5470ee7",
   "lines.css": "faba4c09f2d8e9712d2a0295e96c373ded93dbc453f79206191a72b8d7bd4176",
   "lines.js": "c136ccf6b2fe28cc86cbb46749a1e450c61d949ecc2e0e6821acc262b995c7da",
   "lines_i18n.js": "d059a900459f0aaedaac5f16320009bcaf4a9f536bcae642e88605742f7799c4",
@@ -326,7 +326,7 @@
  },
  "source": {
   "repo": "https://github.com/willtoon-app/willtoon-service",
-  "tag": "release-f15eaf4",
+  "tag": "release-eb25b33",
   "app": "https://github.com/willtoon-app/willtoon"
  }
 }

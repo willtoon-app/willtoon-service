@@ -51,16 +51,20 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overflow-wrap:brea
 </li><li>Privacy Policy, section 6: what is deleted, usually within 2 days, after you delete your account, and the record of the deletion that we keep for 5 years (we already do this; the policy did not say so).
 </li><li>Privacy Policy, section 8: the e-mail address of a sign-in you started and short notes for the open tab only are added to what your browser stores (we already do this; the policy did not say so).
 </li><li>Privacy Policy, sections 1, 2, 5 and 11: the text on opening alerts is removed (Willtoon is open, and we hold no sign-ups).
+</li><li>Added on 26 December 2026: Privacy Policy, section 8: so that you can go on where you stopped, your browser keeps the page you last looked at in each project and the changes to text lines you have not applied yet (stored encrypted, offered to you for at most 14 days). This is a new function of the app.
+</li><li>Added on 26 December 2026: Privacy Policy, sections 2 and 3: the app will no longer ask you to confirm, at your first project, that each project is deleted after 14 days (the start screen still says so). If you confirmed it earlier, the time is kept until you delete your account.
 </li></ul>
-In the new version of the app, your key is kept and your password is used as the new wording of the Terms (section 6) and the Privacy Policy (sections 2, 3 and 8) describes, also before 3 January 2027.<br>
+In the new version of the app, your key is kept and your password is used as the new wording of the Terms (section 6) and the Privacy Policy (sections 2, 3 and 8) describes, also before 3 January 2027. The two points added on 26 December 2026 apply as soon as the app works this way, also before 3 January 2027.<br>
 If you do not accept a change, you may close your account before it takes effect.
 <details><summary>See the new wording of this page</summary>
 <ul><li><b>Section 1 (added):</b> Individual notices about your use of the Service (returned credits, changes to the terms, a leak of your personal data).
 </li><li><b>Section 2, Account:</b> your chosen page language (used for the language of sign-in e-mails and service e-mails, such as the notice before a project is deleted)
+</li><li><b>Section 2, Account (the time you confirmed):</b> if you confirmed at your first project that each project is deleted 14 days after you start it (the app no longer asks this), the time you did so
 </li><li><b>Section 2, Server logs (end):</b> Our e-mail provider keeps a log of sent sign-in e-mails, the e-mails that tell you before a project is deleted and individual notices (including your e-mail address) for 30 days. If personal data was leaked or may have been leaked, we may keep a copy of the related server logs and sign-in request logs longer than the periods above, to find the cause and to make the reports and notices the law requires. We use this copy for nothing else and delete it without delay once the investigation and the reports are finished.
 </li><li><b>Section 2, Your key data:</b> each project's key, locked with your account key; your account key's ID and whether a recovery code was issued for it (neither reveals the key); and, if you chose a password, your key box (your account key locked with that password). There can be several, since each browser may have its own key.
 </li><li><b>Section 3, The key is yours:</b> Your account key is generated in your browser and is stored only in that browser and in the browsers where you typed your password (or a recovery code you were given earlier). We never hold it in a form we can read. The key stays in the browser when you sign out; it is removed when you delete your account in that browser or clear its site data. So that you can choose a password later, the browser also keeps a locked copy of the key. The Willtoon page running in that browser can open this copy, and so can anyone who can read the browser's data on that device. Project keys are stored only locked with your account key; your key box, if you chose a password, is stored only locked with that password. Anyone who obtains the locked key box can test passwords on it without going through us, so the app requires at least 12 characters and rejects weak passwords.
 </li><li><b>Section 3, A lost key cannot be restored:</b> If no browser that can open your projects is left (for example, the device is lost or the stored data was deleted), and you never chose a password or have forgotten it, you can no longer open your stored projects, and nothing we hold can restore your key. A recovery code you were given earlier still opens the projects made with its key.
+</li><li><b>Section 3, What we can see:</b> the time you confirmed the 14-day deletion, if the app asked you at your first project (section 2)
 </li><li><b>Section 5, Resend:</b> sign-in e-mails, the e-mails that tell you before a project is deleted and individual notices (such as changes to the terms or a leak of personal data)
 </li><li><b>Section 5, Proton:</b> our mailbox, where your messages to us and our individual notices to you are kept
 </li><li><b>Section 6, after you delete your account (added):</b> A file that was still being uploaded or saved at that moment, and the marker our clean-up works by (the account ID and the time of the deletion, nothing else), are deleted by our daily clean-up, usually within 2 days.
@@ -68,10 +72,13 @@ If you do not accept a change, you may close your account before it takes effect
 </li><li><b>Section 6 (added):</b> A copy of logs kept to investigate a data leak (see section 2) is deleted once the investigation and the reports are finished.
 </li><li><b>Section 8 (1):</b> and your account key (in the browser's IndexedDB, stored as a non-exportable key, together with a locked copy that is used when you choose a password later and that the Willtoon page can open; see section 3).
 </li><li><b>Section 8 (2, added):</b> the ids of the projects that were finished when you closed the password hint
+</li><li><b>Section 8, the page you last looked at (added):</b> the page you last looked at in each project (your account's id, the project's id and the page number only; removed once the project is gone, the next time your project list is loaded in this browser)
+</li><li><b>Section 8, when you delete your account:</b> the page removes the project IDs, page numbers and agent times above from this browser
 </li><li><b>Section 8 (3):</b> If you block browser storage, your sign-in and your account key are not kept: unless you choose a password, you cannot open your projects again after you close the page.
 </li><li><b>Section 8, a sign-in you started (added):</b> the e-mail address of a sign-in you started (removed once you are signed in or, after an hour, at your next visit)
 </li><li><b>Section 8, display and keyboard choices:</b> your chosen language, display and keyboard choices
-</li><li><b>Section 8, notes for this tab only (added):</b> For this tab only (in sessionStorage), the page also keeps short notes: for a sign-in you started, that you chose Google, with a one-time check value and the time it expires, or the e-mail address you entered (removed once you are signed in); while a new project is uploading or a project file is being opened, the ids of that project and of your account, so that, if you leave the page or the upload breaks off, the next page can delete or mark the unfinished project; while it compresses a large picture, the file's size and the time it was last changed, so that a picture that made the page stop is not tried again; that you have seen the introduction; and, right after you delete your account, a note to say so. After you press Buy, your account id, your credit numbers and the time are kept in this tab's history, so that the page can look for the new credits. These notes are removed when the tab is closed; none of them holds titles, content or file names.
+</li><li><b>Section 8, changes you have not applied yet (added):</b> Changes to text lines that you have not applied yet are kept in this browser, also after you sign out, so that you can go on with them later. The changes are stored only encrypted with the project's key; beside them stand only your account's id, the project's id, a random number and the time of the last change. The changes leave the browser only when you apply them, are offered to you for at most 14 days after the last change, and are removed once they are applied to the page or you discard them. The page can remove something from a browser only while it is open there: once the 14 days are over, the project or your account is deleted, or someone signs in with another account, they are removed the next time Willtoon is opened in that browser with someone signed in. After a project is deleted, changes to it that are still in a browser can no longer be opened.
+</li><li><b>Section 8, notes for this tab only (added):</b> For this tab only (in sessionStorage), the page also keeps short notes: for a sign-in you started, that you chose Google, with a one-time check value and the time it expires, or the e-mail address you entered (removed once you are signed in); while a new project is uploading or a project file is being opened, the ids of that project and of your account, so that, if you leave the page or the upload breaks off, the next page can delete or mark the unfinished project; while it compresses a large picture, the file's size and the time it was last changed, so that a picture that made the page stop is not tried again; that you have seen the introduction; the ids of the project you last opened and of your account, so that the project can open again (removed when you delete your account there); and, right after you delete your account, a note to say so. After you press Buy, your account id, your credit numbers and the time are kept in this tab's history, so that the page can look for the new credits. These notes are removed when the tab is closed; none of them holds titles, content or file names.
 </li><li><b>Section 11 (added):</b> legal obligation (Art. 6(1)(c)) for tax, payment and consumer-law records, and for the reports and notices after a data leak
 </li><li><b>Removed:</b> the sentences on opening alerts and the "Opening soon" popup (sections 1, 2, 5 and 11)
 </li></ul></details></td></tr></tbody></table>
@@ -182,16 +189,20 @@ If you do not accept a change, you may close your account before it takes effect
 </li><li>「プライバシーポリシー」6：退会後、通常2日以内に削除される項目と、5年間保存する削除処理の記録を追加します（すでに行っている取扱いを明記するため）。
 </li><li>「プライバシーポリシー」8：ブラウザに保存する項目に、ログインを開始した電子メールアドレスおよびそのタブでのみ使用する短い記録を追加します（すでに行っている取扱いを明記するため）。
 </li><li>「プライバシーポリシー」1、2、5：オープン通知の登録に関する記載を削除します（すでにオープンしており、保有している登録情報はありません）。
+</li><li>（2026年12月26日追加）「プライバシーポリシー」8：作業を続きから再開できるよう、プロジェクトごとに最後に表示したページ、およびまだ適用していないテキストの変更内容（暗号化した状態で保存し、再開できるのは最長14日間）をブラウザに保存する旨を追加します（アプリの新機能）。
+</li><li>（2026年12月26日追加）「プライバシーポリシー」2、3：最初のプロジェクト開始時に、14日後に削除される旨の確認をお願いする手順を廃止します（開始画面での案内は続けます）。以前に確認された日時は、退会されるまで保存します。
 </li></ul>
-新しいバージョンのアプリでは、2027年1月3日より前であっても、鍵の保管およびパスワードの使用は、「利用規約」6ならびに「プライバシーポリシー」2、3、8の新しい文言のとおりに行われます。<br>
+新しいバージョンのアプリでは、2027年1月3日より前であっても、鍵の保管およびパスワードの使用は、「利用規約」6ならびに「プライバシーポリシー」2、3、8の新しい文言のとおりに行われます。2026年12月26日に追加した2点は、アプリに導入された時点から、2027年1月3日より前であっても新しい文言のとおりに取り扱います。<br>
 変更に同意されない場合は、効力発生日前に退会することができます。
 <details><summary>このページの新しい文言を見る</summary>
 <ul><li><b>1（追加）：</b> 本サービスの利用に関する個別のお知らせ（クレジットの返還、利用規約の変更、個人情報の漏えいの通知）
 </li><li><b>2「アカウント情報」：</b> 利用者が選択した表示言語（ログイン用メールおよびサービス通知メール［プロジェクト削除前の通知など］の言語設定に使用します）
+</li><li><b>2「アカウント情報」（確認日時）：</b> 各プロジェクトが開始から14日後に削除される旨を最初のプロジェクト開始時に確認された場合はその日時（現在、この確認はお願いしていません）
 </li><li><b>2「サーバーログ」（末尾）：</b> また、メール配信事業者は、送信したログイン用メール、プロジェクト削除前の通知メールおよび個別のお知らせメールの送信履歴（電子メールアドレスを含みます）を30日間保存します。個人情報が漏えいした場合またはそのおそれがある場合、原因を確認し、法令に基づく報告および通知を行うため、関連するサーバーログおよびログイン時のリクエストログの写しを、上記の期間を超えて保存することがあります。この写しはほかの目的には使用せず、調査および報告の手続きが終わり次第、遅滞なく削除します。
 </li><li><b>2「鍵に関する情報」：</b> アカウント鍵のIDおよび当該鍵について回復コードを発行したかどうか（いずれからも鍵の内容自体は一切判別できません）、ならびに利用者がパスワードを設定した場合の鍵ボックス（そのパスワードで施錠されたアカウント鍵。鍵はブラウザごとに異なる場合があるため、複数になることがあります）を取り扱います。
 </li><li><b>3「利用者による鍵の管理」：</b> アカウント鍵はブラウザ上で生成され、そのブラウザ、および利用者がパスワード（または以前に受け取った回復コード）を入力したブラウザの保存領域にのみ保管されます。運営者が、読み取りまたは復号が可能な形式で鍵を保持することはありません。鍵はログアウトしてもそのブラウザに残り、そのブラウザで退会するか、サイトデータを消去すると削除されます。後からパスワードを設定できるよう、ブラウザは鍵の施錠された写しもあわせて保管します。この写しは、そのブラウザで動作するWilltoonのページが開くことができるほか、当該端末に保存されたブラウザのデータを読み取れる者も開くことができます。プロジェクト鍵はアカウント鍵で施錠された状態でのみ、鍵ボックス（パスワードを設定した場合）はパスワードで施錠された状態でのみ保存されます。施錠された鍵ボックスを入手した者は運営者を経由せずにパスワードを試行できるため、本アプリでは12文字以上のパスワードを必須とし、強度の低いパスワードは受け付けません。
 </li><li><b>3「紛失した鍵の復元不可」：</b> プロジェクトを開くことができるブラウザが残っておらず（端末の紛失、保存データの消去など）、かつ、パスワードを設定していないか忘れた場合、保存されたプロジェクトを開くことはできなくなり、運営者が保有する情報から鍵を復元することもできません。以前に受け取った回復コードがある場合は、そのコードに対応する鍵で作成したプロジェクトを開くことができます。
+</li><li><b>3「運営者が閲覧できる情報」：</b> 各プロジェクトが開始から14日後に削除される旨を最初のプロジェクト開始時に確認された場合はその日時
 </li><li><b>5「Resend」：</b> ログイン用メール、プロジェクト削除前の通知メールおよび個別のお知らせメール（利用規約の変更、個人情報の漏えいの通知など）の送信。
 </li><li><b>5「Proton」：</b> 利用者からお寄せいただいたメッセージおよび運営者からの個別のお知らせ
 </li><li><b>6、退会後（追加）：</b> その時点でまだアップロード中または保存中だったファイル、および削除作業に使用する目印（アカウントIDおよび削除日時のみ）は、毎日実行される削除処理により、通常2日以内に削除されます。
@@ -199,10 +210,13 @@ If you do not accept a change, you may close your account before it takes effect
 </li><li><b>6（追加）：</b> 個人情報の漏えいを調査するために保存するログの写し（2をご参照ください）は、調査および報告の手続きが終わった後に削除します。
 </li><li><b>8 (1)：</b> アカウント鍵を取り出すことのできない形式の鍵としてブラウザのIndexedDBに保存し、後からパスワードを設定する際に使用する施錠された写し（Willtoonのページが開くことができます。3をご参照ください）も同じ場所に保存します。
 </li><li><b>8 (2、追加)：</b> パスワードの案内を閉じた時点で完了していたプロジェクトのID
+</li><li><b>8、最後に表示したページ（追加）：</b> プロジェクトごとに最後に表示したページ（アカウントID、プロジェクトIDおよびページ番号のみとし、プロジェクトがなくなると、そのブラウザで次にプロジェクト一覧を読み込んだ際に削除されます）
+</li><li><b>8、退会時：</b> 上記のプロジェクトID、ページ番号およびAIエージェントの確認時刻をブラウザから削除
 </li><li><b>8 (3)：</b> ブラウザの設定により保存領域の利用を拒否することもできますが、その場合、ログイン状態およびアカウント鍵が保持されないため、パスワードを設定していないときは、ページを閉じた後にプロジェクトを再び開くことができません。
 </li><li><b>8、開始したログイン（追加）：</b> ログインを開始した電子メールアドレス（ログインすると削除され、1時間を過ぎたものは次回のアクセス時に削除されます）
 </li><li><b>8、表示およびキーボードの設定：</b> 選択した言語、表示およびキーボードの設定
-</li><li><b>8、そのタブでのみ使用する記録（追加）：</b> このほか、ページは、そのタブでのみ使用する短い記録をsessionStorageに保存します。①ログインを開始した場合：Googleでのログインでは、Googleを選択した旨ならびに一度限りの確認用の値およびその有効期限、電子メールでのログインでは、入力した電子メールアドレス（ログインすると削除されます）。②新しいプロジェクトのアップロード中またはプロジェクトファイルを開いている間：ページを離れた場合またはアップロードが途切れた場合に、次のページで未完了のプロジェクトを削除または表示するためのプロジェクトIDおよびアカウントID。③容量の大きい画像を圧縮する場合：ページを停止させた画像を再び処理しないための、ファイルサイズおよび更新日時。④紹介ウィンドウを表示済みである旨の記録および退会直後の案内用の記録。また、購入ボタンを押すと、新しいクレジットを確認するため、アカウントID、クレジット数および押した時刻を、そのタブの閲覧履歴に保存します。これらの記録は、タブを閉じると削除されます。タイトル、内容およびファイル名は含まれません。
+</li><li><b>8、まだ適用していない変更内容（追加）：</b> まだ適用していないテキストの変更内容は、後から続きを行えるよう、ログアウト後もブラウザに保存します。この変更内容は、当該プロジェクトの鍵で暗号化した状態でのみ保存し、あわせて保存するのは、アカウントID、プロジェクトID、ランダムな番号および最後に変更した日時のみです。変更内容は、利用者が適用したときにのみブラウザの外に送信します。続きを行えるのは最後の変更から最長14日間で、ページへの適用が完了するか、利用者が破棄すると削除されます。ページは、開いている間に限りブラウザの保存データを削除できるため、14日が経過した場合、プロジェクトもしくはアカウントが削除された場合、または別のアカウントでログインした場合は、そのブラウザで次にログインした状態でWilltoonを開いた際に削除されます。プロジェクトの削除後は、ブラウザに残っている変更内容を開くことはできません。
+</li><li><b>8、そのタブでのみ使用する記録（追加）：</b> このほか、ページは、そのタブでのみ使用する短い記録をsessionStorageに保存します。①ログインを開始した場合：Googleでのログインでは、Googleを選択した旨ならびに一度限りの確認用の値およびその有効期限、電子メールでのログインでは、入力した電子メールアドレス（ログインすると削除されます）。②新しいプロジェクトのアップロード中またはプロジェクトファイルを開いている間：ページを離れた場合またはアップロードが途切れた場合に、次のページで未完了のプロジェクトを削除または表示するためのプロジェクトIDおよびアカウントID。③容量の大きい画像を圧縮する場合：ページを停止させた画像を再び処理しないための、ファイルサイズおよび更新日時。④紹介ウィンドウを表示済みである旨の記録および退会直後の案内用の記録。⑤再び開くための、最後に開いたプロジェクトのIDおよびアカウントID（そのタブで退会すると削除されます）。また、購入ボタンを押すと、新しいクレジットを確認するため、アカウントID、クレジット数および押した時刻を、そのタブの閲覧履歴に保存します。これらの記録は、タブを閉じると削除されます。タイトル、内容およびファイル名は含まれません。
 </li><li><b>削除：</b> オープン通知の登録および「まもなくオープン」のポップアップに関する文（1、2、5）
 </li></ul></details></td></tr></tbody></table>
 <p>윌스튜디오 (Will Studio)（以下「運営者」といいます）は、大韓民国からWilltoon（以下「本サービス」といいます）を運営しています。本プライバシーポリシーでは、運営者が取り扱う情報およびその利用目的、ならびに運営者が閲覧できない情報について説明します。</p>
@@ -338,17 +352,21 @@ If you do not accept a change, you may close your account before it takes effect
 </li><li>「개인정보 처리방침」 6번: 계정을 삭제한 뒤 보통 2일 이내에 파기되는 항목과 5년간 보관하는 삭제 처리 기록을 추가합니다(이미 하고 있는 처리를 기재).
 </li><li>「개인정보 처리방침」 8번: 브라우저에 저장하는 항목에 로그인을 시작한 전자우편 주소와 해당 탭에서만 쓰는 짧은 기록을 추가합니다(이미 하고 있는 처리를 기재).
 </li><li>「개인정보 처리방침」 1번, 2번, 5번: 오픈 알림 신청에 관한 내용을 삭제합니다(이미 오픈하였고, 보관 중인 신청 정보가 없음).
+</li><li>(2026년 12월 26일 추가) 「개인정보 처리방침」 8번: 하던 작업을 이어서 할 수 있도록, 프로젝트별로 마지막으로 본 페이지와 아직 적용하지 않은 텍스트 수정 내용(암호화한 상태로 저장하며 최대 14일 동안 이어서 쓸 수 있음)을 브라우저에 보관한다는 내용을 추가합니다(앱의 새 기능).
+</li><li>(2026년 12월 26일 추가) 「개인정보 처리방침」 2번, 3번: 첫 프로젝트를 시작할 때 보관 기간 안내에 동의를 받던 절차를 없앱니다(시작 화면의 보관 기간 안내는 그대로 둠). 이전에 동의한 시각은 계정을 삭제할 때까지 보관합니다.
 </li></ul>
-새 버전의 앱에서는 2027년 1월 3일 전에도 키의 보관과 비밀번호의 사용이 「이용약관」 제6조 ③과 「개인정보 처리방침」 2번, 3번, 8번의 새 문구대로 이루어집니다.<br>
+새 버전의 앱에서는 2027년 1월 3일 전에도 키의 보관과 비밀번호의 사용이 「이용약관」 제6조 ③과 「개인정보 처리방침」 2번, 3번, 8번의 새 문구대로 이루어집니다. 2026년 12월 26일에 추가한 두 가지는 앱에 적용되는 때부터 2027년 1월 3일 전에도 새 문구대로 이루어집니다.<br>
 「환불 정책」과 「이용약관」은 적용일자까지 거부의사를 표시하지 않으면 변경에 동의한 것으로 봅니다. 동의하지 않는 경우 적용일자 전까지 회원 탈퇴를 할 수 있습니다.
 <details><summary>이 페이지의 새 문구 보기</summary>
 <ul><li><b>1번 (추가):</b> 서비스 이용에 관한 개별 안내(크레딧 반환, 약관 변경, 개인정보 유출 통지)
 </li><li><b>2번, 계정:</b> 선택한 페이지 언어(로그인 메일 및 서비스 안내 메일(프로젝트 삭제 예정 안내 등)의 언어)
+</li><li><b>2번, 계정 (보관 기간 안내에 동의한 시각):</b> 첫 프로젝트 시작 시 보관 기간 안내에 동의(체크)한 경우 그 시각(현재는 이 동의를 받지 않음)
 </li><li><b>2번, 메일 발송 기록:</b> 발송된 로그인 메일, 프로젝트 삭제 예정 안내 메일 및 개별 안내 메일 기록(전자우편 주소 포함)
 </li><li><b>2번, 키 정보:</b> 계정 키로 잠근 프로젝트 키, 계정 키 ID와 복구 코드 발급 여부(실제 키 내용은 확인 불가), 키 상자(이용자가 비밀번호를 정한 경우에 한하며, 그 비밀번호로 잠근 계정 키. 브라우저마다 키가 다를 수 있어 여러 개일 수 있음)
 </li><li><b>2번 (표 아래, 추가):</b> 개인정보가 유출되었거나 유출되었을 가능성이 있는 경우, 원인을 확인하고 법령에 따른 신고와 통지를 하기 위하여 관련 서버 로그와 로그인 요청 기록의 사본을 위 기간보다 오래 보관할 수 있습니다. 이 사본은 다른 목적으로 사용하지 않으며, 조사와 신고 절차가 끝나면 지체 없이 파기합니다.
 </li><li><b>3번, 이용자의 키 통제권:</b> 계정 키는 브라우저에서 생성되어, 그 브라우저와 이용자가 비밀번호(또는 이전에 받은 복구 코드)를 입력한 브라우저의 저장소에만 보관됩니다. 운영자는 이 키를 열람하거나 복호화할 수 있는 형태로 보유하지 않습니다. 키는 로그아웃해도 그 브라우저에 남으며, 그 브라우저에서 계정을 삭제하거나 사이트 데이터를 지우면 삭제됩니다. 나중에 비밀번호를 정할 수 있도록 브라우저는 키의 잠긴 사본을 함께 보관합니다. 이 사본은 해당 브라우저에서 실행되는 Willtoon 페이지가 열 수 있으며, 그 기기에 저장된 브라우저 데이터를 읽을 수 있는 사람도 열 수 있습니다. 프로젝트 키는 계정 키로 잠근 상태로만, 키 상자(비밀번호를 정한 경우)는 비밀번호로 잠근 상태로만 저장됩니다. 잠긴 키 상자를 입수한 자는 운영자를 거치지 않고도 비밀번호를 대입해 볼 수 있으므로, 앱은 12자 이상의 비밀번호를 요구하며 취약한 비밀번호는 허용하지 않습니다.
 </li><li><b>3번, 분실한 키의 복구 불가:</b> 프로젝트를 열 수 있는 브라우저가 남아 있지 않고(기기 분실, 저장 데이터 삭제 등) 비밀번호를 정하지 않았거나 잊은 경우에는 저장된 프로젝트를 더 이상 열 수 없으며, 운영자가 보유한 정보만으로는 키를 복구할 수 없습니다. 이전에 받은 복구 코드가 있으면 그 코드에 해당하는 키로 만든 프로젝트는 열 수 있습니다.
+</li><li><b>3번, 운영자가 열람할 수 있는 정보:</b> 첫 프로젝트 시작 시 보관 기간 안내에 동의(체크)한 경우 그 시각
 </li><li><b>5번, Resend:</b> 로그인 메일, 프로젝트 삭제 전 안내 메일 및 개별 안내 메일(약관 변경, 개인정보 유출 통지 등) 발송
 </li><li><b>5번, Proton:</b> 운영자와 주고받은 전자우편의 주소, 성명(기재한 경우에 한함), 용건 및 메시지 내용
 </li><li><b>6번, 계정을 삭제한 뒤 (추가):</b> 삭제 시점에 아직 업로드 또는 저장 중이던 파일과 정리 작업에 쓰이는 삭제 표시(계정 ID와 삭제 시각만 포함)는 매일 실행되는 정리 작업에서 보통 2일 이내에 파기됩니다.
@@ -356,10 +374,13 @@ If you do not accept a change, you may close your account before it takes effect
 </li><li><b>6번 (추가):</b> 개인정보 유출을 조사하기 위하여 보관하는 로그 사본(2. 참조)은 조사와 신고 절차가 끝난 뒤 파기합니다.
 </li><li><b>8번 (1):</b> 계정 키는 추출할 수 없는 키 형태로 브라우저의 IndexedDB에 보관하고, 나중에 비밀번호를 정할 때 쓰는 잠긴 사본(Willtoon 페이지가 열 수 있음, 3번 참조)도 같은 곳에 보관하며,
 </li><li><b>8번 (2, 추가):</b> 비밀번호 안내를 닫을 때 완료되어 있던 프로젝트의 ID
+</li><li><b>8번, 마지막으로 본 페이지 (추가):</b> 프로젝트별로 마지막으로 본 페이지(계정 ID, 프로젝트 ID, 페이지 번호만 저장하며, 프로젝트가 없어지면 그 브라우저에서 다음에 프로젝트 목록을 불러올 때 삭제)
+</li><li><b>8번, 계정을 삭제할 때:</b> 브라우저에서 위 프로젝트 ID, 페이지 번호 및 에이전트 확인 시각을 삭제
 </li><li><b>8번 (3):</b> 이용자는 브라우저 설정으로 브라우저 저장소 사용을 거부할 수 있으나, 이 경우 로그인 상태와 계정 키가 유지되지 않아, 비밀번호를 정하지 않으면 페이지를 닫은 뒤 프로젝트를 다시 열 수 없습니다.
 </li><li><b>8번, 로그인을 시작한 주소 (추가):</b> 로그인을 시작한 전자우편 주소(로그인하면 삭제되며, 1시간이 지난 것은 다음 방문 때 삭제)
 </li><li><b>8번, 화면 및 키보드 설정:</b> 선택한 언어, 화면 및 키보드 설정
-</li><li><b>8번, 해당 탭에서만 쓰는 기록 (추가):</b> 이 밖에 페이지는 해당 탭에서만 쓰는 짧은 기록을 sessionStorage에 저장합니다. ① 로그인을 시작한 경우: Google 로그인이면 Google을 선택했다는 사실과 일회용 확인값 및 그 유효 시각, 메일 로그인이면 입력한 전자우편 주소(로그인하면 삭제). ② 새 프로젝트를 업로드하거나 프로젝트 파일을 여는 동안: 페이지를 떠나거나 업로드가 끊긴 경우 다음 페이지에서 미완성 프로젝트를 삭제하거나 표시하기 위한 프로젝트 ID와 계정 ID. ③ 용량이 큰 이미지를 압축하는 경우: 페이지를 중단시킨 이미지를 다시 처리하지 않기 위한 파일 크기와 수정 시각. ④ 소개 창을 이미 보았다는 표시와 계정을 삭제한 직후의 안내 표시. 또한 구매 버튼을 누르면 새 크레딧을 확인하기 위하여 계정 ID, 크레딧 수, 누른 시각을 해당 탭의 방문 기록에 보관합니다. 이 기록들은 탭을 닫으면 삭제되며, 제목, 내용, 파일 이름이 들어 있지 않습니다.
+</li><li><b>8번, 아직 적용하지 않은 수정 내용 (추가):</b> 아직 적용하지 않은 텍스트 수정 내용은 나중에 이어서 할 수 있도록 로그아웃한 뒤에도 브라우저에 보관합니다. 이 수정 내용은 해당 프로젝트의 키로 암호화한 상태로만 저장하며, 함께 저장하는 것은 계정 ID, 프로젝트 ID, 임의의 번호, 마지막 수정 시각뿐입니다. 수정 내용은 이용자가 적용할 때에만 브라우저 밖으로 전송하고, 마지막으로 수정한 때부터 최대 14일 동안만 이어서 쓸 수 있으며, 페이지에 적용이 끝나거나 이용자가 버리면 삭제합니다. 페이지는 열려 있는 동안에만 브라우저의 저장 데이터를 지울 수 있으므로, 14일이 지나거나, 프로젝트 또는 계정이 삭제되거나, 다른 계정으로 로그인한 경우에는 그 브라우저에서 다음에 로그인한 상태로 Willtoon을 열 때 삭제됩니다. 프로젝트가 삭제된 뒤에는 브라우저에 남아 있는 수정 내용을 더 이상 열 수 없습니다.
+</li><li><b>8번, 해당 탭에서만 쓰는 기록 (추가):</b> 이 밖에 페이지는 해당 탭에서만 쓰는 짧은 기록을 sessionStorage에 저장합니다. ① 로그인을 시작한 경우: Google 로그인이면 Google을 선택했다는 사실과 일회용 확인값 및 그 유효 시각, 메일 로그인이면 입력한 전자우편 주소(로그인하면 삭제). ② 새 프로젝트를 업로드하거나 프로젝트 파일을 여는 동안: 페이지를 떠나거나 업로드가 끊긴 경우 다음 페이지에서 미완성 프로젝트를 삭제하거나 표시하기 위한 프로젝트 ID와 계정 ID. ③ 용량이 큰 이미지를 압축하는 경우: 페이지를 중단시킨 이미지를 다시 처리하지 않기 위한 파일 크기와 수정 시각. ④ 소개 창을 이미 보았다는 표시와 계정을 삭제한 직후의 안내 표시. ⑤ 다시 열 수 있도록 마지막으로 연 프로젝트의 ID와 계정 ID(그 탭에서 계정을 삭제하면 삭제). 또한 구매 버튼을 누르면 새 크레딧을 확인하기 위하여 계정 ID, 크레딧 수, 누른 시각을 해당 탭의 방문 기록에 보관합니다. 이 기록들은 탭을 닫으면 삭제되며, 제목, 내용, 파일 이름이 들어 있지 않습니다.
 </li><li><b>삭제:</b> 오픈 알림 신청과 '곧 오픈' 팝업에 관한 문장(1번, 2번, 5번)
 </li></ul></details></td></tr></tbody></table>
 <p>Willtoon 서비스를 운영하는 윌스튜디오 (Will Studio)(이하 "운영자"라 합니다)는 「개인정보 보호법」에 따라 이용자의 개인정보 처리에 관한 기준을 다음과 같이 정하여 안내합니다. 아울러 운영자가 열람할 수 없는 정보의 범위도 함께 밝힙니다.</p>

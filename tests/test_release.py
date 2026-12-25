@@ -1126,6 +1126,42 @@ class Stored:
         self.srv.server_close()
 
 
+# ---------------------------------------------------------------- verify_stored against what the Worker really writes
+# the Worker's own tests played for it: between them they write every field a row can have (checked below)
+ROW_PLAYS = ["ask_language", "box_switch", "draw", "notice", "projects", "projfile"]
+
+
+def test_stored_rows(root):
+    """Every jobs.json row and meta.json the Worker's own tests write (the in-memory storage keeps them: testlib/fakes.mjs
+    CLEAR_SEEN) is clear by the contract for verify_stored, and every name it lets through is one the Worker writes: a new
+    field makes this red, not the run of the person who checks their storage."""
+    seen = os.path.join(root, "clear_seen.jsonl")
+    worker = os.path.join(HERE, "..", "deploy", "worker")
+    r = subprocess.run(["node", "--test"] + [os.path.join("test", f"{n}.test.mjs") for n in ROW_PLAYS], cwd=worker,
+                       env={**os.environ, "CLEAR_SEEN": seen}, capture_output=True, text=True, timeout=600)
+    check(r.returncode == 0, f"the Worker's tests with real rows are green ({r.returncode})\n{r.stdout[-1500:] if r.returncode else ''}")
+    objs = [json.loads(x) for x in get(seen).decode("utf-8").splitlines()]
+    rows, metas = ([o for n, o in objs if n == name] for name in ("jobs.json", "meta.json"))
+    bad = {}
+    for row in rows:
+        why = verify_stored.clear_problem("u", "jobs.json", [row])
+        if why:
+            bad.setdefault(why, row)
+    check(len(rows) > 100 and not bad, f"every row the Worker writes is clear by the contract ({len(rows)} rows; {list(bad.items())[:2]})")
+    bad = {}
+    for meta in metas:
+        why = verify_stored.clear_problem("ch", "meta.json", meta)
+        if why:
+            bad.setdefault(why, meta)
+    check(len(metas) > 10 and not bad, f"every meta.json the Worker writes is clear by the contract ({len(metas)}; {list(bad.items())[:2]})")
+    check(any("deleting" in x for x in rows) and any(x.get("bx") and x.get("billed") for x in rows)
+          and any((x.get("reader") or {}).get("turned") for x in metas),
+          "a charged project, one being deleted and one with its reading direction turned are among them")
+    names = verify_stored.ROW_KEYS | verify_stored.ROW_MORE
+    never = names - {k for x in rows for k in x}
+    check(not never, f"every field the check lets through is one the Worker writes (never written: {sorted(never)})")
+
+
 # ---------------------------------------------------------------- the page at /: site.html and its joined files
 HOSTED_FILES = {
     "h1.js": '"use strict";\nwindow.L.push("h1 strict " + (function () { return this === undefined; })());\n',
@@ -1504,6 +1540,16 @@ def test_verify_stored(root):
               "a jobs.json row with text in its options", "jobs.json with text in a row")
         again(u + "key.json", json.dumps({"v": 1, "id": wrapped["id"], "ak": "00" * 32}).encode(), "an account key.json with more",
               "holds more than the key's id")
+        first = {"v": 1, "id": wrapped["id"]}
+        hexes = "0123456789abcdef"
+        for more, right in (({"was": [hexes]}, True), ({"was": [hexes], "next": {"id": hexes, "by": hexes}}, True), ({"next": {"id": hexes}}, True),
+                            ({"was": ["Made up words"]}, False), ({"was": hexes}, False), ({"was": []}, False), ({"was": [hexes] * 101}, False),
+                            ({"next": {"id": hexes, "ak": "00" * 32}}, False), ({"next": {"id": "Made up words"}}, False),
+                            ({"next": {"id": hexes, "by": "Made up words"}}, False), ({"next": {"by": hexes}}, False), ({"next": {}}, False),
+                            ({"next": None}, False), ({"next": hexes}, False)):
+            line = verify_stored.clear_problem("u", "key.json", {**first, **more})
+            check((line == "") is right, f"verify_stored: an account key.json with {json.dumps(more)[:60]}: {'taken' if right else 'refused'}")
+        check(verify_stored.clear_problem("u", "keybox.json", None) == "", "verify_stored: a removed key box (null) is taken")
         again(u + "keybox.json", json.dumps({**js["keybox"]["box"], "passphrase_hint": "x"}).encode(), "a key box with more",
               "not a key box of format 1")
         again(c + "key.json", json.dumps({**wrapped, "ck": "00" * 32}).encode(), "a project key.json with a clear key",
@@ -1860,6 +1906,7 @@ def main():
     test_verify_site(root, web)
     test_hosted_page(root)
     test_verify_stored(root)
+    test_stored_rows(root)
     test_seller(root)
     test_seller_front(root)
     check.done()

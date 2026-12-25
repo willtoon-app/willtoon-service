@@ -400,9 +400,10 @@ export function makeApp(deps = {}) {
 
   return async function handle(request, env, ctx) {
     const done = answer(request, env, ctx);
-    // a project's change goes on to its end when the page's connection breaks in the middle (Cloudflare ends a call whose
-    // client is gone unless it is told to wait): else its claim or hold stays without its task until the grace time is over
-    if (request.method !== "GET" && new URL(request.url).pathname.startsWith("/api/projects") && typeof ctx?.waitUntil === "function")
+    // a project's change, or the account's deletion, goes on to its end when the page's connection breaks in the middle (Cloudflare
+    // ends a call whose client is gone unless it is told to wait): else its claim or hold stays without its task until the grace
+    // time is over, or a part of the account stays
+    if (request.method !== "GET" && /^\/api\/(projects|account\/delete$)/.test(new URL(request.url).pathname) && typeof ctx?.waitUntil === "function")
       ctx.waitUntil(done.catch(() => {}));
     return withSafeHeaders(await done);
   };
@@ -543,7 +544,7 @@ export function makeApp(deps = {}) {
       cx.user = claims.sub;
       cx.exp = claims.exp;
       if (!USER_RE.test(cx.user)) throw err(401, "signin_invalid", "please sign in again");
-      cx.store = deps.store || storeFromEnv(env);
+      cx.store = (deps.store || storeFromEnv(env)).forRequest();
       cx.ledger = deps.ledger || new Ledger(env, fetchFn);
       const parts = path.split("/").slice(2);
       if (parts.some((p) => p === "" || p === "." || p === "..")) throw notFound();
@@ -566,7 +567,13 @@ export function makeApp(deps = {}) {
         cx.plan = await freeGate(cx, claims.email, ip);
         if (!cx.plan) throw closedErr();
       }
-      return withHeaders(await api(cx, request, url, parts), cors);
+      // the account may be deleted from another tab while this request runs: what it stored goes again (account.js)
+      const closed = async () => (!isDeletion || acct.isDry(url)) && acct.closedMeanwhile(cx);
+      let res;
+      try { res = await api(cx, request, url, parts); }
+      catch (e) { throw (await closed()) ? closedErr() : e; }
+      if (await closed()) throw closedErr();
+      return withHeaders(res, cors);
     } catch (e) {
       return withHeaders(errorResponse(e, routeOf(request.method, path)), cors);
     }

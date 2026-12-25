@@ -141,6 +141,8 @@ header.fit-tight #acct-chip-n::after { content: attr(data-s); font-size: 13px; }
   body.cloud:not(.signed-out):not(.soon-guest) header.fit-out #ui-lang { padding-left: 9px; padding-right: 21px; background-position: right 5px center; }
   body.cloud:not(.signed-out):not(.soon-guest) header.fit-si { flex-wrap: wrap; }
 }
+/* (Firefox at 320 px: "Bahasa Indonesia" beside a number of seven digits) */
+@media (max-width: 340px) { body.cloud:not(.signed-out):not(.soon-guest) header.fit-out { padding-left: 6px; padding-right: 6px; gap: 3px; } }
 
 /* the account page lies under the top bar, which stays in reach; opened from Edit mode or a drawer it lies above those,
    the bar with it, and a box opened from the page (refund) above both */

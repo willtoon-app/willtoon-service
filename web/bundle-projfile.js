@@ -489,7 +489,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ["mask_bubbles.png", "masks", "_bubbles.png"], ["clean.png", "clean", ".png"], ["clean.json", "clean", ".json"], ["out.png", "out", ".png"],
     ["fit.json", "out", "_fit.json"], ["left.json", "out", "_left.json"], ["facts.json", "out", "_facts.json"]];
   const OPTIONS = ["src", "dst", "rtl", "strip", "font", "direction", "size", "caps", "honorifics", "sfx", "picture", "skip_plain", "finder", "art_text"];
-  const KEPT = ["glossary", "names", "who_pages", "strip_cut", "finder_todo", "caption_look"];   // (job.json's own fields that go on as they are)
+  const KEPT = ["glossary", "names", "who_pages", "strip_cut", "finder_todo", "caption_look", "lang_answer"];   // (job.json's own fields that go on as they are)
   const REFUSED = { bad_project_file: "damaged", newer_file: "newer", open_timeout: "slow" };   // the job's refusals that need their own words
   const HEAD = ["willtoon", "format", "app", "src", "dst", "strip", "pages", "files"];   // (all the file's own list may hold: transapp/projfile.py MANIFEST_SPEC)
   const SAID = ["memory_full", "too_many_pages"];   // (... and those the page has a sentence for, t("err.…"))

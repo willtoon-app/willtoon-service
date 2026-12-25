@@ -6,7 +6,8 @@ credits for and gave them back, and the newer task (or the same one, run again) 
 fix every status.json says whose it is (`task`: the task's mark and when it arrived), and a task that waited too long,
 finds its own end, is in the record's list of ended tasks or finds the status of a task that arrived later leaves the
 store alone.
-Checked with made-up projects: late while a newer task waits / works / the project is deleted; interrupted (while its
+Checked with made-up projects: late while a newer task waits / works / the project is deleted; delivered again at once
+into a project deleted meanwhile (every action), and what such a project looks like and what not; interrupted (while its
 uploads or its project are fetched, while reading, while lettering) and delivered again, also while a newer task works;
 a hard cut, delivered again at once (it goes on, as before) and after 31 minutes; two tasks within the same moments;
 a cut between the record and the status; a status without `task` (an older pipeline's). No model, no GPU, no network."""
@@ -247,6 +248,67 @@ for k in keys(ch):
     client.delete_object(Bucket=B, Key=k)
 still(ch, {**a, "arrived": a["arrived"] - LATE}, "too late, the project deleted meanwhile", "queue_timeout")
 check(keys(ch) == [], "... and nothing of it is there again")
+
+# ---- delivered again within the time, the project deleted meanwhile: nothing of it comes back, its sealed title neither
+
+
+def delete(job, uploads=True):
+    """What the Worker's delete does."""
+    for pre in (f"ch/{U}/{job}/", f"in/{U}/{job}/") if uploads else (f"ch/{U}/{job}/",):
+        for k in keys(pre):
+            client.delete_object(Bucket=B, Key=k)
+
+
+def sent_again(action):
+    """-> (the folder, a task that ran to its end)"""
+    ch, a, _ = waiting()
+    job = job_of(ch)
+    if action == "continue":
+        return ch, a
+    if action == "start":
+        job = new_id()
+        upload(job)
+        ch, tk = f"ch/{U}/{job}/", task(job, "start", {"title": "made-up"}, options=OPTS)
+    else:
+        run(a)
+        tk = task(job, "edit", {"page": "001", "units": [{"id": 1, "tr": "Again"}], "fix_ok": {"p": 1, "b": 2}}, bx=2, fix={"p": 1, "b": 2, "credits": 47}) \
+            if action == "edit" else task(job, "redo", {"page": "001", "what": "read"}) if action == "redo" \
+            else task(job, "edit", {"page": "001", "history": "undo"})
+    return ch, tk
+
+
+for action in ("start", "continue", "edit", "redo", "undo"):
+    ch, tk = sent_again(action)
+    run(tk)
+    check(ch + "status.json" in keys(ch) and ch + "job.json" in keys(ch), f"{action}: the project is there")
+    delete(job_of(ch))
+    res = still(ch, tk, f"{action}, the same task again after the project was deleted", "no_project")
+    check(res.get("error_code") == "no_project" and not res["ok"] and keys(ch) == [] and keys(f"in/{U}/{job_of(ch)}/") == [],
+          f"... its folder stays empty ({keys(ch)})")
+
+# ... what is no deleted project runs, or fails, as ever
+ch, tk = sent_again("start")
+res, _ = run(tk)
+check(res.get("refused") is None and res.get("state") == "awaiting", f"a start without a status.json whose uploads are there: it runs ({res.get('state')})")
+ch, tk = sent_again("continue")
+client.delete_object(Bucket=B, Key=ch + "status.json")
+res, _ = run(tk)
+check(res.get("refused") is None and ch + "status.json" in keys(ch), f"a project that only lost its status.json is told its end ({res.get('state')}, {res.get('refused')})")
+ch, tk = sent_again("start")
+set_status(ch, {"v": 1, "state": "queued", "progress": None, "n_pages": N, "n_done": 0, "note_code": "starting", "error_code": "", "rev": 0, "updated": int(time.time())})
+for k in keys(f"in/{U}/{job_of(ch)}/"):
+    client.delete_object(Bucket=B, Key=k)
+res, _ = run(tk)
+check(res.get("error_code") == "no_uploads" and status(ch)["state"] == "failed", f"a project whose uploads alone are gone: the page is told ({status(ch)['state']}, {res.get('error_code')})")
+ch, tk = sent_again("continue")
+delete(job_of(ch))
+ask0 = client.list_objects_v2
+client.list_objects_v2 = lambda **kw: (_ for _ in ()).throw(ValueError("the store does not answer"))
+try:
+    res, _ = run(tk)
+finally:
+    client.list_objects_v2 = ask0
+check(res.get("refused") is None and res.get("state") == "failed", f"no answer to the question whether it is there: as ever ({res.get('state')}, {res.get('refused')})")
 
 # ---- interrupted while lettering, delivered again: alone, and while the person's new Continue waits / works
 ch, a, q = waiting()

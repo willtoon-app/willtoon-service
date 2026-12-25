@@ -2,6 +2,36 @@
 // In-memory stand-ins for the Worker's outside world: the R2 binding, the Rate Limiting binding, Supabase's REST API
 // (only what ledger.js asks), the Modal start endpoint and the Supabase JWKS. Plus a key pair that signs test tokens.
 import "./webcrypto.mjs";
+import { appendFileSync, readFileSync } from "node:fs";
+
+// ---------------------------------------------------------------- the clear objects the Worker writes, for verify_stored
+// deploy/verify_stored.py is what a person runs over their own storage (web/security.html points to it). A field of a
+// jobs.json row that it does not name is a false alarm on every such project, so every list written in a test is held to
+// its names: one that is missing there makes the test file red. With CLEAR_SEEN=<file> the rows and the meta.json
+// written are kept there too, one JSON line each, for tests/test_release.py (it runs verify_stored's own check on them).
+// A test that plants a hostile list on purpose says so: put(key, value, {planted: true}).
+const clearSeen = new Set(), rowsOdd = new Set();
+let rowNames = null;
+function noteClear(key, bytes) {
+  const name = key.slice(key.lastIndexOf("/") + 1);
+  let obj;
+  try { obj = JSON.parse(new TextDecoder().decode(bytes)); } catch (e) { return; }
+  if (name === "jobs.json") {
+    if (!rowNames) {
+      const py = readFileSync(new URL("../../verify_stored.py", import.meta.url), "utf8");
+      rowNames = new Set([...py.matchAll(/^ROW_\w+ = \{([^}]*)\}/gm)].flatMap((m) => [...m[1].matchAll(/"(\w+)"/g)].map((x) => x[1])));
+      if (!rowNames.has("title_enc")) throw new Error("deploy/verify_stored.py: the names of a row were not found");
+    }
+    for (const r of Array.isArray(obj) ? obj : []) for (const k of Object.keys(r || {})) if (!rowNames.has(k)) rowsOdd.add(k);
+  }
+  if (process.env.CLEAR_SEEN) for (const o of name === "jobs.json" && Array.isArray(obj) ? obj : [obj]) clearSeen.add(JSON.stringify([name, o]));
+}
+process.on("exit", () => {
+  if (clearSeen.size) appendFileSync(process.env.CLEAR_SEEN, [...clearSeen].join("\n") + "\n");
+  if (!rowsOdd.size) return;
+  console.error(`jobs.json: a row field deploy/verify_stored.py does not name (ROW_MORE there): ${[...rowsOdd].join(", ")}`);
+  process.exitCode = 1;
+});
 
 // ---------------------------------------------------------------- R2 binding
 export class FakeR2 {
@@ -50,6 +80,7 @@ export class FakeR2 {
     const bytes = typeof value === "string" ? new TextEncoder().encode(value) : new Uint8Array(value);
     const o = { bytes, etag: `e${++this.n}`, uploaded: new Date(), contentType: (opts.httpMetadata || {}).contentType };
     this.objects.set(key, o);
+    if (!opts.planted && /^(u\/.+\/jobs|ch\/.+\/meta)\.json$/.test(key)) noteClear(key, bytes);
     return this._obj(key, o);
   }
 
@@ -191,11 +222,12 @@ export class FakeSupabase {
    * retire_account or the Auth delete removes it; a user closed that way never gets one back (no row = a closed account).
    */
   _signedUp(params) {
-    const id = (params.find(([k, v]) => k === "id" && v.startsWith("eq.")) || [])[1];
+    const id = (params.find(([k, v]) => k === "id" && /^(eq|in)\./.test(v)) || [])[1];
     if (!id) return;
-    const user = id.slice(3);
-    if (this.closed.has(user) || (this.deletedUsers || []).includes(user)) return;
-    if (!this.tables.profiles.some((p) => p.id === user)) this.tables.profiles.push({ id: user, plan: "free", created_at: this._nowIso() });
+    for (const user of id.slice(3).replace(/^\(|\)$/g, "").split(",")) {
+      if (this.closed.has(user) || (this.deletedUsers || []).includes(user)) continue;
+      if (!this.tables.profiles.some((p) => p.id === user)) this.tables.profiles.push({ id: user, plan: "free", created_at: this._nowIso() });
+    }
   }
 
   /** schema.sql free_mailbox_gone (after delete on profiles): the account's mailbox hash stays, without the account. */
@@ -348,6 +380,7 @@ export class FakeSupabase {
         // (jobs.unit: not null default 'page' in schema.sql; the fake's page-rule rows leave it out)
         const cur = k === "unit" && r[k] == null ? "page" : r[k];
         if (op === "eq" && String(cur) !== val) return false;
+        if (op === "in" && !val.slice(1, -1).split(",").includes(String(cur))) return false;
         if (op === "gte" && !(cur != null && String(cur) >= val)) return false;   // (null compares with nothing, as in SQL)
         if (op === "lt" && !(cur != null && String(cur) < val)) return false;
         if (op === "is" && val === "null" && cur != null) return false;

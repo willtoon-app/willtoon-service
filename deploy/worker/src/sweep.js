@@ -17,18 +17,27 @@
 // "Workers API reference" (developers.cloudflare.com/r2/api/workers/workers-api-reference/, read 2026-12-10): list takes
 // prefix, cursor, delimiter and limit (at most 1000) and answers delimitedPrefixes, truncated and cursor; delete takes up
 // to 1000 keys.
+// Closed accounts (account.js deleteAccount): a request that was under way while the account was deleted may have been cut off
+// after it stored a file, and the deletion itself may have been. Each mark under gone/ is gone through: the account's files,
+// the sign-in user if that is still there, and then the mark. The mark is the only sign an account's files go by: it is written
+// by the person's own deletion. A folder without one is never deleted, whatever the database answers (nothing, too little, an
+// error): folders whose user has no profile are counted, with their bytes, and a person decides about them.
 // The log line holds counts only (no user, no project id, no title).
 import { HttpError, logLine } from "./http.js";
 import { USER_RE } from "./auth.js";
 import { readRows, rowsKey, ID_RE, expiredRow, settleExpired, openLeft } from "./projects.js";
+import { GONE, goneKey } from "./account.js";
 
 export const SWEEP_STATE = "sweep/state.json";
+const GONE_WAIT_S = 2 * 3600;   // a mark outlives every request, token (1 h) and upload link (15 min) of its account
+const GONE_ASKS = 10;   // calls to the accounts service a run for closed accounts (Workers Free: 50 in all)
+const LOST_SIZED = 10;   // folders without an account whose bytes are added up in one run
 export const SWEEP_PAGE = 100;   // users per list call: a page is finished or its place is kept (state.after)
 
 /** One run's budget: R2 calls and settles counted; room(n) = n more R2 calls still fit. */
 function budget(L) {
   return {
-    ops: 0, settles: 0, maxOps: Math.max(10, Math.floor(L.sweepR2Ops)), maxSettles: Math.max(0, Math.floor(L.sweepSettles)),
+    ops: 0, settles: 0, asks: 0, files: 0, maxOps: Math.max(10, Math.floor(L.sweepR2Ops)), maxSettles: Math.max(0, Math.floor(L.sweepSettles)),
     room(n) { return this.ops + n <= this.maxOps; },
   };
 }
@@ -43,8 +52,66 @@ async function dropPrefix(bucket, prefix, run) {
     if (!keys.length) return true;
     run.ops++;
     await bucket.delete(keys);
+    run.files += keys.length;
     if (!r.truncated) return true;
   }
+}
+
+/** Every file of a closed account. -> false when the budget ran out. */
+async function dropAccount(bucket, user, run, out) {
+  const had = run.files;
+  for (const p of ["u/", "in/", "ch/"]) if (!(await dropPrefix(bucket, `${p}${user}/`, run))) return false;
+  if (run.files > had) out.closed++;
+  return true;
+}
+
+/** The marks of closed accounts: at most a quarter of the run's calls. */
+async function sweepMarks(store, ledger, L, run, out, now) {
+  run.ops++;
+  const r = await store.b.list({ prefix: GONE, limit: 1000 });
+  for (const { key } of r.objects || []) {
+    const user = key.slice(GONE.length, -5);
+    if (!USER_RE.test(user) || key !== goneKey(user)) continue;
+    if (run.ops + 6 > run.maxOps / 4) return;
+    try {
+      run.ops++;
+      const mark = await store.getJSONOrNull(key);
+      if (!mark || mark.v !== 1 || !(mark.at > 0)) { out.failed++; continue; }   // not readable as a mark: no sign, nothing goes by it
+      if (now - mark.at < GONE_WAIT_S) continue;   // tomorrow
+      if (!(await dropAccount(store.b, user, run, out))) return;
+      if (!mark.done) {
+        if (run.asks + 3 > GONE_ASKS) continue;
+        run.asks += 3;
+        // closed once more (safe to repeat, schema.sql): a start under way may have put its hold in after the first time, and the
+        // sign-in user can't go while a row of it is there
+        await ledger.retire(user, false, false, L.jpRefundRestricted);
+        await ledger.deleteUser(user);
+        await ledger.purgeAuth(user);
+      }
+      run.ops++;
+      await store.remove(key);
+    } catch (e) { out.failed++; }   // tomorrow again
+  }
+}
+
+/** Counted only, never deleted: the folders whose user has no profile, and the bytes of the first of them. */
+async function countLost(bucket, ledger, users, run, lost) {
+  if (!ledger || !users.length || run.asks >= GONE_ASKS) return;
+  try {
+    run.asks++;
+    const { asked, none } = await ledger.withoutProfile(users);
+    lost.asked += asked;
+    lost.folders += none.length;
+    for (const user of none) {
+      if (lost.sized >= LOST_SIZED || !run.room(8)) return;
+      for (const p of ["u/", "in/", "ch/"]) {
+        run.ops++;
+        const r = await bucket.list({ prefix: `${p}${user}/`, limit: 1000 });
+        lost.bytes += (r.objects || []).reduce((n, o) => n + (Number(o.size) || 0), 0);
+      }
+      lost.sized++;
+    }
+  } catch (e) { logLine("folders without an account not counted"); }   // (tomorrow again; the expired projects go on)
 }
 
 /**
@@ -112,17 +179,20 @@ async function sweepUser(cx, run, out) {
 
 /**
  * The sweep. deps: {store, ledger, now (ms), page (users per list call)}. -> {users, deleted, settled, waiting, failed,
- * pass (1 when the run reached the end of the user list), ops}
+ * closed (closed accounts of which something was left), pass (1 when the run reached the end of the user list), ops,
+ * lost: {folders without an account, asked (of how many), sized, bytes (of those sized)}: counted only}
  */
 export async function sweepExpired(env, { store, ledger, now = () => Date.now(), L, page = SWEEP_PAGE } = {}) {
   const run = budget(L);
-  const out = { users: 0, deleted: 0, settled: 0, waiting: 0, failed: 0, pass: 0, ops: 0 };
+  const out = { users: 0, deleted: 0, settled: 0, waiting: 0, failed: 0, closed: 0, pass: 0, ops: 0,
+    lost: { folders: 0, asked: 0, sized: 0, bytes: 0 } };
   const bucket = store.b;
   run.ops++;
   const saved = await store.getJSONOrNull(SWEEP_STATE);   // (unreadable: a new pass)
   let st = saved && typeof saved === "object" && saved.v === 1
     ? { v: 1, page: typeof saved.page === "string" && saved.page ? saved.page : null, after: typeof saved.after === "string" ? saved.after : "" }
     : { v: 1, page: null, after: "" };
+  await sweepMarks(store, ledger, L, run, out, now() / 1000);
   let stop = false, restarted = false;
   while (!stop) {
     if (!run.room(4)) break;
@@ -136,9 +206,10 @@ export async function sweepExpired(env, { store, ledger, now = () => Date.now(),
       restarted = true;
       continue;
     }
-    const users = (r.delimitedPrefixes || []).map((p) => String(p).slice(2, -1)).filter((u) => USER_RE.test(u)).sort();
+    const users = (r.delimitedPrefixes || []).map((p) => String(p).slice(2, -1)).filter((u) => USER_RE.test(u)).sort()
+      .filter((u) => !(st.after && u <= st.after));   // (those were finished in an earlier run of this page)
+    await countLost(bucket, ledger, users, run, out.lost);
     for (const user of users) {
-      if (st.after && user <= st.after) continue;   // finished in an earlier run of this page
       const cx = { env, L, store, ledger, user, now, nowS: () => now() / 1000 };
       if (!(await sweepUser(cx, run, out))) { stop = true; break; }
       st.after = user;
@@ -165,7 +236,8 @@ export async function sweepDaily(env, deps) {
   try {
     const r = await sweepExpired(env, deps);
     logLine("sweep users", r.users, "deleted", r.deleted, "settled", r.settled, "waiting", r.waiting, "failed", r.failed,
-      "pass", r.pass, "ops", r.ops);
+      "pass", r.pass, "ops", r.ops, ...(r.closed ? ["closed", r.closed] : []));
+    if (r.lost.folders) logLine("folders without an account", r.lost.folders, "of", r.lost.asked, "bytes", r.lost.bytes, "in", r.lost.sized);
     return r;
   } catch (e) {
     logLine("sweep failed", e instanceof HttpError ? e.code : (e && e.name) || "error");

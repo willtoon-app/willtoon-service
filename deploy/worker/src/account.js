@@ -8,17 +8,24 @@ import { publicLimits, RETAIN_YEARS, RETAIN_DISPUTE_YEARS, REFUND_FEE_PERCENT, F
   REFUND_KR_YEARS, CLAIM_YEARS, PAYOUT_BUSINESS_DAYS, DISPUTE_BLOCK_DAYS } from "./limits.js";
 import { ORDER_RE } from "./ledger.js";
 import { checkAccountId, checkKeyBox } from "./blobs.js";
-import { readRows, rowsKey, anyBusy, dropProject, settleAllHolds, settleFinished, tasksUsed, ID_RE } from "./projects.js";
+import { anyBusy, removeEvery, settleAllHolds, settleFinished, tasksUsed, claimWord, ID_RE } from "./projects.js";
 import { boxOn } from "./box.js";
 
 const keyKey = (cx) => `u/${cx.user}/key.json`;
 const boxKey = (cx) => `u/${cx.user}/keybox.json`;
 const busyAccount = () => err(409, "account_busy", "a project is being worked on right now; try again when it is done");
 
+// {v: 1, id, was?, next?}: was: the ids that "start over" put out of use; next: the id of one that is not finished (resetKey)
 async function accountId(cx) {
   const k = await cx.store.getJSON(keyKey(cx));
   return k && typeof k.id === "string" ? k.id : null;
 }
+
+/** The key box as far as it is one of the account's key `id`, else null: a start over leaves `null` there (dropBox), and one
+ *  cut short right before that the box of the old key, with which nothing can be opened any more. */
+const boxFor = (box, id) => (box && (!id || box.id === id) ? box : null);
+/** Is there a key box? (one that cannot be read is there) */
+const hasBox = (cx, id) => cx.store.getJSON(boxKey(cx)).then(async (b) => !!boxFor(b, await id), (e) => { if (e.broken) return true; throw e; });
 
 /**
  * The box rule's `held` of GET /api/account: the credits held now for running projects charged in credits (jobs.unit
@@ -34,8 +41,9 @@ async function heldCredits(cx) {
 
 // ---------------------------------------------------------------- GET /api/account
 export async function account(cx) {
+  const key = accountId(cx);
   const [acct, id, box, lots, edits, held, ackAt] = await Promise.all([
-    cx.ledger.account(cx.user, cx.now(), cx.L, cx.plan), accountId(cx), cx.store.exists(boxKey(cx)),
+    cx.ledger.account(cx.user, cx.now(), cx.L, cx.plan), key, hasBox(cx, key),
     cx.ledger.lots(cx.user, cx.L.jpRefundRestricted, 0), tasksUsed(cx), heldCredits(cx), cx.ledger.ackAt(cx.user),
   ]);
   // free_back: when this month's free pages come back (the ledger counts them per UTC month)
@@ -78,35 +86,59 @@ export async function putKey(cx, request) {
   await cx.store.update(keyKey(cx), (cur) => {
     if (cur && cur.id && cur.id !== id)
       throw err(409, "account_key_exists", "this account has another key already");
-    return { v: 1, id };
+    return cur && cur.id ? cur : { v: 1, id };
   });
   return json({ ok: true });
 }
 
-/** Every project of the user removed (held pages settled), the list emptied. */
-async function dropAllProjects(cx) {
-  await settleAllHolds(cx);   // from each project's own status.json, while the objects are still there
-  for (const row of await readRows(cx)) await dropProject(cx, row, null);
-  // objects of projects no longer in the list (a list written over by a lost race) go too
-  await cx.store.deletePrefix(`ch/${cx.user}/`, `in/${cx.user}/`);
-  await cx.store.putJSON(rowsKey(cx), []);
+// ---------------------------------------------------------------- POST /api/key/reset {id}
+const WAS_MAX = 100;   // (ids put out of use that are kept: the newest)
+const otherKey = () => err(409, "account_key_exists", "this account has another key now");
+
+/**
+ * A new account key ("start over"): nothing sealed under the old one can be opened with it, so every project and the key box
+ * go with it. The account's key changes once, forward, with the last write: until then the old one is the account's for every
+ * device, and a call cut short anywhere has changed none; the next one, with the same id or another, begins again.
+ * An id never comes back: one that was the key, or that a call began with before another id took its place, is in `was` and
+ * refused. The key's own id once more (its answer was lost) is answered, and no project goes.
+ * next = {id, by}: the id begun and the word of the call under way. Another call puts its own word there, and a project made
+ * meanwhile on another device takes it away (projects.js callOff): this call ends there, and that project stays.
+ */
+export async function resetKey(cx, request) {
+  const id = checkAccountId((await readJSON(request)).id), by = claimWord();
+  const file = async () => (await cx.store.getJSON(keyKey(cx))) || {};
+  const turn = (fn) => cx.store.update(keyKey(cx), (k) => fn(k || {}));
+  const out = (k, x) => ({ was: [...(k.was || []), x].slice(-WAS_MAX) });
+  const first = await file();
+  const may = (k) => { if (k.id !== first.id || (k.was || []).includes(id)) throw otherKey(); };
+  const mine = (k) => { may(k); if (first.id && k.next?.by !== by) throw busyAccount(); };
+  if (first.id !== id) try {
+    if (first.id) await turn((k) => { may(k); return { ...k, ...(k.next && k.next.id !== id ? out(k, k.next.id) : {}), next: { id, by } }; });
+    if (!(await removeEvery(cx, async () => mine(await file())))) throw busyAccount();
+    if (first.id) await turn((k) => { mine(k); return { v: 1, id, ...out(k, k.id) }; });
+    else if (!(await cx.store.create(keyKey(cx), { v: 1, id }))) throw otherKey();
+  } catch (e) {
+    if ((await file()).id !== id) throw e;   // (else the same call, sent twice at once: the other one has finished it)
+  }
+  await dropBox(cx, id);
+  return json({ ok: true });
 }
 
-// ---------------------------------------------------------------- POST /api/key/reset {id}
-// A new account key: nothing sealed under the old one can be opened with it, so every project and the key box go first.
-export async function resetKey(cx, request) {
-  const id = checkAccountId((await readJSON(request)).id);
-  if (await anyBusy(cx)) throw busyAccount();
-  await dropAllProjects(cx);
-  await cx.store.remove(boxKey(cx));
-  await cx.store.putJSON(keyKey(cx), { v: 1, id });
-  return json({ ok: true });
+/** The key box goes, unless it is one of the new key, which its page may have put already. The file stays as `null`. */
+async function dropBox(cx, id) {
+  try {
+    if (await cx.store.getJSON(boxKey(cx))) await cx.store.update(boxKey(cx), (cur) => (cur && cur.id === id ? cur : null));
+  } catch (e) {
+    if (!e.broken) throw e;
+    await cx.store.remove(boxKey(cx));   // (one that cannot be read)
+  }
 }
 
 // ---------------------------------------------------------------- GET / PUT / DELETE /api/keybox
 export async function keybox(cx, method, request) {
   if (method === "GET") {
-    const box = await cx.store.getJSON(boxKey(cx));
+    const [stored, id] = await Promise.all([cx.store.getJSON(boxKey(cx)), accountId(cx)]);
+    const box = boxFor(stored, id);
     if (!box) throw err(404, "no_keybox", "there is no key box");
     return json(box, 200, NO_CACHE);
   }
@@ -171,7 +203,28 @@ function deletionAnswer(r) {
     balance: r.paid + r.free, warnings };
 }
 
-const isDry = (url) => !!url && /^(1|true)$/.test(url.searchParams.get("dry") || "");
+export const isDry = (url) => !!url && /^(1|true)$/.test(url.searchParams.get("dry") || "");
+
+// ---- nothing stays behind
+/** The mark of a closed account, outside its folders: {v: 1, at (s), done?: the sign-in user is gone too}. Written once the account is
+ *  closed for good and before its files go; the daily clean-up (sweep.js) goes by it and takes it away. */
+export const GONE = "gone/";
+export const goneKey = (user) => `${GONE}${user}.json`;
+const dropFiles = (cx) => cx.store.deletePrefix(`in/${cx.user}/`, `ch/${cx.user}/`, `u/${cx.user}/`);
+
+/**
+ * At the end of a request that stored a file or signed an upload link: was the account deleted meanwhile? Then what the request
+ * stored goes again, and it is answered as closed: no link is given out. A file is stored before this look and the mark before
+ * the deletion's own round, so one of the two finds it. (The look or the round failed: the daily clean-up.)
+ */
+export async function closedMeanwhile(cx) {
+  if (!cx.store.used) return false;
+  try {
+    if (!(await cx.store.exists(goneKey(cx.user)))) return false;
+  } catch (e) { return false; }
+  try { await dropFiles(cx); } catch (e) { logLine("files of a closed account left for the daily clean-up"); }
+  return true;
+}
 
 export async function deleteAccount(cx, url, request) {
   const jp = cx.L.jpRefundRestricted;
@@ -199,11 +252,18 @@ export async function deleteAccount(cx, url, request) {
     await takeNotes(cx.store, cx.ledger, { settle: () => settleFinished(cx), now: cx.now }, cx.user);
   } catch (e) { logLine("refund notes failed at a deletion", (e && (e.code || e.name)) || "error"); }
   const r = await cx.ledger.retire(cx.user, refund, false, jp);
-  await cx.store.deletePrefix(`in/${cx.user}/`, `ch/${cx.user}/`, `u/${cx.user}/`);
+  const mark = { v: 1, at: Math.floor(cx.nowS()) };
+  await cx.store.putJSON(goneKey(cx.user), mark);
+  await dropFiles(cx);
   await cx.ledger.deleteUser(cx.user);
   // after the Auth delete (it writes an audit row of its own): the sign-in provider's audit rows and any session left;
   // a failure is an alarm line only, the deletion stands (the daily sweep retries the audit rows)
   await cx.ledger.purgeAuth(cx.user);
+  // the deletion stands; one more round, and whatever fails from here on is the daily clean-up's
+  try {
+    await cx.store.putJSON(goneKey(cx.user), { ...mark, done: true });
+    await dropFiles(cx);
+  } catch (e) { logLine("files of a closed account left for the daily clean-up"); }
   return json({ ok: true, refund, ...deletionAnswer(r) });
 }
 
@@ -266,13 +326,16 @@ function historyOf(h, acct, nowMs, wide = false, freeUnit = "page") {
     const [kind0, prov] = String(r.reason || "").split(":");
     const kind = /^[a-z_]{1,20}$/.test(kind0) ? kind0 : "other";
     const paid = ["purchase", "refund", "refund_owed", "chargeback", "lapse", "late_back"].includes(kind);
+    // a refund the account asked for: what comes back, as the row has it (no price known: not said)
+    const back = kind === "refund_owed" && Number.isSafeInteger(r.amount_minor) && /^[A-Z]{3}$/.test(r.currency || "")
+      ? { amount_minor: r.amount_minor, currency: r.currency } : {};
     return { date: day(r.created_at), kind, credits: n0(r.delta), ...(wide ? { free_credits: n0(r.free) } : {}),
       provider: paid && /^[a-z]{1,20}$/.test(prov || "") ? prov : null,
       // rows about a purchase name it by its order number (the lot), a purchase by its own ref, a refund recorded
       // without its lot (pay_refund.js) by the order in its ref "refund:<provider>:<order>:<key>"
       order: paid ? String(r.lot || (REFUND_REF_RE.exec(r.ref || "") || [])[1] || r.ref || "").replace(/^[a-z]+:/, "").slice(0, 100)
         || null : null,
-      project: ID_RE.test(r.job_id || "") ? r.job_id : null };
+      project: ID_RE.test(r.job_id || "") ? r.job_id : null, ...back };
   }).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   const projects = h.jobs.map((j) => {
     const box = j.unit === "credit";   // charged in credits: its free part is credits, not pages

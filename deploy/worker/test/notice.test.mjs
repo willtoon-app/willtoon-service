@@ -89,8 +89,8 @@ function world(o = {}) {
 /** A user who may get mail (a confirmed address; lang as given), with rows [{id, created, ...}] and their status files. */
 async function seed(w, user, rows, auth = {}) {
   w.supa.authUser(user, { email: addr(user), email_confirmed_at: "2026-12-01T00:00:00Z", lang: "en", ...auth });
-  await w.r2.put(`u/${user}/jobs.json`, JSON.stringify(rows.map((r) => ({ state: "done", started: 1, n_pages: 2, n_done: 2,
-    created: nowS - DUE, ...r }))));
+  await w.r2.put(`u/${user}/jobs.json`, JSON.stringify(rows.map(({ status, ...r }) => ({ state: "done", started: 1, n_pages: 2,
+    n_done: 2, created: nowS - DUE, ...r }))));   // (status: for its status file below, no field of a row)
   for (const r of rows) {
     const created = r.created ?? nowS - DUE;
     await w.r2.put(`ch/${user}/${r.id}/status.json`, JSON.stringify({ v: 1, state: r.status || "done", n_pages: 2, n_done: 2,

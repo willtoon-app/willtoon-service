@@ -46,6 +46,7 @@ Modal app "willtoon" (deploy/modal_app.py)
 | `u/<user>/drawopen.json` | `{v: 1, open: [[job, page, part, sealed size, expiry s] …]}`: the drawing upload links not expired yet (5 min), counted toward each project's `draw/` cap; expired entries dropped when the list is next written | Worker (`draw.js` `putLinks`) | none (goes with the account) |
 | `u/<user>/added.json` | `{v: 1, at: [seconds]}`: the create times of the projects added in the last 24 h and not started (a start takes its time out, a deletion does not) | Worker | none |
 | `u/<user>/jobs.json` | the list: rows `{id, title_enc, src_enc?, created, options, state, n_pages, n_done, reader}` + the Worker's own fields (`files`: object names, sealed sizes, kinds; `started`, `task_at`, `held`, `released`, `keyed`, `deleting` (the project's delete has started), `seen`: hashes of envelopes passed on in the last 11 minutes, those of the last 20 sent tasks for a day (a page whose answer was lost asks whether its task was taken), `mark`: the present task's mark `{m, at, r?}`, the first 24 hex digits of its envelope's hash and its `task_at`, never sent to the page, `nt`: the deletion notice's mark `{f, at, n, ok?, end?, late?, over?}`, times and counts only, never sent to the page) | Worker | none |
+| `gone/<user>.json` | `{v: 1, at, done?}`: the mark of a deleted account (when; whether its sign-in user is gone too), written before its files go, so that a request of another tab still under way leaves nothing behind; no name, no address, no content; the next daily clean-up takes it away (at most 26 hours later) (`deploy/worker/src/account.js`, `sweep.js`) | Worker | none |
 | `notice/state.json` | `{v: 1, page, after, day, n, at}`: the hourly deletion notice's place (the `u/` list cursor, the last account finished) and this UTC day's mail count; no user, no address (`deploy/worker/src/notice.js`) | Worker | none |
 | `refund_wait/<user>/<reseller>/<order>/<key>.json` | `{v: 1, since, id, type, refund}`: a refund made at the reseller that waits for a project of the account to end (the event's id and type; order number, refund id, amounts, currency; no name, no address), one per order, gone within an hour of the project's end or with the account (`deploy/worker/src/refund_notes.js`) | Worker | none |
 
@@ -186,7 +187,7 @@ one after the other on one port. The card therefore holds, at the peak: the tran
 | `GET /api/projects/{id}` | status.json + `{id, created, options, title_enc, reader, key, detail: {url, expires} \| null}` |
 | `GET /api/projects/{id}/file/{src\|out\|clean}/{name}` | with `Accept: application/json`: `{url, expires}` (presigned GET, 1 h) of a sealed file; a plain link: 302 |
 | `POST …/rename` (`{title_enc}`), `…/reader` | `meta.json` + the row |
-| `POST …/delete` | the row marked `deleting`, then every object under `in/<user>/<job>/` and `ch/<user>/<job>/` (paged: 1 000 a listing; `draw/` included), the row, its ★ |
+| `POST …/delete` | the row marked `deleting` (nothing begins in it from then on; a deletion cut short is finished by the same call, at once), then every object under `in/<user>/<job>/` and `ch/<user>/<job>/` (paged: 1 000 a listing; `draw/` included), the row, its ★ |
 | `POST …/draw/links`, `GET …/draw/links?page=`, `GET …/draw` | 🎨 a page's drawing layers (`draw.js`): presigned PUT links that bind the sealed size, removal of parts, fresh GET links (5 min), the list of pages with a drawing; no credits, no task, also while a task runs; caps 24 MB a layer, 1 MB the JSON, 1 GB a project (`LIMIT_DRAW_*` vars); saves per user under `RATE_DRAW` (bound in `wrangler.toml`; unbound: `RATE_API` only). The hosted page seals the layers in the browser (`web/draw_cloud.js`) |
 | `GET /api/projects/{id}/marks/links`, `POST /api/projects/{id}/marks/links` `{size, rev}` | ☑ the project's marked lines (`marks.js`): a fresh GET link of the newest sealed set and its `rev` (null = none; older ones removed), or a presigned PUT link of `marks/marks.<rev>.json.enc` for a `rev` above the newest (else 409 `marks_moved`) binding a sealed size of whole 4 KiB plain steps (cap `LIMIT_MARKS_KB`, default 256 KiB of plain text: 413 `marks_too_large`); no removal route, no credits, no task, also while a task runs; link requests share the `RATE_DRAW` budget (429 `rate_limited_marks`). The hosted page keeps the set (`web/marks_cloud.js`) |
 | `POST /api/account/delete` | `{refund: true \| false}`; held pages settled; the kept record moved and the account's rows deleted (`rpc/retire_account`, one transaction); `u/<user>/`, `in/<user>/`, `ch/<user>/`; then the Supabase sign-in user (admin API). `?dry=1`: what would be kept and each purchase's refund, nothing changed. Bought credits past 120 days (not Korean) are forfeited, the page warns first |
@@ -309,7 +310,7 @@ and a line on where the data is processed.
   `node tests/ui_cloud.js` (the page's browser test, not published; it needs the page to speak §5.2).
 
 Accounts, credits and limits (Supabase tables `profiles`, `credits_ledger`, `jobs`, `webhook_events`);
-the Worker is the only writer. Limits at start: pages per job 20 free / 200 paid, 10 MB per page, 300 MB per archive,
+the Worker is the only writer. Limits at start: pages per job 20 free / 500 paid, 10 MB per page, 300 MB per archive (1,000 MB paid),
 a project's files together 200 MB free / 2,000 MB paid (`LIMIT_FREE_PROJECT_MB` / `LIMIT_PAID_PROJECT_MB`),
 1 / 2 jobs at once, 5 job starts per 60 s per user, 300 requests per 60 s per user, 10 projects added and not started
 (per day), 30 free pages a month, 120 requests per 60 s per address for what needs no sign-in and for failed sign-ins
@@ -317,8 +318,8 @@ a project's files together 200 MB free / 2,000 MB paid (`LIMIT_FREE_PROJECT_MB` 
 they hold pages or not; `LIMIT_FREE_TASKS_PER_DAY` / `LIMIT_PAID_TASKS_PER_DAY`; 429 `too_many_tasks`), 60 drawing saves and marked-lines writes together per 60 s per user (`RATE_DRAW`); guest (anonymous)
 Supabase sessions are refused. A closed account (no `profiles` row: the deletion removed it) is refused every write
 with a token still valid (401 `account_closed`), except the deletion itself; `schema.sql` gives every older sign-in user
-a `profiles` row (not one whose deletion is under way). The GPU job's own limits: at most 200 pages a task
-(`MAX_PAGES`), a page inside a zip / cbz at most 10 MB, a zip's pages at most 2000 MB unpacked (200 × 10 MB; checked from
+a `profiles` row (not one whose deletion is under way). The GPU job's own limits: at most 500 pages a task
+(`MAX_PAGES`; 200 when deployed without `WILLTOON_BIG_PROJECTS=1`), a page inside a zip / cbz at most 10 MB, a zip's pages at most 2000 MB unpacked (200 × 10 MB; checked from
 the zip's directory before anything is unpacked: `too_big`), `deploy/modal_app.py` `MAX_PAGES`, `PAGE_MB`.
 
 ## What the Worker guards, and what is left before launch (`deploy/worker/src`; tests in `test/launch.test.mjs`)

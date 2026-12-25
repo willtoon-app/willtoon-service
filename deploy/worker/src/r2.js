@@ -16,6 +16,11 @@ export class Store {
     this.s3 = s3;
   }
 
+  /** The same store for one request. `used`: it has stored a file or signed an upload link (account.js closedMeanwhile). */
+  forRequest() {
+    return Object.assign(Object.create(this), { used: false });
+  }
+
   /** One read, parsed. A body that does not parse, or breaks off on its way, is read once more (after a task was sent a
    *  refusal would come too late for it). -> {o: the object or null, val, bad: it is there and cannot be read} */
   async _parsed(key) {
@@ -52,6 +57,7 @@ export class Store {
   }
 
   async putJSON(key, obj, onlyIf) {
+    this.used = true;
     return this.b.put(key, JSON.stringify(obj), {
       httpMetadata: { contentType: "application/json" }, ...(onlyIf ? { onlyIf } : {}),
     });
@@ -135,6 +141,7 @@ export class Store {
    *  Content-Length is signed too, so the store takes a body of exactly that size only (the browser sets the header
    *  itself from the body). */
   async putUrl(key, contentType, seconds, now, size) {
+    this.used = true;
     const s = this._signer();
     const headers = { "Content-Type": contentType };
     if (Number.isSafeInteger(size) && size >= 0) headers["Content-Length"] = String(size);

@@ -148,6 +148,30 @@ test("`own` goes with every edit under pricing v2, a price beside it or not; not
   assert.equal("own" in last(w1), false);
 });
 
+test("an edit whose page comes out as the same picture: the price is held as shown, none of it is taken and the page is one of the day's; with none of the day's pages left the price held is the price taken", async () => {
+  const w = await makeWorld({ env: { ...V2, LIMIT_FREE_OWN_PAGES_PER_DAY: "3" } });
+  const { ch, gpu } = await lettered(w);
+  const u0 = used(w, ch.id), fix = { p: 1, b: 2, credits: 47 };
+  const size = async (scale) => {
+    const before = (await detail(w, ch)).box;
+    const r = await post(w, ch, { page: "001", units: [{ id: 1, scale }], fix_ok: { p: 1, b: 2 } }, { fix });
+    assert.equal(r.status, 200, JSON.stringify(r.data));
+    assert.equal(held(w, ch.id), 47, "held: the price shown, whatever is left of the day's pages");
+    return [last(w).own, before.price, "own" in before];
+  };
+  const price = (await detail(w, ch)).box.price;
+  for (let i = 1; i <= 3; i++) {
+    assert.deepEqual(await size(1 + i / 10), [Math.min(2, 4 - i), price, false], "the page is told one price and nothing of the day's pages");
+    await gpu.run(last(w), { free: true, own: 1 });   // (what the GPU job tells: no fix counted, one page more on the service's cost)
+    await detail(w, ch);
+    assert.deepEqual([held(w, ch.id), used(w, ch.id), own(w)[0] <= i], [0, u0, true], "nothing charged");
+  }
+  assert.deepEqual(await size(1.5), [0, price, false], "none left: the same price is shown and held");
+  await gpu.run(last(w), { fix: { p: 1, b: 2 } });
+  await detail(w, ch);
+  assert.deepEqual([held(w, ch.id), used(w, ch.id), own(w)], [0, u0 + 47, [3, 0]], "and it is what is taken");
+});
+
 test("a price beside a free step, a hundred times over: never more pages than the day has", async () => {
   const w = await makeWorld({ env: { ...V2, LIMIT_FREE_OWN_PAGES_PER_DAY: "7", LIMIT_FREE_TASKS_PER_DAY: "1000" } });
   const { ch, gpu } = await lettered(w);

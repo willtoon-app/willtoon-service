@@ -272,9 +272,9 @@ function accessAgain() {
 /* oss: // unsaved edits on the page: asked once (the page's own words) before a reload that drops them; yes = no second question */
 /* oss: // from the browser */
 /* oss: function mgLeaveOk() { */
-/* oss:   if (typeof MG === "undefined" || !MG.dirty?.size) return true; */
+/* oss:   if (typeof MG === "undefined" || !MG.job || !kpAll()) return true; */
 /* oss:   if (!confirm(kpLeaveWords())) return false; */
-/* oss:   MG.dirty.clear(); */
+/* oss:   MG.dirty.clear(); kpDrop(MG.job.id); */
 /* oss:   return true; */
 /* oss: } */
 function accessForget() {

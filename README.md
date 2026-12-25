@@ -21,7 +21,7 @@ The app for your own computer is its own repository: https://github.com/willtoon
 | `deploy/withheld.json` | what is left out of this repository, file by file, and why |
 
 ## Check the live site against a release
-Each live release has its own tag here, `release-<7 letters>` (the first letters of the release's commit, which its `release.json` names as `"commit"`); the site's `release.json` names the tag (`"source"`). This one is `release-1079232`. With Python 3.8 or newer and git, no account:
+Each live release has its own tag here, `release-<7 letters>` (the first letters of the release's commit, which its `release.json` names as `"commit"`); the site's `release.json` names the tag (`"source"`). This one is `release-149c218`. With Python 3.8 or newer and git, no account:
 
 ```
 git clone https://github.com/willtoon-app/willtoon-service
@@ -38,7 +38,7 @@ From the security page's "What we do not claim" (https://willtoon.com/security):
 - **A changed release could leak.** Whoever serves the page or runs the API or the job could change the code, including the GPU job key the page seals to. The checks above let anyone catch a changed page; they cannot stop a different page being served to one person once.
 - **A passphrase that can be guessed can be guessed offline.** Whoever gets your locked key box (from our storage, from a break-in at the sign-in service, or by signing in with your e-mail) can try passphrases on it without asking us. That is why the app asks for at least 12 characters and refuses a weak one.
 - **Sizes, counts, file kinds and times are visible** to our servers (no padding).
-- **A lost key cannot be restored.** If you lose every device where Willtoon is unlocked, your recovery code and your passphrase, you can no longer open your stored projects, and nothing we hold restores your key.
+- **A lost key cannot be restored.** If you lose every device where Willtoon is unlocked, your recovery code (in the key file you saved) and your passphrase, you can no longer open your stored projects, and nothing we hold restores your key.
 - We do not look into stored pages (no code of ours does it outside your task), so abuse is handled on reports.
 
 Also: nobody outside can check which code our API and GPU job run. This repository shows the code we say they run; the checks above cover the page. And whoever controls this repository could move a tag: keep your clone, and compare the tag's commit with the one you checked before (`git fetch --tags` in your clone refuses to overwrite a tag it already has, "would clobber existing tag", so a moved tag shows at your next fetch).

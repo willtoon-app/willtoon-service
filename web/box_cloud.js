@@ -654,7 +654,7 @@ function boxQuoteRender(note = "") {
       <button type="button" class="ghost" id="box-quote-later">${esc(t("box.quoteLater"))}</button></div></div>`;
   box.querySelector("#box-quote-later").onclick = () => ovClose("box-quote");
   const go = box.querySelector("#box-quote-go");
-  if (go) go.onclick = () => boxQuoteConfirm(go);
+  if (go) go.onclick = () => boxQuoteConfirm(go, q);   // (the price on this button, whatever was read since)
   const buy = box.querySelector("#box-quote-buy");
   if (buy) buy.onclick = () => { ovClose("box-quote", false); acctShow({ credits: q.credits, left: avail }); };
   box.querySelector("#box-quote-limit-save").onclick = () => boxLimitSave(box.querySelector("#box-quote-limit").value);
@@ -668,13 +668,15 @@ function boxQuoteOpen(note = "") {
   for (const b of [boxQuoteBox(), boxQuoteBox().firstElementChild]) if (b) b.scrollTop = 0;
 }
 window.boxQuoteOpen = boxQuoteOpen;
-async function boxQuoteConfirm(go) {
-  const j = MG.job, q = j?.box?.quote;
-  if (!q || go.disabled) return;
-  go.disabled = true;
+const QUOTE_SENT = new Set();   // the projects whose confirm is on its way (the window opened again meanwhile has a new button)
+async function boxQuoteConfirm(go, q) {
+  const j = MG.job;
+  if (!j?.box?.quote || go.disabled || QUOTE_SENT.has(j.id)) return;
+  go.disabled = true; QUOTE_SENT.add(j.id);
   try {
     await cloudTask(j.id, "resume", { quote_ok: { n: q.n, a: q.a } }, null, { quote: { n: q.n, a: q.a, credits: q.credits } });
   } catch (e) {
+    QUOTE_SENT.delete(j.id);
     if (e.stale) return;
     go.disabled = false;
     const c = e.body?.code;
@@ -700,6 +702,7 @@ async function boxQuoteConfirm(go) {
   ovClose("box-quote", false);
   toast(tLater(t, "toast.resumed"), false, 5000);
   try { await mgLoad(); await mgOpen(j.id, true); } catch (e) { /* the poll follows the task */ }
+  finally { QUOTE_SENT.delete(j.id); }
   cloudAcctLoad();
 }
 async function boxQuoteHide(el, name) {

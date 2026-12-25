@@ -240,7 +240,7 @@ pc.letter(A, [{"page": P[1], "lines": [
     {"id": int(two[1]), "tr": "번쩍", "lettering": {"svg": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="400 40 200 100"><text x="500" y="100" '
                                                          'font-size="30" font-family="comic">번쩍</text></svg>'}}]}], svg_ok=True)
 LOOK = {"face": "serif", "weight": 3, "italic": False, "upper": True, "dst": "ko"}   # (its captions' one look: art_plan.Captions)
-pc._set(A, caption_look=LOOK)
+pc._set(A, caption_look=LOOK, lang_answer="ja")
 data = save(A)
 E = entries(data)
 
@@ -263,6 +263,7 @@ check(job["title"] == "내 이름" and job["hidden"] == [P[2]] and job["options"
       and job["run_started"] and job["opened"] == {"notes": []},
       f"title, hidden page and note came with it ({job['title']}, {job.get('hidden')}, {job.get('opened')})")
 check(job.get("caption_look") == LOOK, f"... and the one look of its captions ({job.get('caption_look')})")
+check(job.get("lang_answer") == "ja", f"... and the answer to the question on its page language ({job.get('lang_answer')})")
 check(not any(k.startswith((CH + "draw/", CH + "marks/")) for k in keys(CH)), "no drawing and no marked line is written by the job")
 check(json.dumps(data and st).count("이야기") == 0 and set(st) <= set(r2sync.STATUS_KEYS) | {"bx", "bill", "who_n", "open"},
       "the clear status holds numbers and codes only")

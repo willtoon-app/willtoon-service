@@ -257,7 +257,7 @@ LIMIT_FREE_PAGES_PER_JOB = "20"
 # archive of up to LIMIT_BIG_ARCHIVE_MB (default 1000), more time to upload and more own pages a day. Never without the GPU
 # job's own bounds for them (deploy/modal_app.py). After a change of either number: python tools/page_limits.py (the start
 # pages, the price page and llms.txt say them)
-LIMIT_PAID_PAGES_PER_JOB = "200"
+LIMIT_PAID_PAGES_PER_JOB = "500"
 LIMIT_FREE_JOBS_AT_ONCE = "1"
 LIMIT_PAID_JOBS_AT_ONCE = "2"
 # tasks sent to the GPU job per account and UTC day (start, continue, edit, redo: each one runs the GPU, the free ones

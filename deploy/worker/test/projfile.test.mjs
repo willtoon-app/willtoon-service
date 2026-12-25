@@ -423,7 +423,7 @@ test("the write after the send loses against ten others of the same moment: it i
   assert.deepEqual(codes([await begin(w, ch)]), ["409 started_already"]);
 });
 
-test("a start cut short in the Worker: refused until the task's grace time is over, then the same opening starts; deleted, it blocks nothing at once", async () => {
+test("a start cut short in the Worker: refused until the task's grace time is over, then the same opening starts; deleted (after five minutes), it blocks nothing", async () => {
   const cut = async (w, ch) => w.r2.put(`u/${USER}/jobs.json`, JSON.stringify(w.r2.json(`u/${USER}/jobs.json`)
     .map((r) => (r.id === ch.id ? { ...r, ao: { at: Math.floor(w.now / 1000), w: "0123456789abcdef" } } : r))));
   const w = await makeWorld({ env: ON });
@@ -439,7 +439,10 @@ test("a start cut short in the Worker: refused until the task's grace time is ov
   const v = await makeWorld({ env: ON }), a = await opening(v), b = await opening(v);
   await cut(v, a);
   assert.deepEqual(codes([await begin(v, b)]), ["429 jobs_at_once"]);
-  assert.equal((await v.call("POST", `/api/projects/${a.id}/delete`, { body: {} })).status, 200);
+  const del = () => v.call("POST", `/api/projects/${a.id}/delete`, { body: {} });
+  assert.deepEqual(codes([await del()]), ["409 busy"], "its start may still be on its way");
+  v.advance(301);
+  assert.equal((await del()).status, 200);
   assert.equal((await begin(v, b)).status, 200);
 });
 
@@ -458,17 +461,19 @@ test("a start on its way counts as busy for a new account key and the account's 
     const [w, ch, go] = await make(), key = w.r2.json(`u/${USER}/key.json`);
     const [r, during] = await whileSent(w, go, async () => [await reset(w), await gone(w), await gone(w, "?dry=1")]);
     assert.deepEqual([r.status, codes(during.slice(0, 2)), during[2].data.busy], [200, ["409 account_busy", "409 account_busy"], true], JSON.stringify(r.data));
-    assert.deepEqual([w.modal.tasks.length, row(w, ch.id).started > 0, w.r2.json(`u/${USER}/key.json`)], [1, true, key], "the project and its key stand");
+    const { next, ...now } = w.r2.json(`u/${USER}/key.json`);   // (next: the start over that was refused had begun)
+    assert.deepEqual([w.modal.tasks.length, row(w, ch.id).started > 0, now, next.id], [1, true, key, ID2], "the project and its key stand");
     // refused for certain: the place is back, nothing is in the way
     const [b, , go2] = await make();
     b.modal.fail = true;
     assert.ok((await go2()).status >= 500);
     assert.equal((await reset(b)).status, 200);
-    // cut short in the Worker: until the grace time is over, then neither is refused
-    for (const act of [reset, gone]) {
+    // cut short in the Worker: until its place no longer counts (five minutes; the account's deletion: the grace time), then
+    // neither is refused
+    for (const [act, seconds] of [[reset, 300], [gone, limitsFrom({}).taskGraceMinutes * 60]]) {
       const [c, left] = await make();
       await place(c, left);
-      c.advance(limitsFrom({}).taskGraceMinutes * 60 - 5);
+      c.advance(seconds - 5);
       assert.deepEqual(codes([await act(c)]), ["409 account_busy"]);
       c.advance(10);
       assert.equal((await act(c)).status, 200);

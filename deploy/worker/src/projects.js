@@ -61,6 +61,7 @@ export function makeId(nowMs) {
 
 const sinceOf = (row) => Number(row.since || row.task_at || 0);
 const noProject = () => err(404, "no_project", "no such project");
+const deletingErr = () => err(409, "deleting", "this project is being deleted");
 export const busyErr = () => err(409, "busy", "this project is being worked on right now; ask again when it is done");
 
 // ---------------------------------------------------------------- keys
@@ -379,27 +380,25 @@ const settleNothing = (cx, row, n = null) => (row.bx ? cx.ledger.settleCredits(c
   : cx.ledger.settle(cx.user, row.id, 0, cx.now(), cx.L));
 
 /**
- * Settle every hold the ledger has for the user (before the projects go: a new account key, the account's deletion),
- * each from its project's own status.json. A project in the list that never started and has no status.json had no task
- * sent (the first status.json is written before it): nothing was lettered. Any other hold without a readable status
- * (a project missing from the list) is settled as wholly used.
+ * Settle the hold the ledger has open for one project (box: the rule it lives under is the ledger's own word, jobs.unit),
+ * from the project's own status.json. A project in the list that never started and has no status.json had no task sent (the
+ * first status.json is written before it): nothing was lettered. Any other hold without a readable status (row null: a
+ * project missing from the list) is settled as wholly used.
  */
+async function settleOpen(cx, id, box, row) {
+  // (held: the ledger says so, whatever the row says; whichever hold is open is closed: hold_n null)
+  const as = { ...row, id, bx: box ? 1 : undefined, held: true, hold_n: null };
+  if (row && row.started) return settleHeld(cx, as);
+  const st = await cx.store.getJSONOrNull(chKey(cx, id, "status.json"));
+  Object.assign(as, { started: 1, task_at: 0 });
+  return row && !st ? settleNothing(cx, as) : settleHeld(cx, as);
+}
+
+/** Settle every hold the ledger has for the user, also of projects that are not in the list (the account's deletion). */
 export async function settleAllHolds(cx) {
   const rows = new Map((await readRows(cx)).map((r) => [r.id, r]));
-  for (const { id, box } of await cx.ledger.heldUnits(cx.user)) {
-    if (!ID_RE.test(id || "")) continue;
-    // the rule a hold lives under is the ledger's own word (jobs.unit), also for a project that is not in the list
-    // (held: the ledger says so, whatever the row says; whichever hold is open is closed: hold_n null)
-    const row = rows.get(id) ? { ...rows.get(id), bx: box ? 1 : undefined, held: true, hold_n: null } : null;
-    if (row && row.started) {
-      await settleHeld(cx, row);
-      continue;
-    }
-    const st = await cx.store.getJSONOrNull(chKey(cx, id, "status.json"));
-    const as = { ...(row || { bx: box ? 1 : undefined }), id, started: 1, task_at: 0, held: true };
-    if (row && !st) await settleNothing(cx, as);
-    else await settleHeld(cx, as);
-  }
+  for (const { id, box } of await cx.ledger.heldUnits(cx.user))
+    if (ID_RE.test(id || "")) await settleOpen(cx, id, box, rows.get(id) || null);
 }
 
 /** Before lettered pages are handed out (objects, file): a held project that has ended is settled first, as a read does. */
@@ -795,7 +794,8 @@ export async function create(cx, request) {
   // projects added and never started (each one a row in jobs.json and presigned uploads): a few per 24 hours, so a
   // script cannot grow the list, or what the upload links may store, without bounds. The last check before the links
   const created = cx.nowS();
-  const inRows = (await readRows(cx)).filter((r) => !r.started && created - Number(r.created || 0) < DAY_S).length;
+  const [rows, acctKey] = await Promise.all([readRows(cx), accountKey(cx)]);
+  const inRows = rows.filter((r) => !r.started && created - Number(r.created || 0) < DAY_S).length;
   await cx.store.update(addedKey(cx), (cur) => {
     const at = addedTimes(cur, created);
     const pending = Math.max(at.length, inRows);
@@ -817,6 +817,7 @@ export async function create(cx, request) {
     ...(box ? { bx: 1, price } : {}), ...(opens ? { open: 1 } : {}),
   };
   await patchRows(cx, null, { add: row });
+  await callOff(cx, id, acctKey.id);
   // the box rule: what the start will hold, as start() reckons it now (an unknown page count: up to `up_to` pages)
   let start;
   if (box) {
@@ -827,26 +828,60 @@ export async function create(cx, request) {
   return json({ id, uploads, expires: live, ...(box ? { start } : {}) });
 }
 
+const accountKey = async (cx) => (await cx.store.getJSON(`u/${cx.user}/key.json`)) || {};
+
+/**
+ * A project was added to the list. A "start over" under way on another device (account.js resetKey) either finds it there or
+ * is called off here: its word goes from key.json, so its last write is refused and the project stays. Where it was quicker
+ * (the account's key is not `was` any more, the one this request began with), the project goes again: its page has the old key.
+ */
+async function callOff(cx, id, was) {
+  try {
+    let k = await accountKey(cx);
+    if (k.next && k.next.by) k = await cx.store.update(`u/${cx.user}/key.json`, (cur) => {
+      if (!cur) throw noProject();   // (the account was deleted meanwhile)
+      return cur.next ? { ...cur, next: { id: cur.next.id } } : cur;
+    });
+    if (was && k.id !== was) throw err(409, "wrong_account_key", "this account got another key just now");
+  } catch (e) {
+    await patchRows(cx, null, { remove: id }).catch(() => {});
+    throw e;
+  }
+}
+
+/**
+ * Files written for a project outside its tasks (names), and then the list (rows): was the project deleted meanwhile, they
+ * go again and the call is refused.
+ */
+async function stays(cx, id, rows, ...names) {
+  const row = rows.find((r) => r.id === id);
+  if (row && !row.deleting) return;
+  await Promise.all(names.map((n) => cx.store.remove(chKey(cx, id, n))));
+  throw row ? deletingErr() : noProject();
+}
+
 // ---------------------------------------------------------------- PUT /api/projects/{id}/key
 export async function putKey(cx, id, request) {
   if (!ID_RE.test(id || "")) throw noProject();
   const body = await readJSON(request);
   const key = checkWrappedKey(body.key);
   const titleEnc = checkTitleEnc(body.title_enc, { optional: true });
-  const acct = await cx.store.getJSON(`u/${cx.user}/key.json`);
-  if (acct && acct.id && acct.id !== key.id)
+  const acct = await accountKey(cx);
+  if (acct.id && acct.id !== key.id)
     throw err(409, "wrong_account_key", "the project key was wrapped with another account key");
   // claim the row first (the list's etag guard makes this once only, also for two requests at the same moment)
   await cx.store.update(rowsKey(cx), (cur) => {
     const rows = Array.isArray(cur) ? cur : [];
     const row = rows.find((r) => r && r.id === id);
     if (!row) throw noProject();
+    if (row.deleting) throw deletingErr();
     if (row.keyed) throw err(409, "key_exists", "this project has its key already");
     return rows.map((r) => (r === row ? { ...r, keyed: true, title_enc: titleEnc } : r));
   });
   try {
     await cx.store.putJSON(chKey(cx, id, "key.json"), key);
     await cx.store.update(chKey(cx, id, "meta.json"), (m) => ({ ...(m || {}), title_enc: titleEnc }));
+    await stays(cx, id, await readRows(cx), "key.json", "meta.json");
   } catch (e) {
     await patchRows(cx, { [id]: { keyed: false } }).catch(() => {});
     throw e;
@@ -873,7 +908,7 @@ const aoLive = (cx, r, now) => !!(r.ao && typeof r.ao === "object" && Number(r.a
  * first (a start): the place is the project's claim too. One start of a project is under way at a time: a second one, with
  * an envelope of its own, finds the first one's place or `started` in this same write and is answered 409 started_already.
  * An opening holds nothing, so no hold in the ledger stops it. A place nobody gave back (the Worker stopped in between)
- * lapses (aoLive), and deleting the project takes it along at once.
+ * lapses (aoLive); deleting the project alone takes it along once the start cannot be on its way any more (remove).
  */
 async function reserveAtOnce(cx, id, plan, first = false) {
   const p = cx.L[plan] || cx.L.free;
@@ -883,6 +918,7 @@ async function reserveAtOnce(cx, id, plan, first = false) {
     const rows = Array.isArray(cur) ? cur : [];
     const me = rows.find((r) => r && r.id === id);
     if (!me) throw noProject();
+    if (me.deleting) throw deletingErr();
     const now = cx.nowS();
     if (first && (me.started || aoLive(cx, me, now))) throw startedErr();
     n = 0;
@@ -898,6 +934,27 @@ async function reserveAtOnce(cx, id, plan, first = false) {
     return rows.map((r) => (r === me ? { ...r, ao: { at: now, w: mine } } : r));
   });
   return mine;
+}
+
+/**
+ * Right before a start leaves something behind (its first status.json, its task) its row is looked at once more: a deletion
+ * waits for one on its way only for ON_WAY_S (removeAll). One that is slow takes its place anew, in a guarded write of the
+ * list, so a deletion waits for what comes next. Gone or marked: refused, and the start takes back what it did, as when its
+ * task was not sent. (Any other task's claim is its row's task_at: the project is busy from then on.)
+ */
+async function stillOn(cx, id, word) {
+  const mine = (cur) => {
+    const row = (Array.isArray(cur) ? cur : []).find((r) => r && r.id === id);
+    if (!row) throw noProject();
+    if (row.deleting) throw deletingErr();
+    if (!row.ao || row.ao.w !== word) throw busyErr();
+    return row;
+  };
+  if (cx.nowS() - Number(mine(await readRows(cx)).ao.at) < ON_WAY_S / 5) return;
+  await cx.store.update(rowsKey(cx), (cur) => {
+    const row = mine(cur);
+    return cur.map((r) => (r === row ? { ...r, ao: { at: cx.nowS(), w: word } } : r));
+  });
 }
 
 /** A start or task that was not sent gives its place back (only while the row holds this word: never a later one's). */
@@ -951,6 +1008,7 @@ async function takeEnvelope(cx, row, action, request, read, taken, claim) {
     const rows = Array.isArray(cur) ? cur : [];
     const r = rows.find((x) => x && x.id === row.id);
     if (!r) throw noProject();
+    if (r.deleting) throw deletingErr();   // (marked in this same list, removeAll: nothing begins in a project that goes)
     const all = (Array.isArray(r.seen) ? r.seen : []).filter(Boolean), young = (s) => now - Number(s.at || 0) < keepS;
     // (every envelope that could still be taken; of the older ones the last sent ones: sentBefore)
     const seen = [...all.filter((s) => !young(s) && s.sent && now - Number(s.at || 0) < SENT_KEEP_S).slice(-SENT_KEEP_N), ...all.filter(young)];
@@ -1005,7 +1063,7 @@ async function forgetEnvelope(cx, id, taken) {
 }
 
 const NO_CLAIM = new Error("no claim of this task in the row");
-const claimWord = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("");
+export const claimWord = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("");
 
 /**
  * A claimed task that was not sent (a refusal after the claim: credits short, too many projects at once, the day's
@@ -1273,6 +1331,7 @@ async function startOf(cx, id, request, taken) {
   const row = await getRow(cx, id);
   const body = await readJSON(request, { max: ENVELOPE_BODY_MAX });
   await sentBefore(cx, row, body);   // (409 envelope_reused: before "started already")
+  if (row.deleting) throw deletingErr();
   if (row.started) throw startedErr();
   if (!row.keyed || !(await cx.store.exists(chKey(cx, id, "key.json"))))
     throw err(409, "no_key", "the project's key is not stored yet");
@@ -1363,6 +1422,7 @@ async function startOf(cx, id, request, taken) {
   let unsure = false;
   try {
     // the first status.json: queued (the pipeline writes every later one)
+    await stillOn(cx, row.id, taken.ao);
     await cx.store.putJSON(chKey(cx, row.id, "status.json"),
       statusOf("queued", { n_pages: pages, note_code: "starting", updated: now }));
     if (row.open) {
@@ -1370,6 +1430,7 @@ async function startOf(cx, id, request, taken) {
       task.own = await ownTake(cx, row.id, acct.plan, Math.min(OWN_MAX, Math.max(1, total)), now, false, 0, true);
       task.own_by = ownBy(cx, now);
     }
+    await stillOn(cx, row.id, taken.ao);
     await sendTask(cx.env, cx.fetch, task);
   } catch (e) {
     // an answer that did not arrive (modal.js `unsure`): the task may run all the same, so the start stands as sent
@@ -1388,9 +1449,17 @@ async function startOf(cx, id, request, taken) {
   taken.sent = true;
   // (the place among the jobs at once goes with this write: started / task_at keep the project busy from here on. Written
   // against many others of the same moment it tries longer than any: without it a task runs that the row knows nothing of)
-  await patchRows(cx, { [row.id]: (r) => ({ started: now, task_at: now, mark: markOf(taken.h, now, "start"), held: !row.open, state: "queued", ao: undefined,
+  const there = (await patchRows(cx, { [row.id]: (r) => (r.deleting ? {} : { started: now, task_at: now, mark: markOf(taken.h, now, "start"), held: !row.open, state: "queued", ao: undefined,
     ...(task.light ? { light_task: 1 } : {}),
-    seen: seenSent(r, taken), ...(box ? { auto, hold_n: holdN } : {}), ...(ask ? { agreed: { ...shown, auto: asked } } : {}) }) }, { tries: SENT_TRIES });
+    seen: seenSent(r, taken), ...(box ? { auto, hold_n: holdN } : {}), ...(ask ? { agreed: { ...shown, auto: asked } } : {}) }) }, { tries: SENT_TRIES }))
+    .find((r) => r.id === row.id);
+  // (it took longer than a deletion waits for one, ON_WAY_S: the project is gone or goes now, so nothing stays held or kept for it)
+  if (!there || there.deleting) {
+    await cx.store.remove(chKey(cx, row.id, "status.json"));
+    if (!row.open) await settleNothing(cx, row, holdN);
+    else await Promise.all([ownBack(cx, row.id, now), opensBack(cx, row.id)]);
+    throw there ? deletingErr() : noProject();
+  }
   await addedStarted(cx, row);
   return json({ id: row.id, state: "queued", tasks_left_today: cx.tasksLeft, ...(auto > 0 ? { auto } : {}),
     ...(unsure ? { unsure: 1 } : {}) });
@@ -1766,6 +1835,7 @@ async function taskOf(cx, id, route, request, claim) {
   const action = ACTIONS[route];
   const body = await readJSON(request, { max: ENVELOPE_BODY_MAX });
   await sentBefore(cx, row, body);   // (409 envelope_reused: before "busy" and every price)
+  if (row.deleting) throw deletingErr();
   if (!row.started) throw err(409, "not_started", "this project has not started yet");
   const rc = await readProject(cx, row);
   if (rc.busy || ACTIVE.includes(rc.status.state)) throw busyErr();
@@ -2248,15 +2318,17 @@ async function boxTask(cx, row, rc, action, body, request, claim, light) {
 // ---------------------------------------------------------------- the Worker's own changes (meta.json + the row)
 export async function rename(cx, id, request) {
   const row = await getRow(cx, id);
+  if (row.deleting) throw deletingErr();
   const body = await readJSON(request);
   const titleEnc = checkTitleEnc(body.title_enc);
   await cx.store.update(chKey(cx, row.id, "meta.json"), (m) => ({ ...(m || {}), title_enc: titleEnc }));
-  await patchRows(cx, { [row.id]: { title_enc: titleEnc } });
+  await stays(cx, row.id, await patchRows(cx, { [row.id]: { title_enc: titleEnc } }), "meta.json");
   return json({ title_enc: titleEnc });
 }
 
 export async function reader(cx, id, request) {
   const row = await getRow(cx, id);
+  if (row.deleting) throw deletingErr();
   const body = await readJSON(request);
   const patch = {};
   for (const k of ["rtl", "strip"]) {
@@ -2269,35 +2341,100 @@ export async function reader(cx, id, request) {
   if (patch.rtl !== undefined) patch.turned = true;
   const readerNow = { ...(row.reader || { rtl: !!(row.options || {}).rtl, strip: false }), ...patch };
   await cx.store.update(chKey(cx, row.id, "meta.json"), (m) => ({ ...(m || {}), reader: readerNow }));
-  await patchRows(cx, { [row.id]: { reader: readerNow } });
+  await stays(cx, row.id, await patchRows(cx, { [row.id]: { reader: readerNow } }), "meta.json");
   return json({ reader: readerNow });
 }
 
-/** Settle a project's hold (if any) and remove every object of it under in/ and ch/. No list change. */
-export async function dropProject(cx, row, rc) {
-  if (row.held) await settleHeld(cx, row, rc);   // from its own status.json, read before the objects go
+/** Settle the hold the ledger has open for a project (box: settleOpen; undefined: none) and remove every object of it under
+ *  in/ and ch/. No list change. */
+async function dropProject(cx, row, box) {
+  if (box !== undefined) await settleOpen(cx, row.id, box, row);   // from its own status.json, before the objects go
   await Promise.all([cx.store.deletePrefix(`ch/${cx.user}/${row.id}/`), cx.store.deletePrefix(`in/${cx.user}/${row.id}/`)]);
 }
+
+/**
+ * Is a task of this project still running (rc: readProject)? A project marked `deleting` was at rest when it was marked, and
+ * nothing begins in it since (removeAll). A removal cut short may have taken its status.json already, and without one the
+ * last task counts for its whole grace time (busy): not so here, or the same call could not finish it at once. A task sent
+ * after the mark (a Worker before this one took it) counts as ever.
+ */
+const atWork = (row, rc) => rc.busy && !(row.deleting && rc.unreadable && Number(row.task_at || 0) <= row.deleting);
 
 /** Is any project of the user being worked on (a task sent and not finished, or one on its way: its place, aoLive)? */
 export async function anyBusy(cx) {
   for (const r of await readRows(cx)) {
-    if (aoLive(cx, r, cx.nowS())) return true;
+    if (!r.deleting && aoLive(cx, r, cx.nowS())) return true;
     if (!r.started) continue;
-    if ((await readProject(cx, r)).busy) return true;
+    if (atWork(r, await readProject(cx, r))) return true;
   }
   return false;
 }
 
 export async function remove(cx, id) {
-  const row = await getRow(cx, id);
-  const rc = await readProject(cx, row);
-  if (rc.busy) throw err(409, "busy", "this project is being worked on right now; delete it when it is done");
-  // marked first: the drawing routes (draw.js) give no more links for a project whose objects are going
-  await patchRows(cx, { [row.id]: { deleting: Math.floor(cx.nowS()) } });
+  await getRow(cx, id);
+  if (await removeAll(cx, (rows) => rows.filter((r) => r.id === id)) === null)
+    throw err(409, "busy", "this project is being worked on right now; delete it when it is done");
+  return json({ ok: true });
+}
+
+/**
+ * "Start over" (account.js resetKey): every project goes. may() throws where none may go any more. -> false while one is
+ * worked on (nothing is deleted then), or when one was made meanwhile on another device: that one stays with its hold, and the
+ * same call may be made again.
+ */
+export async function removeEvery(cx, may) {
+  if (await removeAll(cx, async (rows) => { await may(rows); return rows; }) === null) return false;
+  // files of projects no longer in the list (a list written over by a lost race) go too. They are listed first: a project
+  // made meanwhile is in the list before its first file
+  const files = [...await cx.store.list(`ch/${cx.user}/`), ...await cx.store.list(`in/${cx.user}/`)];
+  const rows = await readRows(cx), there = new Set(rows.map((r) => r.id));
+  const stray = new Set(files.map((o) => o.key.split("/").slice(0, 3).join("/")).filter((p) => !there.has(p.split("/")[2])));
+  await cx.store.deletePrefix(...[...stray].map((p) => `${p}/`));
+  return !rows.length;
+}
+
+// a place of a start or task counts while its request may still be running; one cut short is not waited for longer
+const ON_WAY_S = 300;
+
+/**
+ * The projects pick(rows) names go, all of them or, while one is worked on, none (null). All are marked `deleting` in one
+ * guarded write of the list, and only as they were when each was found at rest: a start or a task writes the same list
+ * first (takeEnvelope, reserveAtOnce) and is refused for a marked project, so either it is seen here or it never begins,
+ * and no hold is left without its project. The drawing routes give no more links for a marked one either (draw.js).
+ * A removal cut short leaves the marks: the same call again finishes it, at once (atWork).
+ * Every hold the ledger has open for them is settled, also one their rows do not know of (a start cut short right after its
+ * hold), and no other project's: one that another device makes meanwhile is not among them.
+ */
+async function removeAll(cx, pick) {
+  const at = (r) => JSON.stringify([r.id, r.started, r.task_at, r.claim, r.ao, r.held, r.hold_n]);
+  for (let k = 0; k < 4; k++) {
+    const list = [];
+    for (const row of await pick(await readRows(cx))) {
+      const rc = await readProject(cx, row);
+      if (atWork(row, rc) || (!row.deleting && row.ao && cx.nowS() - Number(row.ao.at || 0) < ON_WAY_S)) return null;
+      list.push([row, rc]);
+    }
+    if (!list.length) return 0;
+    const seen = list.map(([row]) => at(row)).join();
+    let same;
+    await cx.store.update(rowsKey(cx), async (cur) => {
+      const rows = Array.isArray(cur) ? cur : [], now = await pick(rows);
+      same = now.map(at).join() === seen;
+      return same ? rows.map((r) => (now.includes(r) ? { ...r, deleting: Math.floor(cx.nowS()) } : r)) : rows;
+    });
+    if (!same) continue;   // (something was written meanwhile: looked at again)
+    const held = new Map((await cx.ledger.heldUnits(cx.user)).map((h) => [h.id, h.box]));
+    for (const [row, rc] of list) await removeRow(cx, row, rc, held.get(row.id));
+    return list.length;
+  }
+  return null;
+}
+
+/** A project at rest and marked (removeAll), removed with all that is kept of it (rc: what readProject said of it). */
+async function removeRow(cx, row, rc, box) {
   await ownDrop(cx, row.id);
   if (row.open === 1 && (!row.started || openFailed(row, rc.status))) await opensBack(cx, row.id, !!row.started);   // (its file did not open)
-  await dropProject(cx, row, rc);
+  await dropProject(cx, row, box);
   await patchRows(cx, null, { remove: row.id });
   try {   // forget its ★ quietly
     await cx.store.update(`u/${cx.user}/favorites.json`, (d) => {
@@ -2306,7 +2443,6 @@ export async function remove(cx, id) {
       return f;
     });
   } catch (e) { /* the star stays; the page skips ids that no longer exist */ }
-  return json({ ok: true });
 }
 
 export const links = async () => { throw err(400, "links_off", "links are switched off: add the pages as files"); };

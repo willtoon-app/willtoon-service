@@ -364,6 +364,34 @@ test("refund without deleting: dry, the chosen purchases off the balance, owed t
   assert.equal((await w2.call("POST", "/api/account/refund?dry=1", { body: {} })).data.busy, true);
 });
 
+test("the history says what a refund gives back: the account's own rows as they are, nothing where no price is known", async () => {
+  const w = await makeWorld({ env: { FREE_PAGES_PER_MONTH: "0" } });
+  buy(w, USER, 100, "ord_mine", { price: 1000, currency: "USD", daysAgo: 30 });
+  buy(w, USER, 100, "ord_won", { price: 9900, currency: "KRW", daysAgo: 3 });
+  buy(w, USER, 100, "ord_noprice", { price: null, currency: null });
+  buy(w, OTHER, 100, "ord_theirs", { price: 777, currency: "EUR" });
+  for (const [user, orders] of [[USER, ["ord_mine", "ord_won", "ord_noprice"]], [OTHER, ["ord_theirs"]]]) {
+    const r = await w.call("POST", "/api/account/refund", { body: { orders }, user });
+    assert.deepEqual([r.status, r.data.refunded.length], [200, orders.length]);
+  }
+  const of = async (user) => (await w.call("GET", "/api/account/history", { user })).data.ledger;
+  const mine = await of(USER), refunds = Object.fromEntries(mine.filter((x) => x.kind === "refund_owed").map((x) => [x.order, x]));
+  assert.deepEqual(Object.keys(refunds).sort(), ["ord_mine", "ord_noprice", "ord_won"]);
+  const saved = (o) => w.supa.tables.credits_ledger.find((x) => x.reason.startsWith("refund_owed:") && x.lot === `polar:${o}`);
+  for (const [o, amount, cur] of [["ord_mine", 900, "USD"], ["ord_won", 9900, "KRW"]]) {
+    assert.deepEqual([refunds[o].amount_minor, refunds[o].currency], [amount, cur], o);
+    assert.deepEqual([saved(o).amount_minor, saved(o).currency], [amount, cur], o);
+  }
+  assert.ok(!("amount_minor" in refunds.ord_noprice) && !("currency" in refunds.ord_noprice));
+  assert.ok(mine.filter((x) => x.kind !== "refund_owed").every((x) => !("amount_minor" in x) && !("currency" in x)));   // (the purchases)
+  assert.ok(!/ord_theirs|777|EUR/.test(JSON.stringify(mine)));
+  const theirs = await of(OTHER);
+  assert.deepEqual(theirs.filter((x) => x.kind === "refund_owed").map((x) => [x.order, x.amount_minor, x.currency]), [["ord_theirs", 777, "EUR"]]);
+  assert.ok(!/ord_mine|ord_won|KRW/.test(JSON.stringify(theirs)));
+  const csv = (await w.call("GET", "/api/account/history?format=csv")).data;   // (the file stays as it was)
+  assert.ok(!/amount|USD|KRW/.test(typeof csv === "string" ? csv : JSON.stringify(csv)));
+});
+
 test("expiry: paid credits lapse 5 years after the purchase; the notice at 30, 14 and 7 days; the daily log", async () => {
   const w = await makeWorld({ env: { FREE_PAGES_PER_MONTH: "0" } });
   w.now = Date.parse("2021-12-24T10:00:00Z");

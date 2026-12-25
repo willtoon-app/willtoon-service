@@ -102,6 +102,14 @@ BX_SHAPES = {"rd": WHO_SHAPES["bill"], "q": WHO_SHAPES["bill"], "qa": WHO_SHAPES
              "oka": WHO_SHAPES["who_n"], "n": WHO_SHAPES["who_n"], "a": WHO_SHAPES["who_n"],
              "hy4": {"rd", "n", "a", "rf"}}
 BX_MAX = 10000000
+# The rest of a jobs.json row beside ROW_KEYS: numbers, flags, codes and marks the Worker keeps with a project
+# (deploy/worker/src/projects.js tells each one's meaning above INTERNAL). The rule it is priced by and its price list: bx,
+# price; what was counted, held and agreed: billed, auto, hold_n, agreed, hy4_ok; its present task and the status last
+# settled: since, claim, mark, light_task, ao, settled_st; the question on the page language: answered; a project file:
+# open; the deletion notice and a deletion under way: nt, deleting. tests/test_release.py holds the rows the Worker
+# really writes to these names, and so does every test of the Worker (testlib/fakes.mjs).
+ROW_MORE = {"bx", "price", "billed", "auto", "hold_n", "agreed", "hy4_ok", "since", "claim", "mark", "light_task", "ao",
+            "settled_st", "answered", "open", "nt", "deleting"}
 ROW_KEYS = {"id", "title_enc", "src_enc", "created", "options", "state", "n_pages", "n_done", "error_code", "note_code", "reader",
             "files", "started", "task_at", "held", "keyed", "seen", "released"}
 
@@ -195,7 +203,7 @@ def clear_problem(area, name, obj):
         if not sealed_title(obj.get("title_enc")):
             return "meta.json with a title that is not sealed"
         r = obj.get("reader")
-        if r is not None and (not isinstance(r, dict) or set(r) - {"rtl", "strip"} or not all(isinstance(x, bool) for x in r.values())):
+        if r is not None and (not isinstance(r, dict) or set(r) - {"rtl", "strip", "turned"} or not all(isinstance(x, bool) for x in r.values())):
             return "meta.json with reader flags that are not true / false"
         if not words_only(obj.get("deleted")):
             return "meta.json with a deleted mark that is not a number or flag"
@@ -203,10 +211,19 @@ def clear_problem(area, name, obj):
     if area == "ch" and name == "key.json":
         return "" if wrapped_shape(obj) else "key.json is not the wrapped form (CRYPTO_FORMAT §6)"
     if area == "u" and name == "key.json":
-        ok = isinstance(obj, dict) and set(obj) == {"v", "id"} and obj["v"] == 1 and isinstance(obj["id"], str) \
-            and HEX16.fullmatch(obj["id"]) is not None
+        # (was: the ids "start over" put out of use; next: the id of one that is not finished, by: the word of its call)
+        def ident(x):
+            return isinstance(x, str) and HEX16.fullmatch(x) is not None
+
+        def begun(o):
+            return isinstance(o, dict) and set(o) - {"by"} == {"id"} and all(map(ident, o.values()))
+        ok = isinstance(obj, dict) and set(obj) - {"was", "next"} == {"v", "id"} and obj["v"] == 1 and ident(obj["id"]) \
+            and ("was" not in obj or isinstance(obj["was"], list) and 0 < len(obj["was"]) <= 100 and all(map(ident, obj["was"]))) \
+            and ("next" not in obj or begun(obj["next"]))
         return "" if ok else "the account's key.json holds more than the key's id"
     if area == "u" and name == "keybox.json":
+        if obj is None:   # (it went with a start over)
+            return ""
         ok = isinstance(obj, dict) and set(obj) == {"v", "kdf", "iter", "salt", "nonce", "id", "ct"} and obj["v"] == 1 \
             and obj["kdf"] == "pbkdf2-sha256" and isinstance(obj["iter"], int) and obj["iter"] >= 600000 \
             and b64u(obj["salt"], 16) is not None and b64u(obj["nonce"], 12) is not None \
@@ -216,7 +233,7 @@ def clear_problem(area, name, obj):
         if not isinstance(obj, list):
             return "jobs.json is not a list of rows"
         for row in obj:
-            if not isinstance(row, dict) or set(row) - ROW_KEYS:
+            if not isinstance(row, dict) or set(row) - ROW_KEYS - ROW_MORE:
                 return "jobs.json with a row field the contract does not name"
             if not sealed_title(row.get("title_enc")):
                 return "jobs.json with a title that is not sealed"

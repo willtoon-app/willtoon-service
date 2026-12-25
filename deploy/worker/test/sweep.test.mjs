@@ -76,7 +76,7 @@ test("sweep: never another user's files — each user's expired ones only, keys 
   // a row naming an id that is not a project id, and a stranger's key in a user's list, are never used to build a key
   const rows = r2.json(`u/${USER}/jobs.json`);
   rows.push({ id: "../" + OTHER + "/" + pid(7), created: 1, state: "done" }, { id: pid(9), created: 1, user: OTHER });
-  await r2.put(`u/${USER}/jobs.json`, JSON.stringify(rows));
+  await r2.put(`u/${USER}/jobs.json`, JSON.stringify(rows), { planted: true });
   await r2.put(`ch/${USER}/${pid(9)}/key.json`, "{}");
   await sweep(r2);
   assert.ok(!has(r2, `ch/${USER}/${pid(7)}/`), "this user's old project: gone");

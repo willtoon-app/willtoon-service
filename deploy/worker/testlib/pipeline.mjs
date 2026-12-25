@@ -374,6 +374,7 @@ export class FakePipeline {
     }
     p.left = all.length;
     p.left_rev = p.v;
+    p.left_v = 3;   // (transapp/leftover.py RULE)
     p.left_list = all.slice(0, LEFT_MAX).map((e) => ({ ...e, text: e.text.length <= LEFT_TEXT_MAX ? e.text : "" }));
   }
 

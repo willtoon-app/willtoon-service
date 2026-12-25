@@ -32,6 +32,7 @@ const warnedMissing = new Set();   // functions of the refund rules (2026-12-21)
 const missing = (fn) => {
   if (!warnedMissing.has(fn)) { warnedMissing.add(fn); logLine(`alarm: ${fn} missing: run schema.sql`); }
 };
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;   // a sign-in user's id
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T/;
 /**
  * The account's purchase block as schema.sql pay_block / credit_lots answer it ({block, until}). -> null (none) |
@@ -166,6 +167,15 @@ export class Ledger {
       throw err(503, "accounts_error", "the accounts service had a problem; try again in a minute");
     }
     return true;
+  }
+
+  /** For the daily clean-up's count: how many of these users are asked about (only sign-in ids), and which have no profile. An
+   *  answer that is short or empty looks the same as accounts that are gone: nothing may be deleted by it. */
+  async withoutProfile(users) {
+    const ids = users.filter((u) => UUID_RE.test(u));
+    const rows = ids.length ? await this._req("GET", `profiles?id=in.(${ids.join(",")})&select=id`) : [];
+    const there = new Set(rows.map((r) => r.id));
+    return { asked: ids.length, none: ids.filter((u) => !there.has(u)) };
   }
 
   /**
@@ -484,7 +494,7 @@ export class Ledger {
     const L0 = "reason,delta,job_id,ref,lot,created_at";
     const J0 = "id,status,pages_done,free_used,free_held,paid_used,paid_held,engine,created_at,updated_at";
     const read = (more) => Promise.all([
-      this._all("credits_ledger", user, more ? `${L0},free` : L0, "created_at.asc,id.asc"),
+      this._all("credits_ledger", user, more ? `${L0},free,amount_minor,currency` : L0, "created_at.asc,id.asc"),
       this._all("jobs", user, more ? `${J0},unit,pages_read,boxes,quote` : J0, "created_at.asc"),
     ]);
     let ledger, jobs;

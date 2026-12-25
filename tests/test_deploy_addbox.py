@@ -321,7 +321,7 @@ check(not res["ok"] and st["state"] == "done" and st["note_code"] == "edit_faile
 long_text = "made-up leftover " + "z" * 120
 pieces = [{"box": [10 + i, 20, 60 + i, 50], "text": long_text if i == 3 else f"made-up leftover {i}", "score": 0.8} for i in range(40)]
 rel = "out/003_left.json"
-client.put_object(Bucket=B, Key=CH + rel, Body=crypt.encrypt_json(CKS[J], {"rev": 5, "left": pieces}, J, rel))
+client.put_object(Bucket=B, Key=CH + rel, Body=crypt.encrypt_json(CKS[J], {"rev": 5, "v": 3, "left": pieces}, J, rel))
 client.put_object(Bucket=B, Key=CH + "out/001_left.json", Body=crypt.encrypt_bytes(CKS[J], b"{not json", J, "out/001_left.json"))
 res, log = run(task(U, J, "edit", {"page": "002", "addbox": {"box": [40, 600, 300, 700], "src": "s2", "tr": "t2"}}))
 p3, p1, p2 = page_of(CH, "003"), page_of(CH, "001"), page_of(CH, "002")
@@ -330,11 +330,19 @@ check(res["ok"] and p3["left"] == 40 and p3["left_rev"] == 5 and len(ll) == pipe
       and all(set(e) == {"box", "text", "score"} for e in ll) and ll[0]["text"] == "made-up leftover 0" and ll[3]["text"] == ""
       and ll[0]["box"] == [10, 20, 60, 50] and all(isinstance(v, int) for e in ll for v in e["box"]),
       f"page 003: left 40 in all, left_list capped at 30, the 120-character text carried as \"\" ({p3.get('left')}, {len(ll)})")
+check(p3.get("left_v") == p2.get("left_v") == 3, f"…and beside each list the rule it was read by ({p3.get('left_v')}, {p2.get('left_v')})")
 check(p1.get("left_list") == [] and p1["left_rev"] == 0 and p2.get("left_list") == [],
       "a damaged leftover file and a page never checked: an empty list (left_rev 0 = never checked)")
 txt = json.dumps(status(CH)) + json.dumps(res) + "\n".join(LOG)
 check("made-up leftover" not in txt and "left" not in json.dumps(status(CH)),
       "nothing of the leftover list in status.json, the answer or the log")
+# an answer of the days when the finished page was read (no rule in it), in a project from Japanese: the next detail names nothing of it
+src = page_of(CH, "003") and ojson(CH + "detail.enc")["options"]["src"]
+client.put_object(Bucket=B, Key=CH + rel, Body=crypt.encrypt_json(CKS[J], {"rev": 6, "left": pieces}, J, rel))
+res, log = run(task(U, J, "edit", {"page": "002", "addbox": {"box": [320, 600, 580, 700], "src": "s3", "tr": "t3"}}))
+p3 = page_of(CH, "003")
+check(res["ok"] and src == "ja" and (p3["left"], p3["left_rev"], p3.get("left_list")) == (0, 0, []),
+      f"an old answer in a project from {src}: never checked, no piece ({p3['left']}, {p3['left_rev']}, {len(p3.get('left_list') or [])})")
 det_raw = client.raw(CH + "detail.enc")
 check(b"made-up leftover" not in det_raw and b"left_list" not in det_raw, "the detail holding it is sealed (no text readable in the stored bytes)")
 

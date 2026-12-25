@@ -121,7 +121,9 @@ with too few pages of the next number left they are refused before anything is s
 had nothing to letter) is one of 40 free / 400 paid for the account and UTC day. The Worker gives each edit its share out
 of the clear `u/<user>/own.json` before it is sent, under the store's etag guard, whatever price stands beside it (it
 cannot read what an edit is); the GPU job counts a page before it letters it, letters none beyond the share (a share
-that is missing is 0) and refuses with `undo_paused`. The share is the task's for 30 minutes (`own_by`, sent with it): a
+that is missing is 0) and refuses with `undo_paused`. An edit with a price whose page comes out as the same picture is not
+charged for it, unless it changed what a picture can hide (words, "keep original", an own lettering; lines that lie over
+one another); that page is taken out of the same share at the task's end, and with none left it is charged. The share is the task's for 30 minutes (`own_by`, sent with it): a
 task taken up later letters nothing free, since its pages may be another's by then. What is given at midnight goes over
 into the new day, the file is made only when there is none, and a task delivered twice runs once. So no price sent along,
 no two projects at the same moment, no late or repeated task, no midnight and no deleted project gets past the day's
@@ -307,7 +309,8 @@ connection, so the relay forgets that browser's addresses at once.
 
 ## 8. Deletion
 - **A project:** `POST /api/projects/{id}/delete` removes every object under `in/<user>/<job>/` and `ch/<user>/<job>/`
-  (the drawing layers under `draw/` and the page history under `hist/` included) at once.
+  (the drawing layers under `draw/` and the page history under `hist/` included) at once. A task of it that Modal delivers
+  again afterwards finds nothing there, runs nothing and writes nothing (`deploy/pipeline.py` `work`, `_deleted`).
 - **The account:** `POST /api/account/delete` removes `u/<user>/` (settings, list, key id, key box, the day's task count,
   the create times of projects not started, the list of drawing upload links not expired yet), every project, the
   account's rows (profile, ledger, jobs) and the sign-in user with its e-mail, then the sign-in provider's audit rows
@@ -324,6 +327,13 @@ connection, so the relay forgets that browser's addresses at once.
   when its period ends. Code: `deploy/worker/schema.sql` `retire_account` / `purge_retained` /
   `purge_auth_traces` / `purge_auth_orphans`, `account.js` `deleteAccount`, `ledger.js` `purgeAuth`; tests:
   `deletion.test.mjs`, `privacy.test.mjs` (markers and an e-mail marker over the deletion path).
+- **A request under way in another tab while the account is deleted** (a project being added, a password being set): the
+  deletion leaves a mark outside the account's folders (`gone/<user>.json`: the time only) before the files go. Every
+  request that stored a file or signed an upload link looks for the mark before it answers; where it is there, what the
+  request stored goes again and the answer is 401 `account_closed`, without links. What a request or a deletion that was cut
+  off left behind goes with the daily clean-up, which goes by the marks and takes each away with it (at most 26 hours after the deletion); a folder without a
+  mark is never deleted, whatever the database answers: where its user has no profile it is counted, for a person to decide. Code: `account.js` `closedMeanwhile`, `sweep.js`; tests:
+  `deleted_meanwhile.test.mjs` (the deletion at every step of eight kinds of request).
 - **After the deletion:** an access token of the closed account may stay valid for up to an hour; the Worker refuses it
   every write (401 `account_closed`: the account has no `profiles` row any more), so nothing is stored again under its
   name; only the deletion route itself still answers, so a deletion cut short can be finished. Tested with the stand-in

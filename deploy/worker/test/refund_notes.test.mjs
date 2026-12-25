@@ -252,7 +252,7 @@ test("the account is deleted while a note waits: the refund is taken first, noth
   assert.equal(notes(w).length, 1);
   await runLastTask(w);
   assert.equal((await del(w)).out.status, 200);
-  assert.deepEqual([notes(w), kept(w), w.r2.keys("").filter((k) => k.includes(USER))], [[], [], []]);
+  assert.deepEqual([notes(w), kept(w), w.r2.keys("").filter((k) => k.includes(USER))], [[], [], [`gone/${USER}.json`]]);   // (the deletion's mark)
   // the refund's calls fail at that moment: the deletion goes on, the hourly job finds the kept record
   const f = await atWork();
   await logsOf(() => refund(f, "msg_1", "ord_a", 1000));

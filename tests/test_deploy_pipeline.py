@@ -400,15 +400,20 @@ def kept(tk, code):
 
 
 def silent(tk, code):
-    """A task that waited too long: nothing of the project is written, its status.json included (test_deploy_task_mark.py)."""
+    """A task that waited too long or whose project is gone: nothing of the project is written, its status.json included
+    (test_deploy_task_mark.py)."""
     ch = f"ch/{U}/{tk['job']}/"
     before = {k: client.raw(k) for k in client.keys(ch)}
     res, _, log = task_run(tk)
-    check(not res["ok"] and res["refused"] == res["error_code"] == code and not puts(log)
+    check(not res["ok"] and res.get("refused") == res["error_code"] == code and not puts(log)
           and {k: client.raw(k) for k in client.keys(ch)} == before, f"{tk['action']} refused with {code}: nothing written ({res})")
 
 
 J3 = "20261124-121000_mnopqr"
+for jb in (J3, J3 + "c"):   # (the Worker's first one, before any task)
+    client.put_object(Bucket=B, Key=f"ch/{U}/{jb}/status.json", Body=json.dumps(
+        {"v": 1, "state": "queued", "progress": None, "n_pages": 1, "n_done": 0, "note_code": "starting", "error_code": "",
+         "rev": 0, "updated": int(time.time())}).encode())
 refused(dict(task(U, J3, "start"), action="fly"), "bad_task")
 refused(task(U, J3, "start", {}, title="in the clear"), "plain_fields")
 refused({"user": U, "job": J3, "action": "continue", "arrived": int(time.time())}, "envelope_refused")
@@ -421,7 +426,8 @@ refused(task(U, J3, "continue", t=int(time.time()) - 1000), "envelope_refused") 
 silent(task(U, J3, "continue", arrived=int(time.time()) - pipeline.MAX_WAIT - 5), "queue_timeout")
 refused(task(U, J3, "continue", arrived=int(time.time()) + 600), "bad_task")
 refused(task(U, J3, "start", {}, options={"src": "ja", "dst": "en"}), "no_uploads", "no_uploads", sealed=True)
-refused(task(U, J3 + "x", "continue"), "no_project", "no such project", sealed=True)
+refused(task(U, J3 + "c", "continue"), "no_project", "no such project", sealed=True)
+silent(task(U, J3 + "x", "continue"), "no_project")   # (deleted: nothing of it in the store)
 kept(task(U, J2, "redo", {"page": "001", "what": "paint"}), "bad_task")
 kept(task(U, J2, "edit", {"page": "001", "units": "not a list"}), "bad_task")
 kept(task(U, J2, "edit", {"page": "001", "units": []}), "bad_task")   # no line edits and no panels
@@ -1094,7 +1100,7 @@ for t in ({"user": U, "job": "../u-2/x", "action": "continue"}, {"user": "../u-2
     check(res.get("refused") and not res.get("ok"), f"refused: {json.dumps(t)[:60]}")
 check(sorted(client.keys()) == before and len(client.log) == n0, "a refused task wrote nothing")
 res, _, log = task_run(task("u-2", J, "continue", ck=CKS[J]))
-check(res["state"] == "failed" and res["error_code"] == "no_project" and all(k.startswith(f"ch/u-2/{J}/") for k in puts(log))
+check(res.get("refused") == res["error_code"] == "no_project" and not puts(log)
       and ojson(CH + "job.json")["state"] == "done", "another user's project id: not found under that user; u-1's project untouched")
 check(all(k.startswith(("in/", "ch/")) and ".." not in k.split("/") for _, _, k in client.log), "every key written is under in/ or ch/")
 for bad in ("../x", "a/../b", "/abs", "a//b", "", "./a", "a\\b"):

@@ -2771,7 +2771,9 @@ class _Bill:
         "Undo this change" and ➖ on added boxes alone (a fix sent with one, by an older page, bills nothing: its hold
         comes back whole). A task that letters no page lettered
         before (and is no lettering task) needs no fix; one sent all the same bills nothing. Counted at close
-        (_fix_count)."""
+        (_fix_count), where a page whose picture came out as it was counts nothing: `spare` = how many such pages this
+        task may have, the ones the Worker took from the account's day for it (`own`, while they are its own: own_gate).
+        None where the model was asked for something (a redo, a line translated again, an added box): that was done."""
         if any(k in fields for k in ("page_action", "style_note")):
             if self.fix is not None:
                 raise _refusal("bad_task")
@@ -2808,7 +2810,35 @@ class _Bill:
             raise _refusal("quote_needed")
         if self.fix["p"] < len(pages) or self.fix["b"] < sum(pages.values()):
             raise _refusal("quote_changed")
-        self.fixing = {"pages": pages, "letter": letter, "named": list(named)}
+        asked = as_now or "addbox" in fields or any(isinstance(u, dict) and u.get("retranslate")
+                                                    for x in fields.get("edits") or [fields] for u in x.get("units") or [])
+        spare = 0 if asked or time.time() >= self.own_by else max(0, self.own - self.own_took)
+        self.fixing = {"pages": pages, "letter": letter, "named": list(named), "spare": spare,
+                       "lines": {p: self._lines_set(p) for p in pages} if spare else {}}
+
+    def _lines_set(self, p):
+        """What a picture that comes out the same can hide on page p, by the page's own files: a line another one covers
+        changes no picture when it is changed, and a free step ("Undo this change" of the line above it, ➖) would show it
+        later. -> ({line: its words, whether its original is kept, its own lettering without its time and offset, whether that
+        is still made for the very text the line has (line_looks.state: another text of the same words is not enough), and by
+        the report whether it is lettered, and in the look planned for an earlier text (`made`)} of every line, wherever it
+        stands; {line: its letters' size, lines, font, direction and place, as the report has them} of the lines that lie over
+        one another)."""
+        from transapp import line_looks, translate   # noqa: PLC0415 (a line's words as the page shows them, without a label tag)
+        tr, fit = (_read_json(os.path.join(self.run.root, *f)) for f in (("trans", p + ".json"), ("out", p + "_fit.json")))
+        units, fit = tr.get("units") if isinstance(tr, dict) else None, fit if isinstance(fit, dict) else {}
+        words, says = lambda t: translate.strip_tag(str(t or "")), {}   # noqa: E731
+        for k, e in units.items() if isinstance(units, dict) else ():
+            if isinstance(e, dict):
+                look = e["look"] if isinstance(e.get("look"), dict) else None
+                own = look and {**{x: v for x, v in look.items() if x not in ("t", "off")}, "for": words(look.get("for"))}
+                text, f = words(translate.tr_of(e)), fit.get(k)
+                says[k] = (text, e.get("keep"), own, line_looks.state(e), text and isinstance(f, dict) and ("made" in f, ))
+                if not any(says[k]):   # (an edit that names a line without an entry leaves an empty one)
+                    del says[k]
+        at = {k: f["area"] for k, f in fit.items() if isinstance(f, dict) and _is_box(f.get("area"))}
+        return says, {k: [fit[k].get(x) for x in ("size", "lines", "font", "dir", "area")] for k, m in at.items()
+                      if any(n != k and m[0] < o[2] and o[0] < m[2] and m[1] < o[3] and o[1] < m[3] for n, o in at.items())}
 
     def lettered_once(self, p):
         """Pricing v2: was page p lettered and counted before, by the record (a run that held credits counted it: lx,
@@ -2830,12 +2860,21 @@ class _Bill:
         """Pricing v2, at close: a fix that did not fail counts once (the task's mark goes into `ended` with it): one
         fixed setup, the pages of its own count whose lettered picture this task made and the store holds (made_here)
         and their boxes, each at most the numbers the person agreed to (fix). A lettering task counts its setup once
-        it lettered any page. Nothing lettered (refused, failed, stopped before a page): nothing, the hold comes back."""
+        it lettered any page. Nothing lettered (refused, failed, stopped before a page): nothing, the hold comes back.
+        A page whose picture came out byte for byte as this task found it (came_same), with nothing changed that it could
+        hide (_lines_set), is no fix: it was lettered on the service's own cost and is counted there (`own`), as many as
+        the task may have (`spare`: fix_gate); every page the same: nothing, no setup either."""
         fx = self.fixing
         if fx is None or self.fix is None or state == "failed":
             return
         made = [p for p in fx["pages"] if self.run.made_here("out/" + p + ".png")]
-        if not made and not (fx["letter"] and any(self.run.made_here("out/" + p + ".png") for p in fx["named"])):
+        same = [p for p in made if self.run.came_same("out/" + p + ".png") and self._lines_set(p) == fx["lines"].get(p)][:fx["spare"]]
+        if same:
+            made = [p for p in made if p not in same]
+            self.own_took += len(same)
+            self.rec["own"] = min(self.rec.get("own", 0) + len(same), r2sync.BX_MAX)
+            self.dirty = True
+        if not made and not (fx["letter"] and any(self.run.made_here("out/" + p + ".png") for p in fx["named"] if p not in same)):
             return
         self._add_fix(1, min(len(made), self.fix["p"]), min(sum(fx["pages"][p] for p in made), self.fix["b"]))
 
@@ -3208,6 +3247,11 @@ class _Run:
         b = self.base.get(rel)
         return b is not None and (b[0], b[1]) != sig and rel not in self.gone \
             and not r2sync.changed(self.root, rel, sig, self.base)
+
+    def came_same(self, rel):
+        """Did this task write the file again with the very bytes it had when the task began (`base`: hashed as this task
+        opened it, before the core was called)? Not known (`whole`, a file this task sent): no."""
+        return not self.whole and rel in self.base and rel not in self.sent and self.made_here(rel)
 
     def drop_stale(self):
         """A task that failed or was cut off after it wrote a page's lines but before that page's new lettered picture
@@ -4448,8 +4492,9 @@ def detail_of(sess, job, run=None):
     its picture that can step now (a finished page read again that waits for its quote: ↶ gives it back). A page whose
     history cannot be read keeps the summary only.
     Each lettered page also gets `left_list` (_left_list): the leftover check's pieces for the page's leftover spots
-    (the hosted page has no …/left route; it reads them from this sealed detail). A page whose answer cannot be
-    read gets none (the page then shows no spots, as for a GPU job without the list).
+    (the hosted page has no …/left route; it reads them from this sealed detail), and `left_v`, the rule they were read by
+    (leftover.RULE): a Japanese page's list without it is of the days when our own letters were named, the page shows none
+    of it. A page whose answer cannot be read gets neither (the page then shows no spots, as for a GPU job without the list).
     `run` (the task's _Run, for every detail a task seals): a page is lettered in it only as the store holds its picture
     (_Run.as_stored), before the history and the list are added."""
     d = sess.detail(job)
@@ -4465,7 +4510,8 @@ def detail_of(sess, job, run=None):
     for p in d.get("pages") or []:
         if root and isinstance(p, dict) and p.get("done") and isinstance(p.get("name"), str):
             try:
-                p["left_list"] = _left_list(root, p["name"])
+                from transapp import leftover   # noqa: PLC0415 (as _left_list)
+                p["left_list"], p["left_v"] = _left_list(root, p["name"]), leftover.RULE
             except (OSError, ValueError, ImportError):
                 pass
     hist = getattr(sess, "history", None)
@@ -4519,6 +4565,14 @@ def _classify(e):
     return "internal", ("the job failed (" + e.__class__.__name__ + "): " + str(e))[:600]   # sealed only
 
 
+def _deleted(cs, task):
+    """Is the task's project gone from the store? (An answer that cannot be had is no: the task then runs as ever.)"""
+    try:
+        return cs.gone(uploads=task.get("action") == "start")
+    except Exception:   # noqa: BLE001
+        return False
+
+
 def work(task, store, cfg, keys=None, *, session_factory=None, throttle=THROTTLE, log=print, keep=None,
          mem_dir=MEM_DIR, require_memory=True, build=None, max_wait=MAX_WAIT, guard=True, hy4=None, light=False, long=None):
     """Run one task. store = (client, bucket); cfg = the transapp config (dict, transapp.config.load()); keys = the
@@ -4531,9 +4585,9 @@ def work(task, store, cfg, keys=None, *, session_factory=None, throttle=THROTTLE
     longrun.Long where projects of more than its `small` pages may run (modal_app; None: everything as it is without).
     -> {"ok", "state", "error_code", "pulled", "pushed", "deleted", "progress_writes", "seconds", "hy4"?} (ok = ended
     "done"; hy4 = the Fireworks client's counts, numbers only; with "refused" nothing was run and nothing written: a task
-    with bad ids (bad_task), one that waited too long (queue_timeout) and one out of date (outdated; its own end again:
-    with that end's state)). Never raises an Exception (a BaseException such as Modal's InputCancellation is raised
-    again after the memory folder was wiped)."""
+    with bad ids (bad_task), one that waited too long (queue_timeout), one whose project was deleted meanwhile (no_project)
+    and one out of date (outdated; its own end again: with that end's state)). Never raises an Exception (a BaseException
+    such as Modal's InputCancellation is raised again after the memory folder was wiped)."""
     t0, cpu0 = time.time(), sum(os.times()[:4])
 
     def say(msg):
@@ -4567,8 +4621,8 @@ def work(task, store, cfg, keys=None, *, session_factory=None, throttle=THROTTLE
     err = status0 = None
 
     def silent(why, code="", ended=False):
-        """A task that is out of date (_outdated) or came too late: nothing runs, nothing is written. ended: the status is
-        its own end, and the result says it again."""
+        """A task that is out of date (_outdated), came too late or finds its project deleted: nothing runs, nothing is
+        written. ended: the status is its own end, and the result says it again."""
         say(f"task {job}: {why}; nothing run, nothing written")
         res.update(refused=code or "outdated", error_code=code, seconds=round(time.time() - t0, 1))
         if ended:
@@ -4590,6 +4644,11 @@ def work(task, store, cfg, keys=None, *, session_factory=None, throttle=THROTTLE
             its = _status_task(status0)
             if mine and time.time() - mine["at"] > max_wait and not (long is not None and long.goes_on(mine, its, status0)):
                 return silent("it waited too long for a free GPU", "queue_timeout")
+            # A project that was deleted since (a task is delivered again when its container was taken away, also after its
+            # end): its failure would put a status.json, a job.json and a detail.enc into the empty folder. (A start whose
+            # uploads are there runs: a dry run, main() below, has no status.json before it.)
+            if status0 is None and _deleted(cs, task):
+                return silent("its project is not in the store any more", "no_project")
             old = _outdated(mine, status0)
             if old:
                 return silent("it has ended before" if old == "ended" else "a later task has written since", ended=old == "ended")

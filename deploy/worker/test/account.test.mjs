@@ -69,7 +69,7 @@ test("POST /api/key/reset: every project and the key box go, then the new id; re
   assert.deepEqual(w.r2.keys(`ch/${USER}/`), []);
   assert.deepEqual(w.r2.keys(`in/${USER}/`), []);
   assert.equal(w.r2.json(`u/${USER}/keybox.json`), null);
-  assert.deepEqual(w.r2.json(`u/${USER}/key.json`), { v: 1, id: ID2 });
+  assert.deepEqual(w.r2.json(`u/${USER}/key.json`), { v: 1, id: ID2, was: [acct.id] });
   assert.deepEqual((await w.call("GET", "/api/projects")).data.jobs, []);
   assert.equal((await w.call("GET", `/api/projects/${other.id}`)).status, 404);
   assert.equal((await w.call("POST", "/api/key/reset", { body: { id: "nope" } })).data.code, "bad_account_id");

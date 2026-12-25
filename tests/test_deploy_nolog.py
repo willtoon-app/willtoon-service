@@ -175,7 +175,7 @@ r9, _ = go("edit", {"edits": [], "what": "names", "names": {"set": {NAME: "ZQBAD
 # ➕ added boxes: both texts typed (with a leftover list on page 001 to carry into the sealed detail); a core sentence with
 # content (refused before any write: its words must not travel); nothing typed (read from the crop and translated)
 client.put_object(Bucket=B, Key=CH + "out/001_left.json",
-                  Body=crypt.encrypt_json(CK, {"rev": 1, "left": [{"box": [10, 20, 90, 60], "text": LEFT, "score": 0.9}]}, J, "out/001_left.json"))
+                  Body=crypt.encrypt_json(CK, {"rev": 1, "v": 3, "left": [{"box": [10, 20, 90, 60], "text": LEFT, "score": 0.9}]}, J, "out/001_left.json"))
 r10, _ = go("edit", {"page": "002", "addbox": {"box": [20, 30, 140, 90], "src": ADDSRC, "tr": ADDTR}})
 r11, _ = go("edit", {"page": "003", "addbox": {"box": [20, 30, 140, 90]}}, mode="raise")
 r12, _ = go("edit", {"page": "003", "addbox": {"box": [40, 600, 300, 700]}, "who": "agent"})

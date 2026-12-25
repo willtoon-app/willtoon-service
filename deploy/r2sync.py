@@ -593,6 +593,11 @@ class ProjectStore:
                 return False
             raise
 
+    def gone(self, uploads=False):
+        """Does the store hold nothing at all of the project (`uploads`: and none of its uploads either)? So it is once
+        the project was deleted: the Worker writes a project's first status.json before it sends its first task."""
+        return not self._list(self.ch_prefix) and not (uploads and self._list(self.in_prefix))
+
     # -------------------------------------------------- clear: status.json
     def read_status(self):
         """The project's clear status.json (the Worker's or an earlier task's) or None."""

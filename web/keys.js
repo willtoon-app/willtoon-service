@@ -74,11 +74,11 @@ function keysShow(mode, o = {}) {
   $("#keys").hidden = false;
   $("#k-new").hidden = mode === "unlock"; $("#k-unlock").hidden = mode !== "unlock";
   if (mode === "unlock") {
-    $("#k-pass-part").hidden = !KEYS.acct?.box;
+    $("#k-pass-part").hidden = !KEYS.acct?.box; $("#k-code-part").open = false;
     KEYS.why = o.other ? "key.unlockOther" : "key.unlockIntro";
     $("#k-unlock-why").textContent = t(KEYS.why);
     kMsg("unlock", o.msg || (o.exists ? () => t("key.exists") : o.noStore ? () => t("crypt.no_storage") : ""), !!(o.msg || o.noStore));
-    keyFocus(KEYS.acct?.box ? "#k-upass" : "#k-ucode");
+    keyFocus(KEYS.acct?.box ? "#k-upass" : "#k-ufile-btn");
   } else {
     kNewWords(); kMsg("new", o.noStore ? () => t("crypt.no_storage") : "", !!o.noStore);
   }
@@ -104,6 +104,7 @@ function keysFinish(ak, id) {
 function kMsg(which, text, err = false) {
   const m = $(which === "new" ? "#k-new-msg" : which === "set" ? "#sk-msg" : "#k-unlock-msg");
   m.hidden = !tSay(m, text || ""); m.classList.toggle("err", !!err);
+  if (which === "unlock" && !m.hidden) m.scrollIntoView({ block: "nearest" });   // (it stands under the first button, the code below it)
 }
 
 // ---------------------------------------------------------------- first run (and "start over"): the recovery code, once
@@ -156,6 +157,17 @@ function kPassOf(which, a, b) {
   if (p1 !== p2) { kMsg(which, () => t("key.passDiffer"), true); $(b).focus(); return null; }
   return p1;
 }
+// The first page still stands in this tab, and another tab of the browser has made the account's key meanwhile: this tab goes
+// on with that key. Asked when the person comes back to the tab, so that no second key file is saved here, one that opens nothing
+async function kNewHere() {
+  const user = KEYS.user, m = KEYS.made; if (KEYS.mode !== "new" || !m || KEYS.busy || $("#keys").hidden) return;
+  try {
+    const own = await WTCrypto.loadAccountKey({ user }); if (!own) return;
+    const a = await api("/api/account");
+    if (a.key?.id !== own.id || KEYS.user !== user || KEYS.made !== m || KEYS.busy) return;
+    KEYS.acct = { id: own.id, box: !!a.key.box }; keysFinish(own.ak, own.id);
+  } catch (e) { /* the page stays as it is; Continue finds it out */ }
+}
 async function kNewGo() {
   const m = KEYS.made; if (!m || KEYS.busy) return;
   if (!$("#k-saved").checked) { kMsg("new", () => t("key.needTick"), true); $("#k-save").focus(); return; }
@@ -173,9 +185,12 @@ async function kNewGo() {
     toast(tLater(t, "key.ready"), false, 5000);
   } catch (e) {
     if (e.stale) return;
-    if (e.body?.code === "account_key_exists") {   // another device made the account's key meanwhile
+    if (e.body?.code === "account_key_exists") {   // another device, or another tab, made the account's key meanwhile
       KEYS.made = null; $("#k-code").textContent = "";
-      try { const a = await api("/api/account"); KEYS.acct = { id: a.key?.id || null, box: !!a.key?.box }; } catch (err) { /* shown below */ }
+      let own = null;
+      try { const a = await api("/api/account"); KEYS.acct = { id: a.key?.id || null, box: !!a.key?.box }; own = await WTCrypto.loadAccountKey({ user }); } catch (err) { /* shown below */ }
+      if (KEYS.user !== user) return;
+      if (own && own.id === KEYS.acct.id) { keysFinish(own.ak, own.id); return; }   // (a tab of this browser: the key is here)
       keysShow("unlock", { exists: true }); return;
     }
     kMsg("new", e instanceof WTCrypto.CryptError ? () => cryptText(e) : e.message, true);
@@ -207,7 +222,7 @@ function kSaveFile() {
   kSavedSet("key.savedMsg");
 }
 
-// ---------------------------------------------------------------- unlock on this device: passphrase or recovery code
+// ---------------------------------------------------------------- a new browser: the key file, a passphrase or the typed code
 async function kKeep(r) {   // the opened key: kept in this browser (if it can keep keys), then the page goes on
   try { await WTCrypto.saveAccountKey(r.ak, { user: KEYS.user }); } catch (e) { toast(tLater(t, "crypt.no_storage"), true, 9000); }
   keysFinish(r.ak, r.id);
@@ -236,11 +251,11 @@ function kCodeWhy(text) {
   if (!s.startsWith("W1")) return t("key.codeNot");
   return t("key.codeSlip");
 }
-// a code checked against the account: -> {ak, id} or null (said why in `which`'s message line)
-async function kReadCode(text, which) {
+// a code checked against the account: -> {ak, id} or null (said why in `which`'s message line; `file`: it came in a file)
+async function kReadCode(text, which, file = false) {
   let r;
-  try { r = await WTCrypto.readRecoveryCode(text); } catch (e) { kMsg(which, e.code === "bad_code" ? () => kCodeWhy(text) : () => cryptText(e), true); return null; }
-  if (r.id !== (which === "set" ? KEYS.id : KEYS.acct?.id)) { kMsg(which, () => t("key.codeOther"), true); return null; }
+  try { r = await WTCrypto.readRecoveryCode(text); } catch (e) { kMsg(which, e.code === "bad_code" ? () => (file ? t("key.noFile") : kCodeWhy(text)) : () => cryptText(e), true); return null; }
+  if (r.id !== (which === "set" ? KEYS.id : KEYS.acct?.id)) { kMsg(which, () => t(file ? "key.fileOther" : "key.codeOther"), true); return null; }
   return r;
 }
 async function kUnlockCode() {
@@ -256,8 +271,10 @@ async function kCodeFile(f) {
   let s = ""; try { s = await f.text(); } catch (e) { s = ""; }
   const m = s.match(/W1[0-9A-Za-z]{2}(?:[-\s]?[0-9A-Za-z]{4}){14}/);
   if (!m) { kMsg("unlock", () => t("key.noFile"), true); return; }
-  $("#k-ucode").value = m[0];
-  kUnlockCode();
+  if (KEYS.busy) return;
+  KEYS.busy = true;
+  try { const r = await kReadCode(m[0], "unlock", true); if (r) await kKeep(r); }
+  finally { KEYS.busy = false; }
 }
 // "start over with a new key": far from the main path, asked twice, and nothing is deleted before the new code was saved
 async function kReset() {
@@ -299,7 +316,7 @@ async function kDelPass() {
   catch (e) { if (!e.stale) kMsg("set", e.message, true); }
 }
 async function kForget() {
-  if (!confirm(t("key.forget1")) || !mgLeaveOk()) return;
+  if (!confirm(t("key.forget1")) || !cloudLeaveOk()) return;
   try { await WTCrypto.forgetAccountKey({ user: KEYS.user }); } catch (e) { /* nothing kept here */ }
   try { await window.agentForget?.(); } catch (e) { /* (agent.js) no agent links kept */ }
   location.reload();   // a clean page that asks for the key again
@@ -323,6 +340,16 @@ async function kDelAsk() {
   $("#sk-del").hidden = false;
   $("#sk-del").scrollIntoView({ block: "nearest" });
   $("#sk-del-keep").focus();
+  kDelWatch();
+}
+// while a project runs the deletion has to wait: asked again until it has ended (cloud.js busyWatch); asked anew = a new watch
+function kDelWatch() {
+  const me = KEYS.delWatch = {};
+  window.busyWatch(() => KEYS.delWatch === me && !!KEYS.del?.busy, async () => {
+    const had = KEYS.del; if (KEYS.busy) return;
+    let d; try { d = await postJSON("/api/account/delete?dry=1", {}); } catch (e) { return; }
+    if (KEYS.del === had && !d.busy) { KEYS.del = d; kMsg("set", ""); kDelRender(); }
+  });
 }
 const REFUNDS_MARK = "\u0001refunds\u0001";
 // the dry call's purchases that give money back (not the ones Japan's law holds back, nor the ones past 120 days)
@@ -368,7 +395,7 @@ async function kDelAccount(refund = false) {
   try { await postJSON("/api/account/delete", { refund: !!refund }); }
   catch (e) {
     if (e.stale) return;
-    if (e.body?.code === "account_busy") { KEYS.del = { ...KEYS.del, busy: true }; kDelRender(); }
+    if (e.body?.code === "account_busy") { KEYS.del = { ...KEYS.del, busy: true }; kDelRender(); kDelWatch(); }
     kMsg("set", e.message, true); return;
   }
   try { await WTCrypto.forgetAccountKey({ user }); } catch (e) { /* nothing kept here */ }
@@ -466,6 +493,8 @@ function keysWire() {
   $("#k-new-go").onclick = kNewGo;
   $("#k-copy").onclick = kCopy;
   $("#k-save").onclick = kSaveFile;
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) kNewHere(); });
+  window.addEventListener("focus", kNewHere);   // (two windows side by side)
   document.addEventListener("copy", () => { const code = KEYS.made?.code; if (code && String(getSelection()).includes(code)) setTimeout(() => kSavedSet("key.copied"), 0); });
   // beside 📋, one line on what the clipboard keeps (its history, its sync to other devices); translated with the
   // page's static texts (data-i18n)

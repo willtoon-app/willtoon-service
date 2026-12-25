@@ -75,7 +75,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overflow-wrap:brea
 
 </li><li><b>Sizes, counts, file kinds and times are visible</b> to our servers (no padding).
 
-</li><li><b>A lost key cannot be restored.</b> If you lose every device where Willtoon is unlocked, your recovery code and your passphrase, you can no longer open your stored projects, and nothing we hold restores your key.
+</li><li><b>A lost key cannot be restored.</b> If you lose every device where Willtoon is unlocked, your recovery code (in the key file you saved) and your passphrase, you can no longer open your stored projects, and nothing we hold restores your key.
 
 </li><li>We do not look into stored pages (no code of ours does it outside your task), so abuse is handled on reports.
 
@@ -88,7 +88,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overflow-wrap:brea
 
 </li><li><b>The page talks only to our hosts.</b> A strict Content-Security-Policy lets the page load scripts only from this site, run no inline code, and connect only to the API, the sign-in service, the storage and, if it is set up, the agent relay. No payment script runs in the page: a payment opens in a new window, on Polar's own page. Your browser's developer tools (Network) show every request.
 
-</li><li><b>Your stored files are sealed.</b> In the developer tools, an upload to the storage starts with the letters <code>WTN1</code> and holds no picture. Or run <code>deploy/verify_stored.py</code> with your own sign-in token and project id: it asks our API for the list of every object stored for that project (and your account's key files), downloads each one as the storage holds it, shows that it is sealed or a small clear file with only numbers, codes and ids, and ends with how many it checked; it opens them only on your computer, and only if you type your recovery code. An object our API left out of the list would not be seen.
+</li><li><b>Your stored files are sealed.</b> In the developer tools, an upload to the storage starts with the letters <code>WTN1</code> and holds no picture. Or run <code>deploy/verify_stored.py</code> with your own sign-in token and project id: it asks our API for the list of every object stored for that project (and your account's key files), downloads each one as the storage holds it, shows that it is sealed or a small clear file with only numbers, codes and ids, and ends with how many it checked; it opens them only on your computer, and only if you type your recovery code (it stands in the key file you saved). An object our API left out of the list would not be seen.
 
 </li><li><b>Read the code and the format.</b> The page, the API and the GPU job are public: <a href="https://github.com/willtoon-app/willtoon-service">https://github.com/willtoon-app/willtoon-service</a>, all but the settings of the free allowance's abuse guard, which would show how to get around it (its README lists what is left out, and why). The app for your own computer: <a href="https://github.com/willtoon-app/willtoon">https://github.com/willtoon-app/willtoon</a>. The exact bytes of every format, with test vectors: <code>docs/CRYPTO_FORMAT.md</code>. The full security model, with each promise, the code that keeps it and the test that shows it: <code>docs/SECURITY_MODEL.md</code>.
 

@@ -180,9 +180,10 @@ async function kNewGo() {
     if (KEYS.mode === "reset") await postJSON("/api/key/reset", { id: m.id }); else await putJSON("/api/key", { id: m.id });
     if (pass) await putJSON("/api/keybox", await WTCrypto.sealKeyBox(m.code, pass, { user }));
     KEYS.acct = { id: m.id, box: !!pass, code: true };
-    try { await WTCrypto.saveAccountKey(m.ak, { user }); } catch (e) { toast(tLater(t, "crypt.no_storage"), true, 9000); }
+    let kept = true;
+    try { await WTCrypto.saveAccountKey(m.ak, { user }); } catch (e) { kept = false; toast(tLater(t, "crypt.no_storage"), true, 9000); }
     keysFinish(m.ak, m.id);   // (the recovery code leaves the page's memory here)
-    toast(tLater(t, "key.ready"), false, 5000);
+    if (kept) toast(tLater(t, "key.ready"), false, 5000);   // (never beside "This browser keeps no keys")
   } catch (e) {
     if (e.stale) return;
     if (e.body?.code === "account_key_exists") {   // another device, or another tab, made the account's key meanwhile
@@ -407,7 +408,7 @@ async function kDelAccount(refund = false) {
   try { window.cloudKeepForget?.(user); } catch (e) { /* cloud.js not loaded */ }
   try { window.AgentPresence?.wipe(); } catch (e) { /* agent_presence.js not loaded */ }
   sessClear();
-  if (typeof MG !== "undefined") MG.dirty.clear();   // (the account is gone: nothing to ask about)
+  if (typeof MG !== "undefined") { MG.dirty.clear(); CLOUD.upLeft = true; }   // (the account is gone: nothing to ask about)
   try { sessionStorage.setItem("transapp_deleted", "1"); } catch (e) { /* storage blocked: no word after the reload */ }
   location.reload();
 }

@@ -21,10 +21,12 @@ const mgPageWhy = (j) => (j.state === "awaiting" ? (j.note_code === "quote" ? "v
 // A cloud project whose upload never finished (the tab was closed or the connection lost after it was added):
 // the Worker shows it queued with note_code "waiting_uploads", then failed with error_code "upload_incomplete". Its upload
 // links run out after 15 minutes, so from then on it is shown as cut off: not busy, not in ⏳ Now, no ▶ Continue, only 🗑.
-// (Worker deploy/worker/src/projects.js unstarted; the list's rows carry no codes: an opened project teaches its row)
+// (Worker deploy/worker/src/projects.js unstarted; the list's rows carry both codes)
+// One that broke off in this tab is known at once (cloud.js upCutOff)
 const MG_UP_LINKS_S = 15 * 60;
-const mgUploadCut = (j) => !!j && inCloud() && !window.pfcOpening?.has(j.id) && ((j.state === "queued" && j.note_code === "waiting_uploads" && Number(j.created) > 0
-  && Date.now() / 1000 - Number(j.created) > MG_UP_LINKS_S) || (j.state === "failed" && j.error_code === "upload_incomplete"));
+const mgUploadCut = (j) => !!j && inCloud() && !window.pfcOpening?.has(j.id) && ((j.state === "queued" && j.note_code === "waiting_uploads"
+  && (window.upCutOff?.(j.id) || (Number(j.created) > 0 && Date.now() / 1000 - Number(j.created) > MG_UP_LINKS_S)))
+  || (j.state === "failed" && j.error_code === "upload_incomplete"));
 const mgJobActive = (j) => !!j && mgActive(j.state) && !mgUploadCut(j);
 // a project's name; the cloud: a title that does not open with this account's key shows "Locked · <id>" (never an error),
 // on the cover after the lock icon, with a tooltip that says how it opens

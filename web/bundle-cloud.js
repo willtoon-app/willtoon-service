@@ -17,7 +17,8 @@
 const CLOUD = { on: false, f: {}, sess: null, acct: null, refreshing: null, timer: null, poll: null, pics: new Map(),
   picQ: new Map(), links: new Map(), det: null, active: new Set(), msg: null, wired: false, epoch: 0, user: "", gpuBuild: "", pinKid: "",
   pageDrops: new Map(), keep: null, keepSeen: new Set(), keepT: null, keepCd: null,
-  open: new Map(), begun: null };   // tasks sent without an answer (cloudSend), a project's start among them (cloudUpload)
+  open: new Map(), begun: null,   // tasks sent without an answer (cloudSend), a project's start among them (cloudUpload)
+  ups: new Map(), cut: new Set() };   // the projects this page sends files of: id -> gives its lock back; those cut off (upOn)
 const SESS_KEY = "transapp_session_v1";
 const SI_VIA_KEY = "transapp_signin_via";   // sessionStorage (this tab): the provider a sign-in went to (siProvider, sessLoad)
 // the sign-ins this browser started: a provider's in this tab {verifier, until} (PKCE; sessionStorage, read once at
@@ -25,7 +26,7 @@ const SI_VIA_KEY = "transapp_signin_via";   // sessionStorage (this tab): the pr
 // tab; one per address, newest last), all gone once signed in, by any way (CLOUD.siPend: the one this tab asked for, kept
 // over a reload by its address in SI_TAB_KEY: its address filled in; the 6-digit code counts for the started one typed)
 const SI_PKCE_KEY = "transapp_signin_pkce", SI_PEND_KEY = "transapp_signin_pending", SI_TAB_KEY = "transapp_signin_tab";
-const UP_CUT_KEY = "transapp_upload_cut";   // sessionStorage (this tab): the unfinished project of an upload that was left (cloudUpDrop)
+const UP_CUT_KEY = "transapp_upload_cut";   // sessionStorage (this tab): the projects whose files are on their way [{id, user, left}] (upOn)
 const SI_PEND_S = 3600;   // = the e-mail's code and link (Email OTP Expiration, deploy/RUNBOOK.md E4)
 const SI_PEND_N = 5;      // started e-mail sign-ins kept (two addresses in one browser: both work)
 // 📏 the hosted GPU job's size line in megapixels (= deploy/modal_app.py READ_PAGE_MP; tests/test_size_line.py keeps
@@ -989,25 +990,68 @@ function mgLeaveOk() {
   MG.dirty.clear(); kpDrop(MG.job.id);
   return true;
 }
-// The page goes in the middle of a new project's upload (asked before: projects.js beforeunload, cloudLeaveOk): its
-// unfinished project goes with it, as after an upload that failed. Else it stood there "waiting for the uploads" until its
-// links ran out. Browsers cut a request off that a leaving page sends, more often than not: the project is noted for this
-// tab's next page too, which takes it away before it reads the list (cloudUpCut). Only by the page that sends it, and only
-// when that goes for good: one the browser keeps for Back may go on sending, and a copied tab would have the note too
-function cloudUpDrop() {
-  const id = CLOUD.upId, tok = cloudToken();
-  if (!id || !tok) return;
-  try { sessionStorage.setItem(UP_CUT_KEY, JSON.stringify({ id, user: cloudUser() })); } catch (e) { /* storage blocked */ }
-  CLOUD.upId = "";
-  CLOUD.epoch++; UP_NOW.forEach((x) => x.abort());   // (the sign-out takes a moment yet: the upload must not end in a start meanwhile)
-  try {
-    fetch(apiUrl(`/api/projects/${encodeURIComponent(id)}/delete`), { method: "POST", keepalive: true, body: "{}",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok } }).catch(() => {});
-  } catch (e) { /* (no keepalive here) */ }
+// A new project (from pages, or from a project file) whose files are on their way when the page goes would stand there
+// "waiting for the uploads" until its links ran out. While this page sends, the project is noted in this tab, and a lock on
+// it is held, which the browser gives back when the page is gone. Then
+// - the page was left (asked before: projects.js beforeunload, cloudLeaveOk; or signed out in another tab): it goes with the
+//   page, as after an upload that failed (cloudUpDrop). Browsers cut a request off that a leaving page sends, more often than
+//   not: the note says `left`, and this tab's next page takes it away before it reads the list (cloudUpCut). Only when the
+//   page goes for good: one the browser keeps for Back may go on sending;
+// - it broke off without a word (a phone ended the page; the connection was lost, so that not even its deletion arrived):
+//   the project says that its upload did not finish (upCutOff, projects.js mgUploadCut). A note whose lock is held is
+//   another tab's upload (a copied tab has the notes too): left as it is.
+// The note goes before the start is sent: a start whose answer never came may have begun the project
+const UP_LOOK_MS = 3000;
+const upNotes = () => { try { const l = JSON.parse(sessionStorage.getItem(UP_CUT_KEY) || "[]"); return Array.isArray(l) ? l.filter((n) => n?.id) : []; } catch (e) { return []; } };
+function upKeep(l) {
+  try { if (l.length) sessionStorage.setItem(UP_CUT_KEY, JSON.stringify(l.slice(-20))); else sessionStorage.removeItem(UP_CUT_KEY); }
+  catch (e) { /* storage blocked: it waits until its links run out */ }
 }
+const upNote = (id, left) => upKeep([...upNotes().filter((n) => n.id !== id), { id, user: cloudUser(), left }]);
+function upLock(id, signal, fn) {   // (without locks nobody can tell who sends: only what was left is noted)
+  const L = typeof navigator !== "undefined" ? navigator.locks : null;
+  if (L && typeof L.request === "function") L.request("willtoon-upload|" + id, signal ? { signal } : {}, fn).catch(() => { /* held by another tab */ });
+}
+function upOn(id) {
+  let end; const gone = new Promise((ok) => { end = ok; });
+  CLOUD.ups.set(id, end);
+  upLock(id, null, () => { if (CLOUD.ups.has(id)) upNote(id, 0); return gone; });
+}
+const upFree = (id) => { CLOUD.ups.get(id)?.(); CLOUD.ups.delete(id); };
+/** Every file is there (the start comes next), or the project is deleted. */
+function upEnd(id) { upKeep(upNotes().filter((n) => n.id !== id)); upFree(id); CLOUD.cut.delete(id); }
+/** The account left the page in the middle: another one's session must not touch it. */
+function upStale(id) { if (CLOUD.ups.has(id)) { CLOUD.cut.add(id); upFree(id); } }
+/** A project that never began is deleted. No answer: it says that it was cut off, and goes with the page. "Being worked on"
+ * (409) is an answer: it began after all, or its start was cut short; nothing deletes it later. */
+const upDrop = (id) => postJSON(`/api/projects/${encodeURIComponent(id)}/delete`, {})
+  .then(() => upEnd(id), (e) => { if (e.status === 409) upEnd(id); else if (!CLOUD.ups.has(id)) upOn(id); CLOUD.cut.add(id); });
+function cloudUpDrop() {
+  const tok = cloudToken(), ids = [...CLOUD.ups.keys()];
+  if (!ids.length || !tok) return;
+  ids.forEach((id) => { upNote(id, 1); upFree(id); });
+  CLOUD.epoch++; UP_NOW.forEach((x) => x.abort());   // (the sign-out takes a moment yet: the upload must not end in a start meanwhile)
+  for (const id of ids) {
+    try {
+      fetch(apiUrl(`/api/projects/${encodeURIComponent(id)}/delete`), { method: "POST", keepalive: true, body: "{}",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok } }).catch(() => {});
+    } catch (e) { /* (no keepalive here) */ }
+  }
+}
+window.upCutOff = (id) => CLOUD.cut.has(id);
 async function cloudUpCut() {
-  let m = null; try { m = JSON.parse(sessionStorage.getItem(UP_CUT_KEY) || "null"); sessionStorage.removeItem(UP_CUT_KEY); } catch (e) { return; }
-  if (m?.id && m.user === cloudUser()) await postJSON(`/api/projects/${encodeURIComponent(m.id)}/delete`, {}).catch(() => {});   // (gone already: fine)
+  const user = cloudUser(), all = upNotes(), mine = all.filter((n) => n.user === user), left = mine.filter((n) => n.left);
+  upKeep(all.filter((n) => !left.includes(n)));
+  mine.filter((n) => !n.left && !CLOUD.ups.has(n.id)).forEach((n) => upLook(n.id));
+  await Promise.all(left.map((n) => postJSON(`/api/projects/${encodeURIComponent(n.id)}/delete`, {}).catch(() => {})));   // (gone already: fine)
+}
+function upLook(id) {
+  const wait = new AbortController(), timer = setTimeout(() => wait.abort(), UP_LOOK_MS);   // (the page before this one may still be closing)
+  upLock(id, wait.signal, () => {
+    clearTimeout(timer); CLOUD.cut.add(id);
+    // (the list was drawn meanwhile: read again, since another tab may just have ended this upload well)
+    if (MG.jobs.length) (async () => { await mgLoad(); if (MG.job?.id === id) await mgRefresh(); })().catch(() => {});
+  });
 }
 // The sign-out and "Forget the key": a running upload (a new project's pages, a project file being opened) would be cut off:
 // said in the same one question, and only while it runs
@@ -1057,6 +1101,8 @@ async function cloudStart() {
     sessClear();
   }
   infoMine(cloudUser());   // (web/app.js: of what was dropped, chosen or typed before now, only this person's stays)
+  // (Chromium fills the fields in again only just after the page was read, now and then after this line: once more then)
+  if (document.readyState !== "complete") addEventListener("load", () => setTimeout(() => { if (!INFO.done) infoMine(cloudUser()); }), { once: true });
   // just deleted (keys.js kDelAccount sets the one-shot mark before its reload), or refused while "opening soon"
   // (soonHold): said on the sign-in box
   let deleted = false, held = false;
@@ -1079,6 +1125,7 @@ async function cloudStart() {
     return true;
   }
   sessSave(CLOUD.sess);   // (the refresh timer)
+  siPendClear();   // (signed in by the e-mail's link in another tab: this one's note of the address goes too)
   CLOUD.user = cloudUser(); CLOUD.wasIn = true;   // (a session on this page: siShow)
   document.body.classList.remove("signed-out");
   cloudAfterSignIn();   // the key, then app.js appRest (not before: nothing of the account shows without its key)
@@ -2566,10 +2613,9 @@ async function cloudUpload(title, options, files, onPct) {
   const c = await postJSON("/api/projects", { options, pages,
     files: [...list.map((f, i) => ({ obj: objs[i], size: sealedSize(f.size), kind: /\.pdf$/i.test(f.name) ? "pdf" : KIND(f.name) })),
       { obj: "manifest", size: sealedSize(manifest.length), kind: "manifest" }] });
-  const upEnd = () => { if (CLOUD.upId === c.id) CLOUD.upId = ""; };
-  const drop = () => postJSON(`/api/projects/${encodeURIComponent(c.id)}/delete`, {}).then(upEnd, () => {});
+  const drop = () => upDrop(c.id);
   let begin = null;
-  CLOUD.upId = c.id;   // (cloudUpDrop)
+  upOn(c.id);
   try {
     // the box rule (web/box_cloud.js): what the start holds, asked again when the Worker's numbers are not the form's;
     // the limit sealed and in the clear. null = not a box project
@@ -2599,12 +2645,12 @@ async function cloudUpload(title, options, files, onPct) {
     const sm = await WTCrypto.encryptBytes(ck, manifest, { job: c.id, name: "manifest" });
     await cloudPut(link.get("manifest"), new Blob([sm], { type: "application/octet-stream" }), () => {}, gone, "manifest");
     gone();
-    CLOUD.upId = "";
+    upEnd(c.id);
     onPct?.(100);
     begin = { id: c.id, sig, fields: { title: name, ...who.sealed, ...(bx ? bx.sealed : {}) }, wrapped, bx, grant, drop };
   } catch (e) {
     // (kept in mind until its delete is answered: Safari stops a leaving page's upload, and this request too, before "pagehide")
-    if (e.stale) upEnd(); else await drop();
+    if (e.stale) upStale(c.id); else await drop();
     KEYS.cks.delete(c.id);
     throw e;
   }
@@ -2961,7 +3007,7 @@ function keepForget(u) {
   delete all[u];
   if (Object.keys(all).length) keepSave(all); else { try { localStorage.removeItem(KEEP_KEY); } catch (e) { /* storage blocked */ } }
 }
-window.cloudKeepForget = keepForget;
+window.cloudKeepForget = (u) => { upKeep([]); keepForget(u); };
 const keepIds = (all, u) => (all && Array.isArray(all[u]) ? all[u].filter((x) => typeof x === "string") : []);
 function keepMark(...marked) {
   const u = CLOUD.user;
@@ -3289,9 +3335,10 @@ async function kNewGo() {
     if (KEYS.mode === "reset") await postJSON("/api/key/reset", { id: m.id }); else await putJSON("/api/key", { id: m.id });
     if (pass) await putJSON("/api/keybox", await WTCrypto.sealKeyBox(m.code, pass, { user }));
     KEYS.acct = { id: m.id, box: !!pass, code: true };
-    try { await WTCrypto.saveAccountKey(m.ak, { user }); } catch (e) { toast(tLater(t, "crypt.no_storage"), true, 9000); }
+    let kept = true;
+    try { await WTCrypto.saveAccountKey(m.ak, { user }); } catch (e) { kept = false; toast(tLater(t, "crypt.no_storage"), true, 9000); }
     keysFinish(m.ak, m.id);   // (the recovery code leaves the page's memory here)
-    toast(tLater(t, "key.ready"), false, 5000);
+    if (kept) toast(tLater(t, "key.ready"), false, 5000);   // (never beside "This browser keeps no keys")
   } catch (e) {
     if (e.stale) return;
     if (e.body?.code === "account_key_exists") {   // another device, or another tab, made the account's key meanwhile
@@ -3516,7 +3563,7 @@ async function kDelAccount(refund = false) {
   try { window.cloudKeepForget?.(user); } catch (e) { /* cloud.js not loaded */ }
   try { window.AgentPresence?.wipe(); } catch (e) { /* agent_presence.js not loaded */ }
   sessClear();
-  if (typeof MG !== "undefined") MG.dirty.clear();   // (the account is gone: nothing to ask about)
+  if (typeof MG !== "undefined") { MG.dirty.clear(); CLOUD.upLeft = true; }   // (the account is gone: nothing to ask about)
   try { sessionStorage.setItem("transapp_deleted", "1"); } catch (e) { /* storage blocked: no word after the reload */ }
   location.reload();
 }

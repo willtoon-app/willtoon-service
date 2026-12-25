@@ -673,6 +673,7 @@ document.addEventListener("DOMContentLoaded", () => {
   /** A project file as a new project of this account. show(key, pct) says how far it is. -> {id, notes}. */
   window.pfcOpen = plainly(async (f, show) => {
     const live = liveNow(), user = KEYS.user;
+    CLOUD.upLeft = false;   // (as for a new upload: it has its question again)
     if (!KEYS.ak) throw new Error(t("crypt.bad_args"));
     if (keepAckCheck()) throw new Error(t("keep.ackErr"));   // (the first project's box: asked before a long file is read)
     const x = await takeApart(f, live, (pct) => show("checking", pct)), pages = x.man.pages;
@@ -687,8 +688,8 @@ document.addEventListener("DOMContentLoaded", () => {
       list: x.list, project: x.projectText, marks: x.marksText }));
     const c = await postJSON("/api/projects", { options, pages: pages.length, open: 1,
       files: [...bundles.map((b, i) => ({ obj: objs[i], size: sealedSize(b.size) })), { obj: "manifest", size: sealedSize(list.length) }] });
-    const id = c.id, url = urlOf(id), drop = () => postJSON(`${url}/delete`, {}).catch(() => {});
-    OPENING.add(id);
+    const id = c.id, url = urlOf(id), drop = () => upDrop(id);
+    OPENING.add(id); upOn(id);
     try {
       const { ck, wrapped } = await WTCrypto.makeProjectKey(KEYS.ak, { user, job: id });
       KEYS.cks.set(id, { ck, wrapped });
@@ -718,15 +719,17 @@ document.addEventListener("DOMContentLoaded", () => {
       if (x.marks) await patient(() => window.marksCloudStore.fromFile(id, x.marks), live);
       live();
       show("opening", 97);
+      upEnd(id);
       await cloudTask(id, "start", { title, open: 1 }, wrapped, { next: c.start });
       const s = await atRest(url, live);
       if (s.state === "failed" && SAID.includes(s.error_code)) throw new Error(t("err." + s.error_code));
       if (s.state === "failed") throw fail(REFUSED[s.error_code] || "ours");
-      for (const n of (await cloudJob(id)).opened?.notes || []) if (!notes.includes(n)) notes.push(n);
+      // (it is there: without an answer here only these notes are missing, and it must not be deleted)
+      for (const n of (await cloudJob(id).catch((e) => { if (e.stale) throw e; return {}; })).opened?.notes || []) if (!notes.includes(n)) notes.push(n);
       if (s.state === "done") keepMark(id);   // (it comes from a file: "Download this project now?" has its answer)
       return { id, notes };
     } catch (e) {
-      if (!e.stale && !e.open) await drop();   // (e.open: no answer came, so it may be running: it stays in the list)
+      if (e.stale) upStale(id); else if (!e.open) await drop();   // (e.open: no answer came, so it may be running: it stays in the list)
       if (!e.open) KEYS.cks.delete(id);
       throw e;
     } finally { OPENING.delete(id); }

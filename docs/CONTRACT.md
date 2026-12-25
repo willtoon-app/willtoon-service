@@ -1396,6 +1396,13 @@ with, so a `v: 1` project keeps its prices):
   form's files goes on naming it. Pages inside an archive or a PDF are not touched. While one is
   worked on, the tab keeps its size and time (`sessionStorage` `transapp_big`, never its name): when a phone short of memory
   ends the page, the next load says so, and that picture is left out in this tab.
+- **An upload that does not finish** (`web/cloud.js` `upOn`, `cloudUpDrop`, `cloudUpCut`; the hosted page only): while a
+  project's files are sent, the browser asks before the page is left, and the tab keeps a note `{id, user, left}`
+  (`sessionStorage` `transapp_upload_cut`) and holds a browser lock on the project. When the page is left, the project is
+  deleted with it, or by the tab's next page (`left`). When it broke off without a word (a phone ended the page, the
+  connection was lost), the project is shown as cut off at once ("Upload not finished"), not only when its links have run
+  out; a note whose lock another tab holds is left alone. The note goes before the start is sent: a start whose answer never
+  came may have begun the project.
 
 The service learns project totals, never a count per page, a page's name or a text:
 - **A text box** = a line that is lettered, not kept as drawn, with source text or a translation — one a person typed

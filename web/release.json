@@ -1,7 +1,7 @@
 {
  "v": 1,
- "commit": "592d69a4eb3bdf059945a21f3cb6306abd916fdd",
- "made": "2026-12-25T16:27:22Z",
+ "commit": "86d956beac4c7e0c983c44daca36618305ed4029",
+ "made": "2026-12-25T16:40:11Z",
  "files": {
   "about.css": "d6ec1daaf1eeb30944d3c862afbc80a91dbcf978eb484ca31aa27a5a1debe95a",
   "about.js": "64ff96af85279151be048256dbabc4fc2f6e1f026ccabe06f0cc23707f67cf6a",
@@ -113,9 +113,9 @@
   "lang_boot.js": "421eeafe2ea6ea8d7d1fafdf140e4e78d77d91bb1600f3441759ed98482dce31",
   "layout_i18n.js": "8fccc85d86d8c001b94fd34aff8047f7f52cbe30dd9e8353c51ff1e8bc3e03e6",
   "legal/pricing.html": "25bb491076aaf32d52f5372eee424960f5b08b64352d5a8098eff5fda0b6763b",
-  "legal/privacy.html": "46d7fec24dd1a5e8b886b58770d28d17e9e1905bfac1d84c4814389ed638040f",
-  "legal/refund.html": "8b8433f26e7251058764ef949881878bd2670bf8d4881ae64746f21f2d57c65f",
-  "legal/terms.html": "50be95d72fa95cf1bcfb618d0a2812945d3853ec05d8ee757542e4abc5470ee7",
+  "legal/privacy.html": "7a0066be7bf9bf4fc3cf09c8ff04981f1f994dab172cd0b172f623fe63411a08",
+  "legal/refund.html": "85865d3617c40104a1803f43854bf55328ae36f4e48548605a81e8657044d1ca",
+  "legal/terms.html": "3031df90b8c8205c1825230a06c6e166b7abe7b70a2902f6fe285d710ffd74b1",
   "lines.css": "faba4c09f2d8e9712d2a0295e96c373ded93dbc453f79206191a72b8d7bd4176",
   "lines.js": "c136ccf6b2fe28cc86cbb46749a1e450c61d949ecc2e0e6821acc262b995c7da",
   "lines_i18n.js": "d059a900459f0aaedaac5f16320009bcaf4a9f536bcae642e88605742f7799c4",
@@ -158,7 +158,7 @@
   "ru/how-to-use.html": "edfd543899438ae4b87e8ca698c3b46549e381ffd1e61e4ad377692ae6b23be1",
   "ru/index.html": "496c5b115739938c71a4d5a398d501ac4533630ea46f81e6fa8ddb5c6d66ad03",
   "sample_boot.js": "ed22096ef14f73d56fdc168076ff99c083d4bc99f6e8742e942e04caf1f2a544",
-  "security.html": "47e54024e875943464498c2afa09b6b0ca5a1ebd86d8cb1aad2d0de22408935d",
+  "security.html": "0ad66d503c06389bd68290d0167439ab3ba164469e425a4a6b3167d04283b1a1",
   "security.js": "42d2acc6609eda6056d14b1e8b51af89df50712e23ff6d3c9ba00184e7ff5497",
   "seller_line.js": "99194c4c1be701b828da420b79f25b627fed69c640583444179abf0ac45a2c06",
   "seo_placeholders.txt": "8c6f6b4e4766a6543f98fec82b4e792184ee591923ef9bf4002504e1c493a45b",
@@ -327,7 +327,7 @@
  },
  "source": {
   "repo": "https://github.com/willtoon-app/willtoon-service",
-  "tag": "release-592d69a",
+  "tag": "release-86d956b",
   "app": "https://github.com/willtoon-app/willtoon"
  }
 }

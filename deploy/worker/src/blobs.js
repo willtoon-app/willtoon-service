@@ -65,6 +65,31 @@ export function checkKeyBox(box) {
   return { v: 1, kdf: box.kdf, iter: box.iter, salt: box.salt, nonce: box.nonce, id: box.id, ct: box.ct };
 }
 
+/** An account's projects are under at most so many keys (one per browser that began without the password), and as many key
+ *  boxes are kept. A key without a project does not count. */
+export const KEYS_MAX = 8;
+export const manyKeysErr = () => err(409, "too_many_keys", "the projects of this account were made in 8 browsers already", { max: KEYS_MAX });
+
+/** PUT /api/keybox {boxes, was}: one key box per key of the account (1 to 8), and the nonces of the stored ones the page
+ *  read before it made these (none: []). More than 8 can be stored for a while: boxes that were put back (account.js). */
+export function checkKeyBoxes(b) {
+  if (!onlyKeys(b, ["boxes", "was"]) || !Array.isArray(b.boxes) || !b.boxes.length
+    || !Array.isArray(b.was) || b.was.length > 2 * KEYS_MAX || !b.was.every((n) => b64len(n, 12)))
+    throw err(400, "bad_keybox", "send the key boxes and the nonces of the stored ones");
+  if (b.boxes.length > KEYS_MAX) throw manyKeysErr();
+  const boxes = b.boxes.map(checkKeyBox);
+  if (new Set(boxes.map((x) => x.id)).size !== boxes.length) throw err(400, "bad_keybox", "two key boxes of one key");
+  return { boxes, was: b.was };
+}
+
+/** POST /api/key/fresh {keep, jobs}: the ids of the keys this device holds, and of the projects its question named. */
+export function checkFresh(b) {
+  const list = (a, max, ok) => Array.isArray(a) && a.length <= max && a.every((x) => typeof x === "string" && ok(x));
+  if (!onlyKeys(b, ["keep", "jobs"]) || !list(b.keep, 64, isAccountId) || !b.keep.length || !list(b.jobs, 1000, (x) => x.length < 40))
+    throw err(400, "bad_fresh", "keep: the ids of the keys this device holds; jobs: the ids of the projects to delete");
+  return b;
+}
+
 // ---------------------------------------------------------------- task envelopes (CRYPTO_FORMAT §9.2)
 export const ENVELOPE_AGE_S = 600;     // at most 10 minutes old …
 export const ENVELOPE_AHEAD_S = 60;    // … and 1 minute ahead of the Worker's clock

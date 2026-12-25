@@ -4,14 +4,14 @@
 import "../testlib/webcrypto.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { makeWorld, newProject, startedProject, runLastTask, accountOf, statusWrites, WT, USER, OTHER } from "../testlib/world.mjs";
+import { makeWorld, newProject, startedProject, runLastTask, accountOf, withCode, statusWrites, WT, USER, OTHER } from "../testlib/world.mjs";
 
 const ID = "0123456789abcdef";
 const ID2 = "fedcba9876543210";
 
 test("PUT /api/key: the account id once; the same again is fine, another is 409; shape checked", async () => {
   const w = await makeWorld();
-  assert.deepEqual((await w.call("GET", "/api/account")).data.key, { id: null, box: false });
+  for (const user of [USER, OTHER]) assert.deepEqual((await w.call("GET", "/api/account", { user })).data.key, { id: null, box: false });
   assert.deepEqual((await w.call("PUT", "/api/key", { body: { id: ID } })).data, { ok: true });
   assert.deepEqual((await w.call("PUT", "/api/key", { body: { id: ID } })).data, { ok: true });
   const r = await w.call("PUT", "/api/key", { body: { id: ID2 } });
@@ -19,8 +19,13 @@ test("PUT /api/key: the account id once; the same again is fine, another is 409;
   for (const bad of [{}, { id: "0123" }, { id: "0123456789ABCDEF" }, { id: 5 }])
     assert.equal((await w.call("PUT", "/api/key", { body: bad })).data.code, "bad_account_id");
   assert.deepEqual(w.r2.json(`u/${USER}/key.json`), { v: 1, id: ID });
-  assert.deepEqual((await w.call("GET", "/api/account")).data.key, { id: ID, box: false });
-  assert.equal((await w.call("GET", "/api/account", { user: OTHER })).data.key.id, null);
+  assert.deepEqual((await w.call("GET", "/api/account")).data.key, { id: ID, box: false, code: true });
+  await w.call("PUT", "/api/key", { body: { id: ID, nocode: true } });   // the mark is the first call's word, never a later one's
+  assert.deepEqual(w.r2.json(`u/${USER}/key.json`), { v: 1, id: ID });
+  await w.call("PUT", "/api/key", { body: { id: ID, nocode: true }, user: OTHER });
+  await w.call("PUT", "/api/key", { body: { id: ID }, user: OTHER });
+  assert.deepEqual(w.r2.json(`u/${OTHER}/key.json`), { v: 1, id: ID, nocode: 1 });
+  assert.deepEqual((await w.call("GET", "/api/account", { user: OTHER })).data.key, { id: ID, box: false });
 });
 
 test("a project key wrapped under another account key is refused", async () => {
@@ -37,14 +42,15 @@ test("a project key wrapped under another account key is refused", async () => {
 
 test("the key box: PUT (checked), GET as stored, 404 when none, DELETE; another account key refused", async () => {
   const w = await makeWorld();
-  const acct = await accountOf(w);
+  const acct = await WT.makeAccountKey();
+  await w.call("PUT", "/api/key", { body: { id: acct.id } });   // (as the page before several keys, the one that sends DELETE)
   assert.deepEqual([(await w.call("GET", "/api/keybox")).status, (await w.call("GET", "/api/keybox")).data.code], [404, "no_keybox"]);
   // a cheap box (1 round is refused by the Worker as by the format): shape only, made by hand
   const b64 = (n) => Buffer.from(new Uint8Array(n).fill(7)).toString("base64url");
   const box = { v: 1, kdf: "pbkdf2-sha256", iter: 600000, salt: b64(16), nonce: b64(12), id: acct.id, ct: b64(48) };
   assert.deepEqual((await w.call("PUT", "/api/keybox", { body: box })).data, { ok: true });
   assert.deepEqual((await w.call("GET", "/api/keybox")).data, box);
-  assert.deepEqual((await w.call("GET", "/api/account")).data.key, { id: acct.id, box: true });
+  assert.deepEqual((await w.call("GET", "/api/account")).data.key, { id: acct.id, box: true, boxes: [acct.id], code: true });
   for (const bad of [{ ...box, iter: 1000 }, { ...box, salt: b64(15) }, { ...box, extra: 1 }, { ...box, kdf: "scrypt" }, { ...box, ct: b64(48) + "=" }])
     assert.equal((await w.call("PUT", "/api/keybox", { body: bad })).data.code, "bad_keybox", JSON.stringify(bad));
   const r = await w.call("PUT", "/api/keybox", { body: { ...box, id: ID2 } });
@@ -56,6 +62,7 @@ test("the key box: PUT (checked), GET as stored, 404 when none, DELETE; another 
 test("POST /api/key/reset: every project and the key box go, then the new id; refused while a project runs", async () => {
   const w = await makeWorld();
   const acct = await accountOf(w);
+  await withCode(w);
   const ch = await startedProject(w);
   const b64 = (n) => Buffer.from(new Uint8Array(n).fill(3)).toString("base64url");
   await w.call("PUT", "/api/keybox", { body: { v: 1, kdf: "pbkdf2-sha256", iter: 600000, salt: b64(16), nonce: b64(12), id: acct.id, ct: b64(48) } });

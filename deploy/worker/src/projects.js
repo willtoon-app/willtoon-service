@@ -10,7 +10,7 @@ import { checkFiles, checkPageCount, PAGE_EXT, extOf, sealedMax, plainMb, UPLOAD
 import { sendTask } from "./modal.js";
 import { resolveOptions, settingsGet, favRead, quoteLimitOf } from "./userdata.js";
 import { b64urlBytes, checkEnvelope, envelopeHash, checkWrappedKey, checkTitleEnc, isSrcEnc, ENVELOPE_AGE_S, ENVELOPE_AHEAD_S,
-  ENVELOPE_BODY_MAX } from "./blobs.js";
+  ENVELOPE_BODY_MAX, KEYS_MAX, manyKeysErr } from "./blobs.js";
 import { whoOn, billAt, billOf, billedOf, billedPages, holdFor, pagesIn, whoOf, startTarget, whoTarget, continueTarget,
   finishTarget, checkWhoN, cleanWho, cleanBill, hy4On, ratesWithHy4, hy4Pages, translatorOf, lightOn, askLangOn } from "./price.js";
 import { boxOn, priceList, priceOf, cleanBx, chargeOf, lastCharge, cleanSeen, writeOff, roseOf, quoteOf, checkQuote, startCounts, restCounts,
@@ -490,6 +490,7 @@ function publicRow(row) {
   out.error_code = word(row.error_code);
   out.note_code = word(row.note_code);
   out.since = sinceOf(row);
+  if (row.deleting) out.deleting = 1;   // (a deletion cut short: the page says it and asks for it once more)
   return out;
 }
 
@@ -589,7 +590,7 @@ export async function detail(cx, id) {
   const own0 = !!row.bx && now.open === 2 && !rc.busy && await ownNone(cx, row.id);
   return json({
     ...rc.status, id: row.id, created: row.created, since: sinceOf(row), options: row.options, title_enc: row.title_enc ?? null,
-    reader: row.reader || { rtl: !!(row.options || {}).rtl, strip: false }, key: key || null, detail: det,
+    reader: row.reader || { rtl: !!(row.options || {}).rtl, strip: false }, key: key || null, detail: det, ...(row.deleting ? { deleting: 1 } : {}),
     ...(row.bx ? { box: { ...boxView(cx, now, rc, means, old), ...(own0 ? { own0: 1 } : {}) } } : {}),
   }, 200, NO_CACHE);
 }
@@ -828,6 +829,12 @@ export async function create(cx, request) {
   return json({ id, uploads, expires: live, ...(box ? { start } : {}) });
 }
 
+// The account key a project was made under: its row's `kid`; a row from before several keys is under the first one. A row
+// without a stored key (`keyed`) is under none.
+const keyOfRow = (r, first) => (r.keyed ? r.kid || first : null);
+/** The keys the account's projects are under (first: the account's first key). */
+export const keysInUse = (rows, first) => new Set(rows.map((r) => keyOfRow(r, first)).filter(Boolean));
+
 const accountKey = async (cx) => (await cx.store.getJSON(`u/${cx.user}/key.json`)) || {};
 
 /**
@@ -861,13 +868,17 @@ async function stays(cx, id, rows, ...names) {
 }
 
 // ---------------------------------------------------------------- PUT /api/projects/{id}/key
+// own: true = the page knows that its key is not the account's first one (a browser that began without the password);
+// without it (the page before several keys) such a key is refused, as ever. The row keeps the key's id (`kid`), so a page
+// sees from the list which projects it can open. Projects are under at most KEYS_MAX keys: a further one is refused here,
+// before anything is uploaded or held.
 export async function putKey(cx, id, request) {
   if (!ID_RE.test(id || "")) throw noProject();
   const body = await readJSON(request);
   const key = checkWrappedKey(body.key);
   const titleEnc = checkTitleEnc(body.title_enc, { optional: true });
   const acct = await accountKey(cx);
-  if (acct.id && acct.id !== key.id)
+  if (acct.id && acct.id !== key.id && body.own !== true)
     throw err(409, "wrong_account_key", "the project key was wrapped with another account key");
   // claim the row first (the list's etag guard makes this once only, also for two requests at the same moment)
   await cx.store.update(rowsKey(cx), (cur) => {
@@ -876,14 +887,16 @@ export async function putKey(cx, id, request) {
     if (!row) throw noProject();
     if (row.deleting) throw deletingErr();
     if (row.keyed) throw err(409, "key_exists", "this project has its key already");
-    return rows.map((r) => (r === row ? { ...r, keyed: true, title_enc: titleEnc } : r));
+    const used = keysInUse(rows, acct.id);
+    if (!used.has(key.id) && used.size >= KEYS_MAX) throw manyKeysErr();
+    return rows.map((r) => (r === row ? { ...r, keyed: true, kid: key.id, title_enc: titleEnc } : r));
   });
   try {
     await cx.store.putJSON(chKey(cx, id, "key.json"), key);
     await cx.store.update(chKey(cx, id, "meta.json"), (m) => ({ ...(m || {}), title_enc: titleEnc }));
     await stays(cx, id, await readRows(cx), "key.json", "meta.json");
   } catch (e) {
-    await patchRows(cx, { [id]: { keyed: false } }).catch(() => {});
+    await patchRows(cx, { [id]: { keyed: false, kid: undefined } }).catch(() => {});
     throw e;
   }
   return json({ ok: true });
@@ -2378,9 +2391,23 @@ export async function remove(cx, id) {
 }
 
 /**
- * "Start over" (account.js resetKey): every project goes. may() throws where none may go any more. -> false while one is
- * worked on (nothing is deleted then), or when one was made meanwhile on another device: that one stays with its hold, and the
- * same call may be made again.
+ * "Start fresh" (account.js freshKey): the projects under a key that is not in `keep` go. jobs: the ids the question
+ * named; one that is not among them (made meanwhile, or a call that is sent again later) -> 409 list_changed, nothing is
+ * deleted. -> how many went, null while one is worked on (nothing is deleted then either).
+ */
+export async function removeShut(cx, first, keep, jobs) {
+  return removeAll(cx, (rows) => {
+    const shut = rows.filter((r) => { const k = keyOfRow(r, first); return !!k && !keep.includes(k); });
+    if (shut.some((r) => !jobs.includes(r.id)))
+      throw err(409, "list_changed", "the projects changed meanwhile; nothing was deleted");
+    return shut;
+  });
+}
+
+/**
+ * "Start over" of the page before several keys (account.js resetKey): every project goes. may(rows) throws where one of
+ * them must stay or none may go any more. -> false while one is worked on (nothing is deleted then), or when one was made meanwhile on another
+ * device: that one stays with its hold, and the same call may be made again.
  */
 export async function removeEvery(cx, may) {
   if (await removeAll(cx, async (rows) => { await may(rows); return rows; }) === null) return false;

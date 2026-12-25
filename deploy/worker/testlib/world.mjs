@@ -158,10 +158,17 @@ export async function accountOf(w, user = USER) {
   if (!w.accounts.has(user)) {
     const k = await WT.makeAccountKey();
     w.accounts.set(user, k);
-    const r = await w.call("PUT", "/api/key", { body: { id: k.id }, user });
+    const r = await w.call("PUT", "/api/key", { body: { id: k.id, nocode: true }, user });
     if (r.status !== 200) throw new Error(`PUT /api/key: ${r.status} ${JSON.stringify(r.data)}`);
   }
   return w.accounts.get(user);
+}
+
+/** An account from before several keys: its first key may have a recovery code (key.json without `nocode`). -> key.json */
+export async function withCode(w, user = USER) {
+  const at = `u/${user}/key.json`, { nocode, ...key } = w.r2.json(at) || {};
+  await w.r2.put(at, JSON.stringify(key));
+  return key;
 }
 
 export const picture = (n, extra = "") => new TextEncoder().encode(`made-up picture ${n}${extra}`);
@@ -173,8 +180,8 @@ export const pics = (n) => Array.from({ length: n }, (_, i) => ({ name: `${Strin
  * files: [{name, bytes, kind?}] (plain). -> {id, ck, wrapped, create (the answer), files}
  */
 export async function newProject(w, { files = pics(2), pages, title = "Made-up project", options = { src: "ja", dst: "ko" },
-  user = USER, upload = true, key = true, extra = {} } = {}) {
-  const acct = await accountOf(w, user);
+  user = USER, upload = true, key = true, extra = {}, own = null } = {}) {
+  const acct = own || await accountOf(w, user);   // own: the key of a browser that began without the password
   const objs = files.map((f, i) => ({ ...f, obj: `f${String(i + 1).padStart(3, "0")}`, kind: f.kind || "page" }));
   const manifest = new TextEncoder().encode(JSON.stringify({ v: 1, title, files: objs.map((f) => ({ obj: f.obj, name: f.name, size: f.bytes.length })) }));
   const sealed = (n) => 20 + n + 16 * Math.max(1, Math.ceil(n / 1048576));
@@ -185,19 +192,19 @@ export async function newProject(w, { files = pics(2), pages, title = "Made-up p
   const { ck, wrapped } = await WT.makeProjectKey(acct.ak, { user, job: id });
   if (key) {
     const title_enc = await WT.encryptText(acct.ak, title, { user, ctx: `title:${id}` });
-    const k = await w.call("PUT", `/api/projects/${id}/key`, { body: { key: wrapped, title_enc }, user });
+    const k = await w.call("PUT", `/api/projects/${id}/key`, { body: { key: wrapped, title_enc, ...(own ? { own: true } : {}) }, user });
     if (k.status !== 200) throw new Error(`PUT key: ${k.status} ${JSON.stringify(k.data)}`);
   }
   if (upload) {
     for (const f of objs) await w.r2.put(`in/${user}/${id}/${f.obj}`, await WT.encryptBytes(ck, f.bytes, { job: id, name: f.obj }));
     await w.r2.put(`in/${user}/${id}/manifest`, await WT.encryptBytes(ck, manifest, { job: id, name: "manifest" }));
   }
-  return { id, ck, wrapped, create: c, files: objs, user, title };
+  return { id, ck, wrapped, create: c, files: objs, user, title, acct };
 }
 
 /** Seal a task for the project (the page's sealTask with the Worker's time) and POST it to the route. */
 export async function sealFor(w, ch, action, fields = {}, { t, user = ch.user || USER, job = ch.id } = {}) {
-  const acct = await accountOf(w, user);
+  const acct = ch.acct || await accountOf(w, user);
   const time = t ?? Math.floor(w.now / 1000);
   return WT.sealTask(w.info.features.crypto.pipeline, { ak: acct.ak, wrapped: ch.wrapped, user, job, action, fields, time });
 }

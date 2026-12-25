@@ -7,7 +7,7 @@
 import "../testlib/webcrypto.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { makeWorld, newProject, startedProject, sendTask, statusWrites, runLastTask, pics, WT, USER } from "../testlib/world.mjs";
+import { makeWorld, newProject, startedProject, sendTask, statusWrites, runLastTask, withCode, pics, WT, USER } from "../testlib/world.mjs";
 import { limitsFrom, publicLimits } from "../src/limits.js";
 
 const REDO = { page: "001", what: "read" };
@@ -121,6 +121,7 @@ test("no route resets the count: a project's deletion, a new project, a new acco
   await refusedStart();
   // a new account key: every project and the key box go, the count stays
   const k = await WT.makeAccountKey();
+  await withCode(w);
   w.accounts.set(USER, k);
   assert.equal((await w.call("POST", "/api/key/reset", { body: { id: k.id } })).status, 200);
   assert.equal((await w.call("DELETE", "/api/keybox")).status, 200);

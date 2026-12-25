@@ -1126,6 +1126,82 @@ class Stored:
         self.srv.server_close()
 
 
+# ---------------------------------------------------------------- verify_stored --boxes: the key boxes of all accounts
+def test_key_boxes(root):
+    from deploy import r2sync
+    with open(VECTORS, encoding="utf-8") as f:
+        made = json.load(f)["sections"]["js"]["keybox"]["box"]
+    A, B, C = "aaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbb", "cccccccccccccccc"
+    store = os.path.join(root, "boxes")
+    folder, asked = r2sync.FolderClient(store), []
+
+    class ReadOnly:
+        """Lists (three at a time) and reads: any other call of the storage is an AttributeError."""
+        def list_objects_v2(self, **a):
+            return folder.list_objects_v2(**a, MaxKeys=3)
+
+        def get_object(self, Bucket, Key):
+            asked.append(Key)
+            return folder.get_object(Bucket, Key)
+
+    def account(name, key, *boxes, raw=None):
+        for file, obj in (("key.json", key), ("keybox.json", boxes)):
+            if obj == ():
+                continue
+            if file == "keybox.json":
+                one = [b and {**made, "id": b} for b in obj]
+                obj = {**one[0], "more": one[1:]} if len(one) > 1 else one[0]
+            if key is not None or file == "keybox.json":
+                put(os.path.join(store, "b", "u", name, file), raw if raw and file == "keybox.json" else json.dumps(obj))
+        put(os.path.join(store, "b", "u", name, "jobs.json"), "[]")
+
+    def look():
+        real, r2sync.from_env = r2sync.from_env, lambda: (ReadOnly(), "b")
+        try:
+            return run(verify_stored.main, ["--boxes"])
+        finally:
+            r2sync.from_env = real
+
+    said = "key boxes whose key is neither the account's first nor one put out of use: {} (of {} key boxes)\n"
+    code, out = look()
+    check((code, out) == (0, said.format(0, 0)), f"--boxes: an empty storage ({code})\n{out}")
+    account("user-own", {"v": 1, "id": A}, A)
+    account("user-over", {"v": 1, "id": A, "was": [B, C]}, C)
+    account("user-both", {"v": 1, "id": A, "was": [B]}, A, B)
+    account("user-none", {"v": 1, "id": A})
+    account("user-gone", {"v": 1, "id": A}, None)
+    put(os.path.join(store, "b", "ch", "user-own", "job", "keybox.json"), "not a key box of an account")
+    before = r2sync.FolderClient(store).list_objects_v2("b")["Contents"]
+    code, out = look()
+    check((code, out) == (0, said.format(0, 4)), f"--boxes: the first key's box, one put out of use, none, a removed one: 0 of 4 ({code})\n{out}")
+    account("user-stray", {"v": 1, "id": A}, B)
+    account("user-more", {"v": 1, "id": A, "was": [B]}, A, B, C)
+    account("user-nokey", None, A)
+    code, out = look()
+    check((code, out) == (1, said.format(3, 9)), f"--boxes: another key's box alone, one behind others, one without a key.json: 3 of 9, exit 1 ({code})\n{out}")
+    account("user-broken", {"v": 1, "id": A}, A, raw="{")
+    account("user-odd", {"v": 1, "id": A}, A, raw=json.dumps({**made, "hint": "made up"}))
+    code, out = look()
+    check((code, out) == (1, said.format(3, 9) + "accounts that could not be read: 2\n"), f"--boxes: what cannot be read is said, not taken for none ({code})\n{out}")
+    check(not any(x in out for x in ("user-", A, B, C)), "--boxes: no account and no key id in what it prints")
+    check(asked and all(re.fullmatch(r"u/[^/]+/(key|keybox)\.json", k) for k in asked), "--boxes: reads key.json and keybox.json only")
+    after = {o["Key"]: o["ETag"] for o in r2sync.FolderClient(store).list_objects_v2("b")["Contents"]}
+    check(all(after.get(o["Key"]) == o["ETag"] for o in before), "--boxes: the files are as they were")
+
+    old = {k: os.environ.pop(k) for k in r2sync.R2_ENV if k in os.environ}
+    try:
+        code, out = run(verify_stored.main, ["--boxes"])
+        check(code == 2 and all(k in out for k in r2sync.R2_ENV), f"--boxes without the storage's settings: not run, they are named ({code})\n{out}")
+    finally:
+        os.environ.update(old)
+    for argv in ([], ["http://127.0.0.1:1"], ["--boxes", "http://127.0.0.1:1", "made-up"]):
+        try:
+            code = run(verify_stored.main, argv)[0]
+        except SystemExit as e:
+            code = e.code
+        check(code == 2, f"verify_stored {argv}: refused, exit 2 ({code})")
+
+
 # ---------------------------------------------------------------- verify_stored against what the Worker really writes
 # the Worker's own tests played for it: between them they write every field a row can have (checked below)
 ROW_PLAYS = ["ask_language", "box_switch", "draw", "notice", "projects", "projfile"]
@@ -1540,18 +1616,27 @@ def test_verify_stored(root):
               "a jobs.json row with text in its options", "jobs.json with text in a row")
         again(u + "key.json", json.dumps({"v": 1, "id": wrapped["id"], "ak": "00" * 32}).encode(), "an account key.json with more",
               "holds more than the key's id")
+        again(u + "key.json", json.dumps({"v": 1, "id": wrapped["id"], "nocode": "W1XX"}).encode(), "an account key.json with a word in its mark",
+              "holds more than the key's id")
         first = {"v": 1, "id": wrapped["id"]}
         hexes = "0123456789abcdef"
         for more, right in (({"was": [hexes]}, True), ({"was": [hexes], "next": {"id": hexes, "by": hexes}}, True), ({"next": {"id": hexes}}, True),
+                            ({"nocode": 1, "was": [hexes], "next": {"id": hexes}}, True), ({"nocode": 2}, False), ({"back": {}}, False),
                             ({"was": ["Made up words"]}, False), ({"was": hexes}, False), ({"was": []}, False), ({"was": [hexes] * 101}, False),
                             ({"next": {"id": hexes, "ak": "00" * 32}}, False), ({"next": {"id": "Made up words"}}, False),
                             ({"next": {"id": hexes, "by": "Made up words"}}, False), ({"next": {"by": hexes}}, False), ({"next": {}}, False),
                             ({"next": None}, False), ({"next": hexes}, False)):
             line = verify_stored.clear_problem("u", "key.json", {**first, **more})
             check((line == "") is right, f"verify_stored: an account key.json with {json.dumps(more)[:60]}: {'taken' if right else 'refused'}")
-        check(verify_stored.clear_problem("u", "keybox.json", None) == "", "verify_stored: a removed key box (null) is taken")
         again(u + "keybox.json", json.dumps({**js["keybox"]["box"], "passphrase_hint": "x"}).encode(), "a key box with more",
               "not a key box of format 1")
+        again(u + "keybox.json", json.dumps({**js["keybox"]["box"], "more": [{**js["keybox"]["box"], "ak": "00" * 32}]}).encode(),
+              "a second key box with more", "not a key box of format 1")
+        for more, right in ((7, True), (8, True), (15, True), (16, False)):
+            one = js["keybox"]["box"]
+            line = verify_stored.clear_problem("u", "keybox.json", {**one, "more": [one] * more})
+            check((line == "") is right, f"verify_stored: {more + 1} key boxes: {'taken' if right else 'too many'}")
+        check(verify_stored.clear_problem("u", "keybox.json", None) == "", "verify_stored: a removed password (null) is taken")
         again(c + "key.json", json.dumps({**wrapped, "ck": "00" * 32}).encode(), "a project key.json with a clear key",
               "not the wrapped form")
         st.objects[c + "trans/001.txt"] = b"made-up translated line"
@@ -1906,6 +1991,7 @@ def main():
     test_verify_site(root, web)
     test_hosted_page(root)
     test_verify_stored(root)
+    test_key_boxes(root)
     test_stored_rows(root)
     test_seller(root)
     test_seller_front(root)

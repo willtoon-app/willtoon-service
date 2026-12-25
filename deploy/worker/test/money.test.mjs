@@ -7,7 +7,7 @@
 import "../testlib/webcrypto.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { makeWorld, newProject, startedProject, sendTask, statusWrites, runLastTask, pics, WT, PAID_PAGES, USER } from "../testlib/world.mjs";
+import { makeWorld, newProject, startedProject, sendTask, statusWrites, runLastTask, withCode, pics, WT, PAID_PAGES, USER } from "../testlib/world.mjs";
 import { Ledger, monthStartIso, lotOf, LOT_PERCENTS } from "../src/ledger.js";
 import { limitsFrom } from "../src/limits.js";
 
@@ -282,6 +282,7 @@ test("free credits + every lot's unused = the balance, through an allowance hold
 // ---------------------------------------------------------------- holds settled from the project's own status
 const resetKey = async (w) => {
   const k = await WT.makeAccountKey();
+  await withCode(w);
   const r = await w.call("POST", "/api/key/reset", { body: { id: k.id } });
   w.accounts.set(USER, k);
   return r;

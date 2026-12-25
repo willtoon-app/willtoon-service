@@ -17,7 +17,7 @@
 import "../testlib/webcrypto.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { makeWorld, newProject, sendTask, sealFor, pics, WT, USER, shownNext } from "../testlib/world.mjs";
+import { makeWorld, newProject, sendTask, sealFor, withCode, pics, WT, USER, shownNext } from "../testlib/world.mjs";
 import { FakeLimiter } from "../testlib/fakes.mjs";
 import { BoxGpu } from "../testlib/box_gpu.mjs";
 import { autoCost } from "../src/box.js";
@@ -623,6 +623,7 @@ async function runSeed(seed, steps) {
     }
     // a new account key: whatever is still held is settled from each project's counts
     if (chance(0.5) && alive().every((p) => idle(p))) {
+      await withCode(w);
       const r = await w.call("POST", "/api/key/reset", { body: { id: (await WT.makeAccountKey()).id } });
       assert.equal(r.status, 200, `${JSON.stringify(r.data)}\n${where()}`);
       for (const p of alive()) settledFor(p, "the key reset");

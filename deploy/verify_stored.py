@@ -4,6 +4,7 @@ the contract names with nothing but numbers, codes and ids in it.
 
 Usage:
   WILLTOON_TOKEN=<your sign-in token> python deploy/verify_stored.py <api address> <project id> [--code-file F | --ask-code]
+  python deploy/verify_stored.py --boxes      (who runs the service: one count over the whole storage, see below)
 
 1. Signs in to the API with your own token (from the environment or --token-file; never on the command line, where
    the shell's history would keep it), asks for the project, and asks for the list of every object the storage holds
@@ -24,6 +25,13 @@ It ends with how many objects it checked out of how many the list names. The lis
 leaves out of it is not seen here. The recovery code and the token stay in this process; nothing is written to disk.
 
 Needs the `cryptography` package only for step 3 (the same one the GPU job uses: requirements.txt).
+
+--boxes counts the key boxes (CRYPTO_FORMAT §5) in the whole storage whose key is neither the first key of their account
+(key.json `id`) nor one that a start over put out of use (`was`). Where every account has one key there should be none: the
+page would ask for a password that opens another key. (An account that uses several keys has such boxes rightly.) It reads
+the accounts' key.json and keybox.json only, writes nothing and prints the numbers, no account and no key id. It needs the
+storage's settings in the environment as the GPU job does (R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET)
+and the `boto3` and `cryptography` packages. Exit code: 0 none, 1 some (or an account could not be read), 2 not run.
 """
 import argparse
 import base64
@@ -43,6 +51,7 @@ if os.path.dirname(HERE) not in sys.path:
 
 MAGIC = b"WTN1"
 CHUNK_SEALED = (1 << 20) + 16
+BOX_KEY = re.compile(r"u/([^/]+)/keybox\.json")
 TIMEOUT = 60
 UA = "willtoon-verify-stored/1"
 # readable headers a clear object would start with (pictures the app takes and makes, archives, PDF, JSON text)
@@ -111,7 +120,14 @@ BX_MAX = 10000000
 ROW_MORE = {"bx", "price", "billed", "auto", "hold_n", "agreed", "hy4_ok", "since", "claim", "mark", "light_task", "ao",
             "settled_st", "answered", "open", "nt", "deleting"}
 ROW_KEYS = {"id", "title_enc", "src_enc", "created", "options", "state", "n_pages", "n_done", "error_code", "note_code", "reader",
-            "files", "started", "task_at", "held", "keyed", "seen", "released"}
+            "files", "started", "task_at", "held", "keyed", "seen", "released", "kid"}
+
+
+def keybox_shape(b):
+    return isinstance(b, dict) and set(b) == {"v", "kdf", "iter", "salt", "nonce", "id", "ct"} and b["v"] == 1 \
+        and b["kdf"] == "pbkdf2-sha256" and isinstance(b["iter"], int) and b["iter"] >= 600000 \
+        and b64u(b["salt"], 16) is not None and b64u(b["nonce"], 12) is not None \
+        and isinstance(b["id"], str) and HEX16.fullmatch(b["id"]) is not None and b64u(b["ct"], 48) is not None
 
 
 def b64u(s, n=None):
@@ -217,17 +233,19 @@ def clear_problem(area, name, obj):
 
         def begun(o):
             return isinstance(o, dict) and set(o) - {"by"} == {"id"} and all(map(ident, o.values()))
-        ok = isinstance(obj, dict) and set(obj) - {"was", "next"} == {"v", "id"} and obj["v"] == 1 and ident(obj["id"]) \
+        ok = isinstance(obj, dict) and set(obj) - {"nocode", "was", "next"} == {"v", "id"} and obj["v"] == 1 and ident(obj["id"]) \
+            and obj.get("nocode", 1) == 1 \
             and ("was" not in obj or isinstance(obj["was"], list) and 0 < len(obj["was"]) <= 100 and all(map(ident, obj["was"]))) \
             and ("next" not in obj or begun(obj["next"]))
         return "" if ok else "the account's key.json holds more than the key's id"
     if area == "u" and name == "keybox.json":
-        if obj is None:   # (it went with a start over)
+        # (one box per key of the account: the first as it is, the others in "more"; null: the password was removed.
+        # More than 8 stand for a while when boxes were put back.)
+        if obj is None:
             return ""
-        ok = isinstance(obj, dict) and set(obj) == {"v", "kdf", "iter", "salt", "nonce", "id", "ct"} and obj["v"] == 1 \
-            and obj["kdf"] == "pbkdf2-sha256" and isinstance(obj["iter"], int) and obj["iter"] >= 600000 \
-            and b64u(obj["salt"], 16) is not None and b64u(obj["nonce"], 12) is not None \
-            and isinstance(obj["id"], str) and HEX16.fullmatch(obj["id"]) is not None and b64u(obj["ct"], 48) is not None
+        one = {k: v for k, v in obj.items() if k != "more"} if isinstance(obj, dict) else None
+        more = obj.get("more", []) if isinstance(obj, dict) else None
+        ok = isinstance(more, list) and ("more" not in obj or 0 < len(more) < 16) and all(map(keybox_shape, [one, *more]))
         return "" if ok else "keybox.json is not a key box of format 1 (CRYPTO_FORMAT §5)"
     if area == "u" and name == "jobs.json":
         if not isinstance(obj, list):
@@ -347,16 +365,77 @@ def download(url):
         raise Fail(f"the storage answered {e.code}") from None
 
 
+# ---------------------------------------------------------------- the key boxes of all accounts
+def stray_boxes(client, bucket):
+    """-> (key boxes, those of a key that is neither the account's first nor one put out of use, accounts that could not be read)"""
+    from concurrent.futures import ThreadPoolExecutor
+    from deploy import r2sync
+    users, more = [], {}
+    while True:
+        r = client.list_objects_v2(Bucket=bucket, Prefix="u/", **more)
+        users += [m.group(1) for m in (BOX_KEY.fullmatch(o["Key"]) for o in r.get("Contents", [])) if m]
+        if not r.get("IsTruncated"):
+            break
+        more = {"ContinuationToken": r["NextContinuationToken"]}
+
+    def read(user, name):
+        try:
+            obj = json.loads(client.get_object(Bucket=bucket, Key=f"u/{user}/{name}")["Body"].read())
+        except Exception as e:   # noqa: BLE001 (boto3's ClientError, a file that is not JSON)
+            if r2sync._missing(e):
+                return None
+            raise
+        if clear_problem("u", name, obj):
+            raise Fail("not in its form")
+        return obj
+
+    def one(user):
+        try:
+            box = read(user, "keybox.json")   # (the box first: a start over changes the key before the boxes)
+            key = read(user, "key.json") or {}
+        except Exception:   # noqa: BLE001 (counted, never named)
+            return 0, 0, 1
+        ids = [b["id"] for b in [box, *box.get("more", [])]] if box else []
+        return len(ids), sum(i != key.get("id") and i not in key.get("was", []) for i in ids), 0
+
+    with ThreadPoolExecutor(8) as pool:
+        seen = list(pool.map(one, users))
+    return tuple(sum(x[i] for x in seen) for i in range(3))
+
+
+def look_boxes():
+    from deploy import r2sync
+    try:
+        client, bucket = r2sync.from_env()
+    except (RuntimeError, ImportError) as e:   # (the names of the missing settings, or of the package)
+        print(f"not run: {e}", file=sys.stderr)
+        return 2
+    try:
+        n, stray, unread = stray_boxes(client, bucket)
+    except Exception as e:   # noqa: BLE001 (the list: a network error, an access refused; its class only)
+        print(f"not run: the storage could not be listed ({type(e).__name__})", file=sys.stderr)
+        return 2
+    print(f"key boxes whose key is neither the account's first nor one put out of use: {stray} (of {n} key boxes)")
+    if unread:
+        print(f"accounts that could not be read: {unread}")
+    return 1 if stray or unread else 0
+
+
 # ---------------------------------------------------------------- the run
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Show that your stored project is sealed (and open it with your own code).")
-    ap.add_argument("api", help="the API address, e.g. https://willtoon-api.example.workers.dev")
-    ap.add_argument("project", help="the project id (developer tools, Network: the page's requests to /api/projects/<id>)")
+    ap.add_argument("api", nargs="?", help="the API address, e.g. https://willtoon-api.example.workers.dev")
+    ap.add_argument("project", nargs="?", help="the project id (developer tools, Network: the page's requests to /api/projects/<id>)")
     ap.add_argument("--token-file", default="", help="a file holding your sign-in token (else $WILLTOON_TOKEN)")
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--code-file", default="", help="a file holding your recovery code")
     g.add_argument("--ask-code", action="store_true", help="type the recovery code (not shown)")
+    g.add_argument("--boxes", action="store_true", help="who runs the service: count the key boxes of no known key in the whole storage")
     a = ap.parse_args(argv)
+    if a.boxes and not a.api:
+        return look_boxes()
+    if a.boxes or not a.project:
+        ap.error("give the API address and the project id, or --boxes alone")
     token = ""
     if a.token_file:
         with open(a.token_file, encoding="utf-8") as f:

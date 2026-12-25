@@ -9,7 +9,7 @@
 import "../testlib/webcrypto.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { makeWorld, newProject, startedProject, sendTask, sealFor, statusWrites, pics, USER } from "../testlib/world.mjs";
+import { makeWorld, newProject, startedProject, sendTask, sealFor, statusWrites, withCode, pics, USER } from "../testlib/world.mjs";
 import { projectFileOn, openFiles, OPEN_TIMES, LIST_MAX, WAIT_TIMES } from "../src/projfile.js";
 import { limitsFrom, sealedSize } from "../src/limits.js";
 import { cleanBx, restCounts, quoteCounts, credits, billedCounts, againOf, quoteOf, extraHold, extraTerms, priceList } from "../src/box.js";
@@ -456,6 +456,7 @@ test("a start on its way counts as busy for a new account key and the account's 
     const make = async () => {
       const w = await makeWorld({ env: { ...ON, FREE_CREDITS_PER_MONTH: "3000" } });
       const ch = open ? await opening(w) : await newProject(w, { files: pics(2) });
+      await withCode(w);
       return [w, ch, () => (open ? begin(w, ch) : sendTask(w, ch, "start", {}))];
     };
     const [w, ch, go] = await make(), key = w.r2.json(`u/${USER}/key.json`);

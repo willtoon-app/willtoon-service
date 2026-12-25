@@ -1,31 +1,112 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The account's key routes and its deletion (CONTRACT §5.2; PRIVACY_DESIGN §2 and §5 "Deletion"). The Worker keeps only
-// what names a key (the account id, 16 hex letters: it reveals nothing of the key) and the key box as the page made it
-// (the account key under the user's passphrase: useless without it). Neither is ever opened here.
+// what names a key (the account id, 16 hex letters: it reveals nothing of the key) and the key boxes as the page made them
+// (an account key each, under the user's password: useless without it). Neither is ever opened here.
+// An account may have several keys: a browser that begins without the password makes its own, and every project names the
+// one it was made with (jobs.json `kid`). key.json holds the account's first key: rows without a `kid` are under it.
 import { err, json, readJSON, logLine, NO_CACHE } from "./http.js";
 import { takeNotes } from "./refund_notes.js";
 import { publicLimits, RETAIN_YEARS, RETAIN_DISPUTE_YEARS, REFUND_FEE_PERCENT, FULL_REFUND_DAYS, REFUND_DAYS,
   REFUND_KR_YEARS, CLAIM_YEARS, PAYOUT_BUSINESS_DAYS, DISPUTE_BLOCK_DAYS } from "./limits.js";
 import { ORDER_RE } from "./ledger.js";
-import { checkAccountId, checkKeyBox } from "./blobs.js";
-import { anyBusy, removeEvery, settleAllHolds, settleFinished, tasksUsed, claimWord, ID_RE } from "./projects.js";
+import { checkAccountId, checkKeyBox, checkKeyBoxes, checkFresh, KEYS_MAX, manyKeysErr } from "./blobs.js";
+import { readRows, anyBusy, removeEvery, removeShut, keysInUse, settleAllHolds, settleFinished, tasksUsed, claimWord, ID_RE } from "./projects.js";
 import { boxOn } from "./box.js";
 
 const keyKey = (cx) => `u/${cx.user}/key.json`;
 const boxKey = (cx) => `u/${cx.user}/keybox.json`;
 const busyAccount = () => err(409, "account_busy", "a project is being worked on right now; try again when it is done");
 
-// {v: 1, id, was?, next?}: was: the ids that "start over" put out of use; next: the id of one that is not finished (resetKey)
-async function accountId(cx) {
-  const k = await cx.store.getJSON(keyKey(cx));
-  return k && typeof k.id === "string" ? k.id : null;
+// {v: 1, id, nocode?, was?, next?}: nocode 1 = this page made the first key without showing a recovery code; without the mark
+// a person may hold one, and the page keeps a way to type it. was: the ids that "start over" put out of use; next: the id of
+// one that is not finished (resetKey)
+const firstKey = (cx) => cx.store.getJSON(keyKey(cx)).then((k) => (k && typeof k.id === "string" ? k : null));
+const accountId = async (cx) => (await firstKey(cx))?.id || null;
+
+// keybox.json: the first box as the format has it (CRYPTO_FORMAT §5), the others beside it in `more`. A page that knows
+// one box only (the one before several keys) reads the first and leaves the rest alone.
+function boxesOf(file) {
+  if (!file) return [];
+  const { more, ...one } = file;
+  return [one, ...(Array.isArray(more) ? more : [])];
+}
+/**
+ * The stored boxes (file) without those a start over left there: it was cut short right before they went (dropBoxes). Such a box is
+ * of a key put out of use (`was` of the account's first key) that has no project: nothing can be opened with it any more,
+ * and a page that knows one box only would take it for the account's.
+ */
+async function boxesNow(cx, file, first) {
+  const list = boxesOf(file), was = (first && first.was) || [];
+  if (!list.some((b) => was.includes(b.id))) return list;
+  const used = await keysUsed(cx, first);
+  return list.filter((b) => !was.includes(b.id) || used.has(b.id));
+}
+const keysUsed = async (cx, first) => keysInUse(await readRows(cx), first ? first.id : null);
+const boxFile = (list) => (list.length > 1 ? { ...list[0], more: list.slice(1) } : list[0]);
+const nonces = (list) => list.map((b) => b.nonce).join();
+const missingIn = (list, from) => from.filter((b) => !list.some((x) => x.id === b.id));
+/** At most `max` of them: the last ones whose key has no project go. (More than that stay where all have one.) */
+function atMost(list, max, used) {
+  const out = [...list];
+  for (let k; out.length > max && (k = out.findLastIndex((b) => !used.has(b.id))) >= 0;) out.splice(k, 1);
+  return out;
 }
 
-/** The key box as far as it is one of the account's key `id`, else null: a start over leaves `null` there (dropBox), and one
- *  cut short right before that the box of the old key, with which nothing can be opened any more. */
-const boxFor = (box, id) => (box && (!id || box.id === id) ? box : null);
-/** Is there a key box? (one that cannot be read is there) */
-const hasBox = (cx, id) => cx.store.getJSON(boxKey(cx)).then(async (b) => !!boxFor(b, await id), (e) => { if (e.broken) return true; throw e; });
+/**
+ * Every write of the boxes that can leave one out. make(boxes, first, used) -> the ones to store, from those that count now
+ * (boxesNow), the account's first key and the keys that have a project. No box goes whose key has a project: it may be the
+ * only way to open that one. The list of projects is another file, so a project may come between the look at it and the
+ * write; that is why it is looked at again after the write (putBack), against all boxes that were in the file, also those
+ * that did not count. goes: the id of the one box a person takes away on purpose.
+ * -> true: stored; false: a box was put back, the boxes are again what they were.
+ */
+async function storeBoxes(cx, make, goes = null) {
+  let all, list;
+  await cx.store.update(boxKey(cx), async (cur) => {
+    const first = await firstKey(cx), used = await keysUsed(cx, first), was = (first && first.was) || [];
+    all = boxesOf(cur);
+    list = make(all.filter((b) => !was.includes(b.id) || used.has(b.id)), first, used);
+    return list.length ? boxFile(list) : null;
+  });
+  return !(await putBack(cx, all, list, goes));
+}
+/** The same for a page that is not asked again: made anew with the boxes and projects as they are then. */
+async function storeBoxesNow(cx, make, goes) {
+  for (let i = 0; i < 4; i++) if (await storeBoxes(cx, make, goes)) return;
+  throw err(409, "changed_meanwhile", "this was changed at the same moment somewhere else; please try again");
+}
+
+/**
+ * After `list` was stored in the place of `all`: is a box gone whose key has a project now? Then the boxes are again what they
+ * were; where another device wrote over them meanwhile, its boxes stay and the missing ones join them. While the list of
+ * projects cannot be read, every box that went comes back, and the call ends with that error. -> was one put back?
+ * Projects that come and go meanwhile can make another box the needed one each time: after a few rounds all stay, more
+ * than KEYS_MAX of them (the next write that sets a password leaves out what no project needs).
+ * (A project that comes after this look is one that was made after the answer.)
+ */
+async function putBack(cx, all, list, goes = null, round = 1) {
+  const gone = missingIn(list, all).filter((b) => b.id !== goes);
+  if (!gone.length) return false;
+  let back = gone, bad = null, joined, kept;
+  try {
+    const used = await keysUsed(cx, await firstKey(cx));
+    back = gone.filter((b) => used.has(b.id));
+  } catch (e) { bad = e; }
+  if (back.length) {
+    await cx.store.update(boxKey(cx), async (cur) => {
+      const now = boxesOf(cur);
+      joined = kept = nonces(now) === nonces(list) ? all : [...now, ...missingIn(now, back)];
+      if (joined.length > KEYS_MAX && round < 4) {
+        const used = await keysUsed(cx, await firstKey(cx)).catch(() => null);
+        if (used) kept = atMost(joined, KEYS_MAX, used);
+      }
+      return boxFile(kept);
+    });
+    await putBack(cx, joined, kept, null, round + 1);
+  }
+  if (bad) throw bad;
+  return back.length > 0;
+}
 
 /**
  * The box rule's `held` of GET /api/account: the credits held now for running projects charged in credits (jobs.unit
@@ -41,11 +122,14 @@ async function heldCredits(cx) {
 
 // ---------------------------------------------------------------- GET /api/account
 export async function account(cx) {
-  const key = accountId(cx);
-  const [acct, id, box, lots, edits, held, ackAt] = await Promise.all([
-    cx.ledger.account(cx.user, cx.now(), cx.L, cx.plan), key, hasBox(cx, key),
+  const key = firstKey(cx);
+  const [acct, first, boxes, lots, edits, held, ackAt] = await Promise.all([
+    cx.ledger.account(cx.user, cx.now(), cx.L, cx.plan), key,
+    cx.store.getJSONOrNull(boxKey(cx)).then(async (file) => boxesNow(cx, file, await key)),
     cx.ledger.lots(cx.user, cx.L.jpRefundRestricted, 0), tasksUsed(cx), heldCredits(cx), cx.ledger.ackAt(cx.user),
   ]);
+  // key: the account's first key, is there a password (a key box), which keys it opens (`boxes`, only with one), and
+  // code: true when a recovery code may exist for the first key (an account made before)
   // free_back: when this month's free pages come back (the ledger counts them per UTC month)
   const d = new Date(cx.now());
   const freeBack = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)).toISOString();
@@ -61,7 +145,9 @@ export async function account(cx) {
   // chargeback of one of its purchases is open (no buying; days: the most it lasts if the reseller tells no end)
   const payBlock = lots.block && lots.block.why === "dispute" ? { ...lots.block, days: DISPUTE_BLOCK_DAYS } : lots.block;
   return json({ user: cx.user, plan: acct.plan, credits: acct.balance, free_left: acct.freeLeft,
-    available: acct.available, free_back: freeBack, limits: publicLimits(cx.L, acct.plan), tasks_used: edits, key: { id, box },
+    available: acct.available, free_back: freeBack, limits: publicLimits(cx.L, acct.plan), tasks_used: edits,
+    key: { id: first ? first.id : null, box: !!boxes.length, ...(boxes.length ? { boxes: boxes.map((b) => b.id) } : {}),
+      ...(first && first.nocode !== 1 ? { code: true } : {}) },
     paid_credits: lots.paid, free_credits: lots.free, expiring: lots.expiring, ...(held === null ? {} : { held }),
     ...(cx.freeState ? { free_block: cx.freeState } : {}), ...(ackAt === undefined ? {} : { ack_at: ackAt }),
     ...(payBlock ? { pay_block: payBlock } : {}) }, 200, NO_CACHE);
@@ -80,13 +166,15 @@ export async function ack(cx) {
   return json({ ok: true, ack_at: at }, 200, NO_CACHE);
 }
 
-// ---------------------------------------------------------------- PUT /api/key {id}
+// ---------------------------------------------------------------- PUT /api/key {id, nocode?}
 export async function putKey(cx, request) {
-  const id = checkAccountId((await readJSON(request)).id);
-  await cx.store.update(keyKey(cx), (cur) => {
+  const body = await readJSON(request), id = checkAccountId(body.id);
+  const mine = { v: 1, id, ...(body.nocode === true ? { nocode: 1 } : {}) };
+  // (made only where there is none: of two browsers at the first sign-in at the same moment one is told that it is second)
+  if (!(await cx.store.create(keyKey(cx), mine))) await cx.store.update(keyKey(cx), (cur) => {
     if (cur && cur.id && cur.id !== id)
       throw err(409, "account_key_exists", "this account has another key already");
-    return cur && cur.id ? cur : { v: 1, id };
+    return cur && cur.id ? cur : mine;
   });
   return json({ ok: true });
 }
@@ -96,8 +184,11 @@ const WAS_MAX = 100;   // (ids put out of use that are kept: the newest)
 const otherKey = () => err(409, "account_key_exists", "this account has another key now");
 
 /**
- * A new account key ("start over"): nothing sealed under the old one can be opened with it, so every project and the key box
- * go with it. The account's key changes once, forward, with the last write: until then the old one is the account's for every
+ * A new account key (the page before several keys, "start over"): nothing sealed under the old one can be opened with it,
+ * so every project and the key boxes go with it. Only where all projects are under the first key and that key may have a
+ * recovery code, as in an account made before several keys: else a browser that never had the code would take away what
+ * another one made and still opens. Then 409 account_key_exists, which that page answers with its unlock screen.
+ * The account's first key changes once, forward, with the last write: until then the old one is the account's for every
  * device, and a call cut short anywhere has changed none; the next one, with the same id or another, begins again.
  * An id never comes back: one that was the key, or that a call began with before another id took its place, is in `was` and
  * refused. The key's own id once more (its answer was lost) is answered, and no project goes.
@@ -110,47 +201,129 @@ export async function resetKey(cx, request) {
   const turn = (fn) => cx.store.update(keyKey(cx), (k) => fn(k || {}));
   const out = (k, x) => ({ was: [...(k.was || []), x].slice(-WAS_MAX) });
   const first = await file();
+  // the boxes that go: those there now. One set later, by whichever page, is of a password somebody has just chosen
+  const there = first.id === id ? [] : boxesOf(await cx.store.getJSONOrNull(boxKey(cx))).map((b) => b.nonce);
   const may = (k) => { if (k.id !== first.id || (k.was || []).includes(id)) throw otherKey(); };
   const mine = (k) => { may(k); if (first.id && k.next?.by !== by) throw busyAccount(); };
+  const known = (rows) => {
+    const used = [...keysInUse(rows, first.id)];
+    if (used.length && (!first.id || first.nocode === 1 || used.some((k) => k !== first.id)))
+      throw err(409, "account_key_exists", "this account has projects that another browser opens; nothing was deleted");
+  };
   if (first.id !== id) try {
+    known(await readRows(cx));
     if (first.id) await turn((k) => { may(k); return { ...k, ...(k.next && k.next.id !== id ? out(k, k.next.id) : {}), next: { id, by } }; });
-    if (!(await removeEvery(cx, async () => mine(await file())))) throw busyAccount();
+    if (!(await removeEvery(cx, async (rows) => { known(rows); mine(await file()); }))) throw busyAccount();
     if (first.id) await turn((k) => { mine(k); return { v: 1, id, ...out(k, k.id) }; });
     else if (!(await cx.store.create(keyKey(cx), { v: 1, id }))) throw otherKey();
   } catch (e) {
     if ((await file()).id !== id) throw e;   // (else the same call, sent twice at once: the other one has finished it)
   }
-  await dropBox(cx, id);
+  await dropBoxes(cx, there);
   return json({ ok: true });
 }
 
-/** The key box goes, unless it is one of the new key, which its page may have put already. The file stays as `null`. */
-async function dropBox(cx, id) {
+/**
+ * The key boxes that were there when the start over began (their nonces) go, but not one of the account's key as it is now, nor one
+ * whose key has a project by now (storeBoxes). One set since stays: another start over may have ended before this one's last
+ * step, and its page has set a password. Asked again, maybe much later (there: none), only what a start over left goes (boxesNow), never
+ * the box of another browser's key. The file stays as `null` (dropOneBox).
+ */
+async function dropBoxes(cx, there) {
   try {
-    if (await cx.store.getJSON(boxKey(cx))) await cx.store.update(boxKey(cx), (cur) => (cur && cur.id === id ? cur : null));
+    if (!(await cx.store.getJSON(boxKey(cx)))) return;
   } catch (e) {
     if (!e.broken) throw e;
     await cx.store.remove(boxKey(cx));   // (one that cannot be read)
+    return;
   }
+  await storeBoxesNow(cx, (boxes, first, used) => boxes.filter((b) => b.id === first?.id || used.has(b.id) || !there.includes(b.nonce)));
+}
+
+// ---------------------------------------------------------------- POST /api/key/fresh {keep: [key ids], jobs: [project ids]}
+/**
+ * "Start fresh" on a device that cannot open some of the projects: those under a key that is not in `keep` go, and only if
+ * the question named every one of them (`jobs`). The key boxes and the first key stay as they are: a box whose key has no
+ * project left opens nothing, and the device that holds the key may go on under it. An address of its own, never a flag of
+ * .../reset: a Worker that does not know it answers 404 and deletes nothing.
+ * -> {ok, deleted}; with nothing deleted: 409 list_changed (a project the question did not name), 409 account_busy.
+ */
+export async function freshKey(cx, request) {
+  const { keep, jobs } = checkFresh(await readJSON(request));
+  const deleted = await removeShut(cx, await accountId(cx), keep, jobs);
+  if (deleted === null) throw busyAccount();
+  return json({ ok: true, deleted });
 }
 
 // ---------------------------------------------------------------- GET / PUT / DELETE /api/keybox
+/**
+ * The page's boxes, all of them in one step: written only when the stored ones are still those it read (`was`), so a device
+ * that adds its key and one that changes the password never write over each other. The same again (its answer was
+ * lost) is fine. The first key's box goes first.
+ */
+async function putBoxes(cx, body) {
+  const { boxes, was } = checkKeyBoxes(body);
+  const inOrder = (first) => [...boxes.filter((b) => b.id === first?.id), ...boxes.filter((b) => b.id !== first?.id)];
+  if (!was.length && await cx.store.create(boxKey(cx), boxFile(inOrder(await firstKey(cx))))) return;
+  const needed = () => err(409, "box_needed", "a key box of a project of this account is missing in the list");
+  const stored = await storeBoxes(cx, (old, first, used) => {
+    const list = inOrder(first), at = nonces(old);
+    if (at !== was.join() && at !== nonces(list))
+      throw err(409, "keybox_changed", "the password was set or changed on another device meanwhile");
+    if (missingIn(list, old).some((b) => used.has(b.id))) throw needed();
+    return list;
+  });
+  if (!stored) throw needed();
+}
+
+/** The page before several keys: one box, of the first key. The others stay; where there is no room for one more, one
+ *  whose key has no project goes. */
+async function putOneBox(cx, box) {
+  const mine = (first) => {
+    if (first && first.id !== box.id) throw err(409, "keybox_wrong_key", "the key box holds another account key");
+  };
+  mine(await firstKey(cx));
+  if (await cx.store.create(boxKey(cx), box)) return;
+  await storeBoxesNow(cx, (old, first, used) => {
+    mine(first);   // (inside the guarded write as well: a start over may have ended since)
+    const others = atMost(old.filter((b) => b.id !== box.id), KEYS_MAX - 1, used);
+    if (others.length >= KEYS_MAX) throw manyKeysErr();
+    return [box, ...others];
+  });
+}
+
+/** The same page's "remove the passphrase": it knows one box, the first key's, and tells the person that the recovery code
+ *  still opens everything. Where that is not so (more boxes, a first key without a code) nothing is removed. The file stays
+ *  as `null`, which reads as none: the store cannot delete on a condition, and a box put meanwhile must stay. */
+async function dropOneBox(cx) {
+  const mine = await firstKey(cx);
+  if (!(await cx.store.getJSON(boxKey(cx)))) return;
+  await storeBoxesNow(cx, (old, first) => {
+    // (the key first, also where no box counts now: after a start over the box this page means is not the account's any more)
+    if (first?.id !== mine?.id || old.length > 1 || (old.length && (!mine || first.nocode === 1 || old[0].id !== mine.id)))
+      throw err(409, "keybox_changed", "the password opens more than this page knows; reload the page");
+    return [];
+  }, mine && mine.id);   // (that box goes though its key has projects: the recovery code opens them)
+}
+
 export async function keybox(cx, method, request) {
   if (method === "GET") {
-    const [stored, id] = await Promise.all([cx.store.getJSON(boxKey(cx)), accountId(cx)]);
-    const box = boxFor(stored, id);
-    if (!box) throw err(404, "no_keybox", "there is no key box");
-    return json(box, 200, NO_CACHE);
+    const [file, first] = await Promise.all([cx.store.getJSON(boxKey(cx)), firstKey(cx)]);
+    const boxes = await boxesNow(cx, file, first);
+    if (!boxes.length) throw err(404, "no_keybox", "there is no key box");
+    return json(boxFile(boxes), 200, NO_CACHE);
   }
   if (method === "PUT") {
-    const box = checkKeyBox(await readJSON(request));
-    const id = await accountId(cx);
-    if (id && id !== box.id) throw err(409, "keybox_wrong_key", "the key box holds another account key");
-    await cx.store.putJSON(boxKey(cx), box);
+    const body = await readJSON(request);
+    if (body && body.boxes !== undefined) {
+      await putBoxes(cx, body);
+      return json({ ok: true });
+    }
+    await putOneBox(cx, checkKeyBox(body));
     return json({ ok: true });
   }
   if (method === "DELETE") {
-    await cx.store.remove(boxKey(cx));
+    await dropOneBox(cx);
     return json({ ok: true });
   }
   throw err(405, "method", "this address does not take that method");

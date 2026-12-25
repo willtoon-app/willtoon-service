@@ -29,7 +29,7 @@ import { readRows, rowsKey, ID_RE, expiredRow, settleExpired, openLeft } from ".
 import { GONE, goneKey } from "./account.js";
 
 export const SWEEP_STATE = "sweep/state.json";
-const GONE_WAIT_S = 2 * 3600;   // a mark outlives every request, token (1 h) and upload link (15 min) of its account
+const GONE_WAIT_S = 2 * 3600;   // a mark outlives every request, token (1 h) and upload link (15 min, a big project's 1 h) of its account
 const GONE_ASKS = 10;   // calls to the accounts service a run for closed accounts (Workers Free: 50 in all)
 const LOST_SIZED = 10;   // folders without an account whose bytes are added up in one run
 export const SWEEP_PAGE = 100;   // users per list call: a page is finished or its place is kept (state.after)

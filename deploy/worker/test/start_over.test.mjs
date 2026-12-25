@@ -34,18 +34,21 @@ async function account(opts = {}) {
 }
 
 /** act() once, at the n-th step (a call to the file store or the ledger) of what runs next: before it, or after it and
- *  before its answer is there. at: did it get there? r: act's answer. */
+ *  before its answer is there. at: did it get there? r: act's answer. later: how many steps came after act. */
 function atStep(w, n, when, act) {
-  const out = { at: 0, steps: 0 }, back = [];
+  const out = { at: 0, steps: 0, later: 0 }, back = [];
+  let acting = false;
+  const now = async () => { acting = true; try { out.r = await act(); } finally { acting = false; } };
   const hook = (o, name) => {
     const real = o[name];
     back.push(() => { o[name] = real; });
     o[name] = async function (...a) {
       const here = !out.at && ++out.steps === n;
+      if (out.at && !acting) out.later++;
       if (here) out.at = 1;
-      if (here && when === "before") out.r = await act();
+      if (here && when === "before") await now();
       const r = await real.apply(this, a);
-      if (here && when === "after") out.r = await act();
+      if (here && when === "after") await now();
       return r;
     };
   };
@@ -232,11 +235,11 @@ test("start over cut short right after its last write: the new key stays the acc
     const at = w.r2.json(KEY).id, old = w.r2.json(BOXES);
     const said = (await get(w, "/api/account")).key, r = await w.call("GET", "/api/keybox");
     if (at === F.id) {   // (nothing has changed yet: the old key with its password)
-      assert.deepEqual([said, r.status, r.data.id], [{ id: F.id, box: true }, 200, F.id], what);
+      assert.deepEqual([said.id, said.box, r.status, r.data.id], [F.id, true, 200, F.id], what);
       continue;
     }
     cuts++;
-    assert.deepEqual([at, said, answer(r)], [own.id, { id: own.id, box: false }, [404, "no_keybox"]], what);
+    assert.deepEqual([at, said, answer(r)], [own.id, { id: own.id, box: false, code: true }, [404, "no_keybox"]], what);
     // the page goes on with it on another device: a project runs, and whoever starts over now is refused and changes nothing
     w.accounts.set(USER, own);
     const c = await startedProject(w, { title: "Under the new key" }), key = JSON.stringify(w.r2.json(KEY));
@@ -254,6 +257,275 @@ test("start over cut short right after its last write: the new key stays the acc
     assert.equal((await get(w, `/api/projects/${c.id}`)).state, rule === "pages" ? "done" : "awaiting", what);
   }
   assert.ok(cuts >= 4, String(cuts));
+});
+
+test("two start over, the later one ends first and its page sets a password: that password stays, whatever the other one still does", async () => {
+  let both = 0;
+  await everyStep(async (n, when, what) => {
+    const { w } = await account(), [B, C, D] = await Promise.all([1, 2, 3].map(() => WT.makeAccountKey()));
+    let told, mine, more;
+    const s = atStep(w, n, when, async () => {
+      told = await over(w, C.id);
+      if (told.status !== 200) return;
+      mine = box(C.id); more = box(D.id);   // (D: another browser's key, no project under it yet)
+      assert.equal((await w.call("PUT", "/api/keybox", { body: { boxes: [mine, more], was: [] } })).status, 200, what);
+    });
+    const r = await over(w, B.id);
+    s.off();
+    if (!s.at) return false;
+    if (told.status !== 200 || w.r2.json(KEY).id !== C.id) return true;   // (refused, or the other one came after it)
+    if (r.status === 200) both++;
+    const b = await w.call("GET", "/api/keybox");
+    assert.deepEqual([b.status, b.data.nonce, (b.data.more || []).map((x) => x.nonce)], [200, mine.nonce, [more.nonce]], what);
+    assert.deepEqual((await get(w, "/api/account")).key.box, true, what);
+    return true;
+  });
+  assert.ok(both > 0, "a late end was among them");
+});
+
+test("start over asked again while the list of projects cannot be read: an error, and the password stays", async () => {
+  const { w } = await account(), B = await WT.makeAccountKey(), mine = box(B.id);
+  assert.equal((await over(w, B.id)).status, 200);
+  assert.equal((await w.call("PUT", "/api/keybox", { body: mine })).status, 200);
+  await w.r2.put(LIST, "{");
+  assert.equal((await quiet(() => over(w, B.id))).status, 503);
+  assert.equal(w.r2.json(BOXES).nonce, mine.nonce);
+  // a box file that cannot be read itself goes: nothing can be opened with it
+  await w.r2.put(LIST, "[]");
+  await w.r2.put(BOXES, "{");
+  assert.equal((await quiet(() => over(w, B.id))).status, 200);
+  assert.equal(w.r2.objects.has(BOXES), false);
+});
+
+test("a password is sent with the old key, and at each step of it a start over ends and its page sets another: the new one stays", async () => {
+  let ran = 0;
+  for (const when of ["before", "after"]) for (let n = 1; ; n++) {
+    const { w, F } = await account(), B = await WT.makeAccountKey(), mine = box(B.id), what = `${when} ${n}`;
+    const s = atStep(w, n, when, async () => {
+      assert.equal((await over(w, B.id)).status, 200, what);
+      assert.equal((await w.call("PUT", "/api/keybox", { body: mine })).status, 200, what);
+    });
+    const r = await w.call("PUT", "/api/keybox", { body: box(F.id) });
+    s.off();
+    if (!s.at) break;
+    ran++;
+    assert.ok(r.status === 200 || answer(r).join() === "409,keybox_wrong_key", `${what} ${answer(r)}`);
+    const b = await w.call("GET", "/api/keybox");
+    assert.deepEqual([b.status, b.data.id, b.data.nonce, b.data.more], [200, B.id, mine.nonce, undefined], what);
+  }
+  assert.ok(ran >= 6, String(ran));
+});
+
+// the boxes in the file, and the ones that must be there: those of `had` whose key has a project now
+const boxesIn = (w) => { const f = w.r2.json(BOXES); return f ? [f, ...(f.more || [])].map((b) => b.nonce) : []; };
+const neededOf = (w, had) => { const used = new Set((w.r2.json(LIST) || []).map((r) => r.kid)); return had.filter((b) => used.has(b.id)).map((b) => b.nonce); };
+const keeps = (w, had, what) => assert.deepEqual(neededOf(w, had).filter((n) => !boxesIn(w).includes(n)), [], `${what}: a box of a project is gone`);
+/** What a start over that was cut short right before its last step leaves: the new first key C, the old one's box still there. */
+async function cutShort(more = []) {
+  const w = await makeWorld(), [F, C] = [await accountOf(w), await WT.makeAccountKey()], had = [box(F.id), ...more.map((k) => box(k.id))];
+  await w.r2.put(KEY, JSON.stringify({ v: 1, id: C.id, was: [F.id] }));
+  await w.r2.put(BOXES, JSON.stringify(had.length > 1 ? { ...had[0], more: had.slice(1) } : had[0]));
+  w.accounts.set(USER, C);
+  return { w, F, C, had };
+}
+
+test("a start over, and at each step of it a project is made with the old key or with another browser's: the box of that key stays", async () => {
+  let late = 0, last = 0;
+  for (const whose of ["old", "other", "both"]) await everyStep(async (n, when, step) => {
+    const w = await makeWorld(), F = await accountOf(w), [B, C] = [await WT.makeAccountKey(), await WT.makeAccountKey()], what = `${whose} ${step}`;
+    await w.r2.put(KEY, JSON.stringify({ v: 1, id: F.id }));
+    const had = [F, B].map((k) => box(k.id));
+    assert.equal((await w.call("PUT", "/api/keybox", { body: { boxes: had, was: [] } })).status, 200, what);
+    const s = atStep(w, n, when, async () => {
+      const changed = w.r2.json(KEY).id === C.id, out = [];
+      for (const k of whose === "both" ? [F, B] : [whose === "old" ? F : B]) out.push(await newProject(w, { title: "Meanwhile", own: k, upload: false }));
+      return changed && out;
+    });
+    const r = await quiet(() => over(w, C.id));
+    s.off();
+    if (!s.at) return false;
+    // (after the very last step: a project that comes when all is done; its page has the key and sets a box anew)
+    if (when === "after" && !s.later) { last++; assert.equal(r.status, 200, what); return true; }
+    keeps(w, had, what);
+    if (s.r) {   // (after the key was changed: the projects stay, and the start over is done)
+      late++;
+      assert.deepEqual([r.status, neededOf(w, had).length, boxesIn(w).length], [200, s.r.length, s.r.length], what);
+      assert.equal((await get(w, "/api/account")).key.box, true, what);
+    }
+    return true;
+  });
+  assert.ok(late > 10, String(late));
+  assert.equal(last, 3);
+});
+
+test("a password is set or removed after a start over was cut short, and at each step of it a project is made with the old key: its box stays", async () => {
+  const calls = {
+    "new page": (w, C, B) => w.call("PUT", "/api/keybox", { body: { boxes: [w.mine = box(B.id)], was: [] } }),
+    "older page": (w, C) => w.call("PUT", "/api/keybox", { body: w.mine = box(C.id) }),
+    "older page, remove": (w) => w.call("DELETE", "/api/keybox"),
+    "the start over again": (w, C) => over(w, C.id),
+  };
+  for (const [name, send] of Object.entries(calls)) {
+    const said = new Set();
+    let ran = 0, last = 0;
+    for (const when of ["before", "after"]) for (let n = 1; ; n++, ran++) {
+      const { w, F, C, had } = await cutShort(), B = await WT.makeAccountKey(), what = `${name} ${when} ${n}`;
+      const s = atStep(w, n, when, () => newProject(w, { title: "Old key", own: F, upload: false }));
+      const r = await quiet(() => send(w, C, B));
+      s.off();
+      if (!s.at) break;
+      said.add(r.status);
+      assert.ok(s.r.id, what);
+      if (when === "after" && !s.later) { last++; assert.equal(r.status, 200, what); }   // (when all was done, as above)
+      else keeps(w, had, what);
+      if (r.status === 200 && w.mine) assert.ok(boxesIn(w).includes(w.mine.nonce), `${what}: told yes, its box is there`);
+      if (r.status === 409) assert.deepEqual(boxesIn(w), [had[0].nonce], `${what}: refused, as it was`);
+    }
+    assert.ok(ran >= 6 && last === 1, `${name} ${ran} ${last}`);
+    assert.ok([...said].every((x) => x === 200 || x === 409), `${name} ${[...said]}`);
+  }
+});
+
+test("the list of projects cannot be read, from any look at it on: every box stays and the call fails", async () => {
+  const calls = [(w, C, B) => w.call("PUT", "/api/keybox", { body: { boxes: [box(B.id)], was: [] } }), (w, C) => w.call("PUT", "/api/keybox", { body: box(C.id) }),
+    (w) => w.call("DELETE", "/api/keybox"), (w, C) => over(w, C.id)];
+  let failed = 0;
+  for (const [i, send] of calls.entries()) for (const made of [false, true]) for (let n = 1; ; n++) {
+    const { w, F, C, had } = await cutShort(), B = await WT.makeAccountKey(), what = `${i} ${made} ${n}`, real = w.r2.get.bind(w.r2);
+    let k = 0, off = false;
+    w.r2.get = async (key, ...a) => {
+      if (key === LIST && !off && ++k >= n) {
+        if (made && k === n) { off = true; await newProject(w, { title: "Old key", own: F, upload: false }); off = false; }
+        throw new Error("made-up: the store does not answer");
+      }
+      return real(key, ...a);
+    };
+    const r = await quiet(() => send(w, C, B));
+    w.r2.get = real;
+    if (k < n) break;
+    failed++;
+    assert.ok(r.status >= 500, `${what} ${r.status}`);
+    assert.deepEqual(boxesIn(w), had.map((b) => b.nonce), what);
+  }
+  assert.ok(failed >= 12, String(failed));
+});
+
+test("remove the passphrase is sent with the old key, and at each step of it a start over ends and its page sets a password: that one stays", async () => {
+  let ran = 0;
+  for (const when of ["before", "after"]) for (let n = 1; ; n++, ran++) {
+    const { w } = await account(), B = await WT.makeAccountKey(), mine = box(B.id), what = `${when} ${n}`;
+    let told;
+    const s = atStep(w, n, when, async () => {
+      told = await over(w, B.id);
+      if (told.status === 200) assert.equal((await w.call("PUT", "/api/keybox", { body: mine })).status, 200, what);
+    });
+    const r = await w.call("DELETE", "/api/keybox");
+    s.off();
+    if (!s.at) break;
+    // (the second step is its look at the key: one that came to it after the start over knows the new key, and its box goes)
+    if (told.status === 200 && n >= (when === "after" ? 2 : 3)) assert.deepEqual([boxesIn(w), [200, 409].includes(r.status)], [[mine.nonce], true], what);
+  }
+  assert.ok(ran >= 6, String(ran));
+});
+
+test("remove the passphrase, and a start over is cut short at any step of it and a project made with the old key at any later one: its box stays", async () => {
+  let refused = 0, both = 0;
+  for (let n = 1; n <= 8; n++) for (let m = n; m <= 10; m++) {
+    const { w, F } = await account(), C = await WT.makeAccountKey(), what = `start over ${n}, project ${m}`, had = [w.r2.json(BOXES)];
+    const real = { get: w.r2.get.bind(w.r2), put: w.r2.put.bind(w.r2) };
+    let k = 0, inside = false, cut = false, seen;
+    const step = async () => {
+      if (inside) return;
+      inside = true;
+      k++;
+      if (k === n) {   // (cut right before the boxes went: the old box is left, and counts as none)
+        cut = true;
+        assert.equal((await quiet(() => over(w, C.id))).status, 500, what);
+        cut = false;
+      }
+      if (k === m) { both++; assert.ok((await newProject(w, { title: "Old key", own: F, upload: false })).id, what); }
+      inside = false;
+    };
+    w.r2.get = async (key, ...a) => {
+      await step();
+      const r = await real.get(key, ...a);
+      if (key === KEY && !inside) seen = w.r2.json(KEY).id;
+      return r;
+    };
+    w.r2.put = async (key, ...a) => {
+      if (cut && key === BOXES) throw new Error("made-up: cut short");
+      await step();
+      return real.put(key, ...a);
+    };
+    const r = await w.call("DELETE", "/api/keybox");
+    Object.assign(w.r2, real);
+    // (it saw the new key: refused, the box stays. It saw the old one to the end: the person took that box away before the start over)
+    if (seen === C.id) keeps(w, had, `${what} ${r.status}`);
+    if (r.status !== 200) { refused++; assert.deepEqual(answer(r), [409, "keybox_changed"], what); }
+  }
+  assert.ok(refused > 9 && both > 15, `${refused} ${both}`);
+});
+
+/** An account whose nine boxes all stay: a password is set, and at every look at the projects another key's is the one that is needed. */
+async function nineBoxes() {
+  const w = await makeWorld({ env: { LIMIT_PENDING_PROJECTS: "1000" } }), keys = [await accountOf(w)];
+  while (keys.length < 9) keys.push(await WT.makeAccountKey());
+  const seven = keys.slice(0, 7), [R, S] = keys.slice(7), X = await WT.makeAccountKey(), boxes = new Map(keys.map((k) => [k, box(k.id)]));
+  const some = (...ks) => ks.map((k) => boxes.get(k)), make = (own) => newProject(w, { title: "Made-up", own, upload: false });
+  assert.equal((await w.call("PUT", "/api/keybox", { body: { boxes: some(...seven, S), was: [] } })).status, 200);
+  const was = boxesIn(w), real = { get: w.r2.get.bind(w.r2), put: w.r2.put.bind(w.r2) }, out = { w, keys, X, boxes, looks: 0, writes: 0 };
+  let begun = false, inside = false, one = null;
+  const swap = async () => {
+    const other = one && one.own === R ? S : R;
+    if (one) assert.equal((await drop(w, one)).status, 200);
+    one = { ...(await make(other)), own: other };
+  };
+  w.r2.get = async (key, ...a) => {
+    if (key === LIST && begun && !inside && ++out.looks > 2 && out.looks < 60) { inside = true; await swap(); inside = false; }
+    return real.get(key, ...a);
+  };
+  w.r2.put = async (key, ...a) => {
+    if (key === BOXES && !inside) out.writes++;
+    const r = await real.put(key, ...a);
+    if (key === BOXES && !begun) {   // (right after its write: another device's password, and the projects)
+      begun = inside = true;
+      for (const k of seven) await make(k);
+      assert.equal((await w.call("PUT", "/api/keybox", { body: { boxes: some(...seven, R), was: boxesIn(w) } })).status, 200);
+      one = { ...(await make(S)), own: S };
+      inside = false;
+    }
+    return r;
+  };
+  out.r = await quiet(() => w.call("PUT", "/api/keybox", { body: { boxes: [box(X.id)], was } }));
+  Object.assign(w.r2, real);
+  return out;
+}
+
+test("projects come and go under two keys at every look while boxes are put back: the call ends, and every box stays", async () => {
+  const { w, keys, boxes, r, looks, writes } = await nineBoxes();
+  assert.deepEqual(answer(r), [409, "box_needed"]);
+  assert.ok(looks < 30 && writes < 10, `${looks} looks, ${writes} writes`);
+  assert.deepEqual(boxesIn(w).sort(), keys.map((k) => boxes.get(k).nonce).sort());
+});
+
+test("more boxes stand than an account has keys: the next password goes through, from a page that knows all and from one that knows the first", async () => {
+  for (const page of ["all", "first"]) {
+    const { w, keys } = await nineBoxes(), had = boxesIn(w), used = new Set(w.r2.json(LIST).map((x) => x.kid));
+    assert.deepEqual([had.length, used.size], [9, 8], page);
+    const mine = keys.filter((k) => used.has(k.id)).map((k) => box(k.id));
+    const send = (body) => w.call("PUT", "/api/keybox", { body });
+    if (page === "all") {
+      assert.deepEqual(answer(await send({ boxes: mine, was: had.slice(1) })), [409, "keybox_changed"]);
+      assert.deepEqual(answer(await send({ boxes: mine, was: Array(17).fill(had[0]) })), [400, "bad_keybox"]);
+      assert.equal((await send({ boxes: mine, was: had })).status, 200);
+      assert.deepEqual(boxesIn(w).sort(), mine.map((b) => b.nonce).sort());
+    } else {
+      const first = box(keys[0].id), needed = w.r2.json(BOXES).more.filter((b) => used.has(b.id)).map((b) => b.nonce);
+      assert.equal((await send(first)).status, 200);
+      assert.deepEqual(boxesIn(w), [first.nonce, ...needed]);
+      assert.equal(needed.length, 7);
+    }
+  }
 });
 
 test("an id that a start over began with and another one overtook never comes back", async () => {

@@ -6,7 +6,7 @@
 import "../testlib/webcrypto.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { makeWorld, newProject, sendTask, sealFor, statusWrites, pics, WT, USER, shownNext } from "../testlib/world.mjs";
+import { makeWorld, newProject, sendTask, sealFor, statusWrites, withCode, pics, WT, USER, shownNext } from "../testlib/world.mjs";
 import { BoxGpu } from "../testlib/box_gpu.mjs";
 import { cutAt } from "../testlib/cut.mjs";
 import { dailyJob } from "../src/index.js";
@@ -798,6 +798,7 @@ test("the account's deletion and a new account key settle an open box hold by th
     await confirmShown(w, ch);
     await gpu.run();   // done, not read: the hold of the confirm is open (1 free credit + 18 bought ones)
     assert.deepEqual([job(w, ch.id).status, job(w, ch.id).free_held, job(w, ch.id).paid_held], ["held", 1, 18]);
+    if (how === "key") await withCode(w);
     const r = how === "delete" ? await w.call("POST", "/api/account/delete", { body: {} })
       : await w.call("POST", "/api/key/reset", { body: { id: (await WT.makeAccountKey()).id } });
     assert.equal(r.status, 200, `${how} ${JSON.stringify(r.data)}`);

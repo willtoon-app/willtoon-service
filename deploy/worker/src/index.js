@@ -308,6 +308,7 @@ async function api(cx, request, url, parts) {
   if (a === "key") {
     if (parts.length === 1 && m === "PUT") return acct.putKey(cx, request);
     if (parts.length === 2 && b === "reset" && m === "POST") return acct.resetKey(cx, request);
+    if (parts.length === 2 && b === "fresh" && m === "POST") return acct.freshKey(cx, request);
     throw notFound();
   }
   if (a === "keybox" && parts.length === 1) return acct.keybox(cx, m, request);

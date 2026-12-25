@@ -37,7 +37,7 @@ Modal app "willtoon" (deploy/modal_app.py)
 | `ch/<user>/<job>/draw/<page>.json`, `.mul.png`, `.top.png`, `.frames.png`, `.h<NNNN>.<mul\|top\|frames>.png` | 🎨 a page's drawing layers and the layer snapshots of its undo / redo steps (at most 32 of each layer a page; the step list is inside the sealed JSON), sealed under the project key; the GPU job never pulls, pushes or removes `draw/` (`r2sync.py` `BROWSER_DIRS`) | browser (presigned PUT, `POST …/draw/links`) | 14 days (per object, from its save) |
 | `ch/<user>/<job>/marks/marks.<rev>.json.enc` | ☑ the project's marked lines: one set (the newest `rev`), its plain JSON padded to whole 4 KiB steps, sealed under the project key with its path bound in, its `rev` in it (CRYPTO_FORMAT §8); the GPU job never pulls, pushes or removes `marks/` (`BROWSER_DIRS`) | browser (presigned PUT, `POST /api/projects/{id}/marks/links`) | 14 days (from its last save) |
 | `u/<user>/key.json` | `{v: 1, id}`: the account key's id (names it, reveals nothing) | Worker, from the page | none |
-| `u/<user>/keybox.json` | the key box (the account key under the user's passphrase), if the user made one | Worker, from the page | none |
+| `u/<user>/keybox.json` | the key boxes (each account key under the user's password), if the user chose one | Worker, from the page | none |
 | `u/<user>/settings.json`, `favorites.json`, `orders.json` | CONTRACT §6 and the ★ / ✋ objects (no content) | Worker | none |
 | `u/<user>/tasks.json` | `{v: 1, day, n}`: tasks sent to the GPU job that UTC day (start, ▶ Continue, edit, redo: the daily cap; an undo / redo of a page's text step is an edit) | Worker | none |
 | `u/<user>/own.json` | `{v: 1, day, n, open}`: the pages lettered on the service's own cost that UTC day (price list v2: a free step whose page has no saved copy, a free text box on a page that came with a project file), and what the edits on their way were given; a project's deletion takes nothing out | Worker | none |
@@ -178,9 +178,9 @@ one after the other on one port. The card therefore holds, at the peak: the tran
 |---|---|
 | `GET /api/info` | static: `langs.describe()` + features (`links: false`, `uploads: "direct"`, `events: "poll"`, `stop: false`, `download: false`, `signin`, `legal`, `pay`, `crypto: {v: 1, pipeline: {kid, pub}, build}`) built at deploy time into `info.json` |
 | `GET /api/time` | `{now}`: the `t` of an envelope comes from the Worker's clock |
-| `GET /api/account` | `{user, plan, credits, free_left, available, free_back, limits, tasks_used, key: {id, box}, paid_credits, free_credits, expiring}` |
-| `PUT /api/key`, `POST /api/key/reset`, `GET` · `PUT` · `DELETE /api/keybox` | the account key's id (once; a new one deletes every project and the box first) and the key box, shape-checked |
-| `POST /api/projects` | `{options, pages, files: [{obj, size, kind}]}` → `{id, uploads: [{obj, url, headers}]}` (presigned PUT, 15 min, `application/octet-stream`, each link signing its file's announced size); limits on the page's page count and the sealed sizes; 429 `too_many_pending` (10 projects added and not started in 24 h, `u/<user>/added.json`) |
+| `GET /api/account` | `{user, plan, credits, free_left, available, free_back, limits, tasks_used, key: {id, box, boxes?, code?}, paid_credits, free_credits, expiring}` |
+| `PUT /api/key`, `POST /api/key/reset`, `POST /api/key/fresh`, `GET` · `PUT` · `DELETE /api/keybox` | the id of the account's first key, "Start fresh" (the projects under keys this device does not hold go, each named by the question; no box, not the first key), and the key boxes, shape-checked, none left out while its key has a project |
+| `POST /api/projects` | `{options, pages, files: [{obj, size, kind}]}` → `{id, uploads: [{obj, url, headers}]}` (presigned PUT, 15 min, 60 for a big project, `application/octet-stream`, each link signing its file's announced size); limits on the page's page count and the sealed sizes; 429 `too_many_pending` (10 projects added and not started in 24 h, `u/<user>/added.json`) |
 | `PUT /api/projects/{id}/key` | `{key, title_enc}` once; a start without it is refused |
 | `POST …/start`, `…/resume`, `…/edit`, `…/redo` | `{envelope}` → task `start` / `continue` / `edit` / `redo`; start holds the pages of the task (`max_pages` above), ▶ Continue the same for the pages left (409 `pages_held`, 402 `continue_needs_credits` / `not_enough_pages`; 409 `nothing_to_continue` for a project that ended done with every page lettered); edit / redo hold no pages and are only for a project whose pages are all lettered (409 `not_finished`). Every task sent (start, ▶ Continue, edit, redo) takes one of the day's tasks (429 `too_many_tasks`), given back when the hold or the send fails |
 | `GET /api/projects` | rows with `title_enc` (no title); active / held ones refreshed from their status.json |
@@ -357,7 +357,7 @@ the zip's directory before anything is unpacked: `too_big`), `deploy/modal_app.p
   the page announced (Content-Length, as the drawing links do; the announced size is checked against the kind's limit at create, and
   at the start each stored object must be exactly its announced size: a shorter one counts as not uploaded, a larger one is refused,
   both removed), so what one account's links can store in a day is 10 creates × the files of a project × their announced sizes,
-  kept ≤ 1 day when never started (the `in/` lifecycle rule; a deleted project's links stay valid for their 15 minutes). R2 refuses
+  kept ≤ 1 day when never started (the `in/` lifecycle rule; a deleted project's links stay valid for their 15 minutes, a big one's for 60, and what still arrives by one goes by the same rule, a drawing by the `ch/` rule). R2 refuses
   a body of another size on such a link (403, nothing stored; tested on the real store 2026-12-20); left: `cpu_ms` (`[limits]`, Workers Paid); dashboard caps (the operator's runbook).
   The jobs-at-once count and the project's place among them are one guarded write of
   the account's list (`jobs.json`, its etag): of two starts or tasks of different projects at the same moment one passes,

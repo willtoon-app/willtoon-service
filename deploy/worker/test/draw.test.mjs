@@ -256,14 +256,14 @@ test("a project being deleted gives no links; deleting the project or the accoun
   for (const c of [ch, keep]) await w.r2.put(`ch/${USER}/${c.id}/draw/001.json`, await sealPart(c, "001", "json", new Uint8Array(50)));
   // a delete cut short half-way leaves the row marked
   const rows = w.r2.json(`u/${USER}/jobs.json`);
-  await w.r2.put(`u/${USER}/jobs.json`, JSON.stringify(rows.map((r) => (r.id === ch.id ? { ...r, deleting: 1 } : r))));
+  await w.r2.put(`u/${USER}/jobs.json`, JSON.stringify(rows.map((r) => (r.id === ch.id ? { ...r, deleting: 1700000000 } : r))));
   for (const [method, path, body] of [["POST", `/api/projects/${ch.id}/draw/links`, { page: "001", put: [{ part: "mul", size: 100 }] }],
     ["GET", `/api/projects/${ch.id}/draw/links?page=001`], ["GET", `/api/projects/${ch.id}/draw`]]) {
     const r = await w.call(method, path, { body });
     assert.deepEqual([r.status, r.data.code], [409, "deleting"], path);
   }
   const listed = (await w.call("GET", "/api/projects")).data.jobs.find((j) => j.id === ch.id);
-  assert.equal(listed.deleting, undefined, "the mark is not shown");
+  assert.equal(listed.deleting, 1, "the list says that it is going, not since when");
   assert.equal((await w.call("POST", `/api/projects/${ch.id}/delete`, { body: {} })).status, 200);
   assert.deepEqual(w.r2.keys(`ch/${USER}/${ch.id}/`), []);
   assert.equal(w.r2.keys(`ch/${USER}/${keep.id}/draw/`).length, 1, "the other project's drawing stays");

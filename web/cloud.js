@@ -157,6 +157,7 @@ function sessLoad() {
   const q = new URLSearchParams(location.search);
   if (q.has("customer_session_token")) {
     q.delete("customer_session_token");
+    CLOUD.buyHere = true;   // (this page asks for the credits: cloudAcctLoad, buyStart)
     const rest = String(q);
     history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
   }
@@ -1134,8 +1135,9 @@ function cloudWire() {
   document.addEventListener("visibilitychange", () => {   // back on the tab: catch up at once
     if (CLOUD.on) cloudAway();   // (hidden: once a minute from now on; shown: no more)
     if (!CLOUD.on || document.hidden || !APP.started || !CLOUD.sess) return;
-    window.mgNowSyncSoon?.(0); if (MG.job) mgRefresh(); cloudAcctLoad();
+    window.mgNowSyncSoon?.(0); if (MG.job) mgRefresh(); cloudAcctLoad(); buyBack();
   });
+  window.addEventListener("focus", () => { if (!document.hidden) buyBack(); });   // (the seller's window stood beside this one)
   // the deletion countdowns: their timer stops while the tab is hidden and catches up at once when it is shown again
   document.addEventListener("visibilitychange", () => {
     if (!CLOUD.on) return;
@@ -1821,6 +1823,7 @@ async function cloudAcctLoad() {
     return;
   }
   CLOUD.refused = false;
+  buySeen(); needSeen();
   if (CLOUD.acct.key && KEYS.ak) KEYS.acct = { id: CLOUD.acct.key.id || null, box: !!CLOUD.acct.key.box };
   acctRender();
   keepAckShow();   // (the first project's box: asked when the account says ack_at null)
@@ -1893,7 +1896,7 @@ function acctRender() {
   // colour is needed to read it; then the rest in words. Nothing bought and nothing to buy: no "bought" anywhere
   const v = bx || { num: acctPut(t("cloud.available", { n: ACCT_AT }), fmtN(a.available)),
     free: t("cloud.free", { n: fmtN(a.free_left), max: fmtN(max) }),
-    bought: bought ? esc(t("cloud.credits", { n: fmtN(paid) })) + (ex ? ` <span class="chip exp-chip" id="acct-exp-chip">${esc(tCount("exp.chip", exVars, { n: ex.credits }))}</span>` : "") : "",
+    bought: bought ? esc(t("cloud.credits", { n: buyWord(paid, fmtN(paid)) })) + (ex ? ` <span class="chip exp-chip" id="acct-exp-chip">${esc(tCount("exp.chip", exVars, { n: ex.credits }))}</span>` : "") : "",
     lines: [
       ex ? `<span class="exp-line">${esc(tCount(Number(ex.days) === 0 ? "exp.lineToday" : "exp.line", exVars, { n: ex.credits, days: ex.days }))}</span>` : "",
       // (once: while the box says why it opened, the date is in that message)
@@ -1957,6 +1960,8 @@ const LOT_NO_MONEY = ["jp_restricted", "past_12_months"];
 window.LOT_NO_MONEY = LOT_NO_MONEY;
 const lotRefundable = (l) => !LOT_NO_MONEY.includes(l.code);
 const lotPriced = (l) => lotRefundable(l) && l.code !== "price_unknown" && l.amount_minor !== null && l.amount_minor !== undefined && !!l.currency;
+// a refund of it gives money back (a credit or two left of a purchase can round down to nothing: those stay to be used)
+const rfGives = (l) => lotRefundable(l) && !(lotPriced(l) && !(Number(l.amount_minor) > 0));
 const unusedWith = (lots, code) => lots.filter((l) => l.code === code).reduce((s, l) => s + Number(l.unused || 0), 0);
 // what one purchase gives back: the amount and full / the server's percent (lot_answer), or why there is no amount
 function lotRefundText(l) {
@@ -2021,7 +2026,7 @@ function rfRow(l, { several = false, tick = false, why = "" } = {}) {
   const note = why || (lotPriced(l) ? (several ? fmtMoney(l.amount_minor, l.currency) : "") : lotRefundText(l));
   const text = `<span class="rf-line"><span>${esc(tn("rf.line", Number(l.unused), { n: fmtN(l.unused), date: fmtDay(l.day) }))}</span>`
     + (note ? `<span class="hint">${esc(note)}</span>` : "") + `</span>`;
-  if (tick) return `<li class="lot"><label class="lot-tick inline"><input type="checkbox" ${lotRefundable(l) ? `data-order="${esc(l.order)}" checked` : "disabled"}>${text}</label></li>`;
+  if (tick) return `<li class="lot"><label class="lot-tick inline"><input type="checkbox" ${rfGives(l) ? `data-order="${esc(l.order)}" checked` : "disabled"}>${text}</label></li>`;
   return `<li class="lot">${text}</li>`;
 }
 const rfLines = (lines) => lines.map((s) => `<div class="acct-line">${esc(s)}</div>`).join("");
@@ -2055,9 +2060,9 @@ function rfRender() {
     say("");
     return;
   }
-  const several = lots.length > 1, tick = lots.filter(lotRefundable).length > 1;
+  const several = lots.length > 1, tick = lots.filter(rfGives).length > 1;
   // (one refundable purchase: no tick box to read, its order number is sent all the same)
-  const rows = lots.map((l) => rfRow(l, { several, tick }) + (!tick && lotRefundable(l) ? `<input type="checkbox" hidden data-order="${esc(l.order)}" checked>` : ""));
+  const rows = lots.map((l) => rfRow(l, { several, tick }) + (!tick && rfGives(l) ? `<input type="checkbox" hidden data-order="${esc(l.order)}" checked>` : ""));
   body.innerHTML = (lots.length ? list(rows) : rfLines([t("rf.none")])) + `<div id="rf-sum" class="rf-back" role="status"></div>`;
   more.innerHTML = list(lots.map((l) => lotHtml(l))) + rfLines([...lotNotes(lots, []), t("rf.payout", { days })]) + rules;
   say(r.err || (d.busy ? t("rf.busy") : ""));
@@ -2073,28 +2078,79 @@ function rfAgain() {
 }
 function rfTotal() {
   const r = CLOUD.rf; if (!r || r.done) return;
-  const all = r.dry.lots || [], on = new Set(rfTicked()), lots = all.filter((l) => on.has(l.order)), back = totalsText(lotsTotals(lots));
+  const all = r.dry.lots || [], on = new Set(rfTicked()), lots = all.filter((l) => on.has(l.order)), some = all.some(rfGives);
+  const back = totalsText(lotsTotals(some ? lots : all));   // (nothing to tick: "$0.00" for a rest too small to give money back)
   // what the ticked purchases give back (none with a known price: we look it up), or "tick one" while some can be ticked
   const sum = $("#rf-sum");
-  sum.textContent = back ? t("rf.back", { amounts: back }) : on.size ? t("lot.unknownNote") : all.some(lotRefundable) ? t("rf.tickOne") : "";
+  sum.textContent = back ? t("rf.back", { amounts: back }) : on.size ? t("lot.unknownNote") : some ? t("rf.tickOne") : "";
   sum.classList.toggle("rf-plain", !back); sum.hidden = !sum.textContent;
   $("#rf-go").disabled = !on.size || !!r.dry.busy || !!CLOUD.rfBusy;
+}
+// A refund can have gone through although its answer never came (a bad connection), or in another tab while this window
+// stood open. The account's own records say so: a line "refund_owed" took exactly this purchase's unused credits off, and the
+// purchase is no longer among those with unused ones. -> back: those of `orders`; open: one of them can still be refunded
+async function rfGone(r, orders) {
+  const rows = (await api("/api/account/history")).ledger || [];
+  const back = (r.dry.lots || []).filter((l) => orders.includes(l.order)
+    && rows.some((x) => x.kind === "refund_owed" && x.order === l.order && Number(x.credits) === -Number(l.unused)));
+  if (!back.length) return { back, open: true, now: null };
+  const now = await postJSON("/api/account/refund?dry=1", {}), left = new Set((now.lots || []).map((l) => l.order));
+  return { back: back.filter((l) => !left.has(l.order)), open: orders.some((o) => left.has(o)), now };
+}
+// the answer d with these purchases among the refunded ones
+function rfWith(d, back) {
+  const all = [...(d.refunded || []), ...back], has = new Set(back.map((l) => l.order));
+  return { ...d, refunded: all, skipped: (d.skipped || []).filter((s) => !has.has(s.order)), totals: lotsTotals(all),
+    credits_taken: all.reduce((s, l) => s + Number(l.unused || 0), 0) };
+}
+// no answer came: true = the refund had gone through, and r.done is what the lost answer would have said
+async function rfLost(r, orders) {
+  const g = await rfGone(r, orders);
+  if (g.open || !g.back.length || CLOUD.rf !== r || r.done) return false;
+  const has = new Set(g.back.map((l) => l.order));
+  r.done = rfWith({ paid_credits: g.now.paid_credits, payout_business_days: g.now.payout_business_days,
+    skipped: orders.filter((o) => !has.has(o)).map((order) => ({ order, code: "nothing_unused" })) }, g.back);
+  r.err = "";
+  return true;
+}
+const RF_LOOK_S = [2, 3, 5, 10, 20, 30];
+// still no word: looked again by itself, at growing distances, while the window is open and Refund is not pressed again
+async function rfLook(r, orders, epoch) {
+  for (const s of RF_LOOK_S) {
+    await new Promise((ok) => setTimeout(ok, s * 1000));
+    if (CLOUD.epoch !== epoch) return;
+    if (CLOUD.rf !== r) { cloudAcctLoad(); return; }   // (closed: the balance is asked again)
+    if (r.done || CLOUD.rfBusy) return;
+    try { if (!(await rfLost(r, orders)) || CLOUD.rfBusy) continue; } catch (e) { if (e.stale) return; continue; }
+    rfAgain(); $("#rf-close").focus(); cloudAcctLoad();
+    return;
+  }
 }
 async function rfGo() {
   const r = CLOUD.rf; if (!r || r.done || CLOUD.rfBusy) return;
   const orders = rfTicked(); if (!orders.length) return;
   CLOUD.rfBusy = true; $("#rf-go").disabled = true;
   const epoch = CLOUD.epoch;
+  let lost = false;
   try {
-    const d = await postJSON("/api/account/refund", { orders });
-    if (CLOUD.epoch !== epoch || CLOUD.rf !== r) return;
+    let d = await postJSON("/api/account/refund", { orders });
+    // left out because nothing unused is in it any more: refunded a moment ago (then this is said), or used
+    const gone = (d.skipped || []).filter((s) => s.code === "nothing_unused").map((s) => s.order);
+    if (gone.length) { try { const { back } = await rfGone(r, gone); if (back.length) d = rfWith(d, back); } catch (e) { /* its line says "Already refunded or used." */ } }
+    if (CLOUD.epoch !== epoch) return;
+    if (CLOUD.rf !== r) { cloudAcctLoad(); return; }   // (closed meanwhile: the balance is asked again)
     r.done = d; r.err = "";
   } catch (e) {
-    if (e.stale || CLOUD.rf !== r) return;
-    r.err = e.message;
+    if (e.stale || CLOUD.epoch !== epoch) return;
+    lost = !(e.status < 500);   // (no answer, or the server's trouble: it may have gone through all the same)
+    r.err = lost && !e.status ? t("toast.netFail") : e.message;   // (an answer cut off in the middle too)
     if (e.body?.code === "account_busy") r.dry = { ...r.dry, busy: true };
+    if (lost) { try { await rfLost(r, orders); } catch (er) { /* looked again below */ } }
+    if (CLOUD.epoch !== epoch) return;
+    if (CLOUD.rf !== r) { cloudAcctLoad(); return; }
   } finally { CLOUD.rfBusy = false; }
   rfAgain();
+  if (lost && !r.done) rfLook(r, orders, epoch);
   if (r.done) { $("#rf-close").focus(); cloudAcctLoad(); }
 }
 OV.onClose.refund = () => { CLOUD.rf = null; $("#rf-body").innerHTML = $("#rf-more-body").innerHTML = ""; $("#rf-msg").hidden = true; };
@@ -2150,12 +2206,77 @@ function acctMsgRender() {
   if (!bxl) lines.push(t(cloudPacks().length ? "cloud.buyOr" : "cloud.buySoon"));
   m.innerHTML = lines.map((s) => `<div>${esc(s)}</div>`).join("");
 }
+// a new answer about the account: once there is enough (bought meanwhile, or given back) the message has done its work; else
+// it says how many are left now
+function needSeen() {
+  const need = CLOUD.need, avail = Number(CLOUD.acct.available || 0);
+  if (need) CLOUD.need = avail >= Math.max(1, Number(need.credits ?? need.n) || 0) ? null : { ...need, left: undefined };
+}
+
+// ---------------------------------------------------------------- after Buy: the credits come by themselves
+// The seller tells the Worker of a purchase, often only after the person is back on this page. So the page asks again by
+// itself, at growing distances, until there are more bought credits than before (buy.from). Meanwhile their number reads
+// "One moment…" and not 0, which would look like lost money.
+const BUY_ASK_S = [2, 3, 5, 8, 12, 20, 30, 45, 60, 60];   // (four minutes in all)
+const BUY_KEEP_MS = 30 * 60 * 1000;   // so long after the press on Buy, coming back to this page starts the questions again
+const paidOf = (a) => Number(a?.paid_credits ?? a?.credits ?? 0);
+const buyNow = () => (CLOUD.buy && CLOUD.buy.user === cloudUser() ? CLOUD.buy : null);
+function buyEnd() {
+  if (CLOUD.buy) { clearTimeout(CLOUD.buy.timer); CLOUD.buy.chan?.close(); }
+  CLOUD.buy = null;
+}
+// sure: `from` is the number before the purchase. The page the seller sends the person back to is a new one and does not know
+// it (the credits may be there already): it asks the page where Buy was pressed, if that is still open
+function buyStart(from, sure) {
+  buyEnd();
+  const b = CLOUD.buy = { user: cloudUser(), from, sure, at: Date.now(), n: 0, asking: false, timer: null, chan: null };
+  try { b.chan = new BroadcastChannel("willtoon-buy"); } catch (e) { return; }
+  b.chan.onmessage = (e) => {
+    const d = e.data;
+    if (CLOUD.buy !== b || d?.user !== b.user) return;
+    if (d.ask) { if (b.sure) b.chan.postMessage({ user: b.user, from: b.from }); return; }
+    if (b.sure || !Number.isFinite(d.from)) return;
+    b.from = d.from; b.sure = true; buySeen(); acctRender();
+  };
+  if (!sure) b.chan.postMessage({ user: b.user, ask: true });
+}
+function buyBack() {   // the person is back on this page
+  const b = CLOUD.buy;
+  if (!b) return;
+  if (!buyNow() || Date.now() - b.at > BUY_KEEP_MS) { buyEnd(); return; }
+  b.n = 0; b.asking = true;
+  buyNext(b); acctRender();
+}
+function buyNext(b) {
+  clearTimeout(b.timer);
+  if (b.n >= BUY_ASK_S.length) { b.asking = false; acctRender(); return; }
+  b.timer = setTimeout(async () => {
+    if (CLOUD.buy !== b || document.hidden) return;   // (hidden: coming back starts them again)
+    if (!buyNow()) { buyEnd(); return; }
+    await cloudAcctLoad();
+    if (CLOUD.buy === b) buyNext(b);
+  }, BUY_ASK_S[b.n++] * 1000);
+}
+function buySeen() {   // the account's answer is here
+  if (CLOUD.buyHere) { CLOUD.buyHere = false; buyStart(paidOf(CLOUD.acct), false); buyBack(); return; }
+  const b = buyNow();
+  if (b && paidOf(CLOUD.acct) > b.from) buyEnd();
+}
+// the number of bought credits in words
+function buyWord(n, words) {
+  const b = buyNow();
+  return b?.asking && (b.sure || !b.from) ? (n > 0 ? words + " · " : "") + t("key.working") : words;
+}
+
 async function cloudBuy(k) {
   const user = cloudUser();
   if (!user) { cloudSignedOut(); return; }
   // no outside script is ever loaded into this page: the checkout opens in a new window (Polar: its Checkout
   // Link), and the credits arrive through the provider's webhook to the Worker
   if (!cloudPacks().length) return;
+  // a double tap is one purchase: one window (a second one when the first is closed, or has gone to the seller)
+  const last = CLOUD.buying;
+  if (last && !last.w.closed && (last.asking || Date.now() - last.at < 1000)) return;
   // The reseller gets only a random order reference, never the account id (the privacy page): the Worker makes it and
   // keeps it with the account (POST /api/pay/polar; schema.sql pay_refs), and its webhook reads the
   // account back from it. No e-mail is passed (legal draft §0.2); locale = the checkout's language. The window is opened
@@ -2163,7 +2284,9 @@ async function cloudBuy(k) {
   // page (opener = null) before it goes to the reseller, and sent there once the Worker has answered.
   let w = null;
   try { w = window.open("", "_blank"); if (w) w.opener = null; } catch (e) { w = null; }
-  if (!w) { toast(tLater(t, "cloud.payFail", { msg: "pop-up blocked" }), true, 8000); return; }
+  // (the browser gives no reason, so the sentence ends before it)
+  if (!w) { toast(() => t("cloud.payFail", { msg: "" }).replace(/\s*[:\uff1a]\s*$/, ""), true, 8000); return; }
+  const mine = CLOUD.buying = { w, at: Date.now(), asking: true };
   try {
     // Polar docs read 2026-11-24, again 2026-12-10 (polar.sh/docs/features/checkout/links): a Checkout Link takes
     // ?reference_id= (saved in the checkout's metadata, copied to the order: the Worker's pay_polar.js reads it)
@@ -2175,11 +2298,12 @@ async function cloudBuy(k) {
     if (u.protocol !== "https:") throw new Error(t("code.unknown", { code: "pay_link" }));
     u.searchParams.set("reference_id", ref);
     u.searchParams.set("locale", uiLang());
-    w.location.replace(u.toString());   // (back on this tab, the account box asks again: visibilitychange)
+    w.location.replace(u.toString());   // (back on this page, the account is asked again: buyBack)
+    buyStart(paidOf(CLOUD.acct), true);
   } catch (e) {
     try { w.close(); } catch (er) { /* already closed by the person */ }
     toast(tLater(t, "cloud.payFail", { msg: e.message }), true, 8000);
-  }
+  } finally { mine.asking = false; }
 }
 
 // ---------------------------------------------------------------- new project: limits first, then direct uploads

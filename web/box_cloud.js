@@ -726,7 +726,7 @@ window.boxAcct = (a, o) => {
   return { chip: window.boxChip(avail),
     num: acctPut(tn("acct.available", avail, { credits: ACCT_AT }), boxF(avail)),
     free: t("acct.freeMonth", { left: boxF(boxWhole(Number(a.free_left))), free: boxF(max) }),
-    bought: o.bought ? esc(t("acct.bought", { credits: boxF(paid) })) : "",
+    bought: o.bought ? esc(t("acct.bought", { credits: buyWord(paid, boxF(paid)) })) : "",
     lines: [
       held > 0 ? esc(tn("acct.heldCredits", held, { credits: boxF(held) })) : "",
       ex ? `<span class="exp-line">${esc(tn(Number(ex.days) === 0 ? "acct.expLineToday" : "acct.expLine", Number(ex.credits), exVars))}</span>` : "",

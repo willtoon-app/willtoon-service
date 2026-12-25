@@ -1,7 +1,7 @@
 {
  "v": 1,
- "commit": "62e28ece33500468861733cd17eba09c4aa3bddc",
- "made": "2026-12-25T02:29:56Z",
+ "commit": "10792328bc9766225c89ebdc74304af0a2f20758",
+ "made": "2026-12-25T02:49:04Z",
  "files": {
   "about.css": "d6ec1daaf1eeb30944d3c862afbc80a91dbcf978eb484ca31aa27a5a1debe95a",
   "about.js": "64ff96af85279151be048256dbabc4fc2f6e1f026ccabe06f0cc23707f67cf6a",
@@ -22,10 +22,10 @@
   "apple-touch-icon.png": "b9bb6314eccbc361bba4f37b6e5073ed9198d3d34f21f033f659bfe46b8c081c",
   "bigpics.js": "7ec6c103f5e108f5b46750668ad537b61be79f251c49497d15093bb0a23b4282",
   "box_cloud.css": "dfca09f61d5b3bc7c7c934eb5483f1fcab48319765f76b349e34a60c7d911e28",
-  "box_cloud.js": "84331bd9fb07574c02a9fc2e60fdfacb8f52ed7c286058ff566e63e440145395",
+  "box_cloud.js": "fbec0b6b974555eb24412f96fb088257e99e290a97aaa1ee1af111d7b0daef91",
   "box_cloud_i18n.js": "b3ed63e956b6a00b032bbe34074c51b52e5ab0ec8109c4a3bf29c82a9cdb166c",
   "bundle-account_i18n.js": "2541eb42a2e52a32202c3b9052a329de08c41bae2aacde75e43a7a2a68e00992",
-  "bundle-cloud.js": "2ec4a4aa7a94fa61b2767a76f5a8b364712a65e8c26b351346e6a77d0a6dbeca",
+  "bundle-cloud.js": "26c5a91ad5c25201414596a62818d6112c19e2bd07d3a9a25948ab36700277ea",
   "bundle-collect.js": "74ef1920ca3decb14d599f4c933922981605b070ceb7988bad9020c921a4b6b1",
   "bundle-contact.css": "b0291e37f379e52e134419220a4b6fa7e3e9b862115c13a9bf61355acd6669a2",
   "bundle-contact_i18n.js": "66aac11bb8863606780d8ab0104e5da6bf7e9c238fc8812982375be335929f6b",
@@ -39,10 +39,10 @@
   "bundle-projfile.js": "ac93e6b0091eb337c18ad6116eb516afad903605958fbb3073c0a7d2db8bf0aa",
   "bundle-reader.js": "b8271d096f7f80c857170c467b492c20f280c328d3a6164a1d29f9924d1a70e8",
   "bundle-redo_pages.js": "d95097171ddf1d424f424970bdb7a6f6503dc70e3077d32f3d034af2cb7e65b3",
-  "bundle-settings_i18n.js": "9075807d147e66f915a55a1fd725b1477c740eb4b98c24891d164a53dff9976e",
+  "bundle-settings_i18n.js": "9807b72390ec106d77c930ada19894e73f2f33d99e8d6e7aa43bace024c5992f",
   "bundle-showcase_i18n.js": "4e1b2f3bc0e8ecf2afed860768f77394e469f4bd106b1ee3379cceff5803518d",
   "bundle-uifonts.css": "9030a4a8a667486ee66d318635c47339157438e662c269d1ec989531a2e8af8b",
-  "cloud.js": "59b106787db9f3fdd6cfd3c914eb26e94c96cce1f084300b710346816225e608",
+  "cloud.js": "104721c7765283aad768a58ad14c90cc1600b5dcf0434de8ea86e3fdb86c4b74",
   "collect.js": "9d3b3b469ee92f404d9a3b21b2a4ec3ce1c5f60d0925a79497e2fee1ba74941b",
   "comicinfo.js": "057300d3fce8053009b516406646bbac01ef9c8ba2d6eec92b9873265f50bb35",
   "connect.html": "b8adc33fa0483a6f145a82150b0b0c616b8f6eb4464fb155be29f4ff59286d81",
@@ -231,7 +231,7 @@
   "showcase/s8/thumb.webp": "e51968ed5c8008a46c78f0a221d8c3e7c56fe98022aa0de61b001cf32d7b2719",
   "showcase_i18n.js": "b440b3d8168081d9a54f878e200d0f40d531072f0a2cbbe452cefa599ea311c0",
   "signs_later.js": "57e21527fcb02060daae083c7bc992e71cc452b4d6f118296a4288e2985a4ecc",
-  "site.html": "b5f3c3798099825efda3bf2501270a7785ea70f5ef075c291ff6ef547ab8a6bf",
+  "site.html": "60673c64e262cfec34e015ee971b0213d5737c19240789363abee1a1385057e9",
   "sitemap.xml": "5865dc6fd8bd02af383a93bed9e09fd9e288a2f5965be4a0c6706de6fb9a12ec",
   "source/index.html": "7198054ae37a9a4d1c1e4a5ebfdae54c838b54ced2665364d6ac3dae201c03de",
   "style.css": "0bcc28a7f1edc4d2c497c3ab71f3bce706e71dad81b16c75d4fdad35b9bf0f94",
@@ -326,7 +326,7 @@
  },
  "source": {
   "repo": "https://github.com/willtoon-app/willtoon-service",
-  "tag": "release-62e28ec",
+  "tag": "release-1079232",
   "app": "https://github.com/willtoon-app/willtoon"
  }
 }

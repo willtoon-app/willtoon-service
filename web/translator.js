@@ -141,9 +141,10 @@ function trLineHtml(j) {
   return `${line ? `<p class="mg-hint tr-line-what">${line}</p>` : ""}<p class="mg-hint tr-line-keep">${esc(trNb(t("tr.keep")))}</p>`;
 }
 // the question: shown while the project's last task ended with hy4_down and the project still uses Hy4, not
-// after Wait for that same failure (a later one asks again: its status has another `updated`)
+// after Wait for that same failure (a later one asks again: its status has another `updated`), nor for one that does not
+// open in this browser (its answer has a price)
 const trDownKey = (j) => `${j.id}|${j.updated || 0}|${j.rev || 0}`;
-const trIsDown = (j) => !!j && j.error_code === "hy4_down" && trOf(j) === "hy4" && !mgJobActive(j);
+const trIsDown = (j) => !!j && !j.lock && j.error_code === "hy4_down" && trOf(j) === "hy4" && !mgJobActive(j);
 const trAgentOn = () => typeof window.cloudWho === "function" && Array.isArray(APP.info?.features?.who?.modes) && APP.info.features.who.modes.includes("agent");
 function trDownHtml(j) {
   if (!trIsDown(j) || TR.waited.has(trDownKey(j))) return "";

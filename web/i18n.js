@@ -1197,8 +1197,8 @@ const I18N = {
     "unit.trAria": "Line {id}, {lang}",
     "edit.back": "{page} was not lettered ({code}). Your lines and frames are back in the list, not applied yet: check them and press Apply again.",
     "edit.backRefused": "{page} was not lettered: the change did not go through, nothing was changed. Your lines and frames are back in the list, not applied yet: check them and press Apply again.",
-    "err.editFailed": "The last Apply did not go through ({code}); the project is as it was before it.",
-    "err.redoFailed": "The last re-translate or re-read of a page did not go through ({code}); the project is as it was before it.",
+    "err.editFailed": "Your last Apply didn't go through, so the project is as it was before. You can try it again.",
+    "err.redoFailed": "Translating or reading a page again didn't go through, so the project is as it was before. You can try it again.",
     "cloud.elsewhere": "You signed out in another tab. Sign in again to keep the lines you have not applied on this page.",
     "cloud.deleted": "Your account was deleted.",
     "fault.over": "past the balloon's edge",
@@ -2405,8 +2405,8 @@ const I18N = {
     "unit.trAria": "セリフ {id}（{lang}）",
     "edit.back": "{page}は写植されませんでした（{code}）。セリフとテキスト枠は未反映のまま一覧に戻りました。確認して、もう一度反映を押してください。",
     "edit.backRefused": "{page}は写植されませんでした。変更は反映されず、何も変わっていません。セリフとテキスト枠は未反映のまま一覧に戻りました。確認して、もう一度反映を押してください。",
-    "err.editFailed": "直前の反映は完了しませんでした（{code}）。プロジェクトは元の状態のままです。",
-    "err.redoFailed": "直前に行ったページの再翻訳・読み直しは完了しませんでした（{code}）。プロジェクトは元の状態のままです。",
+    "err.editFailed": "直前の反映は完了しませんでした。プロジェクトは元の状態のままです。もう一度お試しいただけます。",
+    "err.redoFailed": "直前に行ったページの再翻訳・読み直しは完了しませんでした。プロジェクトは元の状態のままです。もう一度お試しいただけます。",
     "cloud.elsewhere": "別のタブでログアウトしました。このページのまだ反映していないセリフを残すには、もう一度ログインしてください。",
     "cloud.deleted": "アカウントを削除しました。",
     "fault.over": "吹き出しからはみ出し",
@@ -3613,8 +3613,8 @@ const I18N = {
     "unit.trAria": "{id}번 대사 ({lang})",
     "edit.back": "{page}: 식자되지 않았어요({code}). 대사와 텍스트 상자는 적용되지 않은 채 목록으로 돌아왔어요. 확인하고 적용을 다시 눌러 주세요.",
     "edit.backRefused": "{page}: 식자되지 않았어요. 변경 사항이 반영되지 않아 바뀐 것이 없어요. 대사와 텍스트 상자는 적용되지 않은 채 목록으로 돌아왔어요. 확인하고 적용을 다시 눌러 주세요.",
-    "err.editFailed": "마지막 적용이 반영되지 않았어요({code}). 프로젝트는 이전 상태 그대로예요.",
-    "err.redoFailed": "마지막 페이지 다시 번역·다시 읽기가 반영되지 않았어요({code}). 프로젝트는 이전 상태 그대로예요.",
+    "err.editFailed": "마지막 적용이 반영되지 않아서 프로젝트는 이전 상태 그대로예요. 다시 시도할 수 있어요.",
+    "err.redoFailed": "마지막 페이지 다시 번역·다시 읽기가 반영되지 않아서 프로젝트는 이전 상태 그대로예요. 다시 시도할 수 있어요.",
     "cloud.elsewhere": "다른 탭에서 로그아웃했어요. 이 페이지에서 아직 적용하지 않은 대사를 유지하려면 다시 로그인해 주세요.",
     "cloud.deleted": "계정이 삭제됐어요.",
     "fault.over": "말풍선 밖으로 넘침",
@@ -3691,7 +3691,7 @@ function i18nPackTable(name, code) {
 /** The language of a stand-alone table: the page's (uiLang), else <html lang> (zh-hans / zh-hant whole), else English. */
 function i18nTableLang(name, table) {
   let l = "";
-  try { if (typeof uiLang === "function") l = uiLang(); } catch (e) { l = ""; }
+  try { if (typeof uiLang === "function") l = I18N_WAS || uiLang(); } catch (e) { l = ""; }
   if (!i18nTableHas(name, table, l, null)) {
     const h = String(document.documentElement.lang || "").toLowerCase();
     if (i18nTableHas(name, table, h, null)) l = h;
@@ -3791,6 +3791,7 @@ function i18nBrowser() {
   return "en";
 }
 let UI_LANG = i18nDetect();
+let I18N_WAS = "";   // the language still shown while the chosen one's words are on their way (setUiLangPacked), else ""
 const uiLang = () => UI_LANG;
 const tHas = (key) => key in I18N.en;
 // A language's name inside a sentence is written in lower case in Spanish and Portuguese (inglés, japonés, coreano),
@@ -3844,8 +3845,9 @@ function i18nLangCase(text, vars, lang) {
 }
 // t("now.lettered", { done: 3, n: 9 }): the current language, else English, else the key itself
 function t(key, vars) {
-  let s = I18N[UI_LANG]?.[key] ?? I18N.en[key] ?? key;
-  if (vars) s = i18nLangCase(s, vars, UI_LANG).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+  const lang = I18N_WAS || UI_LANG;
+  let s = I18N[lang]?.[key] ?? I18N.en[key] ?? key;
+  if (vars) s = i18nLangCase(s, vars, lang).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
   return s;
 }
 // the key for n things: "key.one" when the language counts n as one (English: 1) and the words have it, else "key"
@@ -3856,7 +3858,7 @@ function pluralKey(key, n, lang, has) {
   return one && has(key + ".one") ? key + ".one" : key;
 }
 // tn("list.pages", 1, { done: 0 }) = "0/1 page": t() with the form for n; {n} is n unless vars name it
-function tn(key, n, vars) { return t(pluralKey(key, n, UI_LANG, tHas), n == null ? vars : { n, ...vars }); }
+function tn(key, n, vars) { return t(pluralKey(key, n, I18N_WAS || UI_LANG, tHas), n == null ? vars : { n, ...vars }); }
 
 // ---------------------------------------------------------------- texts from the server (notes, errors): the fixed ones are
 // translated, everything else is shown as it came. English: the server's own words, except the few the page words better
@@ -4026,7 +4028,7 @@ function i18nResay() {
 function setUiLang(code, keep = true) {
   if (!i18nHas(code)) return;
   if (i18nPackNeeded(code)) { setUiLangPacked(code, keep); return; }
-  UI_LANG = code;
+  UI_LANG = code; I18N_WAS = "";
   if (keep) { try { localStorage.setItem(I18N_KEY, code); } catch (e) { /* storage blocked: this visit only */ } }
   document.documentElement.lang = code;
   const sel = document.getElementById("ui-lang"); if (sel) sel.value = code;
@@ -4037,19 +4039,20 @@ function setUiLang(code, keep = true) {
 // fails to load (no network; a tab opened before a release, whose sum for the file is the old one) leaves the page in the language
 // it had and says to reload: the choice is saved, so the page comes back in it
 function setUiLangPacked(code, keep = true) {
-  const was = i18nPackNeeded(UI_LANG) ? "en" : UI_LANG;
-  UI_LANG = code;
+  const was = i18nPackNeeded(UI_LANG) ? I18N_WAS || "en" : UI_LANG;
+  UI_LANG = code; I18N_WAS = was;
   if (keep) { try { localStorage.setItem(I18N_KEY, code); } catch (e) { /* storage blocked: this visit only */ } }
   document.documentElement.lang = code;
   const sel = document.getElementById("ui-lang"); if (sel) sel.value = code;
   i18nLoadPack(code).then(() => {
     if (UI_LANG !== code) return;   // another language was chosen meanwhile
+    I18N_WAS = "";
     applyI18n(document);
     window.uiRelang?.();
   }, (e) => {
     console.warn(e.message + ": the page stays in " + was);
     if (UI_LANG !== code) return;
-    UI_LANG = was;
+    UI_LANG = was; I18N_WAS = "";
     document.documentElement.lang = was;
     if (sel) sel.value = was;
     applyI18n(document);

@@ -1607,7 +1607,7 @@ const CLOUD_NO_WORDS = ["no_question"];
 function cloudErrText(j) {
   const c = j.error_code || "";
   if (j.deleting) return t("code.deleting");
-  if (!c || CLOUD_NO_WORDS.includes(c)) return j.lock ? cryptText(cryptErr(j.lock)) : "";
+  if (!c || CLOUD_NO_WORDS.includes(c)) return j.lock && !window.pwShutHere?.(j) ? cryptText(cryptErr(j.lock)) : "";   // (its head says what opens it)
   const bx = typeof window.boxErrText === "function" ? window.boxErrText(j) : "";   // the box rule's own words (box_cloud.js)
   if (bx) return bx;
   // a code whose own words hold in every state says what was refused, a finished project too (never "Apply" or "Continue")
@@ -1615,7 +1615,7 @@ function cloudErrText(j) {
   if (CLOUD_STEP_WORDS.includes(c)) return t("code." + c);
   if (CLOUD_OPEN_WORDS[c]) return t(CLOUD_OPEN_WORDS[c], { name: j.title || "" });
   // a finished project whose last 💾 Apply or 🈂 / 🔎 failed: it is as it was before (the GPU job left it finished)
-  if (j.state === "done") return t(j.note_code === "redo_failed" ? "err.redoFailed" : "err.editFailed", { code: c });
+  if (j.state === "done") return t(j.note_code === "redo_failed" ? "err.redoFailed" : "err.editFailed");
   if (CLOUD_FILE_ERRS.includes(c) && j.error) return srvText(j.error);
   if (tHas("err." + c)) return t("err." + c);
   return c.startsWith("envelope_") ? t("err.envelope") : t("err.unknown", { code: c });
@@ -1852,7 +1852,7 @@ async function cloudMoved(id, fields, was) {
   return null;
 }
 async function cloudTask(id, route, fields = {}, wrapped = null, clear = null) {
-  const made = fields;
+  const made = fields, here = MG.job?.id === id ? MG.job : null;   // (as it was when this was pressed)
   let on = cloudBasis(id, fields), from = MG.job?.id === id ? { rev: MG.job.rev, updated: MG.job.updated } : null;
   const moved = async (e) => {
     if (!on || e.body?.code !== "project_moved" || !(on = await cloudMoved(id, made, on))) return false;
@@ -1864,11 +1864,11 @@ async function cloudTask(id, route, fields = {}, wrapped = null, clear = null) {
   const sig = JSON.stringify([route, fields, clear]);
   const before = await cloudOpenFirst(id, sig, fields).catch(async (e) => { if (await moved(e)) return null; throw e; });
   if (before) return before;
-  const w = wrapped || KEYS.cks.get(id)?.wrapped || (MG.job?.id === id ? MG.job.key : null);
+  const w = wrapped || KEYS.cks.get(id)?.wrapped || (here ? here.key : MG.job?.id === id ? MG.job.key : null);
   await keyCk(id, w);   // (a project made with another key: said plainly, nothing sent)
   // the box rule (web/box_cloud.js): ▶ Continue's hold as the page showed it, a paid edit's price (asked first; Cancel
   // throws, nothing sent); a hold or a price that moved since is asked again with the Worker's numbers of now (twice at most)
-  if (typeof window.boxTaskAdd === "function") ({ fields, clear } = await window.boxTaskAdd(id, route, fields, clear));
+  if (typeof window.boxTaskAdd === "function") ({ fields, clear } = await window.boxTaskAdd(id, route, fields, clear, here));
   if (!on) on = cloudBasis(id, made);   // (a project that is not the open one: read just now, for its price)
   for (let k = 0, again = 0, late = 0; ; k++) {
     const envelope = await keySeal(id, w, ACTION_OF[route], fields);
@@ -1950,6 +1950,7 @@ async function cloudAcctLoad() {
     return;
   }
   CLOUD.refused = false;
+  await pressEnd(); if (!CLOUD.sess || !CLOUD.acct) return;   // (web/app.js; signed out meanwhile)
   buySeen(); needSeen();
   if (KEYS.ak) { keyAcct(CLOUD.acct); keysShelf(); }
   acctRender();
@@ -3006,6 +3007,7 @@ function keepBanner(on) {
 // sign-out (cloudWipe).
 function keepPaint() {
   clearTimeout(CLOUD.keepCd); CLOUD.keepCd = null;
+  if (pressEnd()) { afterPress(keepPaint); return; }   // (web/app.js: it stands on the covers, which are pressed)
   if (!CLOUD.on) { keepBanner(false); return; }
   const now = Date.now();
   let wait = KEEP_MIN, any = false, red = false;

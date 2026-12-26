@@ -412,6 +412,7 @@ function addAct(a) {
   return e;
 }
 function live() {
+  if (pressEnd()) { afterPress(live); return; }   // (web/app.js: its Pause button)
   let bar = $q("#agent-live");
   if (!bar) {
     bar = document.createElement("div"); bar.id = "agent-live"; bar.className = "agent-live"; bar.hidden = true;
@@ -577,6 +578,7 @@ function renderActs() {
 }
 // the parts that change while the box is open: the button, this tab's state, the activity
 function render() {
+  if (pressEnd()) { afterPress(render); return; }   // (web/app.js)
   // the top bar's "My AI Agent" button (web/agent_status.js) reads this tab's state through window.agentState
   try { window.agentStatusPaint?.(); } catch (e) { /* agent_status.js not loaded */ }
   const el = $q("#agent-tabsec");

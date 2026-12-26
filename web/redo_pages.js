@@ -82,4 +82,6 @@ function rpGo() {
   ovClose("rp");
   mgAction("redo", fields, "", clear);
 }
-Object.assign(window, { rpOpen, rpAsks, rpNothing });
+// the account leaves the page (projects.js mgWipe)
+function rpWipe() { if (!RP.box) return; ovClose("rp", false); RP.id = ""; RP.box.replaceChildren(); }
+Object.assign(window, { rpOpen, rpAsks, rpNothing, rpWipe });

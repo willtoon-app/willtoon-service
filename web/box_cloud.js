@@ -34,7 +34,8 @@
 //   credits}. A list v 1 project keeps every line of the box rule as it was.
 // Loaded after cloud.js, projects.js, newproject.js, lines.js, missed.js and translator.js; the page works without it.
 "use strict";
-const BOXC = { hist: null, histAt: 0, histKey: "", histBusy: false };
+// (quoteOf: the project whose price the window shows)
+const BOXC = { hist: null, histAt: 0, histKey: "", histBusy: null, headHtml: "", quoteOf: "" };
 const BOX_FREE_ADD = 3;   // the free places for added boxes a page has for the project's life (deploy/pipeline.py BOX_FREE_ADD)
 const boxFeat = () => (typeof APP !== "undefined" && typeof inCloud === "function" && inCloud() && APP.info?.features?.box_billing) || null;
 const boxWhole = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : 0);
@@ -432,9 +433,11 @@ window.boxRedoPrice = (job, fields) => {
     text: boxFixText(fx, job.box.price) };
 };
 // cloud.js cloudTask, before the envelope is sealed: -> {fields, clear}
-window.boxTaskAdd = async (id, route, fields, clear) => {
+// (here: the project as the page showed it when the task was pressed: ▶ Continue goes with that price, also when the
+// project was read again since or another one is open by now)
+window.boxTaskAdd = async (id, route, fields, clear, here = null) => {
   if (!boxFeat()) return { fields, clear };
-  const open = boxJob(id), other = !open && (route === "edit" || route === "redo") && !boxFree(route, fields);
+  const open = (route === "resume" && here) || boxJob(id), other = !open && (route === "edit" || route === "redo") && !boxFree(route, fields);
   const job = other ? await boxReadOther(id) : open;
   if (!job?.box) return { fields, clear };
   if (route === "resume" && !(clear && ("quote" in clear || "next" in clear))) {
@@ -480,7 +483,8 @@ window.boxTaskAgain = async (id, route, fields, clear, e) => {
   if (code === "hold_changed" && (route === "start" || route === "resume") && !(clear && "quote" in clear)) {
     const s = boxNext(e.body);
     if (!s) return null;
-    if (!confirm(boxHoldText(s))) throw boxCancelled();
+    const row = boxJob(id) ? null : MG.jobs.find((x) => x.id === id);   // (which project: it is not the one on the screen)
+    if (!confirm((row ? mgName(row) + "\n\n" : "") + boxHoldText(s))) throw boxCancelled();
     return { fields, clear: { ...(clear || {}), next: s } };
   }
   // (pricing v2: the Worker's answer for a fix names its p and b; a paid edit's names n)
@@ -564,16 +568,18 @@ window.boxAddLabel = (el, p, short) => {
 };
 
 // ---------------------------------------------------------------- the open project: banner, lines, the final charge
-const boxWaits = (j) => !!(j?.box?.quote && j.state === "awaiting" && j.note_code === "quote");
+// (one that does not open in this browser asks for no price here: j.lock)
+const boxWaits = (j) => !!(j?.box?.quote && !j.lock && j.state === "awaiting" && j.note_code === "quote");
 // the quote rest lets pages be hidden (projects.js mgCloudUnfinished): the Worker takes a page action while it waits
 window.boxQuoteRest = boxWaits;
 // the project's line in the account history (settled: final + what came back), fetched once per state of the project
 function boxFinalOf(j) {
   const key = `${j.id}|${j.rev}|${j.state}`;
   if (BOXC.histKey !== key && !BOXC.histBusy && Date.now() - BOXC.histAt > 3000) {
-    BOXC.histBusy = true; BOXC.histKey = key;
-    api("/api/account/history").then((h) => { BOXC.hist = h; }, () => {}).finally(() => {
-      BOXC.histBusy = false; BOXC.histAt = Date.now(); if (MG.job?.id === j.id) boxHeadRender(MG.job); });
+    const me = BOXC.histBusy = {}; BOXC.histKey = key;
+    api("/api/account/history").then((h) => { if (BOXC.histBusy === me) BOXC.hist = h; }, () => {}).finally(() => {
+      if (BOXC.histBusy !== me) return;   // (the account left the page meanwhile)
+      BOXC.histBusy = null; BOXC.histAt = Date.now(); if (MG.job?.id === j.id) boxHeadRender(MG.job); });
   }
   const h = BOXC.hist, line = (h?.projects || []).find((x) => x && x.project === j.id && x.unit === "credit");
   if (!line || line.status !== "settled" || line.final === null || line.final === undefined) return null;
@@ -585,7 +591,8 @@ function boxHeadRender(j) {
   const box = document.getElementById("box-head");
   if (!box) return;
   const b = boxFeat() && j?.box ? j.box : null;
-  const parts = [];
+  const parts = [], shut = window.pwHeadBanner?.(j) || "";   // (what opens it here: keys.js)
+  if (shut) parts.push(shut);
   if (b && boxWaits(j)) {
     const q = b.quote;
     parts.push(`<div class="box-banner"><span>${esc(tn("box.quoteBanner", q.new, { credits: boxF(q.credits), boxes: boxF(q.new) }))}</span>
@@ -600,9 +607,14 @@ function boxHeadRender(j) {
   const fin = b && j.state === "done" && !mgJobActive(j) ? boxFinalOf(j) : null, end = document.getElementById("mg-src-final");
   if (end) { end.hidden = !fin; end.textContent = fin ? t("box.cardFinal", { credits: boxF(fin.credits), back: boxF(fin.back) }) : ""; }   // (behind the arrow "Source")
   box.hidden = !parts.length;
-  box.innerHTML = parts.join("");
-  const open = document.getElementById("box-quote-open");
+  // written only when it says something else: the head is drawn every 2 s while any project is at work, and a button
+  // replaced between press and release takes the press with it. Another project's button is another one
+  const html = parts.join(""), key = `${j?.id || ""}|${html}`;
+  if (BOXC.headHtml === key && box.childElementCount === parts.length) return;
+  BOXC.headHtml = key; box.innerHTML = html;
+  const open = document.getElementById("box-quote-open"), here = document.getElementById("box-open-here");
   if (open) open.onclick = () => boxQuoteOpen();
+  if (here) here.onclick = () => pwShow("open");
 }
 // projects.js mgRenderHead
 window.boxRender = () => {
@@ -611,7 +623,12 @@ window.boxRender = () => {
   boxHeadRender(j);
   window.boxApplyLabel();
   const q = document.getElementById("box-quote");
-  if (q && !q.hidden && !boxWaits(j)) ovClose("box-quote", false);   // the quote was confirmed or changed elsewhere
+  if (q && !q.hidden && (!boxWaits(j) || BOXC.quoteOf !== j.id)) ovClose("box-quote", false);   // the quote was confirmed or changed elsewhere, or another project is open by now
+};
+// the account leaves the page (projects.js mgWipe): nothing of its prices stays
+window.boxWipe = () => {
+  Object.assign(BOXC, { hist: null, histAt: 0, histKey: "", histBusy: null, headHtml: "", quoteOf: "" });
+  const q = document.getElementById("box-quote"); if (q) { ovClose("box-quote", false); q.replaceChildren(); }
 };
 
 // ---------------------------------------------------------------- the quote dialog
@@ -627,6 +644,7 @@ function boxQuoteBox() {
 function boxQuoteRender(note = "") {
   const box = boxQuoteBox(), j = MG.job, b = j?.box, q = b?.quote;
   if (!q) { if (!box.hidden) ovClose("box-quote", false); return; }
+  BOXC.quoteOf = j.id;
   // a project started in an earlier month is paid from bought credits only: the balance is those
   const old = b.old === true;
   const avail = old ? boxWhole(Number(CLOUD.acct?.credits)) : boxWhole(CLOUD.acct?.available), short = Math.max(0, q.credits - avail);
@@ -683,7 +701,9 @@ window.boxQuoteOpen = boxQuoteOpen;
 const QUOTE_SENT = new Set();   // the projects whose confirm is on its way (the window opened again meanwhile has a new button)
 async function boxQuoteConfirm(go, q) {
   const j = MG.job;
-  if (!j?.box?.quote || go.disabled || QUOTE_SENT.has(j.id)) return;
+  if (j?.id !== BOXC.quoteOf) { ovClose("box-quote", false); return; }   // (the price of another project)
+  if (!j.box?.quote || go.disabled || QUOTE_SENT.has(j.id)) return;
+  const here = () => MG.job?.id === j.id;
   go.disabled = true; QUOTE_SENT.add(j.id);
   try {
     await cloudTask(j.id, "resume", { quote_ok: { n: q.n, a: q.a } }, null, { quote: { n: q.n, a: q.a, credits: q.credits } });
@@ -698,6 +718,7 @@ async function boxQuoteConfirm(go, q) {
       j.box = { ...j.box, quote: { n: b.n, a: b.a, new: b.new ?? b.n, new_a: b.new_a ?? b.a, read: b.read ?? 0, credits: b.credits } };
       // (the 409 carries numbers only: the lines come with the project's view; without it, the total alone)
       try { const f = await mgFetch(j.id); if (MG.job === j && f?.box?.quote) j.box = f.box; } catch (e2) { /* the total alone */ }
+      if (!here()) { toast(tLater(t, "code.quote_changed"), true); return; }   // (its window went with it)
       boxQuoteRender(t("code.quote_changed"));
       return;
     }
@@ -708,24 +729,26 @@ async function boxQuoteConfirm(go, q) {
       cloudAcctLoad();
       return;
     }
+    if (!here()) { if (!e.cancelled) toast(() => (typeof cryptText === "function" ? cryptText(e) : e.message), true); return; }
     if (!e.cancelled) boxQuoteRender(typeof cryptText === "function" ? cryptText(e) : e.message);
     // (confirmed in another window: the project as it is now, which closes this one)
     if (e.status === 409 && MG.job === j) mgOpen(j.id, true).catch(() => {});
     return;
   }
-  ovClose("box-quote", false);
+  if (BOXC.quoteOf === j.id) ovClose("box-quote", false);
   toast(tLater(t, "toast.resumed"), false, 5000);
-  try { await mgLoad(); await mgOpen(j.id, true); } catch (e) { /* the poll follows the task */ }
+  try { await mgLoad(); if (here()) await mgOpen(j.id, true); } catch (e) { /* the poll follows the task */ }
   finally { QUOTE_SENT.delete(j.id); }
   cloudAcctLoad();
 }
 async function boxQuoteHide(el, name) {
-  if (el.disabled) return;
+  const id = BOXC.quoteOf;
+  if (el.disabled || MG.job?.id !== id) return;
   el.disabled = true;
-  try { await cloudPageAct(MG.job.id, name, "hide"); }
+  try { await cloudPageAct(id, name, "hide"); }
   catch (e) { el.disabled = false; if (!e.stale) toast(() => (typeof cryptText === "function" ? cryptText(e) : e.message), true); return; }
-  ovClose("box-quote", false);   // the project works on the hide, then shows its new quote
-  try { await mgLoad(); await mgOpen(MG.job.id, true); } catch (e) { /* the poll follows the task */ }
+  if (BOXC.quoteOf === id) ovClose("box-quote", false);   // the project works on the hide, then shows its new quote
+  try { await mgLoad(); if (MG.job?.id === id) await mgOpen(id, true); } catch (e) { /* the poll follows the task */ }
 }
 
 // ---------------------------------------------------------------- the account box in credits (cloud.js acctRender)

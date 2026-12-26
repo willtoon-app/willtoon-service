@@ -1198,8 +1198,8 @@ const I18N = {
     "unit.trAria": "Line {id}, {lang}",
     "edit.back": "{page} was not lettered ({code}). Your lines and frames are back in the list, not applied yet: check them and press Apply again.",
     "edit.backRefused": "{page} was not lettered: the change did not go through, nothing was changed. Your lines and frames are back in the list, not applied yet: check them and press Apply again.",
-    "err.editFailed": "The last Apply did not go through ({code}); the project is as it was before it.",
-    "err.redoFailed": "The last re-translate or re-read of a page did not go through ({code}); the project is as it was before it.",
+    "err.editFailed": "Your last Apply didn't go through, so the project is as it was before. You can try it again.",
+    "err.redoFailed": "Translating or reading a page again didn't go through, so the project is as it was before. You can try it again.",
     "cloud.elsewhere": "You signed out in another tab. Sign in again to keep the lines you have not applied on this page.",
     "cloud.deleted": "Your account was deleted.",
     "fault.over": "past the balloon's edge",
@@ -2406,8 +2406,8 @@ const I18N = {
     "unit.trAria": "セリフ {id}（{lang}）",
     "edit.back": "{page}は写植されませんでした（{code}）。セリフとテキスト枠は未反映のまま一覧に戻りました。確認して、もう一度反映を押してください。",
     "edit.backRefused": "{page}は写植されませんでした。変更は反映されず、何も変わっていません。セリフとテキスト枠は未反映のまま一覧に戻りました。確認して、もう一度反映を押してください。",
-    "err.editFailed": "直前の反映は完了しませんでした（{code}）。プロジェクトは元の状態のままです。",
-    "err.redoFailed": "直前に行ったページの再翻訳・読み直しは完了しませんでした（{code}）。プロジェクトは元の状態のままです。",
+    "err.editFailed": "直前の反映は完了しませんでした。プロジェクトは元の状態のままです。もう一度お試しいただけます。",
+    "err.redoFailed": "直前に行ったページの再翻訳・読み直しは完了しませんでした。プロジェクトは元の状態のままです。もう一度お試しいただけます。",
     "cloud.elsewhere": "別のタブでログアウトしました。このページのまだ反映していないセリフを残すには、もう一度ログインしてください。",
     "cloud.deleted": "アカウントを削除しました。",
     "fault.over": "吹き出しからはみ出し",
@@ -3614,8 +3614,8 @@ const I18N = {
     "unit.trAria": "{id}번 대사 ({lang})",
     "edit.back": "{page}: 식자되지 않았어요({code}). 대사와 텍스트 상자는 적용되지 않은 채 목록으로 돌아왔어요. 확인하고 적용을 다시 눌러 주세요.",
     "edit.backRefused": "{page}: 식자되지 않았어요. 변경 사항이 반영되지 않아 바뀐 것이 없어요. 대사와 텍스트 상자는 적용되지 않은 채 목록으로 돌아왔어요. 확인하고 적용을 다시 눌러 주세요.",
-    "err.editFailed": "마지막 적용이 반영되지 않았어요({code}). 프로젝트는 이전 상태 그대로예요.",
-    "err.redoFailed": "마지막 페이지 다시 번역·다시 읽기가 반영되지 않았어요({code}). 프로젝트는 이전 상태 그대로예요.",
+    "err.editFailed": "마지막 적용이 반영되지 않아서 프로젝트는 이전 상태 그대로예요. 다시 시도할 수 있어요.",
+    "err.redoFailed": "마지막 페이지 다시 번역·다시 읽기가 반영되지 않아서 프로젝트는 이전 상태 그대로예요. 다시 시도할 수 있어요.",
     "cloud.elsewhere": "다른 탭에서 로그아웃했어요. 이 페이지에서 아직 적용하지 않은 대사를 유지하려면 다시 로그인해 주세요.",
     "cloud.deleted": "계정이 삭제됐어요.",
     "fault.over": "말풍선 밖으로 넘침",
@@ -3692,7 +3692,7 @@ function i18nPackTable(name, code) {
 /** The language of a stand-alone table: the page's (uiLang), else <html lang> (zh-hans / zh-hant whole), else English. */
 function i18nTableLang(name, table) {
   let l = "";
-  try { if (typeof uiLang === "function") l = uiLang(); } catch (e) { l = ""; }
+  try { if (typeof uiLang === "function") l = I18N_WAS || uiLang(); } catch (e) { l = ""; }
   if (!i18nTableHas(name, table, l, null)) {
     const h = String(document.documentElement.lang || "").toLowerCase();
     if (i18nTableHas(name, table, h, null)) l = h;
@@ -3792,6 +3792,7 @@ function i18nBrowser() {
   return "en";
 }
 let UI_LANG = i18nDetect();
+let I18N_WAS = "";   // the language still shown while the chosen one's words are on their way (setUiLangPacked), else ""
 const uiLang = () => UI_LANG;
 const tHas = (key) => key in I18N.en;
 // A language's name inside a sentence is written in lower case in Spanish and Portuguese (inglés, japonés, coreano),
@@ -3845,8 +3846,9 @@ function i18nLangCase(text, vars, lang) {
 }
 // t("now.lettered", { done: 3, n: 9 }): the current language, else English, else the key itself
 function t(key, vars) {
-  let s = I18N[UI_LANG]?.[key] ?? I18N.en[key] ?? key;
-  if (vars) s = i18nLangCase(s, vars, UI_LANG).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+  const lang = I18N_WAS || UI_LANG;
+  let s = I18N[lang]?.[key] ?? I18N.en[key] ?? key;
+  if (vars) s = i18nLangCase(s, vars, lang).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
   return s;
 }
 // the key for n things: "key.one" when the language counts n as one (English: 1) and the words have it, else "key"
@@ -3857,7 +3859,7 @@ function pluralKey(key, n, lang, has) {
   return one && has(key + ".one") ? key + ".one" : key;
 }
 // tn("list.pages", 1, { done: 0 }) = "0/1 page": t() with the form for n; {n} is n unless vars name it
-function tn(key, n, vars) { return t(pluralKey(key, n, UI_LANG, tHas), n == null ? vars : { n, ...vars }); }
+function tn(key, n, vars) { return t(pluralKey(key, n, I18N_WAS || UI_LANG, tHas), n == null ? vars : { n, ...vars }); }
 
 // ---------------------------------------------------------------- texts from the server (notes, errors): the fixed ones are
 // translated, everything else is shown as it came. English: the server's own words, except the few the page words better
@@ -4027,7 +4029,7 @@ function i18nResay() {
 function setUiLang(code, keep = true) {
   if (!i18nHas(code)) return;
   if (i18nPackNeeded(code)) { setUiLangPacked(code, keep); return; }
-  UI_LANG = code;
+  UI_LANG = code; I18N_WAS = "";
   if (keep) { try { localStorage.setItem(I18N_KEY, code); } catch (e) { /* storage blocked: this visit only */ } }
   document.documentElement.lang = code;
   const sel = document.getElementById("ui-lang"); if (sel) sel.value = code;
@@ -4038,19 +4040,20 @@ function setUiLang(code, keep = true) {
 // fails to load (no network; a tab opened before a release, whose sum for the file is the old one) leaves the page in the language
 // it had and says to reload: the choice is saved, so the page comes back in it
 function setUiLangPacked(code, keep = true) {
-  const was = i18nPackNeeded(UI_LANG) ? "en" : UI_LANG;
-  UI_LANG = code;
+  const was = i18nPackNeeded(UI_LANG) ? I18N_WAS || "en" : UI_LANG;
+  UI_LANG = code; I18N_WAS = was;
   if (keep) { try { localStorage.setItem(I18N_KEY, code); } catch (e) { /* storage blocked: this visit only */ } }
   document.documentElement.lang = code;
   const sel = document.getElementById("ui-lang"); if (sel) sel.value = code;
   i18nLoadPack(code).then(() => {
     if (UI_LANG !== code) return;   // another language was chosen meanwhile
+    I18N_WAS = "";
     applyI18n(document);
     window.uiRelang?.();
   }, (e) => {
     console.warn(e.message + ": the page stays in " + was);
     if (UI_LANG !== code) return;
-    UI_LANG = was;
+    UI_LANG = was; I18N_WAS = "";
     document.documentElement.lang = was;
     if (sel) sel.value = was;
     applyI18n(document);
@@ -5188,6 +5191,92 @@ function cssApply(root = document) {
 }
 new MutationObserver((list) => { if (list.some((m) => m.addedNodes.length)) cssApply(); })
   .observe(document.documentElement, { childList: true, subtree: true });
+
+// ---------------------------------------------------------------- what draws itself (the clock, the readings) and a press
+// A press counts only when what was pressed is still there at the release. So while a finger, the mouse button or the space
+// bar is down, whatever draws by itself waits: `await pressEnd()` after its answer came, or afterPress(draw). It goes on right
+// after the click, or after 2 s of holding (the clock must not stand); presses one after another without a click (a finger
+// that draws) hold it back 5 s, then it goes on between two of them.
+// of: each press that is on, with the project that was open when it began: a finger or the mouse by its number, a key by its
+// name. So a key pressed while the mouse is held (or a second finger) changes nothing about the first press. What acts on the
+// open project asks for it at the release; when another one is there by then (held for longer than the drawing waits), the
+// click does nothing. hand, key: the press a click comes from, the last one of its kind (a key's click has detail 0). The same
+// for the second click of a double click (first: the project at its first one) and for Enter held down, which clicks again
+// and again: the other project comes right after the first click.
+const PRESS = { on: false, p: null, go: null, t: 0, at: 0, of: new Map(), hand: null, key: null, first: "" };
+const pressOpen = () => (typeof MG !== "undefined" && MG.job?.id) || "";
+// (these name their own project, or are about none: the bar, the list, Now, the form, the boxes of the account)
+const PRESS_FREE = "header, footer, .mg-side, #now-pop, #nc-screen, #toast, #agent-live, .overlay:not(#box-quote, #rp, #ex, #ed-ask, #dr-ed)";
+// (a press that became no click, a drag or a scroll, is forgotten: a later click without one, a screen reader's, is its own)
+const pressGone = (by) => { const x = PRESS.of.get(by); setTimeout(() => { if (PRESS.of.get(by) === x) PRESS.of.delete(by); }, 1000); };
+const pressEnd = () => (PRESS.on ? PRESS.p : null);
+const afterPress = (draw) => { if (PRESS.on) PRESS.p.then(() => draw()); else draw(); };
+function pressOver(ms) {
+  clearTimeout(PRESS.t);
+  PRESS.t = setTimeout(() => { const go = PRESS.go; PRESS.on = false; PRESS.p = PRESS.go = null; go?.(); }, ms);
+}
+function pressBegin(by) {
+  PRESS.on = true; PRESS.of.set(by, { id: pressOpen() }); PRESS.p ||= new Promise((ok) => { PRESS.go = ok; PRESS.at = Date.now(); });
+  pressOver(2000);
+}
+const pressKey = (e) => e.isTrusted && e.key === " " && !!e.target.closest?.("button, summary, [role=button], input[type=checkbox], input[type=radio]");
+window.addEventListener("pointerdown", (e) => { if (e.isTrusted && !(e.button > 0)) { PRESS.hand = e.pointerId; if (e.isPrimary) pressBegin(e.pointerId); else PRESS.of.set(e.pointerId, { id: pressOpen() }); } }, true);
+window.addEventListener("keydown", (e) => {
+  if (!e.repeat && pressKey(e)) pressBegin(" ");
+  else if (e.isTrusted && e.key === "Enter") { PRESS.key = "Enter"; if (!e.repeat || !PRESS.of.has("Enter")) PRESS.of.set("Enter", { id: pressOpen() }); }
+}, true);
+// (the click follows its release at once, on a touch screen a moment later, up to 350 ms on a page made larger with two
+// fingers; the page's own answer to it comes first)
+window.addEventListener("pointerup", (e) => { PRESS.hand = e.pointerId; pressGone(e.pointerId); if (PRESS.on) pressOver(Date.now() - PRESS.at > 5000 ? 0 : 500); }, true);
+window.addEventListener("keyup", (e) => { if (e.key === " ") { PRESS.key = " "; pressGone(" "); } else if (e.key === "Enter") PRESS.of.delete("Enter"); if (PRESS.on && e.key === " ") pressOver(350); }, true);
+window.addEventListener("click", (e) => {
+  if (!e.isTrusted) return;
+  const kind = e.detail > 0 ? "hand" : "key", by = PRESS[kind], now = pressOpen(), of = PRESS.of.get(by)?.id ?? now;
+  PRESS.hand = PRESS.key = null;   // (a press on keeps its project until its release, which names it again: a click in between may be another's)
+  if (!(e.detail > 1)) PRESS.first = of;
+  if (PRESS.on) { PRESS.on = false; pressOver(0); }
+  if ((of !== now || (e.detail > 1 && PRESS.first !== now)) && !e.target.closest?.(PRESS_FREE)) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
+for (const n of ["pointercancel", "dragstart", "blur"]) window.addEventListener(n, (e) => {
+  // (no click follows: the finger's, or of a drag the mouse's; a key that is held stays)
+  if (n !== "blur") for (const by of [...PRESS.of.keys()]) if (n === "dragstart" ? typeof by === "number" : by === e.pointerId) PRESS.of.delete(by);
+  if (PRESS.on && (n !== "blur" || e.target === window)) pressOver(0);
+}, true);
+
+/** `html` into `box`, which the clock draws again and again: what is there already stays the same node, and only its words
+ * and attributes change. So the keyboard's place stays, and a bar's light goes on. Another project's row or button (its
+ * data-…) is a new node; the keyboard then follows the project it was on. */
+function drawKeep(box, html) {
+  const next = document.createElement("template"); next.innerHTML = html;
+  const who = (e) => Object.keys(e.dataset).filter((k) => k !== "css").map((k) => k + "=" + e.dataset[k]).join("&");
+  const css = (e) => e.hasAttribute("data-css") || e.hasAttribute("style");
+  const same = (a, b) => a.nodeType === b.nodeType && (a.nodeType !== 1 || (a.tagName === b.tagName && who(a) === who(b)
+    && css(a) === css(b) && (!css(b) || a.getAttribute("class") === b.getAttribute("class"))));
+  const put = (at, to) => {
+    const old = [...at.childNodes], now = [...to.childNodes];
+    now.forEach((n, i) => {
+      const o = old[i];
+      if (!o) { at.append(n); return; }
+      if (!same(o, n)) { o.replaceWith(n); return; }
+      if (n.nodeType !== 1) { if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue; return; }
+      for (const a of [...o.attributes]) if (a.name !== "style" && !n.hasAttribute(a.name)) o.removeAttribute(a.name);
+      for (const a of n.attributes) if (a.name !== "data-css" && o.getAttribute(a.name) !== a.value) o.setAttribute(a.name, a.value);
+      if (n.dataset.css) {   // (its length, not its movement: that one is on its way)
+        const s = document.createElement("i").style; s.cssText = n.dataset.css;
+        for (const k of [...s]) if (!k.startsWith("animation")) o.style.setProperty(k, s.getPropertyValue(k));
+      }
+      put(o, n);
+    });
+    old.slice(now.length).forEach((o) => o.remove());
+  };
+  const its = (e) => (e && e !== box && box.contains(e) ? who(e) : ""), now = (id) => [...box.querySelectorAll("*")].find((e) => who(e) === id);
+  const f = document.activeElement, id = its(f);
+  // (a box is open over it: closed, it gives the keyboard back to the button or row it was on)
+  const back = [OV, ...OV.below].map((o) => [o, its(o.opener)]).filter((x) => x[1]);
+  put(box, next.content); cssApply(box);
+  if (id && !box.contains(f)) now(id)?.focus({ preventScroll: true });
+  for (const [o, was] of back) if (!box.contains(o.opener)) o.opener = now(was) || o.opener;
+}
 
 // a button's word: into its <span> when it also holds an icon, else the whole button
 // (the same word again is not written: Safari drops the press on a button whose text is put in anew before the release)

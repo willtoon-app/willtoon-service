@@ -276,7 +276,7 @@ function pwShow(mode) {
   ovOpen("pw", !!OV.open);
   pwFocus();
   // the account as it is now: another device may have set the password a moment ago (looked for while it is waited for)
-  const again = () => keyAcctLoad().then(() => {
+  const again = () => keyAcctLoad().then(pressEnd).then(() => {
     if ($("#pw").hidden || KEYS.busy) return;
     const was = $("#pw-old-part").hidden; pwRender();
     if (was && !$("#pw-old-part").hidden) pwFocus();
@@ -339,7 +339,7 @@ function pwRender() {
 }
 async function pwGo() {
   if (KEYS.busy) return;
-  KEYS.busy = true; $("#pw-go").disabled = true;
+  KEYS.busy = true; $("#pw-go").disabled = true; KEYS.gen = mgOpenGen;
   const { user } = KEYS;
   try { await (KEYS.mode === "set" ? pwSave() : pwOpen()); }
   catch (e) { if (!e.stale && KEYS.user === user) pwMsg(e instanceof WTCrypto.CryptError ? () => cryptText(e) : e.message, true); }
@@ -415,6 +415,17 @@ async function pwOpen() {
 // with keys that were not here before the list is read again, and an empty page opens its top project
 async function pwDone(list) {
   if (list) await (MG.job || MG.files.length ? mgLoad() : mgShow());
+  // The open one was shut. Not where another one was pressed since (it is on its way and owns the screen)
+  const j = MG.job, form = mgHiddenBehind();
+  if (list && j?.lock === "wrong_key" && KEYS.gen === mgOpenGen) {
+    if (keyHas(keyIdOf(j.id))) {   // its key is here now: read again, at the page last looked at, behind the New project form where that is in front
+      if (!j.pages.length) MG.page = mgpAt(j.id);
+      const open = mgOpen(j.id, true); if (form) window.ncShow(true, true);
+      await open;
+    } else if (![...MG.jobs, ...KEYS.shut].some((x) => x.id === j.id)) {   // deleted ("Start fresh"): it leaves the screen, too
+      kpDrop(j.id); MG.job = null; MG.dirty.clear(); mgRender(); await mgShow();
+    }
+  }
   keysSetRender(); keysShelf();
 }
 // "Start fresh": the projects this browser cannot open are deleted, asked once with their number (the same window; the
@@ -428,7 +439,7 @@ function pwAsk(on) {
 async function pwFresh() {
   const jobs = KEYS.fresh;
   if (KEYS.busy || !jobs.length) return;
-  KEYS.busy = true; $("#pw-del").disabled = $("#pw-keep").disabled = true;
+  KEYS.busy = true; $("#pw-del").disabled = $("#pw-keep").disabled = true; KEYS.gen = mgOpenGen;
   try {
     await keysSync();
     await postJSON("/api/key/fresh", { keep: KEYS.ring.map((e) => e.id), jobs: [...jobs, ...KEYS.going] });
@@ -516,16 +527,26 @@ function pwLineSay(kind) {
   if (pwForgets()) return /Version\//.test(navigator.userAgent) ? "pw.week" : "pw.weekThis";
   return pwFiled() ? "pw.codeOnly" : "pw.offer";
 }
+const pwLineGo = (kind) => (kind === "shut" ? (pwLost() ? "pw.help" : "pw.openHere") : pwState() === "type" ? "pw.type" : "pw.choose");
+// the open project is one of those that don't open here (come back to by its address, or its key left this browser): its
+// head says the line's words with the same button, in the place of its price
+const pwShutHere = (j) => j?.lock === "wrong_key" && KEYS.shut.some((x) => x.id === j.id) && pwLineKind() === "shut";
+window.pwShutHere = pwShutHere;
+window.pwHeadBanner = (j) => (pwShutHere(j) ? `<div class="box-banner"><span>${esc(t(pwLineSay("shut")))}</span>
+      <button type="button" class="primary sm" id="box-open-here">${esc(t(pwLineGo("shut")))}</button></div>` : "");
 function keysShelf() {
   const el = $("#pw-line"), kind = pwLineKind();
   if (kind) {
-    const week = pwForgets(), lost = kind === "shut" && pwLost(), say = t(pwLineSay(kind));
+    const week = pwForgets(), say = t(pwLineSay(kind));
     if ($("#pw-line-t").textContent !== say) $("#pw-line-t").textContent = say;
-    btnText($("#pw-line-go"), t(lost ? "pw.help" : kind === "shut" ? "pw.openHere" : pwState() === "type" ? "pw.type" : "pw.choose"));
-    const x = $("#pw-line-x"); x.hidden = kind !== "offer"; x.textContent = week ? t("keep.later") : "✕";
+    btnText($("#pw-line-go"), t(pwLineGo(kind)));
+    const x = $("#pw-line-x"); x.hidden = kind !== "offer"; btnText(x, week ? t("keep.later") : "✕");
     x.setAttribute("aria-label", t(week ? "keep.later" : "set.close"));
   }
   el.dataset.kind = kind; el.hidden = !kind;
+  // (the open one's head says the same: drawn again when it does not; mgRenderHead never comes back here)
+  const here = $("#box-open-here"), says = here ? here.previousElementSibling.textContent + here.textContent : "";
+  if (MG.job?.lock && says !== (pwShutHere(MG.job) ? t(pwLineSay("shut")) + t(pwLineGo("shut")) : "")) mgRenderHead();
 }
 window.keysShelf = keysShelf;
 // the empty list's words; while comics of another browser are there: their number and when the first of them is deleted

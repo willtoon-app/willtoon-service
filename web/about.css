@@ -21,6 +21,7 @@
   justify-content: center; align-items: center; }
 /* the hosted site's "Missing your language?" line right under the address: the same quiet words, a little closer */
 #legal-foot .ab-lang-ask { margin-top: 4px; font-size: 14px; line-height: 1.55; color: var(--ink2); }
+html:not([lang="en"]) #legal-foot .ab-en { display: none; }
 #legal-foot .ab-low[hidden], #legal-foot .ab-mail[hidden], #legal-foot .ab-group[hidden], #legal-foot .ab-lang-ask[hidden] { display: none; }
 #legal-foot .ab-group { display: contents; }
 /* the seller's details (전자상거래법 제10조: easy to find from the first screen): a Korean page only, one link to the folded

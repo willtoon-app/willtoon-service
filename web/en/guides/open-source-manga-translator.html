@@ -1,0 +1,418 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Written by tools/make_guides.py from tools/guides/: change it there. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Open source manga translator for your own PC · Willtoon</title>
+<meta name="description" content="A free, open source manga translator that runs on your own PC. It reads the bubbles, letters the translation back in, and lets you fix every line.">
+<link rel="canonical" href="https://willtoon.com/en/guides/open-source-manga-translator">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Willtoon">
+<meta property="og:title" content="Open source manga translator for your own PC · Willtoon">
+<meta property="og:description" content="A free, open source manga translator that runs on your own PC. It reads the bubbles, letters the translation back in, and lets you fix every line.">
+<meta property="og:url" content="https://willtoon.com/en/guides/open-source-manga-translator">
+<meta property="og:image" content="https://willtoon.com/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Korean comic page above and the same page translated into English by Willtoon below, beside the words “Translate comics into many languages”.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Open source manga translator for your own PC · Willtoon">
+<meta name="twitter:description" content="A free, open source manga translator that runs on your own PC. It reads the bubbles, letters the translation back in, and lets you fix every line.">
+<meta name="twitter:image" content="https://willtoon.com/og.png">
+<meta name="twitter:image:alt" content="A Korean comic page above and the same page translated into English by Willtoon below, beside the words “Translate comics into many languages”.">
+<link rel="stylesheet" href="/static/uifonts.css" integrity="sha384-sE/9qoL3mUUnnfKVsSjTh9ZbWb4t1dLAMDLw5LShrXWt0eu4pCAB9ohdKURyhCfq" crossorigin="anonymous">
+<style>/* /landing.css */
+:root {
+  --paper: #fbfaf7; --paper2: #f3f1ec; --card: #ffffff; --ink: #16161a; --ink2: #4a4a52; --ink3: #6b6b73; --line: #e4e1da;
+  --accent: #c2381f; --accent-soft: #fbe9e5; --ok: #1f7a4d; --ok-soft: #e3f3ea; --warn: #8a5a00; --warn-soft: #fbf0d9;
+  --r: 12px; --sh: 0 1px 2px rgba(22, 22, 26, .06), 0 8px 24px rgba(22, 22, 26, .08); --sh2: 0 12px 40px rgba(22, 22, 26, .18);
+  --sans: "Willtoon Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans CJK JP",
+    "Hiragino Sans", "Yu Gothic", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --head: "Willtoon Round", "Willtoon Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans CJK JP", "Hiragino Sans", "Yu Gothic", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+:lang(ja) { --sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic",
+  "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; --head: var(--sans); }
+:lang(ko) { --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR",
+  sans-serif; --head: var(--sans); }
+html:lang(ja), html:lang(ja) :lang(ja) {
+  --sans: "Willtoon Sans CJK", "Willtoon JA", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon JA", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; }
+html:lang(ko), html:lang(ko) :lang(ko) {
+  --sans: "Willtoon Sans CJK", "Willtoon KO", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
+    "Noto Sans CJK KR", "Noto Sans KR", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon KO", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
+    "Noto Sans CJK KR", "Noto Sans KR", sans-serif; }
+:lang(zh-hans) { --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+  "Noto Sans CJK SC", "Noto Sans SC", sans-serif; --head: var(--sans); }
+:lang(zh-hant) { --sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC",
+  "Noto Sans TC", sans-serif; --head: var(--sans); }
+html:lang(zh-hans), html:lang(zh-hans) :lang(zh-hans) {
+  --sans: "Willtoon Sans CJK", "Willtoon ZHS", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon ZHS", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; }
+html:lang(zh-hant), html:lang(zh-hant) :lang(zh-hant) {
+  --sans: "Willtoon Sans CJK", "Willtoon ZHT", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei",
+    "Noto Sans CJK TC", "Noto Sans TC", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon ZHT", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei",
+    "Noto Sans CJK TC", "Noto Sans TC", sans-serif; }
+:lang(vi), :lang(pl), :lang(uk) {
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans",
+    "Liberation Sans", "DejaVu Sans", sans-serif;
+  --head: var(--sans); }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.7 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-underline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+html:lang(ko) body { word-break: keep-all; overflow-wrap: break-word; }
+html:lang(ja) body { line-break: strict; }
+@media (max-width: 960px) {
+  body { text-wrap-style: pretty; }
+  html:lang(ja) :is(h1, h2, h3, a.button, .cta) { word-break: auto-phrase; text-wrap-style: pretty; }
+}
+.top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 12px max(20px, calc((100vw - 980px) / 2));
+  background: rgba(251, 250, 247, .92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.brand { font-family: var(--head); font-weight: 700; font-size: 22px; letter-spacing: -.01em; color: var(--ink); text-decoration: none;
+  display: inline-flex; align-items: center; gap: 10px; }
+.brand-mark { display: block; height: 38px; width: auto; }
+@media (forced-colors: active) { .brand-mark { forced-color-adjust: none; background: #fbfaf7; border-radius: 6px; padding: 2px 4px; } }
+.spacer { flex: 1; }
+.soon-line { margin: 0; padding: 7px 16px; background: var(--accent); color: #fff; font-size: 14px; line-height: 1.35; text-align: center; }
+nav.langs { display: flex; flex-wrap: wrap; font-size: 13px; background: var(--paper2); border-radius: 10px; padding: 3px;
+  flex: 0 1 auto; min-width: 0; }
+nav.langs a { flex: 0 0 auto; }
+nav.langs a { padding: 4px 6px; white-space: nowrap; border-radius: 8px; color: var(--ink2); text-decoration: none; }
+nav.langs a:hover { color: var(--ink); }
+nav.langs a[aria-current="page"] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+main { max-width: 980px; margin: 0 auto; padding: 24px 20px 64px; }
+section { margin: 0 0 40px; }
+section + section { border-top: 1px solid var(--line); padding-top: 40px; }
+main p, main ul.limits, main blockquote, .lead { max-width: 68ch; }
+h1, h2, h3 { font-family: var(--head); font-weight: 700; color: var(--ink); }
+h1 { font-size: 44px; line-height: 1.12; letter-spacing: -.02em; margin: 32px 0 16px; max-width: 22ch; }
+h2 { font-size: 26px; line-height: 1.25; margin: 0 0 16px; }
+h3 { font-size: 19px; margin: 24px 0 6px; }
+p { margin: 0 0 14px; color: var(--ink2); }
+.lead { font-size: 19px; line-height: 1.6; color: var(--ink2); }
+.note { color: var(--ink3); font-size: 14.5px; }
+.btn { display: inline-block; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; border: 1px solid var(--accent);
+  padding: 11px 20px; border-radius: 10px; margin: 6px 10px 6px 0; line-height: 1.4; }
+.btn:hover { background: #a92f19; border-color: #a92f19; }
+.btn.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); font-weight: 500; }
+.btn.ghost:hover { border-color: var(--ink3); background: var(--card); }
+.btn.sm { padding: 6px 14px; margin: 0; font-size: 14px; }
+ol.steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+ol.steps li { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); padding: 18px 20px; color: var(--ink2); }
+ol.steps b { display: block; margin-bottom: 6px; font-family: var(--head); font-size: 18px; color: var(--ink); }
+ul.pairs { list-style: none; padding: 0; margin: 0 0 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+ul.pairs li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; text-align: center; font-weight: 600; }
+blockquote { margin: 0 0 16px; padding: 14px 18px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+  border-radius: 0 var(--r) var(--r) 0; color: var(--ink2); }
+ul.limits { padding-left: 22px; margin: 0 0 14px; color: var(--ink2); }
+ul.limits li { margin: 4px 0; }
+code { background: var(--paper2); padding: 1px 6px; border-radius: 4px; font-size: 14px; word-break: break-all;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; }
+footer { border-top: 1px solid var(--line); color: var(--ink3); font-size: 14px; }
+footer a { color: var(--ink2); }
+footer .in { max-width: 980px; margin: 0 auto; padding: 20px 20px 36px; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+footer .note { flex: 1 0 100%; margin: 2px 0 0; }
+footer .seller-line { padding: 0 20px 32px; margin-top: -12px; font-size: 12.5px; line-height: 1.8; text-align: center; overflow-wrap: anywhere; }
+footer .seller-line[hidden] { display: none; }
+footer .sl-it { display: inline-block; }
+footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; padding-left: 7px; }
+@media (max-width: 520px) {
+  footer .seller-line { text-align: left; line-height: 1.6; }
+  footer .sl-it { display: block; }
+  footer .sl-it:not(:last-child)::after { content: none; }
+  footer .seller-line a { display: inline-flex; align-items: center; min-height: 40px; }
+}
+.sec-page main { max-width: 980px; padding: 28px 20px 72px; }
+.sec-page main ul, .sec-page main ol { max-width: 68ch; padding-left: 22px; color: var(--ink2); }
+.sec-page main li { margin: 0 0 10px; }
+.sec-page b { color: var(--ink); }
+.sec-page h1 { font-size: 40px; max-width: none; margin: 28px 0 14px; }
+.sec-page h2 { font-size: 25px; line-height: 1.3; margin: 48px 0 14px; padding-top: 32px; border-top: 1px solid var(--line); }
+.sec-page section + section { border-top: 0; padding-top: 0; }
+.sec-page nav { display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: center; font-size: 14px; color: var(--ink3); }
+.sec-page nav.langs { display: inline-flex; flex-wrap: wrap; gap: 2px; background: var(--paper2); border-radius: 10px; padding: 3px; margin-bottom: 18px; color: transparent; }
+.sec-page nav.langs a { padding: 4px 8px; white-space: nowrap; border-radius: 8px; color: var(--ink2); text-decoration: none; }
+.sec-page nav.langs a.on { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+.sec-page .tw { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); margin: 0 0 16px; }
+.sec-page table { border-collapse: collapse; font-size: 14px; line-height: 1.55; width: 100%; min-width: 560px; }
+.sec-page td, .sec-page th { border: 0; border-bottom: 1px solid var(--line); padding: 12px 14px; vertical-align: top; text-align: left; color: var(--ink2); }
+.sec-page th { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); background: var(--paper2); }
+.sec-page tr:last-child td { border-bottom: 0; }
+.sec-page td:first-child { color: var(--ink); font-weight: 600; }
+.sec-page code { padding: 1px 6px; }
+.sec-page .note { color: var(--ink3); font-size: 14px; }
+.connect-page main code { overflow-wrap: anywhere; word-break: break-word; }
+.connect-page main ul ul { margin-top: 8px; }
+@media (max-width: 520px) {
+  .sec-page main { padding: 16px 16px 48px; }
+  .sec-page h1 { font-size: 30px; margin-top: 18px; }
+  .sec-page h2 { font-size: 21px; margin-top: 36px; padding-top: 24px; }
+  .sec-page td, .sec-page th { padding: 9px 10px; }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  h1 { font-size: 32px; margin-top: 20px; }
+  h2 { font-size: 22px; }
+  .lead { font-size: 17px; }
+  .top { padding: 10px 14px; gap: 8px; }
+  .brand { font-size: 19px; }
+  .brand-mark { height: 32px; }
+  main { padding: 12px 16px 40px; }
+  section { margin-bottom: 28px; }
+  section + section { padding-top: 28px; }
+  ul.pairs { grid-template-columns: repeat(2, 1fr); }
+  nav.langs { flex-wrap: wrap; overflow-x: visible; justify-content: flex-end;
+    -webkit-mask-image: none; mask-image: none; }
+  .btn { display: block; text-align: center; margin: 8px 0; }
+  .btn.sm { display: inline-block; }
+}
+.samples { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.samples li { flex: 1 1 260px; min-width: 0; }
+.sample { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; min-height: 44px; border: 1px solid var(--line);
+  border-radius: 12px; background: var(--card); color: var(--ink); text-decoration: none; }
+.sample:hover { border-color: var(--ink3); }
+.sample img { width: 72px; height: 98px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); flex: none; }
+.sample span { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.sample small { color: var(--ink2); font-size: 14px; }
+.hitl { max-width: 68ch; border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; color: var(--ink); }
+.demo-title { margin-top: 28px; }
+.demo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 760px; }
+.demo figure { margin: 0; }
+.demo a { display: block; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--card); }
+.demo a:hover, .demo a:focus-visible { border-color: var(--ink3); }
+.demo img { display: block; width: 100%; height: auto; }
+.demo figcaption { color: var(--ink2); font-size: 14px; margin-top: 6px; }
+.demo + .note { margin-top: 8px; }
+@media (max-width: 520px) { .demo { grid-template-columns: minmax(0, 1fr); } }
+.guide main { padding-top: 18px; }
+.crumbs { font-size: 14.5px; color: var(--ink2); margin: 0 0 18px; }
+.crumbs a { color: inherit; }
+.crumbs a:hover { color: var(--ink); }
+.guide h1 { max-width: 22ch; }
+.guide h3 { margin-top: 26px; }
+.guide code { overflow-wrap: anywhere; }
+.guide pre { max-width: 68ch; margin: 0 0 16px; padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); white-space: pre-wrap; }
+.guide pre code { padding: 0; border: 0; background: none; font-size: 14.5px; }
+.guides { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+.guides a { display: block; height: 100%; padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); text-decoration: none; }
+.guides a:hover, .guides a:focus-visible { border-color: var(--ink3); }
+.guides b { display: block; font-family: var(--head); font-size: 18px; color: var(--ink); }
+.guides span { display: block; margin-top: 4px; font-size: 15px; color: var(--ink2); }
+.shot { margin: 18px 0; max-width: 960px; }
+.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--r); }
+.shot figcaption { color: var(--ink2); font-size: 14px; margin-top: 8px; }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://willtoon.com/en/guides/open-source-manga-translator#article",
+   "headline": "Open source manga translator for your own PC",
+   "description": "A free, open source manga translator that runs on your own PC. It reads the bubbles, letters the translation back in, and lets you fix every line.",
+   "inLanguage": "en",
+   "url": "https://willtoon.com/en/guides/open-source-manga-translator",
+   "image": "https://willtoon.com/og.png",
+   "author": {
+    "@type": "Organization",
+    "name": "Willtoon",
+    "url": "https://willtoon.com/"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "Willtoon",
+    "url": "https://willtoon.com/"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Willtoon",
+     "item": "https://willtoon.com/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Guides",
+     "item": "https://willtoon.com/en/guides/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Open source manga translator for your own PC",
+     "item": "https://willtoon.com/en/guides/open-source-manga-translator"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://willtoon.com/en/guides/open-source-manga-translator#questions",
+   "inLanguage": "en",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Is it really free?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. The app on your own PC has no credits and no monthly limit. You need the graphics card and the disk space."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I use it without a graphics card?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The app on your own PC is made for an NVIDIA graphics card. Without one you can use Willtoon in your browser at willtoon.com: there the work runs on graphics cards we rent, you sign in with your e-mail address, and new accounts get free credits to try."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Which languages does it read and write?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "English, German, Spanish, French, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Ukrainian, Vietnamese, Simplified Chinese and Traditional Chinese, each into any of the others. Japanese is read and written in vertical columns."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can it save layered Photoshop files?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes, the app on your own PC can. Each page becomes one file with the original picture, the cleaned page and every line in layers of its own. It also saves .cbz, PDF, PNG and JPG files, and the script as a table."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can my own AI agent work with it?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes, through MCP (Model Context Protocol). An agent app that supports it can read the lines, look at the pages, change words, fonts and positions, and undo its changes."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Which comics may I translate with it?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Your own, and comics you have the right to translate."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body class="guide">
+<header class="top">
+<a class="brand" href="/en/"><img class="brand-mark" src="/logo.svg" width="122" height="38" alt="Willtoon"></a>
+<span class="spacer"></span>
+<a class="btn sm" href="/?lang=en">Open the app</a>
+</header>
+<main>
+<nav class="crumbs" aria-label="You are here"><a href="/en/">Willtoon</a> › <a href="/en/guides/">All guides</a> › <span>Open source manga translator for your own PC</span></nav>
+<section id="top">
+<h1>Open source manga translator for your own PC</h1>
+<p class="lead">Willtoon is an open source manga and comic translator that runs on your own computer. It finds the text on a page, removes it, translates it and writes the translation back into the same speech bubble. Then you can change any line. It is free, it needs no account, and your pages stay on your PC.</p>
+<p><a class="btn" href="https://willtoon.com/source">Get the code on GitHub</a> <a class="btn ghost" href="/?lang=en">Open the app in your browser</a></p>
+<p class="note">Licence: GNU AGPL, version 3. Windows or Linux with an NVIDIA graphics card.</p>
+</section>
+
+<section id="result">
+<h2>What comes out</h2>
+<div class="demo">
+<figure><a href="/showcase/s8/src/001.webp"><img src="/demo/s8-001-ko.webp" width="480" height="679" alt="A comic page in Korean: a young man finds a hungry cat by a park bench and feeds it; the caption, the speech balloons and the sound effects are in Korean." loading="lazy" decoding="async"></a><figcaption>Before: our own short comic, in Korean</figcaption></figure>
+<figure><a href="/showcase/s8/out/en/001.webp"><img src="/demo/s8-001-en.webp" width="480" height="679" alt="The same page after Willtoon: the caption, the speech balloons and the sound effects are lettered in English." loading="lazy" decoding="async"></a><figcaption>After: in English, with “Also translate sound effects” switched on</figcaption></figure>
+</div>
+<p>You can <a href="/?sample=s8-en&amp;lang=en">read the whole sample</a> in your browser without signing in.</p>
+</section>
+
+<section id="needs">
+<h2>What your PC needs</h2>
+<ul class="limits">
+<li><b>Graphics card:</b> NVIDIA, with its driver. It is tested with 12 GB of graphics memory, where one model at a time sits on the card. With 24 to 48 GB all models can stay loaded.</li>
+<li><b>Memory:</b> 10 GB free before the translator model is loaded. On our 12 GB test PC the translator used about 15 GB.</li>
+<li><b>Disk:</b> about 55 GB for the models, plus the programs that run them.</li>
+<li><b>Software:</b> Python 3.12, 3.13 or 3.14, and git for the one-line install. On Linux: Ubuntu 22.04 or newer, and the Vulkan loader (<code>sudo apt install libvulkan1</code>).</li>
+</ul>
+<p>Look at the disk first. The models are the big part of the download, so plan some time for it.</p>
+</section>
+
+<section id="install">
+<h2>How to install it</h2>
+<h3>1. Get it</h3>
+<p>On Linux it is one line. If git or Python is missing, it shows you the command that adds it and stops; then run the line again.</p>
+<pre><code>curl -fsSL https://raw.githubusercontent.com/willtoon-app/willtoon/main/bootstrap.sh | bash</code></pre>
+<p>On Windows, download <code>bootstrap.ps1</code> from <a href="https://willtoon.com/source">the repository</a> and run this in its folder:</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File .\bootstrap.ps1</code></pre>
+<h3>2. Let it work</h3>
+<p>It makes a <code>willtoon</code> folder with its own Python environment, downloads the models and fonts, and checks each file. It needs no administrator rights and installs nothing for the whole system. If the network stops, run it again: the downloads go on where they stopped.</p>
+<h3>3. Start it</h3>
+<p>The first time, the app starts by itself when everything is in place. Later, double-click <code>start.bat</code> on Windows, or run <code>./start.sh</code> on Linux. Then open <code>http://127.0.0.1:8190/</code> in your browser.</p>
+<h3>4. Add a project</h3>
+<p>Choose your pictures, a PDF, a CBZ, a ZIP or another comic file, choose the two languages, and start. You can read each page as soon as its translation is in.</p>
+<p>Every step in detail, and what to do when something is missing: <a href="https://willtoon.com/source/blob/main/docs/INSTALL.md">the install guide</a>.</p>
+</section>
+
+<section id="edit">
+<h2>Fix what the machine got wrong</h2>
+<figure class="shot"><img src="/en/guides/edit-mode.webp" width="1200" height="750" alt="The Edit mode of Willtoon: a comic page with numbered text boxes, and beside it the list of lines, each with its original text and its translation." loading="lazy" decoding="async"><figcaption>The Edit mode: the page with its text boxes, and each line next to its original</figcaption></figure>
+<p>A machine translation is a draft. In the Edit mode you change the words, the size, the font or the place of any line, draw a box around text it missed, repair the art with a brush, and change a name once for the whole project. The last 30 changes of each page can be undone.</p>
+</section>
+
+<section id="offline">
+<h2>What leaves your PC, and what does not</h2>
+<p>The app answers only at 127.0.0.1, your PC's own address, unless you open it to other devices yourself. The models that read, erase, translate and letter run on your PC. It goes online only for what you ask: the installer's downloads, a file link you paste, or a translator elsewhere if you set one yourself. In that last case your lines go there, and the page pictures too unless you turn them off.</p>
+<p>You do not have to believe this. The code is public, and so is the list of every model, font and program the installer fetches, with its source and its licence: <a href="https://willtoon.com/source/blob/main/docs/MODELS.md">the list of models</a>.</p>
+</section>
+
+<section id="questions">
+<h2>Questions</h2>
+<h3>Is it really free?</h3>
+<p>Yes. The app on your own PC has no credits and no monthly limit. You need the graphics card and the disk space.</p>
+<h3>Can I use it without a graphics card?</h3>
+<p>The app on your own PC is made for an NVIDIA graphics card. Without one you can use Willtoon in your browser at willtoon.com: there the work runs on graphics cards we rent, you sign in with your e-mail address, and new accounts get free credits to try.</p>
+<h3>Which languages does it read and write?</h3>
+<p>English, German, Spanish, French, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Ukrainian, Vietnamese, Simplified Chinese and Traditional Chinese, each into any of the others. Japanese is read and written in vertical columns.</p>
+<h3>Can it save layered Photoshop files?</h3>
+<p>Yes, the app on your own PC can. Each page becomes one file with the original picture, the cleaned page and every line in layers of its own. It also saves .cbz, PDF, PNG and JPG files, and the script as a table.</p>
+<h3>Can my own AI agent work with it?</h3>
+<p>Yes, through MCP (Model Context Protocol). An agent app that supports it can read the lines, look at the pages, change words, fonts and positions, and undo its changes.</p>
+<h3>Which comics may I translate with it?</h3>
+<p>Your own, and comics you have the right to translate.</p>
+</section>
+
+<section id="more">
+<p><a class="btn" href="/?lang=en">Open the app</a></p>
+<h2>More guides</h2>
+<ul class="guides">
+<li><a href="/en/guides/translate-manga-pdf-cbz-zip"><b>Translate a manga PDF, CBZ or ZIP</b><span>Add the whole file, see the price first, get the same pages back in another language.</span></a></li>
+</ul>
+</section>
+</main>
+<footer>
+<div class="in">
+<a href="/en/guides/">All guides</a> <a href="/en/how-to-use">How to use</a> <a href="/security">Security</a> <a href="/legal/privacy#s2-2">Privacy</a> <a href="/legal/terms#s1-2">Terms</a> <a href="/legal/refund#s4-3">Refunds</a> <a href="/legal/pricing#pr-en">Pricing</a>
+</div>
+</footer>
+</body>
+</html>

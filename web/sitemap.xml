@@ -312,7 +312,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/en/how-to-use</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
@@ -612,6 +612,18 @@
   </url>
   <url>
     <loc>https://willtoon.com/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://willtoon.com/en/guides/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://willtoon.com/en/guides/translate-manga-pdf-cbz-zip</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://willtoon.com/en/guides/open-source-manga-translator</loc>
     <lastmod>2026-12-27</lastmod>
   </url>
   <url>

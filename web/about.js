@@ -122,6 +122,7 @@
     // once the repository's address is written)
     /* hosted */
     $id("ab-low-hosted").hidden = !(h && f.legal);
+    $id("ab-guides").hidden = !h;                       // the guides are pages of willtoon.com (English page only: about.css)
     // under it, on a Korean page of the live site once real payments are on: the seller's line (web/seller_line.js)
     window.sellerLine?.($id("ab-seller-line"), h && f.legal && f.seller_front === true && al === "ko" ? apiUrl("/api/seller?at=front") : "");
     /* /hosted */

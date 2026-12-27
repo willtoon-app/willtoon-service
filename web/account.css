@@ -127,16 +127,21 @@ header.fit-tight #acct-chip-n::after { content: attr(data-s); font-size: 13px; }
   #acct-chip-n::after, header.fit-tight #acct-chip-n::after { content: attr(data-s); font-size: 12px; font-weight: 700; }
 }
 
-/* a phone's bar stays one row with the button in it: first the smaller gaps (fit-tight), then the logo's sign without the
-   name (fit-out), and only then a second row, so that no language's name is cut (web/app.js topFit) */
+/* a phone's bar stays one row with the button in it, the logo with its name always whole: first the smaller gaps
+   (fit-tight, fit-out), then the language list shows its globe and arrow alone, no cut name (fit-globe; the list itself,
+   its name for screen readers and the fifteen names in it stay), and only then a second row (web/app.js topFit) */
 @media (max-width: 640px) {
   body.cloud:not(.signed-out):not(.soon-guest) header { flex-wrap: nowrap; }
-  body.cloud:not(.signed-out):not(.soon-guest) header.fit-out .brand-mark { width: 36px; overflow: hidden; }
-  body.cloud:not(.signed-out):not(.soon-guest) header.fit-out .brand-mark img { max-width: none; }
   body.cloud:not(.signed-out):not(.soon-guest) header.fit-out { padding-left: 8px; padding-right: 8px; gap: 4px; }
   body.cloud:not(.signed-out):not(.soon-guest) header.fit-out .actions { gap: 0; }
   body.cloud:not(.signed-out):not(.soon-guest) header.fit-out #ui-lang { padding-left: 9px; padding-right: 21px; background-position: right 5px center; }
   body.cloud:not(.signed-out):not(.soon-guest) header.fit-si { flex-wrap: wrap; }
+}
+/* (not in a contrast theme, which paints every word in its own colour: there the second row comes instead) */
+@media (max-width: 640px) and (forced-colors: none) {
+  body.cloud:not(.signed-out):not(.soon-guest) header.fit-globe .lang-switch > svg { display: block; left: 9px; }
+  body.cloud:not(.signed-out):not(.soon-guest) header.fit-globe #ui-lang { width: 48px; max-width: 48px; padding-left: 0; padding-right: 0; color: transparent; background-position: right 8px center; }
+  body.cloud:not(.signed-out):not(.soon-guest) header.fit-globe #ui-lang option { color: var(--ink); background: var(--card); }
 }
 /* (Firefox at 320 px: "Bahasa Indonesia" beside a number of seven digits) */
 @media (max-width: 340px) { body.cloud:not(.signed-out):not(.soon-guest) header.fit-out { padding-left: 6px; padding-right: 6px; gap: 3px; } }

@@ -21,6 +21,7 @@ const ABOUT_I18N = {
     "tools.h": "Useful external tools",
     /* hosted */
     "free.h": "Free tools by Willtoon", "free.other": "Other useful programs", "free.empty": "Empty the bubbles", "free.emptyL": "Get a page back with blank speech bubbles.",
+    "free.letter": "Put text into bubbles", "free.letterL": "Type your own words and they fit into the speech bubble.",
     "free.cut": "Cut and join long strips", "free.cutL": "Cut a long strip into pages, or join pages into one strip.",
     /* /hosted */
     // the hosted site
@@ -119,6 +120,7 @@ const ABOUT_I18N = {
     "tools.h": "外部の便利なツール",
     /* hosted */
     "free.h": "Willtoonの無料ツール", "free.other": "その他の便利なツール", "free.empty": "吹き出しを空にする", "free.emptyL": "吹き出しを空にしたページを受け取れます。",
+    "free.letter": "吹き出しに文字を入れる", "free.letterL": "好きな文字を入力すると、吹き出しに収まります。",
     "free.cut": "長い画像を切る・つなげる", "free.cutL": "長い画像をページに分けたり、ページを1枚につなげたりできます。",
     /* /hosted */
     "q.see": "ページは誰が見られますか？",
@@ -224,6 +226,7 @@ const ABOUT_I18N = {
     "tools.h": "유용한 외부 도구",
     /* hosted */
     "free.h": "Willtoon 무료 도구", "free.other": "그 밖의 유용한 프로그램", "free.empty": "말풍선 비우기", "free.emptyL": "말풍선을 비운 페이지를 받을 수 있어요.",
+    "free.letter": "말풍선에 글자 넣기", "free.letterL": "원하는 말을 적으면 말풍선 안에 알맞게 들어가요.",
     "free.cut": "긴 이미지 자르고 붙이기", "free.cutL": "긴 이미지를 페이지별로 자르거나 여러 페이지를 하나로 붙일 수 있어요.",
     /* /hosted */
     "q.see": "내 페이지는 누가 볼 수 있나요?",
@@ -329,6 +332,7 @@ const ABOUT_I18N = {
     "tools.h": "Herramientas externas útiles",
     /* hosted */
     "free.h": "Herramientas gratuitas de Willtoon", "free.other": "Otros programas útiles", "free.empty": "Vaciar los globos", "free.emptyL": "Recibe la página con los globos de texto en blanco.",
+    "free.letter": "Poner texto en los globos", "free.letterL": "Escribe tu texto y se ajusta dentro del globo.",
     "free.cut": "Cortar y unir tiras largas", "free.cutL": "Corta una tira en páginas o une páginas en una tira.",
     /* /hosted */
     "q.see": "¿Quién puede ver mis páginas?",
@@ -434,6 +438,7 @@ const ABOUT_I18N = {
     "tools.h": "Ferramentas externas úteis",
     /* hosted */
     "free.h": "Ferramentas gratuitas do Willtoon", "free.other": "Outros programas úteis", "free.empty": "Esvaziar os balões", "free.emptyL": "Receba a página com os balões de fala em branco.",
+    "free.letter": "Colocar texto nos balões", "free.letterL": "Digite o texto e ele se ajusta dentro do balão.",
     "free.cut": "Cortar e juntar tiras longas", "free.cutL": "Corte uma tira em páginas ou junte páginas em uma tira.",
     /* /hosted */
     "q.see": "Quem pode ver minhas páginas?",
@@ -539,6 +544,7 @@ const ABOUT_I18N = {
     "tools.h": "Nützliche externe Tools",
     /* hosted */
     "free.h": "Kostenlose Tools von Willtoon", "free.other": "Andere nützliche Programme", "free.empty": "Sprechblasen leeren", "free.emptyL": "Du bekommst die Seite mit leeren Sprechblasen zurück.",
+    "free.letter": "Text in Sprechblasen einfügen", "free.letterL": "Gib deinen Text ein und er passt in die Sprechblase.",
     "free.cut": "Lange Streifen teilen und verbinden", "free.cutL": "Teile Streifen in Seiten oder füge Seiten zusammen.",
     /* /hosted */
     "q.see": "Wer kann meine Seiten sehen?",
@@ -644,7 +650,8 @@ const ABOUT_I18N = {
     "tools.h": "Полезные внешние инструменты",
     /* hosted */
     "free.h": "Бесплатные инструменты Willtoon", "free.other": "Другие полезные программы", "free.empty": "Очистить облачка", "free.emptyL": "Получите страницу с пустыми речевыми облачками.",
-    "free.cut": "Разрезать и склеить ленты", "free.cutL": "Разрежьте длинную ленту на страницы или склейте в одну.",
+    "free.letter": "Вписать текст в облачка", "free.letterL": "Введите свой текст, и он поместится в облачке.",
+    "free.cut": "Разрезать и склеить ленты", "free.cutL": "Разрежьте длинную ленту на страницы или склейте их в одну.",
     /* /hosted */
     "q.see": "Кто может видеть мои страницы?",
     "a.see.1": "Ваши страницы шифруются в браузере до того, как покинут устройство, и остаются зашифрованными, где бы ни хранились. С нашей стороны их открывает только наш собственный обработчик на Modal, в своей памяти, для той одной задачи, которую вы запустили: GPU-обработчик или (для лёгких действий, при которых текст на страницы не вписывается, например скрытия, показа, удаления, отмены и повтора) небольшая CPU-задача на том же хосте с тем же ключом. Когда задача заканчивается, он их забывает.",
@@ -749,6 +756,7 @@ const ABOUT_I18N = {
     "tools.h": "实用的外部工具",
     /* hosted */
     "free.h": "Willtoon 免费工具", "free.other": "其他实用程序", "free.empty": "清空气泡", "free.emptyL": "拿到气泡已清空的页面。",
+    "free.letter": "在气泡里填字", "free.letterL": "输入你的文字，它会自动放进气泡里。",
     "free.cut": "裁剪和拼接长图", "free.cutL": "把长图切成多页，或把多页拼成一张长图。",
     /* /hosted */
     "q.see": "谁能看到我的页面？",
@@ -854,6 +862,7 @@ const ABOUT_I18N = {
     "tools.h": "實用的外部工具",
     /* hosted */
     "free.h": "Willtoon 免費工具", "free.other": "其他實用程式", "free.empty": "清空氣泡", "free.emptyL": "取得氣泡已清空的頁面。",
+    "free.letter": "在氣泡裡填字", "free.letterL": "輸入你的文字，它會自動放進氣泡裡。",
     "free.cut": "裁切與合併長圖", "free.cutL": "把長圖切成多頁，或把多頁合併成一張長圖。",
     /* /hosted */
     "q.see": "誰能看到我的頁面？",
@@ -959,6 +968,7 @@ const ABOUT_I18N = {
     "tools.h": "Корисні зовнішні інструменти",
     /* hosted */
     "free.h": "Безкоштовні інструменти Willtoon", "free.other": "Інші корисні програми", "free.empty": "Очистити бульбашки", "free.emptyL": "Отримайте сторінку з порожніми бульбашками.",
+    "free.letter": "Вписати текст у бульбашки", "free.letterL": "Введіть свої слова, і вони вмістяться в бульбашці.",
     "free.cut": "Різати та склеювати стрічки", "free.cutL": "Розріжте стрічку на сторінки або склейте їх в одну.",
     /* /hosted */
     "q.see": "Хто може бачити мої сторінки?",
@@ -1064,6 +1074,7 @@ const ABOUT_I18N = {
     "tools.h": "Công cụ bên ngoài hữu ích",
     /* hosted */
     "free.h": "Công cụ miễn phí của Willtoon", "free.other": "Các chương trình hữu ích khác", "free.empty": "Làm trống bong bóng thoại", "free.emptyL": "Nhận lại trang với các bong bóng thoại trống.",
+    "free.letter": "Điền chữ vào bong bóng", "free.letterL": "Gõ chữ của bạn, chữ sẽ tự vừa trong bong bóng thoại.",
     "free.cut": "Cắt và ghép ảnh dài", "free.cutL": "Cắt ảnh dài thành nhiều trang hoặc ghép thành một ảnh.",
     /* /hosted */
     "q.see": "Ai có thể xem các trang của tôi?",
@@ -1169,6 +1180,7 @@ const ABOUT_I18N = {
     "tools.h": "Outils externes utiles",
     /* hosted */
     "free.h": "Outils gratuits de Willtoon", "free.other": "Autres programmes utiles", "free.empty": "Vider les bulles", "free.emptyL": "Récupérez la page avec des bulles vides.",
+    "free.letter": "Écrire dans les bulles", "free.letterL": "Saisissez votre texte, il s'ajuste dans la bulle.",
     "free.cut": "Couper et joindre des bandes", "free.cutL": "Coupez une bande en pages ou assemblez-les en une bande.",
     /* /hosted */
     "q.see": "Qui peut voir mes pages ?",
@@ -1274,6 +1286,7 @@ const ABOUT_I18N = {
     "tools.h": "Alat eksternal yang berguna",
     /* hosted */
     "free.h": "Alat gratis dari Willtoon", "free.other": "Program berguna lainnya", "free.empty": "Kosongkan balon", "free.emptyL": "Dapatkan halaman dengan balon kata yang kosong.",
+    "free.letter": "Tulis teks di balon", "free.letterL": "Ketik teks Anda, nanti langsung pas di balon kata.",
     "free.cut": "Potong dan gabung strip panjang", "free.cutL": "Potong strip jadi halaman, atau gabung jadi satu strip.",
     /* /hosted */
     "q.see": "Siapa yang bisa melihat halaman saya?",
@@ -1379,6 +1392,7 @@ const ABOUT_I18N = {
     "tools.h": "Strumenti esterni utili",
     /* hosted */
     "free.h": "Strumenti gratuiti di Willtoon", "free.other": "Altri programmi utili", "free.empty": "Svuota le nuvolette", "free.emptyL": "Ottieni la pagina con le nuvolette vuote.",
+    "free.letter": "Scrivi nelle nuvolette", "free.letterL": "Scrivi il tuo testo e si adatta alla nuvoletta.",
     "free.cut": "Taglia e unisci strisce lunghe", "free.cutL": "Taglia una striscia in pagine o uniscile in una striscia.",
     /* /hosted */
     "q.see": "Chi può vedere le mie pagine?",
@@ -1484,6 +1498,7 @@ const ABOUT_I18N = {
     "tools.h": "Przydatne narzędzia zewnętrzne",
     /* hosted */
     "free.h": "Darmowe narzędzia Willtoon", "free.other": "Inne przydatne programy", "free.empty": "Wyczyść dymki", "free.emptyL": "Otrzymasz stronę z pustymi dymkami.",
+    "free.letter": "Wpisz tekst w dymki", "free.letterL": "Wpisz własne słowa, a same zmieszczą się w dymku.",
     "free.cut": "Podziel i połącz długie paski", "free.cutL": "Podziel długi pasek na strony albo połącz je w jeden.",
     /* /hosted */
     "q.see": "Kto może widzieć moje strony?",

@@ -892,10 +892,11 @@ function topMenuStart() {
 }
 // the bar keeps one row: while its parts reach past its right edge, wider than 760 px the word of Settings goes
 // first, then the tabs' words, then the tools go behind ⋯; last, at any width, smaller gaps and no globe (style.css "fit-");
+// signed in on a phone, after those, the globe without the language's name (account.css fit-globe: the logo's name stays);
 // measured again whenever the bar or one of its parts changes size (the window, the page's language, the credits, a tool
 // shown or hidden), once per frame
-// fit-out, fit-si: signed out only (style.css; fit-si: the long "Log in / Sign up" words on a 320 px phone)
-const TOP_FIT = ["fit-tools", "fit-tabs", "fit-fold", "fit-tight", "fit-out", "fit-si"];
+// fit-out, fit-si: smaller gaps, then the last step, signed out (style.css) and signed in (account.css; signed out, fit-si: the long "Log in / Sign up" words on a 320 px phone)
+const TOP_FIT = ["fit-tools", "fit-tabs", "fit-fold", "fit-tight", "fit-out", "fit-globe", "fit-si"];
 // a browser without CSS field-sizing makes the language list as wide as the longest of the fifteen names, too wide for a
 // phone's bar beside a long "Log in / Sign up": there it gets the width of the name it shows (style.css #ui-lang)
 const LANG_FIT = !window.CSS?.supports?.("field-sizing", "content");
@@ -916,7 +917,7 @@ function topFit() {
   const bar = document.querySelector("body > header"); if (!bar) return;
   const before = TOP_FIT.filter((c) => bar.classList.contains(c)).join(" ");
   bar.classList.remove(...TOP_FIT);
-  const steps = matchMedia("(max-width: 760px)").matches ? ["fit-tight", "fit-out", "fit-si"] : TOP_FIT;   // narrow: the tools are behind ⋯ already
+  const steps = matchMedia("(max-width: 760px)").matches ? ["fit-tight", "fit-out", "fit-globe", "fit-si"] : TOP_FIT;   // narrow: the tools are behind ⋯ already
   langFit();
   for (const c of steps) { if (topFits(bar)) break; bar.classList.add(c); langFit(); }
   const after = TOP_FIT.filter((c) => bar.classList.contains(c)).join(" ");

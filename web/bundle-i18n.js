@@ -2776,7 +2776,7 @@ const I18N = {
     "nav.leftPrev": "이전",
     "nav.rightPrev": "이전",
     "nav.rightNext": "다음",
-    "view.dirTitle": "이 프로젝트의 페이지 넘김 방향이에요(읽기 모드에서도 D 키로 변경 가능). '오른쪽에서 왼쪽'은 일반적인 만화책 방식이며, ← 키나 왼쪽 버튼이 다음 페이지로 이동해요. '왼쪽에서 오른쪽'은 반대예요. 페이지 넘김 방향만 바뀔 뿐, 말풍선(및 대사) 순서는 프로젝트 추가 시 결정된 대로 유지돼요.",
+    "view.dirTitle": "이 프로젝트의 페이지 넘김 방향이에요(읽기 모드에서도 D 키로 변경 가능). '오른쪽에서 왼쪽'은 일반적인 만화책 방식이며, ← 키나 왼쪽 버튼이 다음 페이지로 이동해요. '왼쪽에서 오른쪽'은 반대예요. 페이지 넘김 방향만 바뀔 뿐, 말풍선(및 아래 대사) 순서는 프로젝트를 추가할 때 '페이지 읽는 방향'으로 정해졌어요. 이 순서를 바꾸려면 프로젝트를 다시 추가하세요.",
     "view.side": "나란히 보기",
     "view.tr": "번역본",
     "view.src": "원본",
@@ -5771,10 +5771,11 @@ function topMenuStart() {
 }
 // the bar keeps one row: while its parts reach past its right edge, wider than 760 px the word of Settings goes
 // first, then the tabs' words, then the tools go behind ⋯; last, at any width, smaller gaps and no globe (style.css "fit-");
+// signed in on a phone, after those, the globe without the language's name (account.css fit-globe: the logo's name stays);
 // measured again whenever the bar or one of its parts changes size (the window, the page's language, the credits, a tool
 // shown or hidden), once per frame
-// fit-out, fit-si: signed out only (style.css; fit-si: the long "Log in / Sign up" words on a 320 px phone)
-const TOP_FIT = ["fit-tools", "fit-tabs", "fit-fold", "fit-tight", "fit-out", "fit-si"];
+// fit-out, fit-si: smaller gaps, then the last step, signed out (style.css) and signed in (account.css; signed out, fit-si: the long "Log in / Sign up" words on a 320 px phone)
+const TOP_FIT = ["fit-tools", "fit-tabs", "fit-fold", "fit-tight", "fit-out", "fit-globe", "fit-si"];
 // a browser without CSS field-sizing makes the language list as wide as the longest of the fifteen names, too wide for a
 // phone's bar beside a long "Log in / Sign up": there it gets the width of the name it shows (style.css #ui-lang)
 const LANG_FIT = !window.CSS?.supports?.("field-sizing", "content");
@@ -5795,7 +5796,7 @@ function topFit() {
   const bar = document.querySelector("body > header"); if (!bar) return;
   const before = TOP_FIT.filter((c) => bar.classList.contains(c)).join(" ");
   bar.classList.remove(...TOP_FIT);
-  const steps = matchMedia("(max-width: 760px)").matches ? ["fit-tight", "fit-out", "fit-si"] : TOP_FIT;   // narrow: the tools are behind ⋯ already
+  const steps = matchMedia("(max-width: 760px)").matches ? ["fit-tight", "fit-out", "fit-globe", "fit-si"] : TOP_FIT;   // narrow: the tools are behind ⋯ already
   langFit();
   for (const c of steps) { if (topFits(bar)) break; bar.classList.add(c); langFit(); }
   const after = TOP_FIT.filter((c) => bar.classList.contains(c)).join(" ");

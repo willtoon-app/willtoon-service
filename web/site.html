@@ -1045,12 +1045,15 @@ header.fit-tight #acct-chip-n::after { content: attr(data-s); font-size: 13px; }
 }
 @media (max-width: 640px) {
   body.cloud:not(.signed-out):not(.soon-guest) header { flex-wrap: nowrap; }
-  body.cloud:not(.signed-out):not(.soon-guest) header.fit-out .brand-mark { width: 36px; overflow: hidden; }
-  body.cloud:not(.signed-out):not(.soon-guest) header.fit-out .brand-mark img { max-width: none; }
   body.cloud:not(.signed-out):not(.soon-guest) header.fit-out { padding-left: 8px; padding-right: 8px; gap: 4px; }
   body.cloud:not(.signed-out):not(.soon-guest) header.fit-out .actions { gap: 0; }
   body.cloud:not(.signed-out):not(.soon-guest) header.fit-out #ui-lang { padding-left: 9px; padding-right: 21px; background-position: right 5px center; }
   body.cloud:not(.signed-out):not(.soon-guest) header.fit-si { flex-wrap: wrap; }
+}
+@media (max-width: 640px) and (forced-colors: none) {
+  body.cloud:not(.signed-out):not(.soon-guest) header.fit-globe .lang-switch > svg { display: block; left: 9px; }
+  body.cloud:not(.signed-out):not(.soon-guest) header.fit-globe #ui-lang { width: 48px; max-width: 48px; padding-left: 0; padding-right: 0; color: transparent; background-position: right 8px center; }
+  body.cloud:not(.signed-out):not(.soon-guest) header.fit-globe #ui-lang option { color: var(--ink); background: var(--card); }
 }
 @media (max-width: 340px) { body.cloud:not(.signed-out):not(.soon-guest) header.fit-out { padding-left: 6px; padding-right: 6px; gap: 3px; } }
 #acct.overlay { top: var(--top-h); padding-top: 24px; }
@@ -3872,10 +3875,10 @@ html.ed-phone .ed-grp #mg-apply:has(.ap-p) { min-width: min-content; }
   .agent-live { top: 64px; }
 }
 </style>
-<script src="/static/bundle-i18n.js?v=c5df20b3c5813828" integrity="sha384-/AKELEipkwB3ObkanZxKhs6rCv8broCc14gQDjHl6UhcUAm9j9/vKNem7IcW0vFW" crossorigin="anonymous"></script>
+<script src="/static/bundle-i18n.js?v=6810470c694c3347" integrity="sha384-aP2Gsxya8P2XvqLDHSJEPrjwUwf5QbmcHWIopjdUa60kUIzpPQf9Vc6fz7HmhFQF" crossorigin="anonymous"></script>
 <script src="/static/bundle-pdfwrite.js?v=29574d5edc423b65" integrity="sha384-vXnH1QJbcA6Kt9maJQCXReIkg+y+CJ369J+07B2d9Key+PGkAvLBbQEbf9DYuPpL" crossorigin="anonymous"></script>
 <script src="/static/bundle-cloud.js?v=3fa9e6ce7baf6fbe" integrity="sha384-upSrmRFrNV9bKGrtD1HK7Hvv4GtNd6Fqr5jDdCn6ItwoZZvA5LYuo+iHGuQIeoCB" crossorigin="anonymous"></script>
-<script src="/static/bundle-projects.js?v=2b3af4af321fcb6a" integrity="sha384-DqzM4C4dufLNP4Rw9FlTkzLyjqWw+Yp+LR5IW0koA5m1uTXXLoZs8ziGtQwoG9j+" crossorigin="anonymous"></script>
+<script src="/static/bundle-projects.js?v=e3d0531eb9861b66" integrity="sha384-NjXmA3VNGVBHH1XD6ZgUisIPmsRAbEBUteA/Y+DAcy9t3Yj5FTy9IupQdySgTkjO" crossorigin="anonymous"></script>
 <script src="/static/bundle-redo_pages.js?v=1d5b0f83a13a7244" integrity="sha384-H2HwP7XtipRatZpwM8pxWfOutnrzQY/BXssrGJXL6LqUsjY6BN5/3ecmA6/gapUC" crossorigin="anonymous"></script>
 <script src="/static/bundle-lines.js?v=e8bc0fcf84dd8223" integrity="sha384-62vPsFl4dN3I0fqQW6zaXADvsvBvJ9bfeDolBGyAD915dMMYdjkF1VzuyYr5Nnb6" crossorigin="anonymous"></script>
 <script src="/static/bundle-collect.js?v=7eab7f4ca8d759d5" integrity="sha384-1DIFH+ih/MTAqq45StwRJ4zcHYnmZR2lCu4F37rlV/6qg2iIGKw3MPsETTE5zl80" crossorigin="anonymous"></script>
@@ -4156,7 +4159,7 @@ body.sc-mode #signin { display: none; }
   .sc-dl dt { margin-top: 6px; }
 }
 </style>
-<script src="/static/bundle-contact_i18n.js?v=4955b0217b24b818" integrity="sha384-0dZFyL69phbU59/zYTA1fIcKQAYvwX2v7kRkLuANGV3mh1vOMzZdlY6oQI7q2/DM" crossorigin="anonymous"></script>
+<script src="/static/bundle-contact_i18n.js?v=e211216efcfc75d7" integrity="sha384-YpCC6NYA9U8MzXDvB1t5oauG4ug4tj41daWLsiLsbjJJrw0MW9DOopgasyxeizGm" crossorigin="anonymous"></script>
 <script src="/static/bundle-showcase_i18n.js?v=42bd2c4d0b67440a" integrity="sha384-xP7sSUyxSdZq0IAr7AbVyYi9JvIkfxqko5hETKYuuQiscE2j+WIkPUwqUMrWSmHZ" crossorigin="anonymous"></script>
 <!-- /hosted -->
 <!-- hosted -->

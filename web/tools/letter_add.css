@@ -1,0 +1,52 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* "Put text into bubbles" (letter.js): added to tools.css, nothing there is changed */
+/* the letters for the bubbles: files as in fonts/web/, unchanged (SIL Open Font License 1.1, the texts beside them); Russian, and the Turkish and Romanian letters that Comic Neue lacks, come only when they are typed */
+@font-face { font-family: "Willtoon Comic"; font-weight: 700; font-display: swap; src: url(/tools/letters/ComicNeue-Bold.woff2) format("woff2"); unicode-range: U+0000-03FF, U+1E00-1EFF, U+2000-2BFF; }
+@font-face { font-family: "Willtoon Comic"; font-weight: 700; font-display: swap; src: url(/tools/letters/BalsamiqSans-Bold.woff2) format("woff2"); unicode-range: U+011E-011F, U+0130, U+0218-0219, U+0400-052F; }
+@font-face { font-family: "Willtoon Loud"; font-weight: 700; font-display: swap; src: url(/tools/letters/Bangers-Regular.woff2) format("woff2"); }
+/* Save and Undo stay in sight on a tall page; on a phone "Another page" waits under the picture, and nothing stands in the way of the typing */
+.lt > #tl-done > .tl-bar2:not(.lt-below) { position: sticky; top: 62px; z-index: 6; margin: 0 0 2px; padding: 8px 0; background: var(--paper, #fbfaf7); }
+@media (pointer: coarse), (max-width: 560px) { .lt.writing > #tl-done > .tl-bar2:not(.lt-below) { position: static; } }
+@media (max-width: 560px) { .lt > #tl-done > .tl-bar2:not(.lt-below) { grid-template-columns: 2fr 1fr; } .lt #tl-done #tl-save { grid-column: auto; } .lt #tl-done #tl-again { display: none; } }
+.lt-wrap { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; }
+.lt #tl-stage #tl-pic { cursor: text; touch-action: manipulation; }
+.lt #tl-pic:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: 8px; }
+#tl-stage #lt-mark { position: absolute; max-width: none; cursor: move; touch-action: none; border-radius: 4px; }
+#lt-mark.free { outline: 2px dashed var(--accent); outline-offset: 2px; }
+#lt-mark:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#lt-ring { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 3px solid var(--accent); border-radius: 50%; box-shadow: 0 0 0 2px #fff, inset 0 0 0 2px #fff; pointer-events: none; }
+#lt-over span { position: absolute; cursor: move; touch-action: pinch-zoom; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#lt-list button { position: absolute; padding: 0; border: 0; background: none; color: transparent; font-size: 1px; overflow: hidden; pointer-events: none; }
+#lt-list button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.lt-card { position: absolute; z-index: 5; width: min(400px, 100%); padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh2); }
+/* low, so that the bubble stays in sight above a phone's keyboard: Done beside the text, what is said about the words at the foot */
+.lt-line { display: flex; align-items: flex-start; gap: 8px; }
+.lt-line .btn { flex: none; margin: 0; padding: 8px 18px; font: inherit; font-weight: 600; min-height: 46px; cursor: pointer; }
+.lt-card textarea { display: block; flex: 1; min-width: 0; box-sizing: border-box; min-height: 46px; padding: 9px 12px; border: 1px solid #cfcabf; border-radius: 8px; background: #fff; color: var(--ink); font: 17px/1.4 var(--sans); resize: none; }
+.lt-card textarea:focus { outline: 3px solid var(--accent-soft); border-color: var(--accent); }
+.lt-end { display: flex; align-items: center; gap: 8px; }
+.lt-note { flex: 1; margin: 8px 2px 0; font-size: 14px; line-height: 1.4; }
+.lt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.lt-row .btn { margin: 0; font: inherit; font-weight: 600; min-height: 44px; cursor: pointer; }
+.lt-end .tl-link { min-height: 44px; margin-left: auto; font-size: 15px; }
+.lt-faces { display: flex; flex: 1; gap: 6px; }
+.lt-b { min-width: 44px; min-height: 44px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: 600 15px/1.2 var(--sans); cursor: pointer; }
+.lt-faces .lt-b { flex: 1; }
+.lt-b.lt-comic { font: 700 16px/1.2 "Willtoon Comic", var(--sans); }
+.lt-b.lt-loud { font: 700 18px/1.2 "Willtoon Loud", var(--sans); letter-spacing: .02em; }
+.lt-b:hover { border-color: var(--ink3); }
+.lt-b[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.lt-b:disabled { opacity: .4; cursor: default; }
+.lt-ask { margin: 0 0 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); box-shadow: var(--sh); }
+.lt-ask p { margin: 0; font-weight: 600; color: var(--ink); }
+.lt-ask .tl-link { min-height: 44px; margin-left: 8px; }
+.lt-below { margin: 16px 0 0; justify-content: center; }
+body:has(.lt-tight) header.top { position: static; }
+@media (max-width: 560px) {
+  .tl-bar2 #lt-save2 { grid-column: 1 / -1; }
+  .lt-card { padding: 10px; }
+  .lt-row { gap: 5px; }
+  .lt-faces { gap: 5px; }
+  .lt-b { padding: 4px 5px; }
+  .lt-line .btn { padding: 8px 14px; }
+}

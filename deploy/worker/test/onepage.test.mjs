@@ -322,7 +322,7 @@ test("a page nobody answers: failed after a while; an unknown number: failed at 
   const w = world(), { id } = await w.send();
   await w.call("DELETE", `/api/onepage/${id}`);
   assert.equal(w.keys().length, 1);
-  w.setNow(NOW0 + GIVE_UP_MS + 5000);
+  w.setNow(Date.now() + GIVE_UP_MS + 5000);                       // (not NOW0: the cut-outs lie there since this moment, and a busy computer took seconds to get here)
   assert.deepEqual((await w.call("GET", `/api/onepage/${id}`)).data, { state: "failed" });
   assert.deepEqual([w.keys().length, w.day().failed, w.day().micro], [0, 1, 12000]);
   assert.deepEqual((await w.call("GET", `/api/onepage/${newId()}`)).data, { state: "failed" });

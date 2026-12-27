@@ -1,7 +1,7 @@
 {
  "v": 1,
- "commit": "114dc0a33633b24c5fa133ba58eb7b938241384a",
- "made": "2026-12-27T21:19:06Z",
+ "commit": "602f8ea8376bb94827439e32f3932a6d441ca782",
+ "made": "2026-12-27T21:36:47Z",
  "files": {
   "404.html": "fe75575588a905733cb2473b7e47e458de3a6cd8c2bed2ac48efa3da6b4d51e1",
   "about.css": "017cdf59febb43b623907b4aa50c80cc8fe6487048f3c8dcf5561759e330ad1b",
@@ -82,7 +82,7 @@
   "en/tools/letter-example.webp": "06236aba6fabb423df7bee34398f8a6442d7a5c671561beb4545a36d6180fb43",
   "en/tools/text-into-bubbles.html": "0b8a712e1f0ee0de3cb51178a6844543cfe62600068e37ac5275c7644828caf0",
   "en/tools/translate-before-after.webp": "b42f86a58f326fc6e20bc6a2f62ab99fbc06ddd50c75293117b0304f7c2e1761",
-  "en/tools/translate-comic-page.html": "d9f751e4d1d6b8264a78ee9932227ae2d872bebef30514e80e0bca2888fb4944",
+  "en/tools/translate-comic-page.html": "6ed59881bd4c93a645141d3856928e1d5321a2033193582ab8835ad49d2a0141",
   "en/tools/translate-example.json": "d8f340659ee22f8a9dcf45da78f36b757e1fa510e8792be7a9ec13f551980f40",
   "en/tools/translate-example.webp": "9ec46bfb29fa4e87fa90be5666ed10935c0363c097bb706eefa9c419d9841ff2",
   "es/guides/ejemplo-es.webp": "3a285249fb3a8ddca49a9e3b068ccb15bc03d8f1b50da70c03beddaec19675e7",
@@ -341,7 +341,7 @@
   "tools/pdfjs/wasm/openjpeg_nowasm_fallback.js": "2855f1590e7fd7abbbf204cd13a5c09d30c92fe2c9313fb72b64aa763fe8b4f3",
   "tools/pdfjs/wasm/qcms_bg.wasm": "663d86126d5f5fcb1c61490f94353e2a8375660b8c5498ab3ebab5a34b08800e",
   "tools/tools.css": "c96207781ab5aeca17c3efd9bbed77751848f63baed636e45cb2d57ca094554d",
-  "tools/translate.js": "cec878ce042c8114ac1f12288c9420afd17377ae85420482200dfc26f14332c4",
+  "tools/translate.js": "c73ea742ae1f268ff3659bb1e099593a9ec810c8316159c3f6f03b92cc9eef2a",
   "tools/translate.svg": "e70ca63dcf636fde45292d7f67e4f1a7b0574c6ecb5f4dfa50f963c38d006056",
   "tools/translate_add.css": "b47a6c6425083c84beea1f8562ff6b7684de004777c045c7a9d213a539d0938c",
   "tools/translate_core.mjs": "a8fe4eecc6673a5a00da2bb5046d8565f0a3d06cceff36545b39d490c8123944",
@@ -444,7 +444,7 @@
  },
  "source": {
   "repo": "https://github.com/willtoon-app/willtoon-service",
-  "tag": "release-114dc0a",
+  "tag": "release-602f8ea",
   "app": "https://github.com/willtoon-app/willtoon"
  }
 }

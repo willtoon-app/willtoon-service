@@ -53,7 +53,7 @@ window.wtTranslate = (() => {
   function drop(w, why) { worker?.terminate(); worker = null; w?.no(/load|fetch|import|network/i.test(why || "load") ? stop("net") : new Error(why)); }
 
   // ---------------------------------------------------------------- our service
-  const refused = (d, status) => Object.assign(stop(LINE[d?.code] || "failed"), { code: d?.code, status });
+  const refused = (d, status) => Object.assign(stop(LINE[d?.code] || (d?.code ? "failed" : "net")), { code: d?.code, status });   // (no word of ours: something on the way answered, the page may have arrived)
   async function got(url, o) { let r; try { r = await fetch(url, { signal: AbortSignal.timeout?.(10000), ...o }); } catch (e) { throw stop("net"); } const d = await r.json().catch(() => null); if (!r.ok) throw refused(d, r.status); if (!d) throw stop("net"); return d; }
   /** The cut-outs on their way. here() is called while they move: a slow line is not a broken one; 20 seconds without a move are. */
   const post = (url, body, headers, here) => new Promise((ok, no) => {
@@ -119,23 +119,26 @@ window.wtTranslate = (() => {
   const bytes = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
 
   let atWork = false;                                              // (a page left now would be lost: letter.js asks first)
+  let last = null;                                                 // the page sent last, until its end is known: "Try again" asks for it before it begins a new one
   /** The cut-outs locked, sent, and the answer opened. -> [{ kind, en }], one for each.
    *  When the line breaks this goes on by itself: whatever had not arrived goes once more, under the same number (over there a number is
    *  begun and counted once), and the answer is asked for until it is here. After 20 seconds without a word the visitor is told. */
   async function translated(cuts, S, who) {
-    const job = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join(""), user = "onepage", at = S.api + "/api/onepage/" + job;
-    const { ak } = await WTCrypto.makeAccountKey(), { ck, wrapped } = await WTCrypto.makeProjectKey(ak, { user, job });
-    const body = await WTCrypto.encryptBytes(ck, new TextEncoder().encode(JSON.stringify({ v: 1, cuts })), { job, name: "cuts" });
-    const t = performance.now(); let sent = false, times = 0, heard = Date.now(), gap = 0;
+    const text = JSON.stringify({ v: 1, cuts }), old = last?.text === text ? last : null; last = null;
+    const job = old?.job || [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join(""), user = "onepage", at = S.api + "/api/onepage/" + job;
+    const { ak } = old || await WTCrypto.makeAccountKey(), { ck, wrapped } = old || await WTCrypto.makeProjectKey(ak, { user, job });
+    const body = old ? null : await WTCrypto.encryptBytes(ck, new TextEncoder().encode(text), { job, name: "cuts" }), mine = { text, job, ak, ck, wrapped };
+    const t = performance.now(); let sent = !!old, times = 0, heard = Date.now(), gap = 0;
     const here = () => { const now = Date.now(); gap = Math.max(gap, now - heard); heard = now; };
     const send = async ({ api, key, now }) => {
       const token = await who.answer(times++ > 0); here();
       const envelope = await WTCrypto.sealTask(key, { ak, wrapped, user, job, action: "onepage", time: now() });
-      atWork = true; await post(api + "/api/onepage", body, { "Content-Type": "application/octet-stream", "X-Page": job, "X-Check": token, "X-Envelope": url64(JSON.stringify(envelope)) }, here);
+      atWork = true; last = mine; await post(api + "/api/onepage", body, { "Content-Type": "application/octet-stream", "X-Page": job, "X-Check": token, "X-Envelope": url64(JSON.stringify(envelope)) }, here);
     };
     const look = async () => { try { const r = await got(at, { cache: "no-store" }); here(); return r; } catch (e) { e.line = "net"; throw e; } };   // (also a fault of ours: the page may be ready all the same)
     try {
-      for (let n = 0; ; n++) {
+      if (old) { atWork = true; last = mine; }
+      for (let n = old ? 1 : 0; ; n++) {
         let r = null;
         try {
           if (n) { await wait(2000); r = await look(); }
@@ -150,6 +153,7 @@ window.wtTranslate = (() => {
         }
         bar(0.72 + 0.26 * (1 - Math.exp((t - performance.now()) / 12000)), DOING.send);
         if (!r || r.state === "working") continue;
+        last = null; if (r.state !== "done" && old) return await translated(cuts, S, who);   // (it had not arrived, or did not work: now a new one)
         if (r.state !== "done") throw stop(gap > 840000 ? "late" : "failed");   // (over there an answer waits for a quarter of an hour at least)
         const d = await WTCrypto.decryptJSON(ck, bytes(r.words), { job, name: "words" });
         fetch(at, { method: "DELETE", keepalive: true }).catch(() => {});   // we have the words: over there they go at once

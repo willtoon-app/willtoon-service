@@ -7,12 +7,12 @@
      2026-11-24); the How to use pages after them do the same with each other. The app and the legal pages hold all their languages at one address, and the security page is
      English only, so they have no hreflang alternates: hreflang joins different addresses that are versions of each
      other.
-     <lastmod> = the day a page's words last changed (W3C date), set only on a page whose words a change
-     touched, so it stays true (docs/SEO.md, "Feature rounds"); a page without one gives no date. -->
+     <lastmod> = the day a page's words last changed (W3C date): title, description, visible text. A release that
+     leaves a page's words alone leaves its day alone, so it stays true (docs/SEO.md, "Feature rounds"). -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://willtoon.com/en/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
@@ -32,7 +32,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/de/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
@@ -52,7 +52,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/es/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
@@ -72,7 +72,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/fr/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
@@ -92,7 +92,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/id/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
@@ -112,7 +112,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/it/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
@@ -132,7 +132,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/ja/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
@@ -152,7 +152,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/ko/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
@@ -172,7 +172,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/pl/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
@@ -192,7 +192,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/pt/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
@@ -212,7 +212,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/ru/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
@@ -232,7 +232,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/uk/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
@@ -252,7 +252,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/vi/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
@@ -272,7 +272,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/zh-hans/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
@@ -292,7 +292,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/zh-hant/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
@@ -312,7 +312,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/en/how-to-use</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
@@ -332,7 +332,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/de/how-to-use</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
@@ -352,7 +352,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/es/how-to-use</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
@@ -372,7 +372,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/fr/how-to-use</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
@@ -392,7 +392,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/id/how-to-use</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
@@ -412,7 +412,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/it/how-to-use</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
@@ -432,7 +432,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/ja/how-to-use</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
@@ -452,7 +452,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/ko/how-to-use</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
@@ -472,7 +472,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/pl/how-to-use</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
@@ -492,7 +492,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/pt/how-to-use</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
@@ -512,7 +512,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/ru/how-to-use</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
@@ -532,7 +532,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/uk/how-to-use</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
@@ -552,7 +552,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/vi/how-to-use</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
@@ -572,7 +572,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/zh-hans/how-to-use</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
@@ -592,7 +592,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/zh-hant/how-to-use</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
@@ -612,27 +612,34 @@
   </url>
   <url>
     <loc>https://willtoon.com/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://willtoon.com/security</loc>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://willtoon.com/connect</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://willtoon.com/source/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://willtoon.com/legal/privacy</loc>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://willtoon.com/legal/terms</loc>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://willtoon.com/legal/refund</loc>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://willtoon.com/legal/pricing</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
 </urlset>

@@ -141,6 +141,15 @@ TEMPLATE ="""# Cloudflare Workers static-assets response headers (developers.clo
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'
 
+# "Convert comic files": its two helpers open a CBR and a PDF on the visitor's own device, with the same rule as above.
+/tools/convert_rar.mjs
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'
+
+/tools/pdfjs/pdf.worker.min.mjs
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'
+
 /release.json
   Cache-Control: no-cache
 

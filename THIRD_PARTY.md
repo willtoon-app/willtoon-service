@@ -109,6 +109,8 @@ named by id (s3, s7, s8, …); their names are written only in those files.
 |---|---|---|
 | `web/tools/ort/` (`ort.wasm.min.mjs`, `ort-wasm-simd-threaded.mjs`, `ort-wasm-simd-threaded.wasm`) | onnxruntime-web 1.31.1 by Microsoft, unchanged, from its npm package | MIT License (`web/tools/ort/LICENSE.txt`) |
 | `web/tools/find_text.onnx` | PP-OCRv5 mobile det (PaddlePaddle, ONNX export), unchanged: finds where the words are on a page | Apache-2.0 (its text is in `web/tools/ort/LICENSE.txt` too) |
+| `web/tools/pdfjs/` | pdf.js 6.5.438 by Mozilla (npm pdfjs-dist), unchanged | Apache-2.0 (licence texts of it and of its decoders in the folder) |
+| `web/tools/arc/` | libarchive-wasm 1.2.0 (libarchive 3.7.7), unchanged, from its npm package | MIT License, libarchive: BSD 2-Clause (licence texts in the folder) |
 | `web/tools/letters/` | Comic Neue Bold, Bangers, Balsamiq Sans Bold: the same files as in `fonts/web/` | SIL Open Font License 1.1 (licence texts in the folder) |
 
 <!-- /hosted -->

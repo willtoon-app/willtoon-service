@@ -366,6 +366,10 @@ def test_opening_soon(root):
     on = get(en).decode()
     check('<style>/* /s.css */\np{color:red}\n</style>' in on and 'rel="stylesheet"' not in on,
           "a deployment release: a landing page holds its style sheet's text, no tag that could be lost on the way")
+    put(os.path.join(web, "s.css"), "p{color:green}\n")
+    code, out = run(make_release.main, args + hosts + ["--opening-soon"])
+    check(code == 0 and '<style>/* /s.css */\np{color:green}\n</style>' in get(en).decode(), f"released again after its style sheet changed: the new one is in the page ({code})")
+    put(os.path.join(web, "s.css"), "p{color:red}\n")
     # launch day: the same release without the flag takes every line out again, to the repo's form
     code, out = run(make_release.main, args + hosts)
     back = get(en).decode()

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- hosted -->
 <!-- a file of the page that does not come: the page loads again by itself, then says so (web/load_guard.js) -->
-<script src="/static/load_guard.js" integrity="sha384-AKKXNtI/ktcO7KS+TmI+pU+i4tNT6iJvn7PB9i4uND5gTIx0jTesEYcmtTw7uRQf" crossorigin="anonymous"></script>
+<script src="/static/load_guard.js" integrity="sha384-zEdT60oM7LAcaPhXN+j4qOTrhHN0DVqS07JtrO1s6/V4BT2YYX1G6PxJJbQl4fj+" crossorigin="anonymous"></script>
 <!-- /hosted -->
 <!-- the icon: the Willtoon mark without its letters (favicon.svg; the PNGs for browsers and phones without SVG icons) -->
 <link rel="icon" href="/static/favicon-32.png" sizes="32x32" type="image/png">
@@ -200,10 +200,6 @@
 <!-- /hosted -->
 </head>
 <body>
-<!-- hosted -->
-<!-- shown by the style sheet alone, and only when not even web/load_guard.js came (web/account.css) -->
-<div id="load-note" role="status">This page did not load completely. <a href="/">Reload</a></div>
-<!-- /hosted -->
 <!-- icons: drawn by <svg class="ico" aria-hidden="true"><use href="#i-…"/></svg> beside a word -->
 <svg class="sprite" hidden aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
@@ -1086,6 +1082,11 @@
   <!-- /hosted -->
   <div class="ab-low" id="ab-low-own" hidden><a class="ab-li" id="ab-licence" href="#" target="_blank" rel="noopener" data-ab="bar.licence">Licence (AGPL-3.0)</a><span class="ab-sep" aria-hidden="true">·</span><a class="ab-li" id="ab-secpol" href="#" target="_blank" rel="noopener" data-ab="bar.secpol">Security policy</a></div>
 </footer>
+<!-- hosted -->
+<!-- shown by the style sheet alone, and only when not even web/load_guard.js came (web/account.css); down here, so that a
+     reader without scripts (a crawler, a link preview) does not take it for the page's first words -->
+<div id="load-note" role="status" data-nosnippet>This page did not load completely. <a href="/">Reload</a></div>
+<!-- /hosted -->
 <!-- the page's short messages: news in a polite live region, failures in an alert region (web/app.js toast) -->
 <div id="toast"><section id="toast-say" role="status" aria-live="polite"></section><section id="toast-alert" role="alert"></section></div>
 <script src="/static/i18n.js" integrity="sha384-iN8qtuHB+GZx6d0Uf2qc5GgeJQp4GDfwr5bwH3KdtU3xgWYvUgMX61dv627C/r3v" crossorigin="anonymous"></script>

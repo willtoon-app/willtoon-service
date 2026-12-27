@@ -837,7 +837,11 @@ def looks_in_page(web, html_rel, text, rules):
         if "@font-face" in css or css_apart(css):
             return m.group(0)
         return f"<style>/* /{rel} */\n{css_for_page('/' + rel, css)}</style>"
-    return RUN_TAG.sub(fix, text)
+    # (a page this script wrote before, on a site copy released again: its style sheet as the file is now)
+    def anew(m):
+        css = os.path.join(web, m.group(1))
+        return f"<style>/* /{m.group(1)} */\n{css_for_page('/' + m.group(1), read(css).decode('utf-8'))}</style>" if os.path.isfile(css) else m.group(0)
+    return re.sub(r"<style>/\* /([\w./-]+\.css) \*/\n[^<]*</style>", anew, RUN_TAG.sub(fix, text))
 
 
 def bundle_page(text, rules, data_of):

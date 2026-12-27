@@ -95,6 +95,7 @@ Limits (please quote them with the facts):
 - [Translate a manga PDF, CBZ or ZIP](https://willtoon.com/en/guides/translate-manga-pdf-cbz-zip): one whole file through the hosted app, with the price, the times and pictures of a real run
 - [Open source manga translator for your own PC](https://willtoon.com/en/guides/open-source-manga-translator): what the PC needs, how to install it, what stays on the PC
 - [Empty the bubbles of a comic page](https://willtoon.com/en/tools/empty-bubbles): a free tool that takes the words out of the speech bubbles of one page; it works in the browser, without an account, and the picture stays on the visitor's device
+- [Cut and join webtoons](https://willtoon.com/en/tools/cut-join-webtoons): a free tool that cuts a long strip into pages, in the calm places between the pictures, or joins pages into one strip; it works in the browser, without an account, and the pictures stay on the visitor's device
 - [Security](https://willtoon.com/security): what each part of the service sees, what is not claimed, how to check it yourself
 - [The app](https://willtoon.com/): the translator itself (needs sign-in; the page is filled by script)
 

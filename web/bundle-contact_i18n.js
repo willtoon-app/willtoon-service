@@ -671,6 +671,7 @@ const ABOUT_I18N = {
     "tools.h": "Useful external tools",
     /* hosted */
     "free.h": "Free tools by Willtoon", "free.other": "Other useful programs", "free.empty": "Empty the bubbles", "free.emptyL": "Get a page back with blank speech bubbles.",
+    "free.cut": "Cut and join long strips", "free.cutL": "Cut a long strip into pages, or join pages into one strip.",
     /* /hosted */
     // the hosted site
     "q.see": "Who can see my pages?",
@@ -768,15 +769,16 @@ const ABOUT_I18N = {
     "tools.h": "外部の便利なツール",
     /* hosted */
     "free.h": "Willtoonの無料ツール", "free.other": "その他の便利なツール", "free.empty": "吹き出しを空にする", "free.emptyL": "吹き出しを空にしたページを受け取れます。",
+    "free.cut": "長い画像を切る・つなげる", "free.cutL": "長い画像をページに分けたり、ページを1枚につなげたりできます。",
     /* /hosted */
     "q.see": "ページは誰が見られますか？",
-    "a.see.1": "ページは端末を出る前にブラウザーで暗号化され、どこに保管されても暗号化されたままです。こちら側でページを開くのは、Modal 上の当社自身のジョブだけです。あなたが開始した一つの処理のあいだ、そのメモリの中でだけ開きます。開くのはGPUジョブ、または非表示・表示・削除・元に戻す・やり直すなど、ページに文字入れをしない軽い操作の場合は、同じホスト上で同じ鍵を使う小さなCPUタスクです。処理が終わると、ページは忘れられます。",
+    "a.see.1": "ページは端末を出る前にブラウザで暗号化され、どこに保管されても暗号化されたままです。こちら側でページを開くのは、Modal 上の当社自身のジョブだけです。あなたが開始した一つの処理のあいだ、そのメモリの中でだけ開きます。開くのはGPUジョブ、または非表示・表示・削除・元に戻す・やり直すなど、ページに文字入れをしない軽い操作の場合は、同じホスト上で同じ鍵を使う小さなCPUタスクです。処理が終わると、ページは忘れられます。",
     "a.see.2": "プライバシーを第一に考えています。翻訳モデル（初期設定のGemma 4）は当社のGPUジョブの中で動きます。例外は、選択できる翻訳モデルのHy4 Flashだけです。Hy4 Flashを選ぶと、ページの画像とその文字がFireworksのAPIに送られ、Fireworksは当社のためだけにそれらを処理します（学習に使わない・保持しないという約束：{policy}）。",
     "a.see.policy": "Fireworksのプライバシーポリシー",
     "q.keep": "ファイルはどれくらい保存されますか？",
     "a.keep.1": "長くはありません。プロジェクトは開始日から14⁠日間保管され、その後はアップロードしたファイルもすべて完全に削除されます。各プロジェクトに削除される日付が表示され、それより早くご自身で削除することもできます。",
     "q.open": "Willtoonは本当にオープンソースですか？",
-    "a.open.1": "はい。ページに触れるコードはすべて{agpl}ライセンスで公開されています。このウェブページ、APIサーバー、GPUジョブ、そして暗号化の形式とそのテストベクターです。ブラウザーが受け取るページはリポジトリのファイルそのもので、リリースごとにチェックサムが一覧になっているので、動いているものを確かめられます。",
+    "a.open.1": "はい。ページに触れるコードはすべて{agpl}ライセンスで公開されています。このウェブページ、APIサーバー、GPUジョブ、そして暗号化の形式とそのテストベクターです。ブラウザが受け取るページはリポジトリのファイルそのもので、リリースごとにチェックサムが一覧になっているので、動いているものを確かめられます。",
     "q.agent": "自分のAIエージェントでプロジェクトを編集できますか？",
     "a.agent.1": "はい、MCP（Model Context Protocol）を通して使えます。MCPに対応したAIアプリは、あなたと同じようにプロジェクトを読み、編集できます。翻訳の変更、全ページでの名前の修正、写植のサイズ変更や移動、見落としたテキスト枠の追加、塗りつぶしとブラシでのページの手直し、元に戻す・やり直しなどです。",
     "a.agent.2": "ここでは「🤖 自分のAIエージェント」ボタンで接続します。当社の中継は、開いているWilltoonのタブに各リクエストを渡すだけで、鍵の保持と実際の作業はそのタブが行います。エージェントが読み書きした内容は途中で中継を通りますが、中継はそれを保存も記録もしません（ログにはリクエストの種類とサイズだけが残ります）。エージェントが読んだ内容は、エージェントが使うAIサービスにも、そのサービスの規約に従って渡ります。",
@@ -784,16 +786,16 @@ const ABOUT_I18N = {
     "a.run.1": "はい。同じアプリがGitHubにあります。ご自身のパソコンでは、アカウントなしで、アプリ自身のモデルを使ってページを読み取り、翻訳し、写植します。",
     "sec.h": "セキュリティ",
     "q.parts": "サービスの各部分には何が見えますか？",
-    "a.parts.1": "ブラウザーが鍵を作り、ファイルを暗号化し、開きます。ウェブページのホストには、あなたのデータは何も見えません。当社のAPIに見えるのは、アカウントID、プロジェクトID、時刻、進み具合、ページ数、プロジェクトの設定、各ファイルの種類と暗号化後のサイズ、そしてクレジットですが、ページ、その文字、プロジェクト名、ファイル名、編集内容、鍵は一切見えません。ストレージにあるのは、中身を示さない名前の暗号化ファイル（画像の名前には画像の種類が残ります）と、数字・コード・IDだけの小さな平文ファイルです。",
-    "a.parts.2": "ログインサービスが保持するのは、メールアドレス、ログイン時刻、使っているページの言語、各プロジェクトが開始から14日後に削除されることを確認した時刻、ログイン中の各セッションのIPアドレスとブラウザー、そしてクレジットの台帳です。サイズ、数、ファイルの種類、時刻は当社のサーバーから見えます。内容のログは残さず、学習にも使いません。",
+    "a.parts.1": "ブラウザが鍵を作り、ファイルを暗号化し、開きます。ウェブページのホストには、あなたのデータは何も見えません。当社のAPIに見えるのは、アカウントID、プロジェクトID、時刻、進み具合、ページ数、プロジェクトの設定、各ファイルの種類と暗号化後のサイズ、そしてクレジットですが、ページ、その文字、プロジェクト名、ファイル名、編集内容、鍵は一切見えません。ストレージにあるのは、中身を示さない名前の暗号化ファイル（画像の名前には画像の種類が残ります）と、数字・コード・IDだけの小さな平文ファイルです。",
+    "a.parts.2": "ログインサービスが保持するのは、メールアドレス、ログイン時刻、使っているページの言語、各プロジェクトが開始から14日後に削除されることを確認した時刻、ログイン中の各セッションのIPアドレスとブラウザ、そしてクレジットの台帳です。サイズ、数、ファイルの種類、時刻は当社のサーバーから見えます。内容のログは残さず、学習にも使いません。",
     "q.limits": "それでも、運営側やホスト先がページを読めてしまうのでは？",
     "a.limits.1": "理論上は、処理の最中なら読めます。GPUジョブはページを読み取り、消去し、写植するために中身を見る必要があり、当社のGPUホスト（Modal）は実行中のジョブのメモリを読めます。どのコードが動いているかを、外部から確認することはできません。Modalは封をした依頼を最長7日間保存します。GPUジョブの秘密鍵（当社とModalのシークレットストアが保持しています）と依頼のコピーの両方を手にすれば、そのプロジェクトを開けます。",
     "a.limits.2": "それを制限するのは、メモリの中だけで扱うこと、処理ごとに一つのプロジェクトの鍵だけを使うこと、処理後は何も残さないこと、そしてコードの公開です。当社のコードは、あなたの処理以外のプロジェクトを開くことはなく、保管されたページの中身を見ることもしません。そのため、不正は通報を受けて対応します。",
     "q.lost": "パスワードを忘れたらどうなりますか？",
-    "a.lost.1": "プロジェクトを作ったブラウザで設定を開き、新しいパスワードを決めてください。そのブラウザもない場合、保存したプロジェクトはもう開けず（登録時にこのためのファイルを保存した場合を除きます）、当社でも復元できません。",
-    "a.lost.2": "推測されにくいパスワードにしてください。誰かがあなたのアカウントや当社のストレージに入り込んだ場合、パスワードを推測しようとするおそれがあります。そのためアプリは12文字以上を求め、弱いものは受け付けません。",
+    "a.lost.1": "プロジェクトを作ったブラウザで設定を開き、新しいパスワードを決めてください。そのブラウザもない場合、保存したプロジェクトはもう開けず（登録時にそのためのファイルを保存していた場合を除きます）、当社でも復元できません。",
+    "a.lost.2": "推測されにくいパスワードにしてください。誰かがアカウントや当社のストレージに入り込んだ場合、パスワードを推測しようとするおそれがあります。そのため、12文字以上が必要で、弱いものは受け付けません。",
     "q.check": "自分で確かめるにはどうすればいいですか？",
-    "a.check.1": "サイトが配信するのはリポジトリそのもののファイルで、リリースごとに SHA-256 ハッシュとともに一覧にしています（販売者の登録番号が記載された利用規約ページはハッシュのみです）。リポジトリのスクリプト（verify_site.py）がすべてのファイルをダウンロードして 1 バイトずつ比較し、セキュリティヘッダーも確認します。ブラウザーの開発者ツールで見ると、ストレージへのアップロードは WTN1 の文字で始まり、画像は含まれていません。別のスクリプト（verify_stored.py）は、あなたのプロジェクトの一つに保存されたすべてのファイルを確認します。",
+    "a.check.1": "サイトが配信するのはリポジトリそのもののファイルで、リリースごとに SHA-256 ハッシュとともに一覧にしています（販売者の登録番号が記載された利用規約ページはハッシュのみです）。リポジトリのスクリプト（verify_site.py）がすべてのファイルをダウンロードして 1 バイトずつ比較し、セキュリティヘッダーも確認します。ブラウザの開発者ツールで見ると、ストレージへのアップロードは WTN1 の文字で始まり、画像は含まれていません。別のスクリプト（verify_stored.py）は、あなたのプロジェクトの一つに保存されたすべてのファイルを確認します。",
     "a.check.2": "限界：確認できるのは、その時点で受け取ったものだけです。ページを配信する者や、API やジョブを動かす者はコードを変えられます。確認によって誰でも変更されたページを見つけられますが、ある一人にだけ一度別のページを配信することは防げません。",
     "q.report": "セキュリティ上の問題はどう報告すればいいですか？",
     "a.report.1": "方法はリポジトリのSECURITY.mdに書いてあります。善意の調査は歓迎し、責任を問いません。",
@@ -810,28 +812,28 @@ const ABOUT_I18N = {
     "tools.lede": "ウェブの画像やページを端末に保存する、汎用のオープンソースツールです。Willtoonは、端末から画像、.zip / .cbz、.pdfなどを取り込みます。",
     "tools.rights": "利用する権利のあるファイル向けです。",
     "tools.noticeH": "ご注意。",
-    "tools.notice": "ほかの人が作ったツールです。当方はこれらと関係がなく、推奨もせず、対価も受け取っていません。使用が許可されているページにだけ使い、各サイトの規則と法律を守ってください。その責任はご利用者にあります。Willtoonが扱うのは追加されたファイルだけで、代わりに取得することはありません。{date}に確認しました。ツールは変わることがあるので、インストール前に各ページをお読みください。",
+    "tools.notice": "ほかの人が作ったツールです。当社はこれらと関係がなく、推奨もせず、対価も受け取っていません。使用が許可されているページにだけ使い、各サイトの規則と法律を守ってください。その責任はご利用者にあります。Willtoonが扱うのは追加したファイルだけで、代わりに取得することはありません。{date}に確認しました。ツールは変わることがあるので、インストール前に各ページをお読みください。",
     "tools.noticeOwn": "これらは他の人が作った独立したオープンソースツールです。当社は提携しておらず、推奨もせず、何も受け取っていません。利用する権利のあるページや画像にだけお使いください。使い方と、各ウェブサイトの規約や法律の順守は、ご自身の責任です。Willtoonは、どこから入手したかに関わらず、取り込んだファイルを使って動作し、これらのツールはその一部ではありません。各ツールは{date}に確認しました（オープンソースのライセンス、更新されていること、公式ページ）。その後変わることもあるので、インストール前に各ツールのページをお読みください。",
     "tools.checked": "{date}に確認しました。ここにあるツールとの間で金銭のやり取りはありません。",
-    "g.browser": "お使いのブラウザー（インストール不要）",
-    "g.ext": "ブラウザー拡張機能",
+    "g.browser": "お使いのブラウザ（インストール不要）",
+    "g.ext": "ブラウザ拡張機能",
     "g.desktop": "デスクトップアプリ",
     "g.cli": "コマンドライン",
     "g.phone": "スマートフォン",
-    "k.browser": "ブラウザーの機能",
+    "k.browser": "ブラウザの機能",
     "k.ffExt": "Firefox拡張機能（Androidでも使えます）",
     "k.ext3": "Firefox、Chrome、Edgeの拡張機能",
     "k.desktop": "デスクトップアプリ",
     "k.cli": "コマンドライン",
     "k.phone": "スマートフォン",
-    "t.browser.name": "ブラウザー標準の「名前を付けて保存…」",
-    "t.browser.line": "どのブラウザーでも、ページを画像ごと保存したり（「名前を付けて保存…」）、画像1枚を保存したり（右クリック →「画像を別名で保存…」）できます。",
-    "t.browser.meta": "すべてのデスクトップブラウザー",
+    "t.browser.name": "ブラウザ標準の「名前を付けて保存…」",
+    "t.browser.line": "どのブラウザでも、ページを画像ごと保存したり（「名前を付けて保存…」）、画像1枚を保存したり（右クリック →「画像を別名で保存…」）できます。",
+    "t.browser.meta": "すべてのデスクトップブラウザ",
     "t.browser.link": "Chromeヘルプ",
-    "t.picka.line": "開いているタブの画像を、1枚ずつ、またはZIPファイルにまとめて保存するブラウザー拡張機能です。",
+    "t.picka.line": "開いているタブの画像を、1枚ずつ、またはZIPファイルにまとめて保存するブラウザ拡張機能です。",
     "t.picka.fact": "一度にたくさん保存するときはZIPを選んでください。取り込み欄は.zipに対応しており、.tarには対応していません。",
     "t.picka.meta": "Firefox（デスクトップとAndroid）",
-    "t.dai.line": "開いているページの画像を一覧にし、サイズや種類で絞り込んで、ZIPファイルとして保存するブラウザー拡張機能です。",
+    "t.dai.line": "開いているページの画像を一覧にし、サイズや種類で絞り込んで、ZIPファイルとして保存するブラウザ拡張機能です。",
     "t.dai.fact": "インストール後と一部の更新後に、作者のウェブページを開きます（オプションでオフにできます）。",
     "t.httrack.line": "ウェブページを画像ごとフォルダーにコピーして、オフラインで読めるようにするデスクトッププログラムです。",
     "t.gallerydl.line": "ウェブギャラリーやコレクションの画像をフォルダーにダウンロードするコマンドラインプログラムです。",
@@ -872,6 +874,7 @@ const ABOUT_I18N = {
     "tools.h": "유용한 외부 도구",
     /* hosted */
     "free.h": "Willtoon 무료 도구", "free.other": "그 밖의 유용한 프로그램", "free.empty": "말풍선 비우기", "free.emptyL": "말풍선을 비운 페이지를 받을 수 있어요.",
+    "free.cut": "긴 이미지 자르고 붙이기", "free.cutL": "긴 이미지를 페이지별로 자르거나 여러 페이지를 하나로 붙일 수 있어요.",
     /* /hosted */
     "q.see": "내 페이지는 누가 볼 수 있나요?",
     "a.see.1": "페이지는 기기를 떠나기 전에 브라우저에서 암호화되고, 어디에 보관되든 암호화된 상태로 유지돼요. 저희 쪽에서 페이지를 여는 것은 Modal에서 실행되는 저희 작업뿐이에요. 사용자가 시작한 그 한 작업 동안, 그 작업의 메모리 안에서만 열어요. GPU 작업이거나, 숨기기·보이기·삭제·실행 취소·다시 실행처럼 페이지에 글자를 넣지 않는 가벼운 동작을 할 때는 같은 호스트에서 같은 키를 쓰는 작은 CPU 작업이에요. 작업이 끝나면 바로 지워져요.",
@@ -895,7 +898,7 @@ const ABOUT_I18N = {
     "a.limits.2": "이를 제한하는 장치는 메모리 안에서만 처리하기, 작업마다 프로젝트 하나의 키만 쓰기, 작업이 끝난 뒤에는 아무것도 남기지 않기, 코드 공개예요. 저희 코드는 해당 작업 외의 프로젝트를 열지 않고, 저희는 저장된 페이지를 들여다보지 않아요. 그래서 남용은 신고를 받아 처리해요.",
     "q.lost": "비밀번호를 잊어버리면 어떻게 되나요?",
     "a.lost.1": "프로젝트를 만든 브라우저에서 설정을 열고 새 비밀번호를 정하면 돼요. 그 브라우저도 없다면 저장된 프로젝트를 더는 열 수 없고(가입할 때 이런 경우를 위한 파일을 저장해 두었다면 예외예요), 저희도 복구해 드릴 수 없어요.",
-    "a.lost.2": "짐작하기 어려운 비밀번호로 정하세요. 누군가 내 계정이나 저희 저장소에 들어온다면 비밀번호를 맞혀 보려 할 수 있어요. 그래서 앱은 12자 이상을 요구하고 약한 비밀번호는 받지 않아요.",
+    "a.lost.2": "짐작하기 어려운 비밀번호로 정하세요. 누군가 내 계정이나 저희 저장소에 들어오면 비밀번호를 맞혀 보려 할 수 있어요. 그래서 12자 이상이어야 하고 약한 비밀번호는 받지 않아요.",
     "q.check": "직접 확인하려면 어떻게 하나요?",
     "a.check.1": "사이트는 저장소의 파일 그대로를 제공하고, 릴리스마다 SHA-256 해시와 함께 목록으로 올려요(판매자 등록번호가 담긴 약관 페이지는 해시만 올려요). 저장소의 스크립트(verify_site.py)가 모든 파일을 내려받아 바이트 단위로 비교하고 보안 헤더도 확인해요. 브라우저 개발자 도구에서 보면 저장소로 올라가는 파일은 WTN1이라는 글자로 시작하고 그림은 들어 있지 않아요. 다른 스크립트(verify_stored.py)는 내 프로젝트 하나에 저장된 모든 파일을 확인해요.",
     "a.check.2": "한계: 확인은 그 순간에 받은 내용만 검증해요. 페이지를 제공하거나 API나 작업을 실행하는 쪽에서 코드를 바꿀 수 있어요. 확인을 통해 누구나 바뀐 페이지를 발견할 수 있지만, 한 사람에게만 한 번 다른 페이지를 보내는 것까지는 막지 못해요.",
@@ -976,6 +979,7 @@ const ABOUT_I18N = {
     "tools.h": "Herramientas externas útiles",
     /* hosted */
     "free.h": "Herramientas gratuitas de Willtoon", "free.other": "Otros programas útiles", "free.empty": "Vaciar los globos", "free.emptyL": "Recibe la página con los globos de texto en blanco.",
+    "free.cut": "Cortar y unir tiras largas", "free.cutL": "Corta una tira en páginas o une páginas en una tira.",
     /* /hosted */
     "q.see": "¿Quién puede ver mis páginas?",
     "a.see.1": "Tus páginas se cifran en tu navegador antes de salir de tu dispositivo y siguen cifradas dondequiera que se guarden. De nuestro lado, solo nuestro propio trabajo en Modal las abre, en su memoria, para la única tarea que iniciaste: el trabajo de GPU o, para acciones ligeras que no rotulan ninguna página, como ocultar, mostrar, borrar, deshacer y rehacer, una pequeña tarea de CPU en el mismo host con la misma clave. Cuando la tarea termina, las olvida.",
@@ -998,7 +1002,7 @@ const ABOUT_I18N = {
     "a.limits.1": "En principio, sí, durante una tarea. El trabajo de GPU tiene que ver tus páginas para leerlas, borrarlas y rotularlas, y nuestro host de GPU (Modal) podría leer la memoria de un trabajo en ejecución; nadie de fuera puede verificar qué código ejecuta. Modal guarda cada tarea sellada hasta 7 días, y quien tenga la clave privada del trabajo de GPU, como nosotros y el almacén de secretos de Modal, junto con una copia de una tarea, podría abrir ese proyecto.",
     "a.limits.2": "Lo que lo limita: solo en memoria, la clave de un solo proyecto por tarea, nada guardado tras la tarea y el código público. Nuestro código nunca abre un proyecto ajeno a tu tarea y no inspeccionamos las páginas guardadas, así que los abusos se tratan a partir de denuncias.",
     "q.lost": "¿Y si olvido mi contraseña?",
-    "a.lost.1": "Elige una nueva en Ajustes, en el navegador donde hiciste tus proyectos. Si tampoco tienes ya ese navegador, tus proyectos guardados no se pueden abrir más (salvo que guardaras un archivo para esto al registrarte), y no podemos recuperarlos.",
+    "a.lost.1": "Elige una nueva en Ajustes, en el navegador donde creaste tus proyectos. Si tampoco tienes ya ese navegador, tus proyectos guardados ya no se pueden abrir (salvo que guardaras un archivo para esto al registrarte) y no podemos recuperarlos.",
     "a.lost.2": "Elige una difícil de adivinar: alguien que entrara en tu cuenta o en nuestro almacenamiento podría intentar adivinarla. Por eso la app exige al menos 12 caracteres y rechaza las débiles.",
     "q.check": "¿Cómo puedo comprobarlo yo mismo?",
     "a.check.1": "El sitio sirve los propios archivos del repositorio, listados con sus hashes SHA-256 en cada versión (la página de términos, que contiene el número de registro del vendedor, solo mediante su hash): un script del repositorio (verify_site.py) descarga cada archivo, lo compara byte a byte y comprueba los encabezados de seguridad. En las herramientas de desarrollo de tu navegador, una subida al almacenamiento empieza por las letras WTN1 y no contiene ninguna imagen; otro script (verify_stored.py) comprueba cada archivo guardado para uno de tus proyectos.",
@@ -1018,7 +1022,7 @@ const ABOUT_I18N = {
     "tools.lede": "Herramientas de código abierto de uso general que guardan imágenes o páginas de la web en tu dispositivo. Willtoon acepta imágenes, .zip / .cbz, .pdf y más desde tu dispositivo.",
     "tools.rights": "Para archivos que tengas derecho a usar.",
     "tools.noticeH": "Aviso.",
-    "tools.notice": "Estas herramientas las hacen otras personas. No tenemos relación con ellas, no recomendamos ninguna y no recibimos nada por ellas. Úsalas solo para páginas que puedas usar y sigue las normas de cada sitio web y la ley: es tu responsabilidad. Willtoon solo trabaja con los archivos que añades y no busca nada por ti. Revisado el {date}; las herramientas pueden cambiar, así que lee sus propias páginas antes de instalarlas.",
+    "tools.notice": "Estas herramientas las hacen otras personas. No tenemos relación con ellas, no recomendamos ninguna y no recibimos nada por ellas. Úsalas solo con páginas que tengas permiso para usar y sigue las normas de cada sitio web y la ley: es tu responsabilidad. Willtoon solo trabaja con los archivos que añades y no descarga nada por ti. Revisado el {date}; las herramientas pueden cambiar, así que lee sus propias páginas antes de instalarlas.",
     "tools.noticeOwn": "Son herramientas de código abierto independientes, hechas por otras personas. No estamos afiliados a ellas, no las respaldamos y no recibimos nada de ellas. Úsalas solo para páginas e imágenes que tengas derecho a usar; eres responsable de cómo las usas y de cumplir las condiciones de cada sitio web y la ley. Willtoon trabaja con los archivos que importas, vengan de donde vengan, y estas herramientas no forman parte de él. Cada herramienta se comprobó el {date} (licencia de código abierto, mantenida, página oficial); las herramientas pueden cambiar después, así que lee sus propias páginas antes de instalarlas.",
     "tools.checked": "Comprobado el {date}. Ninguna de estas herramientas nos paga ni nosotros les pagamos.",
     "g.browser": "Tu navegador (nada que instalar)",
@@ -1080,6 +1084,7 @@ const ABOUT_I18N = {
     "tools.h": "Ferramentas externas úteis",
     /* hosted */
     "free.h": "Ferramentas gratuitas do Willtoon", "free.other": "Outros programas úteis", "free.empty": "Esvaziar os balões", "free.emptyL": "Receba a página com os balões de fala em branco.",
+    "free.cut": "Cortar e juntar tiras longas", "free.cutL": "Corte uma tira em páginas ou junte páginas em uma tira.",
     /* /hosted */
     "q.see": "Quem pode ver minhas páginas?",
     "a.see.1": "Suas páginas são criptografadas no seu navegador antes de saírem do seu aparelho e continuam criptografadas onde quer que sejam guardadas. Do nosso lado, só o nosso próprio processo na Modal as abre, na memória dele, para a única tarefa que você iniciou: o processo de GPU ou, para ações leves que não letreiram nenhuma página, como ocultar, mostrar, excluir, desfazer e refazer, uma pequena tarefa de CPU no mesmo host, com a mesma chave. Quando a tarefa termina, ele as esquece.",
@@ -1184,6 +1189,7 @@ const ABOUT_I18N = {
     "tools.h": "Nützliche externe Tools",
     /* hosted */
     "free.h": "Kostenlose Tools von Willtoon", "free.other": "Andere nützliche Programme", "free.empty": "Sprechblasen leeren", "free.emptyL": "Du bekommst die Seite mit leeren Sprechblasen zurück.",
+    "free.cut": "Lange Streifen teilen und verbinden", "free.cutL": "Teile Streifen in Seiten oder füge Seiten zusammen.",
     /* /hosted */
     "q.see": "Wer kann meine Seiten sehen?",
     "a.see.1": "Deine Seiten werden in deinem Browser verschlüsselt, bevor sie dein Gerät verlassen, und bleiben verschlüsselt, wo auch immer sie gespeichert sind. Bei uns öffnet sie nur unser eigener Job bei Modal im Arbeitsspeicher für die eine Aufgabe, die du gestartet hast: der GPU-Job – oder, für leichte Aktionen, die keine Seite beschriften, etwa Ausblenden, Einblenden, Löschen, Rückgängig und Wiederholen, eine kleine CPU-Aufgabe auf demselben Host mit demselben Schlüssel. Wenn die Aufgabe endet, vergisst er sie.",
@@ -1207,7 +1213,7 @@ const ABOUT_I18N = {
     "a.limits.2": "Was es begrenzt: nur Arbeitsspeicher, pro Aufgabe der Schlüssel nur eines Projekts, nach der Aufgabe wird nichts aufbewahrt, und der Code ist öffentlich. Unser Code öffnet nie ein Projekt außerhalb deiner Aufgabe, und wir schauen nicht in gespeicherte Seiten; Missbrauch wird daher auf Meldungen hin bearbeitet.",
     "q.lost": "Was, wenn ich mein Passwort vergesse?",
     "a.lost.1": "Wähle in den Einstellungen ein neues, und zwar in dem Browser, in dem du deine Projekte erstellt hast. Gibt es auch diesen Browser nicht mehr, lassen sich deine gespeicherten Projekte nicht mehr öffnen (außer du hast bei der Anmeldung eine Datei dafür gespeichert), und wir können sie nicht wiederherstellen.",
-    "a.lost.2": "Wähle eines, das schwer zu erraten ist: Wer in dein Konto oder unseren Speicher gelangt, könnte versuchen, es zu erraten. Darum verlangt die App mindestens 12 Zeichen und lehnt ein schwaches ab.",
+    "a.lost.2": "Wähle eines, das schwer zu erraten ist: Wer in dein Konto oder unseren Speicher gelangt, könnte versuchen, es zu erraten. Darum verlangt die App mindestens 12 Zeichen und lehnt schwache ab.",
     "q.check": "Wie kann ich das selbst prüfen?",
     "a.check.1": "Die Website liefert die eigenen Dateien des Repositorys aus, die in jedem Release mit ihren SHA-256-Hashes aufgeführt sind (die Seite mit den Nutzungsbedingungen, die die Registrierungsnummer des Verkäufers enthält, nur anhand ihres Hashes): Ein Skript im Repository (verify_site.py) lädt jede Datei herunter, vergleicht sie Byte für Byte und prüft die Sicherheits-Header. In den Entwicklertools deines Browsers beginnt ein Upload in den Speicher mit den Buchstaben WTN1 und enthält kein Bild; ein weiteres Skript (verify_stored.py) prüft jede Datei, die für eines deiner Projekte gespeichert ist.",
     "a.check.2": "Die Grenze: Eine Prüfung deckt ab, was sie erhalten hat, in diesem Moment. Wer die Seite ausliefert oder die API oder den Job betreibt, könnte den Code ändern; die Prüfungen lassen jeden eine veränderte Seite entdecken, können aber nicht verhindern, dass einer Person einmal eine andere Seite ausgeliefert wird.",
@@ -1288,6 +1294,7 @@ const ABOUT_I18N = {
     "tools.h": "Полезные внешние инструменты",
     /* hosted */
     "free.h": "Бесплатные инструменты Willtoon", "free.other": "Другие полезные программы", "free.empty": "Очистить облачка", "free.emptyL": "Получите страницу с пустыми речевыми облачками.",
+    "free.cut": "Разрезать и склеить ленты", "free.cutL": "Разрежьте длинную ленту на страницы или склейте в одну.",
     /* /hosted */
     "q.see": "Кто может видеть мои страницы?",
     "a.see.1": "Ваши страницы шифруются в браузере до того, как покинут устройство, и остаются зашифрованными, где бы ни хранились. С нашей стороны их открывает только наш собственный обработчик на Modal, в своей памяти, для той одной задачи, которую вы запустили: GPU-обработчик или (для лёгких действий, при которых текст на страницы не вписывается, например скрытия, показа, удаления, отмены и повтора) небольшая CPU-задача на том же хосте с тем же ключом. Когда задача заканчивается, он их забывает.",
@@ -1330,7 +1337,7 @@ const ABOUT_I18N = {
     "tools.lede": "Универсальные инструменты с открытым кодом, которые сохраняют на ваше устройство картинки или страницы из интернета. Willtoon принимает с вашего устройства картинки, .zip / .cbz, .pdf и другое.",
     "tools.rights": "Для файлов, которые вы вправе использовать.",
     "tools.noticeH": "Обратите внимание.",
-    "tools.notice": "Эти инструменты делают другие люди. Мы с ними не связаны, ни один не рекомендуем и ничего за них не получаем. Используйте их только для страниц, которыми вам можно пользоваться, и соблюдайте правила каждого сайта и закон: за это отвечаете вы. Willtoon работает только с файлами, которые вы добавляете, и ничего не скачивает за вас. Проверено {date}; инструменты могут измениться, поэтому перед установкой прочитайте их собственные страницы.",
+    "tools.notice": "Эти инструменты делают другие люди. Мы с ними не связаны, ни один не рекомендуем и ничего за них не получаем. Используйте их только для страниц, которыми вам можно пользоваться, и соблюдайте правила каждого сайта и закон: за это отвечаете вы. Willtoon работает только с файлами, которые вы добавляете, и ничего не скачивает за вас. Проверено {date}; инструменты могут измениться, поэтому перед установкой прочитайте их страницы.",
     "tools.noticeOwn": "Это независимые инструменты с открытым кодом, созданные другими людьми. Мы не связаны с ними, не рекомендуем их и ничего от них не получаем. Используйте их только для страниц и картинок, которые вы вправе использовать; вы сами отвечаете за то, как их применяете, и за соблюдение условий каждого сайта и закона. Willtoon работает с файлами, которые вы импортируете, откуда бы они ни были, и эти инструменты не являются его частью. Каждый инструмент проверен {date} (открытая лицензия, поддерживается, официальная страница); после этого инструменты могут измениться, поэтому перед установкой изучите их собственные страницы.",
     "tools.checked": "Проверено {date}. Ни один из этих инструментов нам не платит, и мы не платим ни одному из них.",
     "g.browser": "Ваш браузер (ничего устанавливать не нужно)",
@@ -1392,6 +1399,7 @@ const ABOUT_I18N = {
     "tools.h": "实用的外部工具",
     /* hosted */
     "free.h": "Willtoon 免费工具", "free.other": "其他实用程序", "free.empty": "清空气泡", "free.emptyL": "拿到气泡已清空的页面。",
+    "free.cut": "裁剪和拼接长图", "free.cutL": "把长图切成多页，或把多页拼成一张长图。",
     /* /hosted */
     "q.see": "谁能看到我的页面？",
     "a.see.1": "你的页面在离开设备之前就在浏览器里加密，无论存在哪里都保持加密。在我们这边，只有我们自己在 Modal 上的任务会打开它们，而且只在内存里、只为你启动的那一项任务打开：GPU 任务；如果是不给任何页面嵌字的轻量操作，例如隐藏、显示、删除、撤销和重做，则由同一主机上使用同一把密钥的小型 CPU 任务打开。任务结束后，它就会忘掉这些页面。",
@@ -1415,7 +1423,7 @@ const ABOUT_I18N = {
     "a.limits.2": "起限制作用的是：只在内存里处理、每项任务只用一个项目的密钥、任务结束后什么都不留，以及代码公开。我们的代码绝不会打开你任务之外的项目，我们也不查看存储的页面，所以滥用是根据举报来处理的。",
     "q.lost": "如果我忘了密码怎么办？",
     "a.lost.1": "在当初制作项目的浏览器中打开设置，设一个新密码。如果那个浏览器也没有了，已存的项目就再也打不开（除非你注册时为此保存过一个文件），我们也无法恢复它们。",
-    "a.lost.2": "请选一个难猜的密码：如果有人进入了你的账户或我们的存储，可能会试着猜它。因此应用要求至少 12 个字符，并拒绝弱密码。",
+    "a.lost.2": "请选一个难猜的密码：如果有人进入了你的账户或我们的存储空间，可能会试着猜这个密码。因此应用要求至少 12 个字符，不接受弱密码。",
     "q.check": "我怎么自己验证这些？",
     "a.check.1": "网站提供的是仓库里的原文件，每次发布都会附带它们的 SHA-256 哈希列表（包含卖家注册号的条款页面仅提供哈希）：仓库里的一个脚本（verify_site.py）会下载每个文件，逐字节比对，并检查安全标头。在浏览器的开发者工具中，上传到存储的数据以字母 WTN1 开头，不包含图片；另一个脚本（verify_stored.py）会检查你某个项目下保存的每一个文件。",
     "a.check.2": "局限：检查只覆盖它当时收到的内容。提供页面、运行 API 或任务的一方可以更改代码；检查能让任何人发现被改动的页面，但无法阻止某一次只向某个人提供另一个页面。",
@@ -1434,7 +1442,7 @@ const ABOUT_I18N = {
     "tools.lede": "把网上的图片或页面保存到你设备的通用开源工具。Willtoon 从你的设备导入图片、.zip / .cbz、.pdf 等。",
     "tools.rights": "用于你有权使用的文件。",
     "tools.noticeH": "说明。",
-    "tools.notice": "这些工具是别人做的。我们与它们没有关联，不推荐其中任何一个，也没有从中得到任何东西。请只用于你可以使用的页面，并遵守每个网站的规定和法律：这由你自己负责。Willtoon 只处理你添加的文件，不会替你获取任何东西。检查日期：{date}；工具可能会变，安装前请先读它们自己的页面。",
+    "tools.notice": "这些工具是别人做的。我们与它们没有关联，不推荐其中任何一个，也没有从中获得任何好处。请只用于你有权使用的页面，并遵守各网站的规定和法律，这由你自己负责。Willtoon 只处理你添加的文件，不会替你获取任何东西。检查日期：{date}；工具可能会有变化，安装前请先查看它们各自的页面。",
     "tools.noticeOwn": "这些是别人做的独立开源工具。我们与它们没有关联，不为它们背书，也没有从它们那里得到任何东西。只用于你有权使用的页面和图片；怎么使用它们，以及遵守每个网站的条款和法律，由你自己负责。Willtoon 处理你导入的文件，不论它们来自哪里，这些工具并不属于它。每个工具都在 {date} 检查过（开源许可证、仍在维护、官方页面）；之后工具可能会变，所以安装前请先读它们自己的页面。",
     "tools.checked": "{date} 检查过。这里的工具没有一个向我们付钱，我们也不向任何一个付钱。",
     "g.browser": "你的浏览器（无需安装）",
@@ -1496,6 +1504,7 @@ const ABOUT_I18N = {
     "tools.h": "實用的外部工具",
     /* hosted */
     "free.h": "Willtoon 免費工具", "free.other": "其他實用程式", "free.empty": "清空氣泡", "free.emptyL": "取得氣泡已清空的頁面。",
+    "free.cut": "裁切與合併長圖", "free.cutL": "把長圖切成多頁，或把多頁合併成一張長圖。",
     /* /hosted */
     "q.see": "誰能看到我的頁面？",
     "a.see.1": "你的頁面在離開裝置之前就在瀏覽器裡加密，無論存在哪裡都保持加密。在我們這邊，只有我們自己在 Modal 上的任務會開啟它們，而且只在記憶體裡、只為你啟動的那一項任務開啟：GPU 任務；如果是不替任何頁面嵌字的輕量操作，例如隱藏、顯示、刪除、復原和重做，則由同一主機上使用同一把金鑰的小型 CPU 任務開啟。任務結束後，它就會忘掉這些頁面。",
@@ -1519,7 +1528,7 @@ const ABOUT_I18N = {
     "a.limits.2": "限制條件如下：僅在記憶體中處理、每項任務只使用一個專案的金鑰、任務結束後不保留任何內容，以及程式碼公開。我們的程式碼絕不會開啟你任務以外的專案，我們也不會查看已儲存的頁面，因此濫用行為均依檢舉處理。",
     "q.lost": "如果我忘了密碼怎麼辦？",
     "a.lost.1": "在當初製作專案的瀏覽器中開啟設定，設一個新密碼。如果那個瀏覽器也沒有了，已儲存的專案就再也無法開啟（除非你註冊時為此儲存過一個檔案），我們也無法復原它們。",
-    "a.lost.2": "請選一個難猜的密碼：如果有人進入了你的帳戶或我們的儲存空間，可能會試著猜它。因此應用程式要求至少 12 個字元，並拒絕弱密碼。",
+    "a.lost.2": "請選一個難猜的密碼：如果有人進入了你的帳戶或我們的儲存空間，可能會試著猜這個密碼。因此應用程式要求至少 12 個字元，不接受弱密碼。",
     "q.check": "我怎麼自己驗證這些？",
     "a.check.1": "網站提供的是儲存庫裡的原始檔案，每次發布都會列出它們的 SHA-256 雜湊值（包含賣家登記編號的條款頁面僅列出雜湊值）：儲存庫中的一個腳本（verify_site.py）會下載每個檔案，逐位元組比對並檢查安全標頭。在瀏覽器的開發者工具中，上傳到儲存空間的資料會以字母 WTN1 開頭且不含圖片；另一個腳本（verify_stored.py）會檢查你某個專案所儲存的每一個檔案。",
     "a.check.2": "限制：檢查只涵蓋它當時收到的內容。提供頁面、執行 API 或任務的一方可以更改程式碼；檢查能讓任何人發現被改動的頁面，但無法阻止某一次只向某個人提供另一個頁面。",
@@ -1538,7 +1547,7 @@ const ABOUT_I18N = {
     "tools.lede": "把網路上的圖片或頁面儲存到你裝置的通用開源工具。Willtoon 從你的裝置匯入圖片、.zip / .cbz、.pdf 等。",
     "tools.rights": "用於你有權使用的檔案。",
     "tools.noticeH": "注意事項。",
-    "tools.notice": "這些工具是別人做的。我們與它們沒有關聯，不推薦其中任何一個，也沒有從中得到任何東西。請只用於你可以使用的頁面，並遵守每個網站的規定和法律：這由你自己負責。Willtoon 只處理你加入的檔案，不會替你取得任何東西。檢查日期：{date}；工具可能會變，安裝前請先閱讀它們自己的頁面。",
+    "tools.notice": "這些工具是別人做的。我們與它們沒有關聯，不推薦其中任何一個，也沒有從中獲得任何好處。請只用於你有權使用的頁面，並遵守各網站的規定和法律，這由你自己負責。Willtoon 只處理你加入的檔案，不會替你取得任何東西。檢查日期：{date}；工具可能會有變化，安裝前請先查看它們各自的頁面。",
     "tools.noticeOwn": "這些是別人做的獨立開源工具。我們與它們沒有關聯，不為它們背書，也沒有從它們那裡得到任何東西。只用於你有權使用的頁面和圖片；怎麼使用它們，以及遵守每個網站的條款和法律，由你自己負責。Willtoon 處理你匯入的檔案，不論它們來自哪裡，這些工具並不屬於它。每個工具都在 {date} 檢查過（開源授權、仍在維護、官方頁面）；之後工具可能會變，所以安裝前請先讀它們自己的頁面。",
     "tools.checked": "{date} 已檢查。這裡沒有任何工具付費給我們，我們也沒有付費給任何工具。",
     "g.browser": "你的瀏覽器（無需安裝）",
@@ -1600,6 +1609,7 @@ const ABOUT_I18N = {
     "tools.h": "Корисні зовнішні інструменти",
     /* hosted */
     "free.h": "Безкоштовні інструменти Willtoon", "free.other": "Інші корисні програми", "free.empty": "Очистити бульбашки", "free.emptyL": "Отримайте сторінку з порожніми бульбашками.",
+    "free.cut": "Різати та склеювати стрічки", "free.cutL": "Розріжте стрічку на сторінки або склейте їх в одну.",
     /* /hosted */
     "q.see": "Хто може бачити мої сторінки?",
     "a.see.1": "Ваші сторінки шифруються у вашому браузері, перш ніж залишити пристрій, і лишаються зашифрованими, де б їх не зберігали. З нашого боку їх відкриває лише наше власне завдання на Modal, у своїй пам’яті, для тієї єдиної задачі, яку ви запустили: GPU-завдання або, для легких дій, під час яких текст на сторінки не вписується, наприклад приховування, показу, видалення, скасування та повторення, невелика CPU-задача на тому самому хості з тим самим ключем. Коли задача закінчується, вона їх «забуває».",
@@ -1622,8 +1632,8 @@ const ABOUT_I18N = {
     "a.limits.1": "У принципі так, під час задачі. GPU-завданню потрібно бачити ваші сторінки, щоб прочитати їх, стерти текст і нанести написи, а наш GPU-хост (Modal) міг би прочитати пам’ять завдання, що працює; ззовні ніхто не може перевірити, який код він запускає. Modal зберігає кожну запечатану задачу до 7 днів, і той, хто має закритий ключ GPU-завдання, як ми та сховище секретів Modal, разом із копією задачі міг би відкрити цей проєкт.",
     "a.limits.2": "Що це обмежує: лише пам’ять, ключ лише одного проєкту на задачу, після задачі нічого не зберігається, а код відкритий. Наш код ніколи не відкриває проєкт поза вашою задачею, і ми не зазираємо у збережені сторінки, тож зловживання розглядаються за скаргами.",
     "q.lost": "Що буде, якщо я забуду пароль?",
-    "a.lost.1": "Виберіть новий у Налаштуваннях, у тому браузері, де ви створили свої проєкти. Якщо й цього браузера вже немає, збережені проєкти відкрити вже не можна (хіба що під час реєстрації ви зберегли файл на такий випадок), і ми не можемо їх відновити.",
-    "a.lost.2": "Виберіть такий, який важко вгадати: той, хто потрапить у ваш обліковий запис чи наше сховище, міг би спробувати його вгадати. Тому застосунок вимагає щонайменше 12 символів і відхиляє слабкий пароль.",
+    "a.lost.1": "Виберіть новий у Налаштуваннях, у тому браузері, де ви створили свої проєкти. Якщо й цього браузера вже немає, збережені проєкти відкрити більше не можна (хіба що під час реєстрації ви зберегли файл на такий випадок), і ми не можемо їх відновити.",
+    "a.lost.2": "Виберіть такий, який важко вгадати: той, хто потрапить у ваш обліковий запис чи наше сховище, міг би спробувати його підібрати. Тому застосунок вимагає щонайменше 12 символів і відхиляє слабкий пароль.",
     "q.check": "Як я можу перевірити це сам?",
     "a.check.1": "Сайт віддає файли безпосередньо з репозиторію, перелічені з їхніми хешами SHA-256 у кожному релізі (сторінка умов, де зазначено реєстраційний номер продавця, — лише за її хешем): скрипт у репозиторії (verify_site.py) завантажує кожен файл, порівнює його побайтно та перевіряє заголовки безпеки. В інструментах розробника вашого браузера вивантаження до сховища починається з літер WTN1 і не містить жодного зображення; інший скрипт (verify_stored.py) перевіряє кожен файл, збережений для одного з ваших проєктів.",
     "a.check.2": "Межа: перевірка охоплює те, що отримала, у той момент. Той, хто віддає сторінку або запускає API чи завдання, міг би змінити код; перевірки дають змогу будь-кому помітити змінену сторінку, але не можуть завадити один раз віддати іншу сторінку одній людині.",
@@ -1642,7 +1652,7 @@ const ABOUT_I18N = {
     "tools.lede": "Універсальні інструменти з відкритим кодом, які зберігають на ваш пристрій зображення чи сторінки з інтернету. Willtoon бере з вашого пристрою зображення, .zip / .cbz, .pdf та інше.",
     "tools.rights": "Для файлів, якими вам дозволено користуватися.",
     "tools.noticeH": "Зверніть увагу.",
-    "tools.notice": "Ці інструменти роблять інші люди. Ми з ними не пов’язані, жодного не рекомендуємо й нічого за них не отримуємо. Користуйтеся ними лише для сторінок, якими вам дозволено користуватися, і дотримуйтеся правил кожного сайту та закону: за це відповідаєте ви. Willtoon працює лише з файлами, які ви додаєте, і нічого не завантажує за вас. Перевірено {date}; інструменти можуть змінитися, тож перед встановленням прочитайте їхні власні сторінки.",
+    "tools.notice": "Ці інструменти роблять інші люди. Ми з ними не пов’язані, жодного не рекомендуємо й нічого за них не отримуємо. Користуйтеся ними лише для сторінок, якими вам дозволено користуватися, і дотримуйтеся правил кожного сайту та закону: за це відповідаєте ви. Willtoon працює лише з файлами, які ви додаєте, і нічого не завантажує за вас. Перевірено {date}; інструменти можуть змінитися, тож перед встановленням прочитайте їхні сторінки.",
     "tools.noticeOwn": "Це незалежні інструменти з відкритим кодом, створені іншими людьми. Ми не пов’язані з ними, не рекомендуємо їх і нічого від них не отримуємо. Користуйтеся ними лише для сторінок і зображень, якими вам дозволено користуватися; ви самі відповідаєте за те, як їх використовуєте, і за дотримання умов кожного сайту та закону. Willtoon працює з файлами, які ви імпортуєте, звідки б вони не були, і ці інструменти не входять до нього. Кожен інструмент перевірено {date} (ліцензія з відкритим кодом, підтримується, офіційна сторінка); потім інструменти можуть змінитися, тож перед встановленням прочитайте їхні власні сторінки.",
     "tools.checked": "Перевірено {date}. Жоден інструмент тут не платить нам, і ми не платимо жодному.",
     "g.browser": "Ваш браузер (нічого встановлювати не треба)",
@@ -1704,6 +1714,7 @@ const ABOUT_I18N = {
     "tools.h": "Công cụ bên ngoài hữu ích",
     /* hosted */
     "free.h": "Công cụ miễn phí của Willtoon", "free.other": "Các chương trình hữu ích khác", "free.empty": "Làm trống bong bóng thoại", "free.emptyL": "Nhận lại trang với các bong bóng thoại trống.",
+    "free.cut": "Cắt và ghép ảnh dài", "free.cutL": "Cắt ảnh dài thành nhiều trang hoặc ghép thành một ảnh.",
     /* /hosted */
     "q.see": "Ai có thể xem các trang của tôi?",
     "a.see.1": "Các trang của bạn được mã hóa trong trình duyệt trước khi rời khỏi thiết bị, và vẫn giữ nguyên trạng thái mã hóa dù được lưu ở đâu. Về phía chúng tôi, chỉ tác vụ riêng của chúng tôi trên Modal mới mở chúng trong bộ nhớ cho đúng một tác vụ bạn đã bắt đầu: tác vụ GPU, hoặc — với các thao tác nhẹ không chèn chữ lên trang nào, như ẩn, hiện, xóa, hoàn tác và làm lại — một tác vụ CPU nhỏ trên cùng máy chủ với cùng một khóa. Khi tác vụ kết thúc, tác vụ đó không còn lưu giữ chúng nữa.",
@@ -1726,7 +1737,7 @@ const ABOUT_I18N = {
     "a.limits.1": "Về nguyên tắc là có, trong lúc một tác vụ chạy. Tác vụ GPU phải thấy các trang của bạn để đọc, xóa chữ và xếp chữ lên đó, và nhà cung cấp GPU của chúng tôi (Modal) có thể đọc bộ nhớ của một tác vụ đang chạy; người bên ngoài không thể xác minh nó chạy mã nào. Modal lưu giữ mỗi tác vụ đã niêm phong tối đa 7 ngày, và bất kỳ ai có cả khóa riêng của tác vụ GPU (như chúng tôi và kho bí mật của Modal) lẫn một bản sao của tác vụ đều có thể mở dự án đó.",
     "a.limits.2": "Điều giới hạn việc này: chỉ xử lý trong bộ nhớ, mỗi tác vụ chỉ dùng khóa của một dự án, không lưu giữ gì sau tác vụ, và mã được công khai. Mã của chúng tôi không bao giờ mở một dự án ngoài tác vụ của bạn, và chúng tôi không xem nội dung các trang đã lưu, nên việc lạm dụng được xử lý khi có báo cáo.",
     "q.lost": "Nếu tôi quên mật khẩu thì sao?",
-    "a.lost.1": "Hãy chọn mật khẩu mới trong Cài đặt, trong trình duyệt mà bạn đã tạo dự án. Nếu trình duyệt đó cũng không còn, các dự án đã lưu của bạn không mở được nữa (trừ khi bạn đã lưu một tệp dành cho việc này lúc đăng ký), và chúng tôi không thể khôi phục chúng.",
+    "a.lost.1": "Hãy chọn mật khẩu mới trong Cài đặt, trên trình duyệt bạn đã tạo dự án. Nếu trình duyệt đó cũng không còn, các dự án đã lưu của bạn sẽ không thể mở được nữa (trừ khi bạn đã lưu một tệp cho việc này lúc đăng ký), và chúng tôi không thể khôi phục được.",
     "a.lost.2": "Hãy chọn mật khẩu khó đoán: ai đó vào được tài khoản của bạn hoặc kho lưu trữ của chúng tôi có thể thử đoán. Vì vậy ứng dụng yêu cầu ít nhất 12 ký tự và từ chối mật khẩu yếu.",
     "q.check": "Làm sao tôi tự kiểm tra điều này?",
     "a.check.1": "Trang web phục vụ chính các tệp trong kho lưu trữ, được liệt kê kèm mã băm SHA-256 trong mỗi bản phát hành (trang điều khoản, nơi chứa mã số đăng ký của người bán, chỉ được kiểm tra bằng mã băm): một tập lệnh trong kho lưu trữ (verify_site.py) sẽ tải xuống từng tệp, so sánh từng byte một và kiểm tra các tiêu đề bảo mật. Trong công cụ dành cho nhà phát triển của trình duyệt, dữ liệu tải lên bộ nhớ lưu trữ bắt đầu bằng các chữ cái WTN1 và không chứa hình ảnh nào; một tập lệnh khác (verify_stored.py) sẽ kiểm tra mọi tệp được lưu trữ cho một trong các dự án của bạn.",
@@ -1746,7 +1757,7 @@ const ABOUT_I18N = {
     "tools.lede": "Các công cụ mã nguồn mở đa dụng giúp lưu ảnh hoặc các trang từ web về thiết bị của bạn. Willtoon nhận ảnh, .zip / .cbz, .pdf và nhiều thứ khác từ thiết bị của bạn.",
     "tools.rights": "Dành cho các tệp bạn có quyền sử dụng.",
     "tools.noticeH": "Lưu ý.",
-    "tools.notice": "Những công cụ này do người khác làm. Chúng tôi không liên kết với họ, không khuyên dùng công cụ nào và không nhận gì từ chúng. Chỉ dùng cho những trang bạn được phép dùng, và tuân theo quy định của từng trang web cũng như pháp luật: đó là trách nhiệm của bạn. Willtoon chỉ làm việc với các tệp bạn thêm vào và không lấy gì thay bạn. Đã kiểm tra vào {date}; các công cụ có thể thay đổi, vì vậy hãy đọc trang riêng của chúng trước khi cài.",
+    "tools.notice": "Những công cụ này do bên khác tạo ra. Chúng tôi không liên kết với họ, không khuyên dùng công cụ nào và không nhận được gì từ đó. Chỉ dùng cho những trang bạn được phép dùng, và tuân theo quy định của từng trang web cũng như pháp luật: đó là trách nhiệm của bạn. Willtoon chỉ xử lý các tệp bạn thêm vào và không tự tải gì về cho bạn. Đã kiểm tra vào {date}; các công cụ có thể thay đổi, vì vậy hãy đọc trang của từng công cụ trước khi cài.",
     "tools.noticeOwn": "Đây là những công cụ mã nguồn mở độc lập, do người khác làm. Chúng tôi không liên kết với họ, không bảo chứng cho họ và không nhận gì từ họ. Chỉ dùng cho những trang và ảnh bạn có quyền sử dụng; bạn tự chịu trách nhiệm về cách dùng chúng và về việc tuân thủ điều khoản của từng trang web cũng như pháp luật. Willtoon làm việc với các tệp bạn nhập vào, dù từ đâu đến, và những công cụ này không thuộc về nó. Mỗi công cụ được kiểm tra vào {date} (giấy phép mã nguồn mở, còn được duy trì, trang chính thức); sau đó các công cụ có thể thay đổi, vì vậy hãy đọc trang riêng của chúng trước khi cài.",
     "tools.checked": "Đã kiểm tra vào {date}. Không công cụ nào ở đây trả tiền cho chúng tôi, và chúng tôi cũng không trả tiền cho công cụ nào.",
     "g.browser": "Trình duyệt của bạn (không cần cài gì)",
@@ -1808,6 +1819,7 @@ const ABOUT_I18N = {
     "tools.h": "Outils externes utiles",
     /* hosted */
     "free.h": "Outils gratuits de Willtoon", "free.other": "Autres programmes utiles", "free.empty": "Vider les bulles", "free.emptyL": "Récupérez la page avec des bulles vides.",
+    "free.cut": "Couper et joindre des bandes", "free.cutL": "Coupez une bande en pages ou assemblez-les en une bande.",
     /* /hosted */
     "q.see": "Qui peut voir mes pages ?",
     "a.see.1": "Vos pages sont chiffrées dans votre navigateur avant de quitter votre appareil, et restent chiffrées où qu'elles soient stockées. De notre côté, seul notre propre traitement sur Modal les ouvre, dans sa mémoire, pour l'unique tâche que vous avez lancée : le traitement GPU ou, pour les actions légères qui ne lettrent aucune page, comme masquer, afficher, supprimer, annuler et rétablir, une petite tâche CPU sur le même hôte avec la même clé. Quand la tâche se termine, il les oublie.",
@@ -1830,7 +1842,7 @@ const ABOUT_I18N = {
     "a.limits.1": "En principe, oui, pendant une tâche. Le job GPU doit voir vos pages pour les lire, effacer et lettrer ; notre hôte GPU (Modal) pourrait lire la mémoire d'un job en cours, et personne à l'extérieur ne peut vérifier le code exécuté. Modal garde chaque tâche scellée jusqu'à 7 jours. Quiconque détenant la clé privée du job GPU — comme nous et le coffre de secrets de Modal — pourrait ouvrir le projet avec une copie de la tâche.",
     "a.limits.2": "Ce qui le limite : la mémoire uniquement, une seule clé de projet par tâche, aucune conservation après la tâche et un code public. Notre code n'ouvre jamais un projet en dehors de votre tâche et nous ne regardons pas les pages stockées : les abus sont traités sur signalement.",
     "q.lost": "Et si j'oublie mon mot de passe ?",
-    "a.lost.1": "Choisissez-en un nouveau dans les Réglages, dans le navigateur où vous avez créé vos projets. Si vous n'avez plus ce navigateur non plus, vos projets stockés ne peuvent plus être ouverts (sauf si vous avez enregistré un fichier prévu pour cela à l'inscription), et nous ne pouvons pas les restaurer.",
+    "a.lost.1": "Choisissez-en un nouveau dans les Réglages, dans le navigateur où vous avez créé vos projets. Si ce navigateur a disparu lui aussi, vos projets stockés ne peuvent plus être ouverts (sauf si vous avez enregistré un fichier pour cela à l'inscription), et nous ne pouvons pas les restaurer.",
     "a.lost.2": "Choisissez-en un difficile à deviner : quelqu'un qui accéderait à votre compte ou à notre stockage pourrait essayer de le deviner. C'est pourquoi l'application exige au moins 12 caractères et refuse les mots de passe faibles.",
     "q.check": "Comment puis-je le vérifier moi-même ?",
     "a.check.1": "Le site sert les fichiers du dépôt lui-même, listés avec leurs empreintes SHA-256 dans chaque version (la page des conditions, qui contient le numéro d'enregistrement du vendeur, uniquement par son empreinte) : un script du dépôt (verify_site.py) télécharge chaque fichier, le compare octet par octet et vérifie les en-têtes de sécurité. Dans les outils de développement de votre navigateur, un envoi vers le stockage commence par les lettres WTN1 et ne contient aucune image ; un autre script (verify_stored.py) vérifie chaque fichier stocké pour l'un de vos projets.",
@@ -1912,13 +1924,14 @@ const ABOUT_I18N = {
     "tools.h": "Alat eksternal yang berguna",
     /* hosted */
     "free.h": "Alat gratis dari Willtoon", "free.other": "Program berguna lainnya", "free.empty": "Kosongkan balon", "free.emptyL": "Dapatkan halaman dengan balon kata yang kosong.",
+    "free.cut": "Potong dan gabung strip panjang", "free.cutL": "Potong strip jadi halaman, atau gabung jadi satu strip.",
     /* /hosted */
     "q.see": "Siapa yang bisa melihat halaman saya?",
     "a.see.1": "Halaman Anda dienkripsi di peramban sebelum meninggalkan perangkat Anda, dan tetap terenkripsi di mana pun disimpan. Di sisi kami, hanya proses kami sendiri di Modal yang membukanya, di memorinya, untuk satu tugas yang Anda mulai: proses GPU, atau untuk tindakan ringan yang tidak menulis teks di halaman mana pun, seperti menyembunyikan, menampilkan, menghapus, membatalkan, dan mengulangi, tugas CPU kecil di host yang sama dengan kunci yang sama. Setelah tugas selesai, proses itu melupakannya.",
     "a.see.2": "Privasi adalah yang utama bagi kami. Model penerjemah (bawaannya Gemma 4) berjalan di dalam tugas GPU kami sendiri. Satu-satunya pengecualian adalah Hy4 Flash, penerjemah yang dapat Anda pilih: gambar halaman Anda dan teksnya lalu dikirim ke API Fireworks, yang memprosesnya hanya untuk kami (komitmennya untuk tidak melatih model dan tidak menyimpan data: {policy}).",
     "a.see.policy": "kebijakan privasi Fireworks",
     "q.keep": "Berapa lama berkas saya disimpan?",
-    "a.keep.1": "Tidak lama. Proyek kamu disimpan selama 14 hari sejak hari kamu memulainya; setelah itu, proyek dan semua yang kamu unggah dihapus permanen. Setiap proyek menampilkan tanggal penghapusannya, dan Anda bisa menghapusnya sendiri lebih awal.",
+    "a.keep.1": "Tidak lama. Proyek Anda disimpan selama 14 hari sejak hari Anda memulainya; setelah itu, proyek dan semua yang Anda unggah dihapus permanen. Setiap proyek menampilkan tanggal penghapusannya, dan Anda bisa menghapusnya sendiri lebih awal.",
     "q.open": "Apakah Willtoon benar-benar sumber terbuka?",
     "a.open.1": "Ya. Seluruh kode yang menyentuh halaman Anda terbuka untuk umum di bawah lisensi {agpl}: halaman web ini, server API, dan tugas GPU, beserta format enkripsi dan vektor ujinya. Halaman yang diterima peramban Anda adalah berkas-berkas repositori itu sendiri, terdaftar dengan checksum-nya di setiap rilis, sehingga Anda bisa memeriksa apa yang berjalan.",
     "q.agent": "Bisakah agen AI saya sendiri menyunting proyek saya?",
@@ -1933,9 +1946,9 @@ const ABOUT_I18N = {
     "q.limits": "Apakah Anda atau penyedia hosting Anda tetap bisa membaca halaman saya?",
     "a.limits.1": "Pada prinsipnya bisa, selama sebuah tugas berjalan. Proses GPU harus melihat halaman Anda untuk membaca, menghapus teks, dan menata hurufnya, dan host GPU kami (Modal) bisa membaca memori proses yang sedang berjalan; orang di luar tidak dapat memverifikasi kode apa yang dijalankannya. Modal menyimpan setiap tugas tersegel hingga 7 hari, dan siapa pun yang memegang kunci privat proses GPU, seperti kami dan penyimpanan rahasia Modal, bersama salinan sebuah tugas, dapat membuka proyek itu.",
     "a.limits.2": "Yang membatasinya: hanya di memori, kunci satu proyek per tugas, tidak ada yang disimpan setelah tugas, dan kode yang terbuka. Kode kami tidak pernah membuka proyek di luar tugas Anda, dan kami tidak melihat isi halaman yang tersimpan, sehingga penyalahgunaan ditangani berdasarkan laporan.",
-    "q.lost": "Bagaimana jika saya lupa kata sandi saya?",
+    "q.lost": "Bagaimana jika saya lupa kata sandi?",
     "a.lost.1": "Pilih yang baru di Pengaturan, di peramban tempat Anda membuat proyek. Jika peramban itu juga sudah tidak ada, proyek tersimpan Anda tidak bisa dibuka lagi (kecuali Anda menyimpan berkas untuk hal ini saat mendaftar), dan kami tidak bisa memulihkannya.",
-    "a.lost.2": "Pilih yang sulit ditebak: orang yang berhasil masuk ke akun Anda atau penyimpanan kami bisa mencoba menebaknya. Karena itu aplikasi meminta sedikitnya 12 karakter dan menolak yang lemah.",
+    "a.lost.2": "Pilih yang sulit ditebak: orang yang berhasil masuk ke akun Anda atau penyimpanan kami bisa mencoba menebaknya. Karena itu aplikasi meminta minimal 12 karakter dan menolak kata sandi yang lemah.",
     "q.check": "Bagaimana saya bisa memeriksanya sendiri?",
     "a.check.1": "Situs ini menyajikan berkas asli dari repositori yang tercantum bersama hash SHA-256 di setiap rilis (halaman ketentuan, yang memuat nomor registrasi penjual, hanya melalui hash-nya): sebuah skrip di repositori (verify_site.py) mengunduh setiap berkas, membandingkannya byte demi byte, dan memeriksa header keamanan. Di alat pengembang peramban Anda, unggahan ke penyimpanan diawali dengan huruf WTN1 dan tidak memuat gambar apa pun; skrip lainnya (verify_stored.py) memeriksa setiap berkas yang disimpan untuk salah satu proyek Anda.",
     "a.check.2": "Batasnya: pemeriksaan hanya mencakup apa yang diterimanya pada saat itu. Siapa pun yang menyajikan halaman atau menjalankan API atau prosesnya bisa mengubah kode; pemeriksaan memungkinkan siapa saja mendeteksi halaman yang diubah, tetapi tidak dapat mencegah halaman lain disajikan kepada satu orang sekali saja.",
@@ -2016,6 +2029,7 @@ const ABOUT_I18N = {
     "tools.h": "Strumenti esterni utili",
     /* hosted */
     "free.h": "Strumenti gratuiti di Willtoon", "free.other": "Altri programmi utili", "free.empty": "Svuota le nuvolette", "free.emptyL": "Ottieni la pagina con le nuvolette vuote.",
+    "free.cut": "Taglia e unisci strisce lunghe", "free.cutL": "Taglia una striscia in pagine o uniscile in una striscia.",
     /* /hosted */
     "q.see": "Chi può vedere le mie pagine?",
     "a.see.1": "Le tue pagine vengono cifrate nel browser prima di lasciare il tuo dispositivo e restano cifrate ovunque siano conservate. Da parte nostra, solo il nostro processo su Modal le apre, nella sua memoria, per l'unica operazione che hai avviato: il processo GPU oppure, per azioni leggere che non letterano nessuna pagina, come nascondere, mostrare, eliminare, annullare e ripetere, una piccola operazione CPU sullo stesso host con la stessa chiave. Quando l'operazione termina, le dimentica.",
@@ -2038,7 +2052,7 @@ const ABOUT_I18N = {
     "a.limits.1": "In linea di principio sì, durante un'operazione. Il processo GPU deve vedere le tue pagine per leggerle, cancellarle e inserirvi il testo, e il nostro host GPU (Modal) potrebbe leggere la memoria di un processo in esecuzione; nessuno dall'esterno può verificare quale codice esegua. Modal conserva ogni operazione sigillata fino a 7 giorni, e chi detiene la chiave privata del processo GPU, come noi e l'archivio dei segreti di Modal, insieme a una copia di un'operazione potrebbe aprire quel progetto.",
     "a.limits.2": "Ciò che lo limita: solo memoria, la chiave di un solo progetto per operazione, nulla conservato dopo l'operazione e codice pubblico. Il nostro codice non apre mai un progetto al di fuori della tua operazione e non guardiamo nelle pagine archiviate, quindi gli abusi vengono gestiti su segnalazione.",
     "q.lost": "E se dimentico la mia password?",
-    "a.lost.1": "Scegline una nuova in Impostazioni, nel browser in cui hai creato i tuoi progetti. Se non hai più nemmeno quel browser, i tuoi progetti archiviati non si possono più aprire (a meno che tu non abbia salvato un file apposito alla registrazione) e noi non possiamo ripristinarli.",
+    "a.lost.1": "Scegline una nuova in Impostazioni, nel browser in cui hai creato i tuoi progetti. Se non hai più nemmeno quel browser, i tuoi progetti salvati non si possono più aprire (a meno che tu non abbia salvato un file apposito alla registrazione) e non possiamo ripristinarli.",
     "a.lost.2": "Scegline una difficile da indovinare: chi riuscisse a entrare nel tuo account o nel nostro archivio potrebbe provare a indovinarla. Per questo l'app richiede almeno 12 caratteri e rifiuta quelle deboli.",
     "q.check": "Come posso controllarlo da solo?",
     "a.check.1": "Il sito serve i file stessi del repository, elencati con i relativi hash SHA-256 in ogni rilascio (la pagina dei termini, che contiene il numero di registrazione del venditore, solo tramite il suo hash): uno script nel repository (verify_site.py) scarica ogni file, lo confronta byte per byte e controlla gli header di sicurezza. Negli strumenti per sviluppatori del tuo browser, un caricamento verso lo spazio di archiviazione inizia con le lettere WTN1 e non contiene alcuna immagine; un altro script (verify_stored.py) controlla ogni file archiviato per uno dei tuoi progetti.",
@@ -2058,7 +2072,7 @@ const ABOUT_I18N = {
     "tools.lede": "Strumenti open source generici che salvano sul tuo dispositivo immagini o pagine dal web. Willtoon accetta immagini, .zip / .cbz, .pdf e altro dal tuo dispositivo.",
     "tools.rights": "Per file che hai il diritto di usare.",
     "tools.noticeH": "Avviso.",
-    "tools.notice": "Questi strumenti sono fatti da altre persone. Non siamo collegati a loro, non ne raccomandiamo nessuno e non riceviamo nulla in cambio. Usali solo per pagine che puoi usare e segui le regole di ogni sito e la legge: è una tua responsabilità. Willtoon lavora solo con i file che aggiungi e non recupera nulla per te. Controllato il {date}; gli strumenti possono cambiare, quindi leggi le loro pagine prima di installarli.",
+    "tools.notice": "Questi strumenti sono realizzati da altre persone. Non siamo collegati a loro, non ne raccomandiamo nessuno e non riceviamo nulla in cambio. Usali solo per pagine che hai il permesso di usare e segui le regole di ogni sito e la legge: è una tua responsabilità. Willtoon lavora solo con i file che aggiungi e non scarica nulla per te. Controllato il {date}; gli strumenti possono cambiare, quindi leggi le loro pagine prima di installarli.",
     "tools.noticeOwn": "Sono strumenti open source indipendenti, realizzati da altre persone. Non siamo affiliati a loro, non li raccomandiamo e non riceviamo nulla da loro. Usali solo per pagine e immagini che hai il diritto di usare; sei responsabile di come li usi e del rispetto dei termini di ogni sito web e della legge. Willtoon lavora con i file che importi, da qualunque parte vengano, e questi strumenti non ne fanno parte. Ogni strumento è stato controllato il {date} (licenza open source, mantenuto, pagina ufficiale); in seguito gli strumenti possono cambiare, quindi leggi le loro pagine prima di installarli.",
     "tools.checked": "Controllato il {date}. Nessuno strumento qui ci paga o è pagato da noi.",
     "g.browser": "Il tuo browser (niente da installare)",
@@ -2120,13 +2134,14 @@ const ABOUT_I18N = {
     "tools.h": "Przydatne narzędzia zewnętrzne",
     /* hosted */
     "free.h": "Darmowe narzędzia Willtoon", "free.other": "Inne przydatne programy", "free.empty": "Wyczyść dymki", "free.emptyL": "Otrzymasz stronę z pustymi dymkami.",
+    "free.cut": "Podziel i połącz długie paski", "free.cutL": "Podziel długi pasek na strony albo połącz je w jeden.",
     /* /hosted */
     "q.see": "Kto może widzieć moje strony?",
     "a.see.1": "Twoje strony są szyfrowane w przeglądarce, zanim opuszczą twoje urządzenie, i pozostają zaszyfrowane, gdziekolwiek są przechowywane. Po naszej stronie otwiera je tylko nasz własny proces w Modal, w swojej pamięci, na potrzeby jednego uruchomionego przez ciebie zadania: zadanie GPU albo — przy lekkich czynnościach, które nie nanoszą napisów na żadną stronę, takich jak ukrywanie, pokazywanie, usuwanie, cofanie i ponawianie — małe zadanie CPU na tym samym hoście z tym samym kluczem. Gdy zadanie się kończy, zapomina je.",
     "a.see.2": "Prywatność jest dla nas najważniejsza. Model tłumaczący (domyślnie Gemma 4) działa w naszym własnym zadaniu GPU. Jedynym wyjątkiem jest Hy4 Flash — tłumacz, którego możesz wybrać: obrazy twoich stron i ich tekst trafiają wtedy do API Fireworks, które przetwarza je tylko dla nas (zobowiązania dotyczące nietrenowania na danych i ich nieprzechowywania: {policy}).",
     "a.see.policy": "polityka prywatności Fireworks",
     "q.keep": "Jak długo przechowujecie moje pliki?",
-    "a.keep.1": "Niedługo. Twój projekt przechowujemy przez 14 dni od dnia rozpoczęcia; potem usuwamy go na stałe razem ze wszystkimi przesłanymi przez Ciebie plikami. Każdy projekt pokazuje datę usunięcia i możesz go wcześniej usunąć samodzielnie.",
+    "a.keep.1": "Niedługo. Twój projekt przechowujemy przez 14 dni od dnia rozpoczęcia; potem usuwamy go na stałe razem ze wszystkimi przesłanymi przez ciebie plikami. Każdy projekt pokazuje datę usunięcia i możesz go wcześniej usunąć samodzielnie.",
     "q.open": "Czy Willtoon naprawdę jest open source?",
     "a.open.1": "Tak. Cały kod, który ma styczność z twoimi stronami, jest publiczny na licencji {agpl}: ta strona internetowa, serwer API i zadanie GPU, wraz z formatem szyfrowania i jego wektorami testowymi. Strona, którą dostaje twoja przeglądarka, to pliki prosto z repozytorium, wymienione wraz z sumami kontrolnymi w każdym wydaniu, dzięki czemu możesz sprawdzić, co działa.",
     "q.agent": "Czy mój własny agent AI może edytować moje projekty?",
@@ -2143,7 +2158,7 @@ const ABOUT_I18N = {
     "a.limits.2": "Co to ogranicza: tylko pamięć, klucz tylko jednego projektu na zadanie, nic nie zostaje po zadaniu, a kod jest publiczny. Nasz kod nigdy nie otwiera projektu poza twoim zadaniem, a my nie zaglądamy do przechowywanych stron, więc nadużycia rozpatrujemy na podstawie zgłoszeń.",
     "q.lost": "Co, jeśli zapomnę hasła?",
     "a.lost.1": "Wybierz nowe w Ustawieniach, w przeglądarce, w której powstały twoje projekty. Jeśli tej przeglądarki też już nie ma, przechowywanych projektów nie da się już otworzyć (chyba że masz plik zapisany na taki wypadek przy rejestracji), a my nie możemy ich przywrócić.",
-    "a.lost.2": "Wybierz takie, które trudno odgadnąć: ktoś, kto dostałby się na twoje konto lub do naszego magazynu, mógłby próbować je odgadnąć. Dlatego aplikacja wymaga co najmniej 12 znaków i odrzuca słabe hasła.",
+    "a.lost.2": "Wybierz takie, które trudno odgadnąć: ktoś, kto dostałby się na twoje konto lub do naszego magazynu danych, mógłby próbować je zgadnąć. Dlatego aplikacja wymaga co najmniej 12 znaków i odrzuca słabe hasła.",
     "q.check": "Jak to sprawdzić samodzielnie?",
     "a.check.1": "Witryna udostępnia pliki prosto z repozytorium, wymienione wraz z ich hashami SHA-256 w każdym wydaniu (strona z regulaminem, zawierająca numer rejestracyjny sprzedawcy, tylko poprzez jej hash): skrypt w repozytorium (verify_site.py) pobiera każdy plik, porównuje go bajt po bajcie i sprawdza nagłówki bezpieczeństwa. W narzędziach deweloperskich twojej przeglądarki plik przesyłany do pamięci zaczyna się od liter WTN1 i nie zawiera żadnego obrazu; inny skrypt (verify_stored.py) sprawdza każdy plik zapisany dla jednego z twoich projektów.",
     "a.check.2": "Ograniczenie: sprawdzenie obejmuje to, co zostało otrzymane w tamtej chwili. Kto udostępnia stronę albo obsługuje API lub zadanie, mógłby zmienić kod; sprawdzenia pozwalają każdemu wychwycić zmienioną stronę, ale nie mogą zapobiec jednorazowemu wysłaniu innej strony jednej osobie.",
@@ -2227,7 +2242,7 @@ const ABOUT_LANG_ASK = {
   fr: "Votre langue n'y est pas ? Écrivez-nous et nous envisagerons de l'ajouter.",
   id: "Bahasa Anda belum ada? Hubungi kami, kami akan mempertimbangkan untuk menambahkannya.",
   it: "Manca la tua lingua? Scrivici e valuteremo se aggiungerla.",
-  pl: "Brakuje Twojego języka? Napisz do nas, a rozważymy jego dodanie.",
+  pl: "Brakuje twojego języka? Napisz do nas, a rozważymy jego dodanie.",
 };
 /* /hosted */
 /** The bar's language: the page's (web/i18n.js i18nTableLang), else <html lang>, else English. */
@@ -2304,7 +2319,8 @@ function abT(key, vars) {
   /* hosted */
   // our own free tools (pages of willtoon.com, tools/make_guides.py): the picture, the keys of its name and of its
   // half a sentence, the page. A tool stands here only once its page is live.
-  const FREE = [{ pic: "/tools/empty.svg", name: "free.empty", line: "free.emptyL", href: "/en/tools/empty-bubbles" }];
+  const FREE = [{ pic: "/tools/empty.svg", name: "free.empty", line: "free.emptyL", href: "/en/tools/empty-bubbles" },
+    { pic: "/tools/cut.svg", name: "free.cut", line: "free.cutL", href: "/en/tools/cut-join-webtoons" }];
   const freeTools = () => `<h3 class="ab-sec">${esc(abT("free.h"))}</h3><ul class="ab-tools ab-free">`
     + FREE.map((f) => `<li><a class="ab-tool" href="${f.href}" target="_blank" rel="noopener"><img src="${f.pic}" width="44" height="44" alt=""><span><b>${esc(abT(f.name))}</b><span>${esc(abT(f.line))}</span></span></a></li>`).join("")
     + `</ul><h3 class="ab-sec" id="ab-others" tabindex="-1">${esc(abT("free.other"))}</h3>`;

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The bottom bar (#legal-foot), its "Useful external tools" box and the way into the "Why Willtoon?" window. The tools
+// The bottom bar (#legal-foot), its "Useful tools" box (on willtoon.com our own free tools first, then the external ones) and the way into the "Why Willtoon?" window. The tools
 // box's conditions:
 // general-purpose open-source tools only, no comic-site names or addresses, no fetch-then-upload button,
 // "for files you have the right to use" with the notice, no money from any tool, no link to a site that hosts comics.
@@ -53,6 +53,14 @@
         links: [["Image Picka", PICKA]] },
       { name: "t.ios.name", kind: "k.phone", line: "t.ios.line", meta: ["t.ios.meta"], links: [] } ] },
   ];
+  /* hosted */
+  // our own free tools (pages of willtoon.com, tools/make_guides.py): the picture, the keys of its name and of its
+  // half a sentence, the page. A tool stands here only once its page is live.
+  const FREE = [{ pic: "/tools/empty.svg", name: "free.empty", line: "free.emptyL", href: "/en/tools/empty-bubbles" }];
+  const freeTools = () => `<h3 class="ab-sec">${esc(abT("free.h"))}</h3><ul class="ab-tools ab-free">`
+    + FREE.map((f) => `<li><a class="ab-tool" href="${f.href}" target="_blank" rel="noopener"><img src="${f.pic}" width="44" height="44" alt=""><span><b>${esc(abT(f.name))}</b><span>${esc(abT(f.line))}</span></span></a></li>`).join("")
+    + `</ul><h3 class="ab-sec" id="ab-others" tabindex="-1">${esc(abT("free.other"))}</h3>`;
+  /* /hosted */
   // a link's words: a key of about_i18n.js, else the address's own text (a host name, a tool's name)
   const linkWord = (w) => (w in ABOUT_I18N.en ? abT(w) : w);
 
@@ -144,7 +152,11 @@
     /* hosted */
     if (h) groups = TOOLS.map((g) => ({ ...g, rows: g.rows.filter((t) => !t.own) })).filter((g) => g.rows.length);
     /* /hosted */
-    return `<div class="ab-doc"><p class="ab-lede">${esc(abT("tools.lede"))}</p>`
+    let own = "";
+    /* hosted */
+    if (h) own = freeTools();
+    /* /hosted */
+    return `<div class="ab-doc">${own}<p class="ab-lede">${esc(abT("tools.lede"))}</p>`
       + `<p class="ab-rights">${esc(abT("tools.rights"))}</p>`
       + `<div class="ab-notice"><b>${esc(abT("tools.noticeH"))}</b> ${abT(h ? "tools.notice" : "tools.noticeOwn", { date: nowrap(CHECKED) })}</div>`
       + groups.map((g) => `<h3 class="ab-sec">${esc(abT(g.h))}</h3><ul class="ab-tools">${g.rows.map(row).join("")}</ul>`).join("")
@@ -152,7 +164,11 @@
   }
   /** The box's title and body in the page's language. */
   function fill() {
-    $id("ab-h2").textContent = abT("tools.h");
+    let title = "tools.h";
+    /* hosted */
+    if (hosted()) title = "bar.tools";   // (our own tools stand in it too)
+    /* /hosted */
+    $id("ab-h2").textContent = abT(title);
     $id("ab-body").innerHTML = docTools(hosted());
   }
   // the "Why Willtoon?" window (web/why.js, why_i18n.js, why.css): its inert tags started once, when it first opens
@@ -205,12 +221,13 @@
     if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true });
   };
   /* /hosted */
-  function open(which) {
+  function open(which, at) {
     if (which === "why") { openWhy(); return; }
     if (which !== "tools") return;
     fill();
     $id("ab-box").scrollTop = 0;   // (the overlay scrolls, not the box inside it)
     ovOpen("ab-box", !!OV.open && OV.open !== "ab-box");
+    if (at) $id(at)?.scrollIntoView({ block: "start" });   // (from the import box: straight to the programs that save pages)
   }
 
   // ---------------------------------------------------------------- wiring
@@ -218,7 +235,7 @@
     const b = e.target && e.target.closest ? e.target.closest("[data-about]") : null;
     if (!b) return;
     e.preventDefault();
-    open(b.getAttribute("data-about"));
+    open(b.getAttribute("data-about"), b.getAttribute("data-about-at"));
   });
   $id("ab-close").onclick = () => ovClose("ab-box");
   $id("ab-box").onclick = (e) => { if (e.target.id === "ab-box") ovClose("ab-box"); };

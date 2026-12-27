@@ -104,6 +104,12 @@ named by id (s3, s7, s8, …); their names are written only in those files.
   app; its meta.json names the rights holder and the allowed use. No licence text goes with them (there is none to give).
   The sample is part of the hosted site only, not of the open-source version of the app.
 
+## The free tools in `web/tools/` (part of the hosted site only)
+| Files | What | Licence |
+|---|---|---|
+| `web/tools/ort/` (`ort.wasm.min.mjs`, `ort-wasm-simd-threaded.mjs`, `ort-wasm-simd-threaded.wasm`) | onnxruntime-web 1.31.1 by Microsoft, unchanged, from its npm package | MIT License (`web/tools/ort/LICENSE.txt`) |
+| `web/tools/find_text.onnx` | PP-OCRv5 mobile det (PaddlePaddle, ONNX export), unchanged: finds where the words are on a page | Apache-2.0 (its text is in `web/tools/ort/LICENSE.txt` too) |
+
 <!-- /hosted -->
 ## Code from other projects
 The pipeline is a port of the 📖 Manga tab of the author's own earlier project (same author, no third-party licence),

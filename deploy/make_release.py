@@ -134,6 +134,13 @@ TEMPLATE ="""# Cloudflare Workers static-assets response headers (developers.clo
   Cross-Origin-Opener-Policy: same-origin
   Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), magnetometer=(), microphone=(), midi=(), payment=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=(), browsing-topics=(), fullscreen=(self), clipboard-write=(self)
 
+# The free tool "Empty the bubbles" finds the words on the visitor's own device: its helper (a worker, which takes its
+# policy from its own answer, not from the page) may start the compiled finder ('wasm-unsafe-eval') and read the site's own
+# files, nothing else. No page gets this policy; every page's stays as above.
+/tools/empty_worker.mjs
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'
+
 /release.json
   Cache-Control: no-cache
 

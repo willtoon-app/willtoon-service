@@ -669,6 +669,9 @@ const ABOUT_I18N = {
     "bar.guides": "Guides",
     /* /hosted */
     "tools.h": "Useful external tools",
+    /* hosted */
+    "free.h": "Free tools by Willtoon", "free.other": "Other useful programs", "free.empty": "Empty the bubbles", "free.emptyL": "Get a page back with blank speech bubbles.",
+    /* /hosted */
     // the hosted site
     "q.see": "Who can see my pages?",
     "a.see.1": "Your pages are encrypted in your browser before they leave your device, and they stay encrypted wherever they are stored. On our side only our own job on Modal opens them, in its memory, for the one task you started: the GPU job, or, for light actions that letter no page, such as hide, show, delete, undo and redo, a small CPU task on the same host with the same key. When the task ends, it forgets them.",
@@ -763,6 +766,9 @@ const ABOUT_I18N = {
     "bar.guides": "ガイド",
     /* /hosted */
     "tools.h": "外部の便利なツール",
+    /* hosted */
+    "free.h": "Willtoonの無料ツール", "free.other": "その他の便利なツール", "free.empty": "吹き出しを空にする", "free.emptyL": "吹き出しを空にしたページを受け取れます。",
+    /* /hosted */
     "q.see": "ページは誰が見られますか？",
     "a.see.1": "ページは端末を出る前にブラウザーで暗号化され、どこに保管されても暗号化されたままです。こちら側でページを開くのは、Modal 上の当社自身のジョブだけです。あなたが開始した一つの処理のあいだ、そのメモリの中でだけ開きます。開くのはGPUジョブ、または非表示・表示・削除・元に戻す・やり直すなど、ページに文字入れをしない軽い操作の場合は、同じホスト上で同じ鍵を使う小さなCPUタスクです。処理が終わると、ページは忘れられます。",
     "a.see.2": "プライバシーを第一に考えています。翻訳モデル（初期設定のGemma 4）は当社のGPUジョブの中で動きます。例外は、選択できる翻訳モデルのHy4 Flashだけです。Hy4 Flashを選ぶと、ページの画像とその文字がFireworksのAPIに送られ、Fireworksは当社のためだけにそれらを処理します（学習に使わない・保持しないという約束：{policy}）。",
@@ -864,6 +870,9 @@ const ABOUT_I18N = {
     "bar.guides": "가이드",
     /* /hosted */
     "tools.h": "유용한 외부 도구",
+    /* hosted */
+    "free.h": "Willtoon 무료 도구", "free.other": "그 밖의 유용한 프로그램", "free.empty": "말풍선 비우기", "free.emptyL": "말풍선을 비운 페이지를 받을 수 있어요.",
+    /* /hosted */
     "q.see": "내 페이지는 누가 볼 수 있나요?",
     "a.see.1": "페이지는 기기를 떠나기 전에 브라우저에서 암호화되고, 어디에 보관되든 암호화된 상태로 유지돼요. 저희 쪽에서 페이지를 여는 것은 Modal에서 실행되는 저희 작업뿐이에요. 사용자가 시작한 그 한 작업 동안, 그 작업의 메모리 안에서만 열어요. GPU 작업이거나, 숨기기·보이기·삭제·실행 취소·다시 실행처럼 페이지에 글자를 넣지 않는 가벼운 동작을 할 때는 같은 호스트에서 같은 키를 쓰는 작은 CPU 작업이에요. 작업이 끝나면 바로 지워져요.",
     "a.see.2": "저희는 개인정보 보호를 가장 먼저 생각해요. 번역 모델(기본값 Gemma 4)은 저희 GPU 작업 안에서 실행돼요. 유일한 예외는 선택할 수 있는 번역 모델인 Hy4 Flash예요. Hy4 Flash를 선택하면 페이지 그림과 글자가 Fireworks의 API로 전송되며, Fireworks는 저희만을 위해 이를 처리해요(학습에 쓰지 않고 보관하지 않겠다는 약속: {policy}).",
@@ -965,6 +974,9 @@ const ABOUT_I18N = {
     "bar.guides": "Guías",
     /* /hosted */
     "tools.h": "Herramientas externas útiles",
+    /* hosted */
+    "free.h": "Herramientas gratuitas de Willtoon", "free.other": "Otros programas útiles", "free.empty": "Vaciar los globos", "free.emptyL": "Recibe la página con los globos de texto en blanco.",
+    /* /hosted */
     "q.see": "¿Quién puede ver mis páginas?",
     "a.see.1": "Tus páginas se cifran en tu navegador antes de salir de tu dispositivo y siguen cifradas dondequiera que se guarden. De nuestro lado, solo nuestro propio trabajo en Modal las abre, en su memoria, para la única tarea que iniciaste: el trabajo de GPU o, para acciones ligeras que no rotulan ninguna página, como ocultar, mostrar, borrar, deshacer y rehacer, una pequeña tarea de CPU en el mismo host con la misma clave. Cuando la tarea termina, las olvida.",
     "a.see.2": "Primero la privacidad. El modelo de traducción (por defecto, Gemma 4) se ejecuta dentro de nuestro propio trabajo de GPU. La única excepción es Hy4 Flash, un traductor que puedes elegir: entonces las imágenes de tus páginas y su texto van a la API de Fireworks, que los procesa solo para nosotros (sus compromisos de no entrenar modelos con ellos y no conservarlos: {policy}).",
@@ -1066,6 +1078,9 @@ const ABOUT_I18N = {
     "bar.guides": "Guias",
     /* /hosted */
     "tools.h": "Ferramentas externas úteis",
+    /* hosted */
+    "free.h": "Ferramentas gratuitas do Willtoon", "free.other": "Outros programas úteis", "free.empty": "Esvaziar os balões", "free.emptyL": "Receba a página com os balões de fala em branco.",
+    /* /hosted */
     "q.see": "Quem pode ver minhas páginas?",
     "a.see.1": "Suas páginas são criptografadas no seu navegador antes de saírem do seu aparelho e continuam criptografadas onde quer que sejam guardadas. Do nosso lado, só o nosso próprio processo na Modal as abre, na memória dele, para a única tarefa que você iniciou: o processo de GPU ou, para ações leves que não letreiram nenhuma página, como ocultar, mostrar, excluir, desfazer e refazer, uma pequena tarefa de CPU no mesmo host, com a mesma chave. Quando a tarefa termina, ele as esquece.",
     "a.see.2": "Para nós, a privacidade vem primeiro. O modelo tradutor (por padrão, o Gemma 4) roda dentro do nosso próprio processo de GPU. A única exceção é o Hy4 Flash, um tradutor que você pode escolher: as imagens das suas páginas e o texto delas vão então para a API da Fireworks, que os processa só para nós (os compromissos dela de não treinar modelos com eles e não guardá-los: {policy}).",
@@ -1167,6 +1182,9 @@ const ABOUT_I18N = {
     "bar.guides": "Ratgeber",
     /* /hosted */
     "tools.h": "Nützliche externe Tools",
+    /* hosted */
+    "free.h": "Kostenlose Tools von Willtoon", "free.other": "Andere nützliche Programme", "free.empty": "Sprechblasen leeren", "free.emptyL": "Du bekommst die Seite mit leeren Sprechblasen zurück.",
+    /* /hosted */
     "q.see": "Wer kann meine Seiten sehen?",
     "a.see.1": "Deine Seiten werden in deinem Browser verschlüsselt, bevor sie dein Gerät verlassen, und bleiben verschlüsselt, wo auch immer sie gespeichert sind. Bei uns öffnet sie nur unser eigener Job bei Modal im Arbeitsspeicher für die eine Aufgabe, die du gestartet hast: der GPU-Job – oder, für leichte Aktionen, die keine Seite beschriften, etwa Ausblenden, Einblenden, Löschen, Rückgängig und Wiederholen, eine kleine CPU-Aufgabe auf demselben Host mit demselben Schlüssel. Wenn die Aufgabe endet, vergisst er sie.",
     "a.see.2": "Datenschutz steht bei uns an erster Stelle. Das Übersetzungsmodell (standardmäßig Gemma 4) läuft in unserem eigenen GPU-Job. Die eine Ausnahme ist Hy4 Flash, ein Übersetzer, den du wählen kannst: Dann gehen deine Seitenbilder und ihr Text an die API von Fireworks, die sie nur für uns verarbeitet (ihre Zusagen, damit nicht zu trainieren und nichts zu speichern: {policy}).",
@@ -1268,6 +1286,9 @@ const ABOUT_I18N = {
     "bar.guides": "Руководства",
     /* /hosted */
     "tools.h": "Полезные внешние инструменты",
+    /* hosted */
+    "free.h": "Бесплатные инструменты Willtoon", "free.other": "Другие полезные программы", "free.empty": "Очистить облачка", "free.emptyL": "Получите страницу с пустыми речевыми облачками.",
+    /* /hosted */
     "q.see": "Кто может видеть мои страницы?",
     "a.see.1": "Ваши страницы шифруются в браузере до того, как покинут устройство, и остаются зашифрованными, где бы ни хранились. С нашей стороны их открывает только наш собственный обработчик на Modal, в своей памяти, для той одной задачи, которую вы запустили: GPU-обработчик или (для лёгких действий, при которых текст на страницы не вписывается, например скрытия, показа, удаления, отмены и повтора) небольшая CPU-задача на том же хосте с тем же ключом. Когда задача заканчивается, он их забывает.",
     "a.see.2": "Для нас конфиденциальность прежде всего. Модель перевода (по умолчанию Gemma 4) работает внутри нашего собственного GPU-обработчика. Единственное исключение — Hy4 Flash, переводчик на ваш выбор: тогда изображения ваших страниц и их текст уходят в API Fireworks, который обрабатывает их только для нас (его обязательства не использовать данные для обучения и не хранить их: {policy}).",
@@ -1369,6 +1390,9 @@ const ABOUT_I18N = {
     "bar.guides": "指南",
     /* /hosted */
     "tools.h": "实用的外部工具",
+    /* hosted */
+    "free.h": "Willtoon 免费工具", "free.other": "其他实用程序", "free.empty": "清空气泡", "free.emptyL": "拿到气泡已清空的页面。",
+    /* /hosted */
     "q.see": "谁能看到我的页面？",
     "a.see.1": "你的页面在离开设备之前就在浏览器里加密，无论存在哪里都保持加密。在我们这边，只有我们自己在 Modal 上的任务会打开它们，而且只在内存里、只为你启动的那一项任务打开：GPU 任务；如果是不给任何页面嵌字的轻量操作，例如隐藏、显示、删除、撤销和重做，则由同一主机上使用同一把密钥的小型 CPU 任务打开。任务结束后，它就会忘掉这些页面。",
     "a.see.2": "我们把隐私放在第一位。翻译模型（默认是 Gemma 4）在我们自己的 GPU 任务里运行。唯一的例外是你可以自行选择的翻译模型 Hy4 Flash：这时你的页面图片和其中的文字会发送到 Fireworks 的 API，由它仅为我们处理（其不用于训练、不留存的承诺：{policy}）。",
@@ -1470,6 +1494,9 @@ const ABOUT_I18N = {
     "bar.guides": "指南",
     /* /hosted */
     "tools.h": "實用的外部工具",
+    /* hosted */
+    "free.h": "Willtoon 免費工具", "free.other": "其他實用程式", "free.empty": "清空氣泡", "free.emptyL": "取得氣泡已清空的頁面。",
+    /* /hosted */
     "q.see": "誰能看到我的頁面？",
     "a.see.1": "你的頁面在離開裝置之前就在瀏覽器裡加密，無論存在哪裡都保持加密。在我們這邊，只有我們自己在 Modal 上的任務會開啟它們，而且只在記憶體裡、只為你啟動的那一項任務開啟：GPU 任務；如果是不替任何頁面嵌字的輕量操作，例如隱藏、顯示、刪除、復原和重做，則由同一主機上使用同一把金鑰的小型 CPU 任務開啟。任務結束後，它就會忘掉這些頁面。",
     "a.see.2": "我們把隱私放在第一位。翻譯模型（預設是 Gemma 4）在我們自己的 GPU 處理程式裡執行。唯一的例外是你可以自行選擇的 Hy4 Flash：這時你的頁面圖片和其中的文字會傳送到 Fireworks 的 API，由它僅為我們處理（其不用於訓練、不留存的承諾：{policy}）。",
@@ -1571,6 +1598,9 @@ const ABOUT_I18N = {
     "bar.guides": "Посібники",
     /* /hosted */
     "tools.h": "Корисні зовнішні інструменти",
+    /* hosted */
+    "free.h": "Безкоштовні інструменти Willtoon", "free.other": "Інші корисні програми", "free.empty": "Очистити бульбашки", "free.emptyL": "Отримайте сторінку з порожніми бульбашками.",
+    /* /hosted */
     "q.see": "Хто може бачити мої сторінки?",
     "a.see.1": "Ваші сторінки шифруються у вашому браузері, перш ніж залишити пристрій, і лишаються зашифрованими, де б їх не зберігали. З нашого боку їх відкриває лише наше власне завдання на Modal, у своїй пам’яті, для тієї єдиної задачі, яку ви запустили: GPU-завдання або, для легких дій, під час яких текст на сторінки не вписується, наприклад приховування, показу, видалення, скасування та повторення, невелика CPU-задача на тому самому хості з тим самим ключем. Коли задача закінчується, вона їх «забуває».",
     "a.see.2": "Для нас конфіденційність насамперед. Модель перекладу (за замовчуванням Gemma 4) працює всередині нашого власного завдання GPU. Єдиний виняток — Hy4 Flash, перекладач на ваш вибір: тоді зображення ваших сторінок і їхній текст надсилаються до API Fireworks, який обробляє їх лише для нас (його зобов’язання не використовувати їх для навчання й не зберігати їх: {policy}).",
@@ -1672,6 +1702,9 @@ const ABOUT_I18N = {
     "bar.guides": "Hướng dẫn",
     /* /hosted */
     "tools.h": "Công cụ bên ngoài hữu ích",
+    /* hosted */
+    "free.h": "Công cụ miễn phí của Willtoon", "free.other": "Các chương trình hữu ích khác", "free.empty": "Làm trống bong bóng thoại", "free.emptyL": "Nhận lại trang với các bong bóng thoại trống.",
+    /* /hosted */
     "q.see": "Ai có thể xem các trang của tôi?",
     "a.see.1": "Các trang của bạn được mã hóa trong trình duyệt trước khi rời khỏi thiết bị, và vẫn giữ nguyên trạng thái mã hóa dù được lưu ở đâu. Về phía chúng tôi, chỉ tác vụ riêng của chúng tôi trên Modal mới mở chúng trong bộ nhớ cho đúng một tác vụ bạn đã bắt đầu: tác vụ GPU, hoặc — với các thao tác nhẹ không chèn chữ lên trang nào, như ẩn, hiện, xóa, hoàn tác và làm lại — một tác vụ CPU nhỏ trên cùng máy chủ với cùng một khóa. Khi tác vụ kết thúc, tác vụ đó không còn lưu giữ chúng nữa.",
     "a.see.2": "Chúng tôi đặt quyền riêng tư lên hàng đầu. Mô hình dịch (mặc định là Gemma 4) chạy trong tác vụ GPU của chính chúng tôi. Ngoại lệ duy nhất là Hy4 Flash, trình dịch bạn có thể chọn: khi đó ảnh các trang của bạn và chữ trên đó được gửi đến API của Fireworks, nơi chỉ xử lý chúng cho chúng tôi (cam kết không huấn luyện và không lưu giữ của họ: {policy}).",
@@ -1773,6 +1806,9 @@ const ABOUT_I18N = {
     "bar.guides": "Guides",
     /* /hosted */
     "tools.h": "Outils externes utiles",
+    /* hosted */
+    "free.h": "Outils gratuits de Willtoon", "free.other": "Autres programmes utiles", "free.empty": "Vider les bulles", "free.emptyL": "Récupérez la page avec des bulles vides.",
+    /* /hosted */
     "q.see": "Qui peut voir mes pages ?",
     "a.see.1": "Vos pages sont chiffrées dans votre navigateur avant de quitter votre appareil, et restent chiffrées où qu'elles soient stockées. De notre côté, seul notre propre traitement sur Modal les ouvre, dans sa mémoire, pour l'unique tâche que vous avez lancée : le traitement GPU ou, pour les actions légères qui ne lettrent aucune page, comme masquer, afficher, supprimer, annuler et rétablir, une petite tâche CPU sur le même hôte avec la même clé. Quand la tâche se termine, il les oublie.",
     "a.see.2": "La confidentialité d'abord. Le modèle de traduction (par défaut Gemma 4) tourne dans notre propre tâche GPU. Seule exception, Hy4 Flash : les images de vos pages et leur texte sont envoyés à l'API de Fireworks, qui ne les traite que pour nous (engagements de non-entraînement et non-conservation : {policy}).",
@@ -1874,6 +1910,9 @@ const ABOUT_I18N = {
     "bar.guides": "Panduan",
     /* /hosted */
     "tools.h": "Alat eksternal yang berguna",
+    /* hosted */
+    "free.h": "Alat gratis dari Willtoon", "free.other": "Program berguna lainnya", "free.empty": "Kosongkan balon", "free.emptyL": "Dapatkan halaman dengan balon kata yang kosong.",
+    /* /hosted */
     "q.see": "Siapa yang bisa melihat halaman saya?",
     "a.see.1": "Halaman Anda dienkripsi di peramban sebelum meninggalkan perangkat Anda, dan tetap terenkripsi di mana pun disimpan. Di sisi kami, hanya proses kami sendiri di Modal yang membukanya, di memorinya, untuk satu tugas yang Anda mulai: proses GPU, atau untuk tindakan ringan yang tidak menulis teks di halaman mana pun, seperti menyembunyikan, menampilkan, menghapus, membatalkan, dan mengulangi, tugas CPU kecil di host yang sama dengan kunci yang sama. Setelah tugas selesai, proses itu melupakannya.",
     "a.see.2": "Privasi adalah yang utama bagi kami. Model penerjemah (bawaannya Gemma 4) berjalan di dalam tugas GPU kami sendiri. Satu-satunya pengecualian adalah Hy4 Flash, penerjemah yang dapat Anda pilih: gambar halaman Anda dan teksnya lalu dikirim ke API Fireworks, yang memprosesnya hanya untuk kami (komitmennya untuk tidak melatih model dan tidak menyimpan data: {policy}).",
@@ -1975,6 +2014,9 @@ const ABOUT_I18N = {
     "bar.guides": "Guide e consigli",
     /* /hosted */
     "tools.h": "Strumenti esterni utili",
+    /* hosted */
+    "free.h": "Strumenti gratuiti di Willtoon", "free.other": "Altri programmi utili", "free.empty": "Svuota le nuvolette", "free.emptyL": "Ottieni la pagina con le nuvolette vuote.",
+    /* /hosted */
     "q.see": "Chi può vedere le mie pagine?",
     "a.see.1": "Le tue pagine vengono cifrate nel browser prima di lasciare il tuo dispositivo e restano cifrate ovunque siano conservate. Da parte nostra, solo il nostro processo su Modal le apre, nella sua memoria, per l'unica operazione che hai avviato: il processo GPU oppure, per azioni leggere che non letterano nessuna pagina, come nascondere, mostrare, eliminare, annullare e ripetere, una piccola operazione CPU sullo stesso host con la stessa chiave. Quando l'operazione termina, le dimentica.",
     "a.see.2": "Per noi la privacy viene prima di tutto. Il modello di traduzione (Gemma 4, predefinito) viene eseguito nel nostro processo GPU. L'unica eccezione è Hy4 Flash, un traduttore che puoi scegliere: in quel caso le immagini delle tue pagine e il loro testo vanno all'API di Fireworks, che li elabora solo per noi (i suoi impegni di non addestramento e non conservazione: {policy}).",
@@ -2076,6 +2118,9 @@ const ABOUT_I18N = {
     "bar.guides": "Poradniki",
     /* /hosted */
     "tools.h": "Przydatne narzędzia zewnętrzne",
+    /* hosted */
+    "free.h": "Darmowe narzędzia Willtoon", "free.other": "Inne przydatne programy", "free.empty": "Wyczyść dymki", "free.emptyL": "Otrzymasz stronę z pustymi dymkami.",
+    /* /hosted */
     "q.see": "Kto może widzieć moje strony?",
     "a.see.1": "Twoje strony są szyfrowane w przeglądarce, zanim opuszczą twoje urządzenie, i pozostają zaszyfrowane, gdziekolwiek są przechowywane. Po naszej stronie otwiera je tylko nasz własny proces w Modal, w swojej pamięci, na potrzeby jednego uruchomionego przez ciebie zadania: zadanie GPU albo — przy lekkich czynnościach, które nie nanoszą napisów na żadną stronę, takich jak ukrywanie, pokazywanie, usuwanie, cofanie i ponawianie — małe zadanie CPU na tym samym hoście z tym samym kluczem. Gdy zadanie się kończy, zapomina je.",
     "a.see.2": "Prywatność jest dla nas najważniejsza. Model tłumaczący (domyślnie Gemma 4) działa w naszym własnym zadaniu GPU. Jedynym wyjątkiem jest Hy4 Flash — tłumacz, którego możesz wybrać: obrazy twoich stron i ich tekst trafiają wtedy do API Fireworks, które przetwarza je tylko dla nas (zobowiązania dotyczące nietrenowania na danych i ich nieprzechowywania: {policy}).",
@@ -2202,7 +2247,7 @@ function abT(key, vars) {
 ;
 // /static/about.js
 // SPDX-License-Identifier: AGPL-3.0-only
-// The bottom bar (#legal-foot), its "Useful external tools" box and the way into the "Why Willtoon?" window. The tools
+// The bottom bar (#legal-foot), its "Useful tools" box (on willtoon.com our own free tools first, then the external ones) and the way into the "Why Willtoon?" window. The tools
 // box's conditions:
 // general-purpose open-source tools only, no comic-site names or addresses, no fetch-then-upload button,
 // "for files you have the right to use" with the notice, no money from any tool, no link to a site that hosts comics.
@@ -2256,6 +2301,14 @@ function abT(key, vars) {
         links: [["Image Picka", PICKA]] },
       { name: "t.ios.name", kind: "k.phone", line: "t.ios.line", meta: ["t.ios.meta"], links: [] } ] },
   ];
+  /* hosted */
+  // our own free tools (pages of willtoon.com, tools/make_guides.py): the picture, the keys of its name and of its
+  // half a sentence, the page. A tool stands here only once its page is live.
+  const FREE = [{ pic: "/tools/empty.svg", name: "free.empty", line: "free.emptyL", href: "/en/tools/empty-bubbles" }];
+  const freeTools = () => `<h3 class="ab-sec">${esc(abT("free.h"))}</h3><ul class="ab-tools ab-free">`
+    + FREE.map((f) => `<li><a class="ab-tool" href="${f.href}" target="_blank" rel="noopener"><img src="${f.pic}" width="44" height="44" alt=""><span><b>${esc(abT(f.name))}</b><span>${esc(abT(f.line))}</span></span></a></li>`).join("")
+    + `</ul><h3 class="ab-sec" id="ab-others" tabindex="-1">${esc(abT("free.other"))}</h3>`;
+  /* /hosted */
   // a link's words: a key of about_i18n.js, else the address's own text (a host name, a tool's name)
   const linkWord = (w) => (w in ABOUT_I18N.en ? abT(w) : w);
 
@@ -2347,7 +2400,11 @@ function abT(key, vars) {
     /* hosted */
     if (h) groups = TOOLS.map((g) => ({ ...g, rows: g.rows.filter((t) => !t.own) })).filter((g) => g.rows.length);
     /* /hosted */
-    return `<div class="ab-doc"><p class="ab-lede">${esc(abT("tools.lede"))}</p>`
+    let own = "";
+    /* hosted */
+    if (h) own = freeTools();
+    /* /hosted */
+    return `<div class="ab-doc">${own}<p class="ab-lede">${esc(abT("tools.lede"))}</p>`
       + `<p class="ab-rights">${esc(abT("tools.rights"))}</p>`
       + `<div class="ab-notice"><b>${esc(abT("tools.noticeH"))}</b> ${abT(h ? "tools.notice" : "tools.noticeOwn", { date: nowrap(CHECKED) })}</div>`
       + groups.map((g) => `<h3 class="ab-sec">${esc(abT(g.h))}</h3><ul class="ab-tools">${g.rows.map(row).join("")}</ul>`).join("")
@@ -2355,7 +2412,11 @@ function abT(key, vars) {
   }
   /** The box's title and body in the page's language. */
   function fill() {
-    $id("ab-h2").textContent = abT("tools.h");
+    let title = "tools.h";
+    /* hosted */
+    if (hosted()) title = "bar.tools";   // (our own tools stand in it too)
+    /* /hosted */
+    $id("ab-h2").textContent = abT(title);
     $id("ab-body").innerHTML = docTools(hosted());
   }
   // the "Why Willtoon?" window (web/why.js, why_i18n.js, why.css): its inert tags started once, when it first opens
@@ -2408,12 +2469,13 @@ function abT(key, vars) {
     if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true });
   };
   /* /hosted */
-  function open(which) {
+  function open(which, at) {
     if (which === "why") { openWhy(); return; }
     if (which !== "tools") return;
     fill();
     $id("ab-box").scrollTop = 0;   // (the overlay scrolls, not the box inside it)
     ovOpen("ab-box", !!OV.open && OV.open !== "ab-box");
+    if (at) $id(at)?.scrollIntoView({ block: "start" });   // (from the import box: straight to the programs that save pages)
   }
 
   // ---------------------------------------------------------------- wiring
@@ -2421,7 +2483,7 @@ function abT(key, vars) {
     const b = e.target && e.target.closest ? e.target.closest("[data-about]") : null;
     if (!b) return;
     e.preventDefault();
-    open(b.getAttribute("data-about"));
+    open(b.getAttribute("data-about"), b.getAttribute("data-about-at"));
   });
   $id("ab-close").onclick = () => ovClose("ab-box");
   $id("ab-box").onclick = (e) => { if (e.target.id === "ab-box") ovClose("ab-box"); };

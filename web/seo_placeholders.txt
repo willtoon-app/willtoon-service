@@ -22,6 +22,7 @@ zh-hant/index.html	{{SITE}} {{REPO_URL}} {{BUSINESS_NAME}} {{SUPPORT_EMAIL}}
 en/guides/index.html	{{SITE}}
 en/guides/open-source-manga-translator.html	{{SITE}} {{REPO_URL}}
 en/guides/translate-manga-pdf-cbz-zip.html	{{SITE}}
+en/tools/empty-bubbles.html	{{SITE}}
 en/how-to-use.html	{{SITE}}
 de/how-to-use.html	{{SITE}}
 es/how-to-use.html	{{SITE}}

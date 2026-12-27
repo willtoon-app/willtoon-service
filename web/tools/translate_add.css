@@ -1,0 +1,7 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* "Translate one page" (translate.js): added to tools.css and letter_add.css, nothing there is changed */
+.tl-drop .tt-fine { font-size: 15px; color: var(--ink2); }
+.tt-more { margin: 0 0 16px; }
+.tt-more button { font: inherit; font-weight: 600; min-height: 46px; cursor: pointer; }
+/* the check that a person is here: no room for it unless a click is wanted (it must not be hidden, or it does not run) */
+#tt-check { display: block; width: 300px; max-width: 100%; height: 0; border: 0; }

@@ -29,6 +29,7 @@ Modal app "willtoon" (deploy/modal_app.py)
 |---|---|---|---|
 | `in/<user>/<job>/f001`, `f002`, … | the uploads, sealed under the project key, named by number only | browser (presigned PUT) | 1 day |
 | `in/<user>/<job>/manifest` | sealed JSON: title, real file names, order | browser (presigned PUT) | 1 day |
+| `in/one/<id>/cuts`, `in/one/<id>/out` | the free one-page translator: the cut-out bubbles, sealed under a key made for this one page; the answer, its words sealed under the same key | Worker · the `OnePage` task | cuts: when the answer is there; out: when the browser has it, else the hourly job after 15 minutes (1 day at most) |
 | `ch/<user>/<job>/key.json` | the project key wrapped under the account key (opaque here) | Worker, from `PUT …/key` | 14 days |
 | `ch/<user>/<job>/status.json` | **clear**: `{v, state, progress, n_pages, n_done, note_code, error_code, rev, updated, build}`, the pipeline's with `task` = `{m, at}`, the mark of the task that wrote it | Worker (the first, at start), then the pipeline | 14 days |
 | `ch/<user>/<job>/detail.enc` | sealed `Session.detail(job)`; `rev` in status.json grows with each | pipeline | 14 days |

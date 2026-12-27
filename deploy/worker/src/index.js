@@ -27,6 +27,7 @@ import { noticeHourly, NOTICE_CRON } from "./notice.js";
 import { freeGate } from "./freeguard.js";
 import { soonGate, soonOn } from "./soon.js";
 import * as wl from "./waitlist.js";
+import * as onepage from "./onepage.js";
 import { rateKeyOf } from "./netkey.js";
 import * as signin from "./signin_check.js";
 import { pairTicket } from "./agent_pair.js";
@@ -404,7 +405,7 @@ export function makeApp(deps = {}) {
     // a project's change, or the account's deletion, goes on to its end when the page's connection breaks in the middle (Cloudflare
     // ends a call whose client is gone unless it is told to wait): else its claim or hold stays without its task until the grace
     // time is over, or a part of the account stays
-    if (request.method !== "GET" && /^\/api\/(projects|account\/delete$)/.test(new URL(request.url).pathname) && typeof ctx?.waitUntil === "function")
+    if (request.method !== "GET" && /^\/api\/(projects|onepage$|account\/delete$)/.test(new URL(request.url).pathname) && typeof ctx?.waitUntil === "function")
       ctx.waitUntil(done.catch(() => {}));
     return withSafeHeaders(await done);
   };
@@ -493,6 +494,22 @@ export function makeApp(deps = {}) {
         await perIp("requests");
         if (request.method !== "GET") throw err(405, "method", "send a GET");
         return await signin.checkFrame(cx, url);
+      }
+      // the free one-page translator (onepage.js): no sign-in (a token is not read), the page's origin only
+      if (path === "/api/onepage" || path.startsWith("/api/onepage/")) {
+        await perIp("requests");
+        const rest = path.slice("/api/onepage".length + 1), m = request.method;
+        if (rest === "check") {   // a page, not a call (no CORS)
+          if (m !== "GET") throw err(405, "method", "send a GET");
+          return await onepage.checkFrame(cx, url);
+        }
+        if (rest ? !onepage.ID_RE.test(rest) : path !== "/api/onepage") throw notFound();
+        if (m !== "GET" && m !== (rest ? "DELETE" : "POST")) throw err(405, "method", rest ? "send a GET or a DELETE" : "send a GET or a POST");
+        if (m !== "GET" && !cors) throw err(403, "origin_refused", "this origin may not call the service");
+        cx.store = deps.store || storeFromEnv(env);
+        cx.ledger = deps.ledger || new Ledger(env, fetchFn);
+        if (!rest && m === "GET") return withHeaders(await onepage.state(cx), cors);
+        return withHeaders(await (rest ? (m === "GET" ? onepage.answer(cx, rest) : onepage.got(cx, rest)) : onepage.start(cx, request, ip, url)), cors);
       }
       // the opening alert's sign-up and its check frame (waitlist.js): while "opening soon" only (404 from the opening on);
       // no sign-in (a token is not read); the sign-up from the page's origin only, its strict limits inside
@@ -701,7 +718,8 @@ export async function dailyJob(env, deps = {}) {
 /**
  * The hourly job (its own Cron Trigger, NOTICE_CRON): first the refunds made at the reseller that wait for a project's end
  * (refund_notes.js), then the deletion notice (notice.js: one mail per project, 72 hours before its deletion); each
- * runs even if the other fails. deps as dailyJob's (+ info, sleep). -> noticeRun's counts
+ * runs even if the other fails. Between them the free one-page translator's clean-up (onepage.js clean).
+ * deps as dailyJob's (+ info, sleep). -> noticeRun's counts
  */
 export async function hourlyJob(env, deps = {}) {
   const fetchFn = deps.fetch || ((...a) => fetch(...a));
@@ -712,6 +730,11 @@ export async function hourlyJob(env, deps = {}) {
   } catch (e) {
     logLine("refund notes failed", e instanceof HttpError ? e.code : (e && e.name) || "error");
     failed = e;
+  }
+  try {
+    await onepage.clean(env, { store, ledger, now });
+  } catch (e) {
+    failed = failed || e;   // (clean logged it)
   }
   const out = await noticeHourly(env, { store, ledger, fetch: fetchFn, now, L: limitsFrom(env), info: deps.info || INFO,
     ...(deps.page ? { page: deps.page } : {}), ...(deps.sleep ? { sleep: deps.sleep } : {}) });

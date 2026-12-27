@@ -58,7 +58,8 @@
   const GUIDES_IN = ["en", "es", "id", "ja", "ko", "pt", "ru", "vi", "zh-hans"];
   // our own free tools (pages of willtoon.com, tools/make_guides.py): the picture, the keys of its name and of its
   // half a sentence, the page. A tool stands here only once its page is live.
-  const FREE = [{ pic: "/tools/empty.svg", name: "free.empty", line: "free.emptyL", href: "/en/tools/empty-bubbles" },
+  const FREE = [{ pic: "/tools/translate.svg", name: "free.page", line: "free.pageL", href: "/en/tools/translate-comic-page" },
+    { pic: "/tools/empty.svg", name: "free.empty", line: "free.emptyL", href: "/en/tools/empty-bubbles" },
     { pic: "/tools/cut.svg", name: "free.cut", line: "free.cutL", href: "/en/tools/cut-join-webtoons" },
     { pic: "/tools/letter.svg", name: "free.letter", line: "free.letterL", href: "/en/tools/text-into-bubbles" },
     { pic: "/tools/convert.svg", name: "free.convert", line: "free.convertL", href: "/en/tools/convert-comic-files" }];

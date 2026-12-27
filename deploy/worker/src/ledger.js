@@ -1005,6 +1005,34 @@ export class Ledger {
     return { pending: n0(r.pending), sent: n0(r.sent) };
   }
 
+  // ------------------------------------------------ the free one-page translator (onepage.js; schema.sql "the free one-page translator")
+  /** A page is asked for: schema.sql onepage_take. -> {ok, why: "" | "off" | "visitor" | "failing" | "day" | "busy" | "again"} */
+  async onepageTake(id, net, perVisitor, perDay) {
+    const r = await this._rpc("onepage_take", { p_id: id, p_net: net, p_visitor: perVisitor, p_day: perDay });
+    return { ok: r.ok === true, why: r.ok === true ? "" : String(r.why || "off") };
+  }
+
+  /** A page's end, once: schema.sql onepage_end. micro: its cost in millionths of a dollar, null: unknown; nothing: our own side could not begin it. */
+  async onepageEnd(id, ok, micro = 0, nothing = false) {
+    return (await this._rpc("onepage_end", { p_id: id, p_ok: !!ok, p_micro: micro, p_nothing: !!nothing })).ended === true;
+  }
+
+  /** The bot check refused somebody: a number for the daily report. */
+  async onepageNoCheck() {
+    await this._rpc("onepage_no_check", {});
+  }
+
+  /** Is a page left today for anybody (a no is counted)? schema.sql onepage_left. */
+  async onepageLeft(perDay) {
+    return (await this._rpc("onepage_left", { p_day: perDay })).left !== false;
+  }
+
+  /** The hourly clean-up: schema.sql onepage_clean. -> {stuck, runs} */
+  async onepageClean() {
+    const r = await this._rpc("onepage_clean", {});
+    return { stuck: n0(r.stuck), runs: n0(r.runs) };
+  }
+
   // the opening mail's (deploy/tools/waitlist_opening.mjs, the operator's; never the Worker's routes)
   /** schema.sql waitlist_opening_take: rows marked sent now, each with the next hash. -> [{email, lang, created, i}] */
   async waitlistOpeningTake(hashes, ko) {

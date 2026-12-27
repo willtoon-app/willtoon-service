@@ -83,6 +83,12 @@ export class Store {
     throw err(409, "changed_meanwhile", "this was changed at the same moment somewhere else; please try again");
   }
 
+  /** Bytes as they are (sealed by the browser). */
+  async put(key, body, contentType) {
+    this.used = true;
+    return this.b.put(key, body, { httpMetadata: { contentType } });
+  }
+
   async exists(key) {
     return !!(await this.b.head(key));
   }

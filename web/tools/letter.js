@@ -17,6 +17,7 @@
     fail: "That did not work on this device. A smaller picture or another browser may help.",
     ready: "Ready. Tap “Save the picture” once more.", first1: "This page takes one picture at a time, so this is the first.",
   };
+  const HELP = window.wtTranslate || null; if (HELP) Object.assign(SAY, HELP.say);   // "Translate one page" (translate.js): the same page, but the words come by themselves
   const PHONE = 16.7e6, DESK = 40e6, TALL = 16000, TALL_DESK = 32000;   // pixels, and the longest side; phones refuse a bigger picture without a word
   const FACE = { comic: { name: '"Willtoon Comic"', k: 1, line: 1.13 }, loud: { name: '"Willtoon Loud"', k: 1.14, line: 1.06 }, plain: { name: '"Willtoon Sans"', k: 0.94, line: 1.2 } };
   let core = null, base = null, W = 0, H = 0, ref = 0, name = "page", busy = false, jpg = false;
@@ -28,10 +29,11 @@
   // ---------------------------------------------------------------- what stands on the page
   const say = (t) => { $("tl-say").textContent = t; };
   function show(state) { box.dataset.state = state; $("tl-start").hidden = state !== "start"; $("tl-work").hidden = state !== "work"; $("tl-done").hidden = state !== "done"; }
-  function sorry(t) {                                             // with a page open, that page stays
+  function sorry(t, again) {                                      // with a page open, that page stays; again: what "Try again" does (only "Translate one page" has that button)
     if (base) { show("done"); say(t); if (box.getBoundingClientRect().top < 64) box.scrollIntoView({ block: "start", behavior: calm() }); return; }
-    show("start"); $("tl-sorry").textContent = t; $("tl-sorry").hidden = false;
+    show("start"); $("tl-sorry").textContent = t; $("tl-sorry").hidden = false; more(again);
   }
+  function more(again) { const b = $("tt-again"); if (b) { b.hidden = !again; b.firstElementChild.onclick = again || null; } }
   let tries = 0;                                                  // (some browsers remember a file that did not come: the next try asks under a new address)
   const getReady = () => core || import("/tools/letter_core.mjs" + (tries ? "?" + tries : "")).then((m) => { document.fonts?.load(`700 40px ${FACE.comic.name}`).catch(() => {}); return (core = m); }, (e) => { tries++; throw e; });
 
@@ -58,9 +60,10 @@
     try { const i = new Image(); i.src = url; await i.decode(); if (!i.naturalWidth) throw new Error("no size"); return i; } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
   }
 
-  async function begin(blob, title, more) {
+  async function begin(blob, title, many, ours) {
     if (busy) return;
-    busy = true; turn++; close(true); $("tl-sorry").hidden = true; show("work");
+    const again = () => begin(blob, title, many, ours);           // (the same picture; it stays in this page's memory only)
+    busy = true; turn++; close(true); $("tl-sorry").hidden = true; more(); HELP?.begin(); show("work");
     try {
       if (BOOK.test(title)) return sorry(SAY.book);
       if (await pixels(blob) > (coarse() ? 64e6 : 200e6)) return sorry(SAY.big);
@@ -68,7 +71,7 @@
       const w0 = i.width || i.naturalWidth, h0 = i.height || i.naturalHeight, phone = coarse();
       const k = Math.min(1, Math.sqrt((phone ? PHONE : DESK) / (w0 * h0)), (phone ? TALL : TALL_DESK) / Math.max(w0, h0)), w = Math.max(1, Math.floor(w0 * k)), h = Math.max(1, Math.floor(h0 * k));
       if (k < 0.6 && Math.min(w, h) < 700) return sorry(SAY.big);   // a long strip would become too narrow to read; anything else is made to fit
-      try { await getReady(); } catch (e) { return sorry(SAY.net); }
+      try { await getReady(); } catch (e) { return sorry(SAY.net, again); }
       const c = document.createElement("canvas"), m = c.getContext("2d", { willReadFrequently: true }); c.width = w; c.height = h;
       m.fillStyle = "#fff"; m.fillRect(0, 0, w, h); m.imageSmoothingQuality = "high"; m.drawImage(i, 0, 0, w, h); i.close?.();
       let first; try { first = m.getImageData(0, 0, 1, 1).data; } catch (e) { return sorry(SAY.big); }
@@ -79,9 +82,11 @@
         if (r < 60) return sorry(SAY.broken); if (r > 197) short = false;   // (only the end mark was missing: the picture is whole)
       }
       jpg = blob.type === "image/jpeg"; base = c; W = pic.width = w; H = pic.height = h; ref = Math.min(Math.max(w, h), 2.2 * Math.min(w, h)); name = (title.replace(/\.[^.]*$/, "") || "page").slice(0, 80);
-      items = []; past = []; unsaved = false; steps++; spot = null; ring.hidden = true; paint(); list(); buttons(); $("lt-ask").hidden = true; show("done"); say(SAY.first + (k < 1 ? " " + SAY.small : "") + (short ? " " + SAY.torn : "") + (more ? " " + SAY.first1 : ""));
+      items = []; past = []; unsaved = false; steps++; spot = null; let line = SAY.first;
+      if (HELP) { let r; try { r = await HELP.run({ base, ref, ours, look }); } catch (e) { base = null; const off = navigator.onLine === false; return sorry(off ? SAY.net : SAY[e.line] || SAY.fail, (off || HELP.again(e.line)) && again); } items = r.words.map(filled).filter((n) => n.lay); unsaved = !ours; line = r.line === "ours" ? SAY.ours : SAY.first + (r.line ? " " + SAY[r.line] : ""); }
+      ring.hidden = true; paint(); list(); buttons(); $("lt-ask").hidden = true; show("done"); say(line + (k < 1 ? " " + SAY.small : "") + (short ? " " + SAY.torn : "") + (many ? " " + SAY.first1 : ""));
       box.scrollIntoView({ block: "start", behavior: calm() });
-    } catch (e) { sorry(navigator.onLine === false ? SAY.net : SAY.fail); } finally { busy = false; }
+    } catch (e) { sorry(navigator.onLine === false ? SAY.net : SAY.fail, again); } finally { busy = false; }
   }
 
   // ---------------------------------------------------------------- choosing, dropping, pasting a picture; a page that is not saved yet
@@ -91,7 +96,7 @@
   $("lt-keep").addEventListener("click", async () => { if (await save()) goOn(); });
   $("lt-go").addEventListener("click", goOn);
   $("lt-stay").addEventListener("click", () => { after = null; $("lt-ask").hidden = true; });
-  addEventListener("beforeunload", (e) => { if (unsaved || (edit && edit.now.text.trim())) { e.preventDefault(); e.returnValue = true; } });
+  addEventListener("beforeunload", (e) => { if (unsaved || HELP?.atWork() || (edit && edit.now.text.trim())) { e.preventDefault(); e.returnValue = true; } });
   // what is plainly no picture is said at once, without a question about the open page
   const take = (f, title, more) => { if (busy) return; const no = BOOK.test(title) ? SAY.book : f.type && !f.type.startsWith("image/") ? SAY.notPic : ""; if (no) { close(true); return sorry(no); } leave(() => begin(f, title, more)); };
   // an iPhone asks nothing when a page is left: a link pressed beside an open page opens in its own tab
@@ -103,8 +108,8 @@
   addEventListener("drop", (e) => { box.classList.remove("over"); const f = e.dataTransfer?.files[0]; if (f) { e.preventDefault(); take(f, f.name, e.dataTransfer.files.length > 1); } });
   addEventListener("paste", (e) => { if (e.target === field) return; const f = [...e.clipboardData?.files || []].find((x) => x.type.startsWith("image/")); if (f) take(f, f.name || "page.png"); });
   $("tl-example").addEventListener("click", async () => {
-    const my = turn; $("tl-sorry").hidden = true; show("work");   // (on a slow line, too, one sees that it began; a page dropped in meanwhile goes first)
-    try { const r = await fetch("/en/tools/letter-example.webp"); if (!r.ok) throw new Error("load"); const b = await r.blob(); if (my === turn) begin(b, "example.webp"); } catch (e) { if (my === turn) sorry(SAY.net); }
+    const my = turn; $("tl-sorry").hidden = true; more(); show("work");   // (on a slow line, too, one sees that it began; a page dropped in meanwhile goes first)
+    try { const r = await fetch(HELP?.example || "/en/tools/letter-example.webp"); if (!r.ok) throw new Error("load"); const b = await r.blob(); if (my === turn) begin(b, "example.webp", false, true); } catch (e) { if (my === turn) sorry(SAY.net, () => $("tl-example").click()); }
   });
   for (const id of ["tl-again", "lt-again2"]) $(id).addEventListener("click", () => leave(() => { items = []; past = []; unsaved = false; base = null; show("start"); $("tl-file").focus({ preventScroll: true }); box.scrollIntoView({ block: "start", behavior: calm() }); }));
 
@@ -196,8 +201,8 @@
 
   const dark = (c) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11 < 115;
   function draw(i) {
-    const l = i.lay; if (!l) return;
-    if (i.clean) g.drawImage(i.clean.c, i.clean.x, i.clean.y);
+    const l = i.lay; if (i.clean && (l || i.bare)) g.drawImage(i.clean.c, i.clean.x, i.clean.y);
+    if (!l) return;
     const night = dark(i.place.paper); g.font = l.font; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.direction = /^[^A-Za-z]*[\u0590-\u08ff]/.test(l.lines?.[0].t) ? "rtl" : "ltr"; g.lineJoin = "round";
     if (i.place.free) { g.lineWidth = l.size * 0.24; g.strokeStyle = night ? "#111" : "#fff"; each(l, "strokeText"); }
     g.fillStyle = night ? "#fff" : "#111"; each(l, "fillText");
@@ -227,8 +232,8 @@
   const changed = () => { const { was, now } = edit; return was ? ["text", "face", "caps", "up", "k", "dx", "dy"].some((k) => was[k] !== now[k]) : !!now.text.trim(); };
 
   function start(item, fresh) {
-    edit = { was: fresh ? null : item, now: { ...item } }; field.value = item.text; card.hidden = mark.hidden = false; grow(); ring.hidden = true; box.classList.add("writing");
-    $("lt-out").hidden = !!fresh; outline(); update(false); field.focus({ preventScroll: true }); field.setSelectionRange(field.value.length, field.value.length); bring();
+    edit = { was: fresh ? null : item, now: { ...item, bare: !!HELP && !fresh } }; field.value = item.text; card.hidden = mark.hidden = false; grow(); ring.hidden = true; box.classList.add("writing");
+    $("lt-out").hidden = !!fresh || !item.text; outline(); update(false); field.focus({ preventScroll: true }); field.setSelectionRange(field.value.length, field.value.length); bring();
   }
   function write(change) { if (!edit) return; const old = { ...edit.now }; Object.assign(edit.now, change); update(true, old); }
   /** The text field is one line high and grows a little with the words, so that the bubble stays in sight above a phone's keyboard. */
@@ -290,7 +295,7 @@
     edit = null; card.hidden = mark.hidden = true; box.classList.remove("writing", "lt-tight"); if (document.activeElement === field) field.blur();
     if (did) {
       past.push(items); if (past.length > 200) past.shift(); unsaved = true; steps++;
-      items = now.text ? (was ? items.map((i) => (i.id === now.id ? Object.freeze(now) : i)) : [...items, Object.freeze(now)]) : items.filter((i) => i.id !== now.id);
+      items = now.text || (now.bare && now.clean) ? (was ? items.map((i) => (i.id === now.id ? Object.freeze(now) : i)) : [...items, Object.freeze(now)]) : items.filter((i) => i.id !== now.id);
       if (!items.length) unsaved = false;
       say(!now.text ? SAY.again : coarse() ? SAY.nextPhone : SAY.next);
     }
@@ -302,15 +307,28 @@
     if (p.free) return !!l && Math.abs(x - l.x) < l.wide / 2 + l.size / 2 && Math.abs(y - l.y) < l.tall / 2 + l.size / 2;
     const a = Math.floor((x - p.x) / p.cell), c = Math.floor((y - p.y) / p.cell); return a >= 0 && c >= 0 && a < p.b.W && c < p.b.H && !!p.b.S[c * p.b.W + a];
   };
+  /** The bubble a finger just missed: the nearest one with words, up to 16 px of the screen beside it. */
+  const beside = (x, y) => {
+    let best = null, d = 16 * W / pic.clientWidth;
+    for (const i of items) {
+      const { free, b, cell, x: l, y: t, w, h } = i.place; if (free || x < l - d || x > l + w + d || y < t - d || y > t + h + d) continue;
+      for (let q = 0; q < b.S.length; q++) if (b.S[q]) { const far = Math.hypot(x - l - (q % b.W + 0.5) * cell, y - t - (Math.floor(q / b.W) + 0.5) * cell) - cell / 2; if (far < d) { d = far; best = i; } }
+    }
+    return best;
+  };
   function tap(x, y) {
     if (!base || busy) return;
     if (edit && inside(edit.now, x, y)) return void field.focus();
-    const open = !!edit; close(true); spot = [x, y];
+    const open = edit?.now.id; close(true); spot = [x, y];
     const old = [...items].reverse().find((i) => inside(i, x, y)); if (old) return start(old);
-    const p = look(x, y); if (p.free && open) return;             // a tap beside the bubbles ends the writing
+    const p = look(x, y), by = HELP && !inside({ place: p }, x, y) && beside(x, y);   // ("Translate one page": new words beside a bubble would land on the ones that are there)
+    if (p.free && open && (!by || by.id === open)) return;        // a tap beside the bubbles ends the writing
+    if (by) return start(by);
     const same = !p.free && items.find((i) => !i.place.free && Math.abs(i.place.x + i.place.w / 2 - p.x - p.w / 2) < p.w / 4 && Math.abs(i.place.y + i.place.h / 2 - p.y - p.h / 2) < p.h / 4); if (same) return start(same);
-    start({ id: Date.now() + Math.random(), place: p, shape: p.free ? null : core.shapeOf(p.b.S, p.b.W, p.b.H), text: "", ...style, k: 1, dx: 0, dy: 0, clean: undefined, lay: null }, true);
+    start(empty(p), true);
   }
+  const empty = (p) => ({ id: Date.now() + Math.random(), place: p, shape: p.free ? null : core.shapeOf(p.b.S, p.b.W, p.b.H), text: "", ...style, k: 1, dx: 0, dy: 0, clean: undefined, bare: false, lay: null });   // bare: without words it stays empty ("Translate one page"); else the picture's own come back
+  const filled = ({ place, text }) => { const n = empty(place); n.text = text; n.clean = cleaned(place); n.lay = set(n); return Object.freeze(n); };   // words nobody typed
   let moved = false;                                              // the click a mouse sends after a drag is no tap
   const click = (e) => { if (moved) return void (moved = false); const r = pic.getBoundingClientRect(); tap((e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height); };
   pic.addEventListener("click", click); $("lt-over").addEventListener("click", click);
@@ -381,7 +399,7 @@
   function list() {
     const over = items.filter((i) => i.lay).map((i) => { const s = document.createElement("span"), l = i.lay, m = 0.3 * l.size; s.dataset.id = i.id; pct(s, l.x - l.wide / 2 - m, l.y - l.tall / 2 - m, l.wide + 2 * m, l.tall + 2 * m); return s; });
     $("lt-over").replaceChildren(...over); $("lt-list").replaceChildren(...items.map((i) => {
-      const b = document.createElement("button"), p = i.place, l = i.lay; b.type = "button"; b.textContent = "Change: " + i.text; if (p.free) pct(b, l.x - l.wide / 2, l.y - l.tall / 2, l.wide, l.tall); else pct(b, p.x, p.y, p.w, p.h);
+      const b = document.createElement("button"), p = i.place, l = i.lay; b.type = "button"; b.textContent = i.text ? "Change: " + i.text : "Empty bubble"; if (p.free) pct(b, l.x - l.wide / 2, l.y - l.tall / 2, l.wide, l.tall); else pct(b, p.x, p.y, p.w, p.h);
       b.addEventListener("click", () => { close(true); start(i); }); return b;
     }));
   }
@@ -404,7 +422,7 @@
       const my = steps, done = () => { if (steps === my) unsaved = false; say(SAY.saved); return true; };           // (words written meanwhile are not in it)
       if (!f) {
         const b = await new Promise((ok) => pic.toBlob(ok, jpg ? "image/jpeg" : "image/png", 0.95)); if (!b) { say(SAY.fail); return false; }
-        f = new File([b], name + (jpg ? "-lettered.jpg" : "-lettered.png"), { type: b.type });   // (a photo saved as a PNG would be many times its size)
+        f = new File([b], name + (HELP?.end || "-lettered") + (jpg ? ".jpg" : ".png"), { type: b.type });   // (a photo saved as a PNG would be many times its size)
       }
       if (APPLE && navigator.canShare?.({ files: [f] })) {        // iPhone and iPad: their own sheet, with "Save Image" (Android's has none)
         try { await navigator.share({ files: [f] }); return done(); } catch (e) {

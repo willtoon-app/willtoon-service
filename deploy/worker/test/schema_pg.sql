@@ -2968,6 +2968,91 @@ select pg_temp.eq('provider checks: no other check of these columns', count(*)::
   where c.contype = 'c' and c.conrelid in ('public.webhook_events'::regclass, 'public.pay_refs'::regclass, 'retention.records'::regclass,
     'public.retired_lots'::regclass) and pg_get_constraintdef(c.oid) ~ '\((provider|lot) ';
 
+-- 16. the free one-page translator (src/onepage.js): the two limits, a page's end, the clean-up, who may call it
+set role service_role;
+do $$
+declare
+  a text := repeat('a', 64); b text := repeat('b', 64); d date := (now() at time zone 'UTC')::date;
+  id text; v jsonb;
+begin
+  perform pg_temp.eq('onepage: 0 a day = off', public.onepage_take(md5('p0'), a, 3, 0)::text, '{"ok": false, "why": "off"}');
+  perform pg_temp.eq('onepage: off leaves no row', (select count(*) from public.onepage_days)::text, '0');
+  foreach id in array array[md5('p1'), md5('p2'), md5('p3')] loop
+    perform pg_temp.eq('onepage: a visitor''s page', public.onepage_take(id, a, 3, 5)->>'ok', 'true');
+  end loop;
+  perform pg_temp.eq('onepage: the same number again', public.onepage_take(md5('p1'), b, 3, 5)->>'why', 'again');
+  perform pg_temp.eq('onepage: the visitor''s fourth', public.onepage_take(md5('p4'), a, 3, 5)->>'why', 'visitor');
+  perform pg_temp.eq('onepage: a page made', public.onepage_end(md5('p1'), true, 1900)->>'ended', 'true');
+  perform pg_temp.eq('onepage: its end once only', public.onepage_end(md5('p1'), false, 1900)->>'ended', 'false');
+  perform pg_temp.eq('onepage: a made one still counts', public.onepage_take(md5('p4'), a, 3, 5)->>'why', 'visitor');
+  perform pg_temp.eq('onepage: a page failed', public.onepage_end(md5('p2'), false, 700)->>'ended', 'true');
+  perform pg_temp.eq('onepage: a failed one is given back', public.onepage_take(md5('p5'), a, 3, 5)->>'ok', 'true');
+  perform pg_temp.eq('onepage: another visitor', public.onepage_take(md5('p6'), b, 3, 5)->>'ok', 'true');
+  perform pg_temp.eq('onepage: the failed one is given back to the day, too', public.onepage_left(5)::text, '{"left": true}');
+  perform pg_temp.eq('onepage: ... so one more', public.onepage_take(md5('p7'), b, 3, 5)->>'ok', 'true');
+  perform pg_temp.eq('onepage: a page is left', public.onepage_left(6)::text, '{"left": true}');
+  perform pg_temp.eq('onepage: none is left', public.onepage_left(5)::text, '{"left": false}');
+  perform pg_temp.eq('onepage: the day is full', public.onepage_take(md5('p8'), b, 3, 5)->>'why', 'day');
+  perform pg_temp.eq('onepage: our side could not begin one', public.onepage_end(md5('p6'), false, 0, true)->>'ended', 'true');
+  perform pg_temp.eq('onepage: ... once only', public.onepage_end(md5('p6'), false, 0, true)->>'ended', 'false');
+  perform pg_temp.eq('onepage: ... it leaves no row', (select count(*) from public.onepage_runs r where r.id = md5('p6'))::text, '0');
+  perform pg_temp.eq('onepage: ... and the day has room again', public.onepage_take(md5('p8'), b, 3, 5)->>'ok', 'true');
+  perform public.onepage_end(md5('p7'), false, 300);
+  perform pg_temp.eq('onepage: no more than half the day''s number comes back', public.onepage_take(md5('p10'), b, 3, 5)->>'why', 'day');
+  perform pg_temp.eq('onepage: an unknown number', public.onepage_end(md5('none'), true, 5)->>'ended', 'false');
+  -- the day's money (p3, p5 and p8 are at work: three dearest pages)
+  update public.onepage_days set micro = 190000 - 4 * 12000 + 1 where day = d;
+  perform pg_temp.eq('onepage: pages at work count as the dearest', public.onepage_take(md5('m1'), repeat('d', 64), 3, 99)->>'why', 'busy');
+  update public.onepage_days set micro = 190000 - 4 * 12000 where day = d;
+  perform pg_temp.eq('onepage: ... one more fits', public.onepage_take(md5('m1'), repeat('d', 64), 3, 99)->>'ok', 'true');
+  perform public.onepage_end(md5('m1'), false, null);
+  perform pg_temp.eq('onepage: a cost nobody knows is the dearest', (select micro from public.onepage_days where day = d)::text, (190000 - 3 * 12000)::text);
+  update public.onepage_days set micro = 178000 where day = d;
+  perform pg_temp.eq('onepage: a last page''s money', public.onepage_left(99)::text, '{"left": true}');
+  update public.onepage_days set micro = 178001 where day = d;
+  perform pg_temp.eq('onepage: the day''s money is used up', public.onepage_take(md5('m2'), repeat('d', 64), 3, 99)->>'why', 'day');
+  perform pg_temp.eq('onepage: ... and nobody is asked to wait', public.onepage_left(99)::text, '{"left": false}');
+  update public.onepage_days set micro = 2900, no_day = no_day - 2, taken = taken - 1, failed = failed - 1 where day = d;
+  perform public.onepage_no_check();
+  perform pg_temp.eq('onepage: the day''s numbers', (select concat_ws('/', taken, made, failed, no_visitor, no_day, no_check, micro)
+    from public.onepage_days where day = d), '7/1/3/2/3/1/2900');
+  begin
+    perform public.onepage_take('x', a, 3, 5);
+    perform pg_temp.ok('onepage: a bad number is refused', false);
+  exception when others then perform pg_temp.ok('onepage: a bad number is refused', true);
+  end;
+  -- failing on purpose is no way around the limit: twice as many failed pages as made ones, then no more
+  for i in 1..6 loop
+    perform public.onepage_take(md5('f' || i), repeat('c', 64), 3, 99);
+    perform public.onepage_end(md5('f' || i), false);
+  end loop;
+  perform pg_temp.eq('onepage: six failed ones are enough', public.onepage_take(md5('f7'), repeat('c', 64), 3, 99)->>'why', 'failing');
+  for i in 1..8 loop
+    perform pg_temp.eq('onepage: a fault of ours is not one of them', public.onepage_take(md5('g' || i), repeat('e', 64), 3, 99)->>'ok', 'true');
+    perform public.onepage_end(md5('g' || i), false, 0, true);
+  end loop;
+  -- the clean-up: p3 forgotten by its task, p1 and p2 a day old
+  update public.onepage_runs r set at = now() - interval '2 hours' where r.id = md5('p3');
+  update public.onepage_runs r set at = now() - interval '25 hours' where r.id in (md5('p1'), md5('p2'));
+  insert into public.onepage_days (day, taken) values (d - 401, 1), (d - 399, 1);
+  v := public.onepage_clean();
+  perform pg_temp.eq('onepage clean-up', concat_ws('/', v->>'stuck', v->>'runs'), '1/2');
+  perform pg_temp.eq('onepage clean-up: the forgotten page failed', (select r.state from public.onepage_runs r where r.id = md5('p3')), 'failed');
+  perform pg_temp.eq('onepage clean-up: 400 days of numbers', (select count(*) from public.onepage_days where day < d - 1)::text, '1');
+  perform pg_temp.eq('onepage: after 24 hours the visitor''s count is free again', public.onepage_take(md5('p9'), a, 3, 99)->>'ok', 'true');
+end $$;
+reset role;
+select pg_temp.eq('onepage: ' || r.role || ' may not ' || f.name, has_function_privilege(r.role, f.name, 'execute')::text, 'false')
+  from (values ('anon'), ('authenticated')) r (role),
+       (values ('public.onepage_take(text, text, integer, integer)'), ('public.onepage_end(text, boolean, bigint, boolean)'),
+               ('public.onepage_no_check()'), ('public.onepage_left(integer)'), ('public.onepage_clean()')) f (name);
+select pg_temp.eq('onepage: ' || r.role || ' may not read ' || t.name, has_table_privilege(r.role, t.name, 'select, insert, update, delete')::text, 'false')
+  from (values ('anon'), ('authenticated')) r (role), (values ('public.onepage_runs'), ('public.onepage_days')) t (name);
+select pg_temp.eq('onepage: rows are closed to the browser''s keys', bool_and(relrowsecurity)::text, 'true') from pg_class
+  where oid in ('public.onepage_runs'::regclass, 'public.onepage_days'::regclass);
+delete from public.onepage_runs;
+delete from public.onepage_days;
+
 select n, label, detail from results where not ok order by n;
 select count(*) filter (where ok) || '/' || count(*) || ' passed' as result from results;
 do $$ begin

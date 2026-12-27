@@ -18,6 +18,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Willtoon · Security</title>
 <meta name="description" content="What each part of Willtoon sees when you translate a comic, where every protection stops, and how to check each claim yourself in the public code.">
+<link rel="canonical" href="https://willtoon.com/security">
 <!-- the share card (the picture a link shows in chats and social apps): web/og.png, 1200 x 630 -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Willtoon">
@@ -255,7 +256,7 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
 <h1>🔐 Willtoon · Security</h1>
 
 <section id="en" lang="en">
-<p>Your pages are encrypted in your browser before upload and stay encrypted in storage. Only our own job on Modal opens them: the GPU job, or, for light actions that letter no page, such as hide, show, delete, undo and redo, a small CPU task on the same host. It does so in memory, for the one task you started, and forgets them when it ends. The one exception is the Hy4 Flash translator, if it is offered and you choose it: your page pictures and their text then go to Fireworks' API, which processes them only for us (its no-training and no-retention commitments: <a href="https://fireworks.ai/privacy-policy" rel="noopener">Fireworks' privacy policy</a>). We keep no logs of your content and never train on it. All the code that touches your pages is public, and you can run the same app on your own PC if you prefer to trust no server.</p>
+<p>Your pages are encrypted in your browser before upload and stay encrypted in storage. Only our own job on Modal opens them: the GPU job, or, for light actions that letter no page, such as hide, show, delete, undo and redo, a small CPU task on the same host. It does so in memory, for the one task you started, and forgets them when it ends. The one exception is the Hy4 Flash translator, if it is offered and you choose it: your page pictures and their text then go to Fireworks' API, which processes them only for us (its no-training and no-retention commitments: <a href="https://fireworks.ai/privacy-policy" rel="noopener">Fireworks' privacy policy</a>). The free one-page translator on our website works apart from your projects: it always sends the speech bubbles cut out of your page, never the whole page, to Fireworks' API. We keep no logs of your content and never train on it. All the code that touches your pages is public, and you can run the same app on your own PC if you prefer to trust no server.</p>
 
 <h2>What each part sees</h2>
 <div class="tw"><table><thead><tr><th>Part</th><th>Sees in the clear</th><th>Never sees</th></tr></thead><tbody>

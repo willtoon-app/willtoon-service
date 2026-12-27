@@ -200,7 +200,8 @@ export class FakeSupabase {
     // "auth.*": what Supabase Auth itself writes about a user (sessions, refresh tokens, audit rows; not served either)
     this.tables = { profiles: [], credits_ledger: [], jobs: [], webhook_events: [], pay_refs: [], "retention.records": [], "retention.pending": [],
       free_mailboxes: [], free_ips: [], free_bans: [], "auth.sessions": [], "auth.refresh_tokens": [], "auth.audit_log_entries": [],
-      waitlist: [], waitlist_links: [], used_refunds: [], service_days: [], service_outages: [], retired_lots: [] };
+      waitlist: [], waitlist_links: [], used_refunds: [], service_days: [], service_outages: [], retired_lots: [],
+      onepage_runs: [], onepage_days: [] };
     this.calls = [];
     this.seq = 0;
     this.closed = new Set();   // users whose profiles row retire_account or the Auth delete removed
@@ -448,7 +449,10 @@ export class FakeSupabase {
         "rpc/account_ack": this._accountAck, "rpc/pay_block": this._payBlock, "rpc/dispute_take": this._disputeTake,
         "rpc/dispute_back": this._disputeBack, "rpc/dispute_end": this._disputeEnd,
         "rpc/record_used_refund": this._recordUsedRefund, "rpc/refund_watch": this._refundWatch,
-        "rpc/retained_refund": this._retainedRefund }[table];
+        "rpc/retained_refund": this._retainedRefund, "rpc/onepage_take": this._onepageTake, "rpc/onepage_end": this._onepageEnd,
+        "rpc/onepage_no_check": this._onepageNoCheck, "rpc/onepage_left": this._onepageLeft, "rpc/onepage_clean": this._onepageClean }[table];
+      // a database whose schema.sql run is older than the free one-page translator (2026-12-28)
+      if (this.noOnepage && /^rpc\/onepage_/.test(table)) return ok(NO_FN(table.slice(4)), 404);
       // a database whose schema.sql run is older than the refund rules of 2026-12-21
       if (this.noRefundRules && ["rpc/pay_block", "rpc/dispute_take", "rpc/dispute_back", "rpc/dispute_end",
         "rpc/record_used_refund", "rpc/refund_watch", "rpc/retained_refund"].includes(table)) return ok(NO_FN(table.slice(4)), 404);
@@ -1662,6 +1666,60 @@ export class FakeSupabase {
     const pending = this._wlDelete((x) => x.confirmed_at == null && old(x.created, pd));
     const sent = this._wlDelete((x) => x.opening_sent_at != null && old(x.opening_sent_at, ad));
     return { pending, sent };
+  }
+
+  // ---- the free one-page translator (schema.sql onepage_*)
+  _onepageDay(iso = this._nowIso()) {
+    const day = iso.slice(0, 10), t = this.tables.onepage_days;
+    let d = t.find((x) => x.day === day);
+    if (!d) t.push(d = { day, taken: 0, made: 0, failed: 0, no_visitor: 0, no_day: 0, no_check: 0, micro: 0 });
+    return d;
+  }
+
+  _onepageTake({ p_id: id, p_net: net, p_visitor: perVisitor, p_day: perDay }) {
+    if (!/^[0-9a-f]{32}$/.test(id) || !/^[0-9a-f]{64}$/.test(net)) throw new Error("onepage_take: bad id or hash");
+    if (!(perDay > 0) || !(perVisitor > 0)) return { ok: false, why: "off" };
+    const day = this._onepageDay(), runs = this.tables.onepage_runs, since = Date.parse(this._nowIso()) - 86400000;
+    if (runs.some((r) => r.id === id)) return { ok: false, why: "again" };
+    const mine = runs.filter((r) => r.net === net && Date.parse(r.at) > since), bad = mine.filter((r) => r.state === "failed").length;
+    if (mine.length - bad >= perVisitor || bad >= 2 * perVisitor) { day.no_visitor++; return { ok: false, why: mine.length - bad >= perVisitor ? "visitor" : "failing" }; }
+    if (day.taken - Math.min(day.failed, Math.floor(perDay / 2)) >= perDay || day.micro > 178000) { day.no_day++; return { ok: false, why: "day" }; }
+    if (day.micro + (runs.filter((r) => r.state === "open").length + 1) * 12000 > 190000) return { ok: false, why: "busy" };
+    runs.push({ id, net, at: this._nowIso(), state: "open" });
+    day.taken++;
+    return { ok: true };
+  }
+
+  _onepageEnd({ p_id: id, p_ok: ok, p_micro: micro = 0, p_nothing: nothing = false }) {
+    const r = this.tables.onepage_runs.find((x) => x.id === id && x.state === "open");
+    if (!r) return { ended: false };
+    if (nothing && !ok) this.tables.onepage_runs.splice(this.tables.onepage_runs.indexOf(r), 1);
+    else r.state = ok ? "done" : "failed";
+    const day = this._onepageDay(r.at);
+    day[ok ? "made" : "failed"]++;
+    day.micro += Math.min(Math.max(micro ?? 12000, 0), 1000000);
+    return { ended: true };
+  }
+
+  _onepageNoCheck() {
+    this._onepageDay().no_check++;
+    return { ok: true };
+  }
+
+  _onepageLeft({ p_day: perDay }) {
+    const d = this.tables.onepage_days.find((x) => x.day === this._nowIso().slice(0, 10) && (x.taken - Math.min(x.failed, Math.floor(perDay / 2)) >= perDay || x.micro > 178000));
+    if (d) d.no_day++;
+    return { left: !d };
+  }
+
+  _onepageClean() {
+    const now = Date.parse(this._nowIso()), t = this.tables, old = (r, h) => Date.parse(r.at) < now - h * 3600000;
+    const stuck = t.onepage_runs.filter((r) => r.state === "open" && old(r, 1));
+    for (const r of stuck) this._onepageEnd({ p_id: r.id, p_ok: false, p_micro: null });
+    const n = t.onepage_runs.length;
+    t.onepage_runs = t.onepage_runs.filter((r) => r.state === "open" || !old(r, 24));
+    t.onepage_days = t.onepage_days.filter((d) => Date.parse(d.day) >= now - 401 * 86400000);
+    return { stuck: stuck.length, runs: n - t.onepage_runs.length };
   }
 
   _waitlistOpeningTake({ p_hashes: hashes, p_ko: ko }) {

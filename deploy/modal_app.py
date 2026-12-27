@@ -189,6 +189,11 @@ GPU = {"gpu": "L40S", "max_containers": 8 if BIG else 5, "scaledown_window": 2, 
 # own switch (wrangler.toml LIGHT_RUN) drops the mark without a Modal deploy.
 LIGHT = {"max_containers": 8, "scaledown_window": 60, "cpu": 1.0, "memory": 8192 if BIG else 4096, "timeout": 900}
 LIGHT_RUN = True
+# The free one-page translator (deploy/onepage.py): a class of its own, so that no paying user's task ever waits for a free
+# page. Two containers at most: whatever the Worker's counts did, more than two free pages never run at once. Its work is
+# waiting for Fireworks (a page: about 3 s), so one core and 1 GB. The window says 2 s; in a trial
+# (2026-12-28) Modal kept the container 24 to 36 s after a lone page.
+ONE_PAGE = {"max_containers": 2, "scaledown_window": 2, "cpu": 1.0, "memory": 1024, "timeout": 120}
 FINDER_MORE_ARGS = "--n-cpu-moe 0"   # 🔍 the finder's models wholly on the card (engine_env)
 PAGE_SLOTS = 4             # ⚡ pages at a time in a stage, and the translator's request slots (engine_env)
 MAX_PAGES = 500 if BIG else 200   # pages per task (the paid plan's limit; the memory above is sized for it)
@@ -232,6 +237,7 @@ APT = ["poppler-utils", "libgl1", "libglib2.0-0", "libarchive13t64", "libfribidi
 # import - numpy and Pillow (transapp's top-level imports), the envelope and the sealed files, the store - the worker's
 # versions, nothing else
 LIGHT_PIP = ["numpy==2.5.2", "pillow==12.3.0", CRYPTO_PIP, BOTO3_PIP]
+ONE_PIP = ["pillow==12.3.0", CRYPTO_PIP, BOTO3_PIP]   # the one-page task's (ONE_PAGE)
 LIGHT_IMPORTS = ("PIL", "numpy", "boto3", "cryptography")
 
 # What the worker opens under paths.models (transapp/worker: detect.py, ocr.py + paddle_ocr.py, inpaint.py); the Volume
@@ -378,7 +384,7 @@ def engine_env():
 
 
 # deploy/'s files in every image (not deploy/worker/: Cloudflare): the job's own modules, all of them
-DEPLOY_FILES = ("__init__.py", "crypt.py", "r2sync.py", "fireworks.py", "longrun.py", "pipeline.py", "openfile.py", "modal_app.py")
+DEPLOY_FILES = ("__init__.py", "crypt.py", "r2sync.py", "fireworks.py", "longrun.py", "pipeline.py", "openfile.py", "onepage.py", "modal_app.py")
 
 
 def build_id():
@@ -403,8 +409,10 @@ def check_start(task, now=None):
     task's) and its time against its own clock (CRYPTO_FORMAT §9.3 step 4: at most crypt.TASK_MAX_AGE = 600 s old, at
     most 60 s ahead); the GPU job opens it against `arrived` and refuses a task that waited more than pipeline.MAX_WAIT
     = 1800 s after it, so the real window from the envelope's `t` to its opening is 600 + 1800 = 2400 s."""
-    from deploy import pipeline   # noqa: PLC0415
+    from deploy import onepage, pipeline   # noqa: PLC0415
     now = int(time.time()) if now is None else now
+    if isinstance(task, dict) and task.get("action") == onepage.ACTION:   # (a free page: no user, no project)
+        return onepage.check(task, now)
     t = pipeline.check_task(task, now=now)
     t["arrived"] = now
     return t
@@ -417,6 +425,8 @@ def spawn_target(t, on=None):
     for every task while LIGHT_RUN is off. The mark only picks the machine: the light container opens the envelope and
     checks the sealed kind itself (pipeline.light_kind), so a wrong mark is refused there (bad_task, the project as it
     was), never run; the GPU class runs every kind."""
+    if t.get("action") == "onepage":
+        return "onepage"
     on = LIGHT_RUN if on is None else on
     mark = t.get("light")
     kind = t.get("action") == "edit" or (t.get("action") == "start" and t.get("open") == 1)
@@ -672,6 +682,24 @@ def _setup():
 _HY4 = {"key": None}   # the Fireworks key source _setup took (fireworks._Held: no str / repr shows the key)
 
 
+def _setup_one():
+    """The one-page container's start: as _setup, without the app's core (it needs none). -> (R2 client, bucket, keys,
+    the Fireworks key source)"""
+    guard_process()
+    from deploy import fireworks, r2sync   # noqa: PLC0415
+    keys = take_keys()
+    s3, bucket = r2sync.from_env()
+    for k in r2sync.R2_ENV:
+        os.environ.pop(k, None)
+    return s3, bucket, keys, fireworks.key_from_env()
+
+
+def _work_one(task, s3, bucket, keys, key):
+    """One free page (onepage.work). Its client gives up sooner than a project's: a visitor is waiting."""
+    from deploy import fireworks, onepage   # noqa: PLC0415
+    return onepage.work(task, s3, bucket, keys, fireworks.Client(key, timeout=onepage.WAIT, retries=1, deadline=60))
+
+
 def hy4_client():
     """pipeline.work's `hy4`: a Fireworks client for one task of a Hy4 project (the key source _setup took; None when
     this service has no key: the client's first request is then Down("key"), the project pauses)."""
@@ -797,6 +825,21 @@ if modal is not None:
             from deploy import pipeline   # noqa: PLC0415
             pipeline.sweep(MEM_DIR)
 
+    # the free one-page translator (ONE_PAGE, deploy/onepage.py): the light image's packages, none of the core's code
+    one_image = _add_deploy(modal.Image.debian_slim(python_version="3.12").pip_install(*ONE_PIP).env({BUILD_ENV: BUILD}))
+
+    @app.cls(image=one_image, region=REGION, secrets=[r2_secret, key_secret, fireworks_secret], timeout=ONE_PAGE["timeout"],
+             scaledown_window=ONE_PAGE["scaledown_window"], max_containers=ONE_PAGE["max_containers"],
+             cpu=ONE_PAGE["cpu"], memory=ONE_PAGE["memory"], enable_memory_snapshot=ENABLE_SNAPSHOT)
+    class OnePage:
+        @modal.enter()
+        def setup(self):
+            self.has = _setup_one()
+
+        @modal.method()
+        def work(self, task: dict) -> dict:
+            return _work_one(task, *self.has)
+
     @app.function(image=web_image, region=REGION, max_containers=4, scaledown_window=60)
     @modal.fastapi_endpoint(method="POST", requires_proxy_auth=True)
     def start(task: dict):
@@ -809,7 +852,7 @@ if modal is not None:
             return JSONResponse(status_code=400, content={"error": str(e), "code": getattr(e, "code", "bad_task")})
         # 🪶 a marked page action / style note / free ↶ ↷ on the CPU class, every other task on the GPU class
         # (spawn_target)
-        call = (Light() if spawn_target(t) == "light" else Pipeline()).work.spawn(t)
+        call = {"light": Light, "onepage": OnePage}.get(spawn_target(t), Pipeline)().work.spawn(t)
         return {"ok": True, "call": call.object_id}
 
     @app.function(image=r2_image, region=REGION, secrets=[r2_secret], timeout=120)

@@ -14,6 +14,7 @@
 # A project that ends while its purchase is closed, or opened again: its credits go (or come back) with the purchase.
 # A failure on our side that gives used credits back while the refund's two steps run, or a dispute comes: never credits
 # beside the money, never unused credits counted as used ones.
+# Pages of the free one-page translator asked for at once (ONEPAGE_AT_ONCE sessions, 60): never more than its two limits.
 # Refunds of used credits of one mailbox (living and deleted accounts, a new one): every one sees the others, so the
 # second blocks; no deadlock.
 set -u
@@ -362,6 +363,42 @@ C4=$(again late_c4)
 q "select $(next "$C4" 30 false);" > /dev/null
 eq "all of it used, the refund's row, and the new project fails meanwhile" "$(marks "$(whole_part "$C4" late_c4)" "$(next "$C4" 0 true)")/$(has "$C4")/$(marked "$C4")" "written ok/0/0/0/0"
 q "delete from public.used_refunds where user_id in ('$B3', '$B4');" > /dev/null
+
+echo "== the free one-page translator: many pages asked for at the same moment"
+many() {   # n, visitor's limit, day's limit, one network for all (1) or one each (0) -> how many were let in / by the visitor's / by the day's limit refused
+  local i net
+  for i in $(seq 1 "$1"); do
+    net="'visitor'"; [ "$4" == 0 ] && net="'visitor$i'"
+    q "select coalesce(v->>'why', 'in') from public.onepage_take(md5(gen_random_uuid()::text), md5($net) || md5('x'), $2, $3) v;" > "$TMPDIR_RACE/m$i" &
+  done
+  wait
+  echo "$(cat "$TMPDIR_RACE"/m* | grep -c '^in$')/$(cat "$TMPDIR_RACE"/m* | grep -c '^visitor$')/$(cat "$TMPDIR_RACE"/m* | grep -c '^day$')"
+  rm -f "$TMPDIR_RACE"/m*
+}
+rounds() {   # n, day's limit, rounds -> how many were let in each time, all of them made before the next
+  local k r=""
+  for k in $(seq 1 "$3"); do
+    r="$r $(many "$1" 3 "$2" 0 | cut -d/ -f1)"
+    q "select count(public.onepage_end(id, true, 10)) from public.onepage_runs where state = 'open';" > /dev/null
+  done
+  echo "${r# }"
+}
+M="${ONEPAGE_AT_ONCE:-60}"
+eq "$M at once from one network: three" "$(many "$M" 3 1000 1)" "3/$((M - 3))/0"
+eq "... and the day's count says so" "$(q "select taken || '/' || no_visitor from public.onepage_days;")" "3/$((M - 3))"
+eq "$M at once from as many networks, 53 a day (3 are at work): 15 at a time, 50 in all" "$(rounds "$M" 53 5)" "12 15 15 8 0"
+eq "... and the day's count says so" "$(q "select taken || '/' || made from public.onepage_days;")" "53/53"
+q "update public.onepage_days set failed = 40;" > /dev/null
+eq "$M at once, 60 a day, 53 begun and 40 of them failed: 30 are given back, so 37" "$(rounds "$M" 60 4)" "15 15 7 0"
+q "update public.onepage_days set made = 0, failed = 0;" > /dev/null
+q "update public.onepage_runs set at = now() - interval '2 hours', state = 'open';" > /dev/null
+for i in 1 2 3 4; do q "select public.onepage_clean();" > /dev/null & done
+for i in $(q "select id from public.onepage_runs order by md5(id) limit 20;"); do q "select public.onepage_end('$i', true, 10);" > /dev/null & done   # (each in a call of its own, as the Worker does)
+wait
+eq "the clean-up four times at once and the pages' own ends: each page ended once" "$(q "select made + failed || '/' || (select count(*) from public.onepage_runs where state = 'open') from public.onepage_days;")" "90/0"
+q "delete from public.onepage_runs; update public.onepage_days set taken = 0, failed = 0, micro = 190000 - 2 * 12000 + 1;" > /dev/null
+eq "$M at once on a day with money for one dear page more" "$(many "$M" 3 1000 0)" "1/0/0"
+q "delete from public.onepage_runs; delete from public.onepage_days;" > /dev/null
 
 q "drop trigger zz_race_slow on retention.records; drop function public.zz_race_slow();" || exit 1
 rm -f "$TMPDIR_RACE/a" "$TMPDIR_RACE/b"; rmdir "$TMPDIR_RACE"

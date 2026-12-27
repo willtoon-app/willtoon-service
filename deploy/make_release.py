@@ -107,9 +107,10 @@ MCP_LINE = re.compile(r"v=MCPv1; k=ed25519; p=([A-Za-z0-9+/]{43}=)")
 #   relay's WebSocket (deploy/relay; left out when the service has no relay) only;
 #   font-src = the site and the API only (the Worker streams /fonts/… itself: deploy/worker/src/index.js fontResponse;
 #   the storage host is not allowed: no font comes from it, and a font answered with a redirect there is refused);
-# - three frames only, all the API's own pages: the contact box's spam check /api/contact/check
-#   (deploy/worker/src/contact.js), the sign-in's check /api/signin/check (deploy/worker/src/signin_check.js) and the
-#   opening alert's check /api/waitlist/check (deploy/worker/src/waitlist.js; answered while "opening soon" only):
+# - four frames only, all the API's own pages: the contact box's spam check /api/contact/check
+#   (deploy/worker/src/contact.js), the sign-in's check /api/signin/check (deploy/worker/src/signin_check.js), the
+#   opening alert's check /api/waitlist/check (deploy/worker/src/waitlist.js; answered while "opening soon" only) and the
+#   free page translator's /api/onepage/check (deploy/worker/src/onepage.js):
 #   Cloudflare Turnstile runs in those frames on the API's origin, never in the page; the paths are part of the rule;
 #   no plugins, no forms posting anywhere, no <base>; nobody may frame the page;
 # - the pinned key list is never taken from a cache (a key change is a new release: the page must see the new list);
@@ -127,7 +128,7 @@ TEMPLATE ="""# Cloudflare Workers static-assets response headers (developers.clo
 # This file is not served; deploy/verify_site.py compares the headers the site sends with it and those origins.
 /*
   Strict-Transport-Security: max-age=31536000
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'{{STYLE_HASHES}}; img-src 'self' blob: data: {{MEDIA_ORIGIN}}; font-src 'self' {{API_ORIGIN}}; connect-src 'self' {{API_ORIGIN}} {{SIGNIN_ORIGIN}} {{STORAGE_ORIGIN}} {{RELAY_ORIGIN}}; media-src 'none'; object-src 'none'; frame-src {{API_ORIGIN}}/api/contact/check {{API_ORIGIN}}/api/signin/check {{API_ORIGIN}}/api/waitlist/check; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'{{STYLE_HASHES}}; img-src 'self' blob: data: {{MEDIA_ORIGIN}}; font-src 'self' {{API_ORIGIN}}; connect-src 'self' {{API_ORIGIN}} {{SIGNIN_ORIGIN}} {{STORAGE_ORIGIN}} {{RELAY_ORIGIN}}; media-src 'none'; object-src 'none'; frame-src {{API_ORIGIN}}/api/contact/check {{API_ORIGIN}}/api/signin/check {{API_ORIGIN}}/api/waitlist/check {{API_ORIGIN}}/api/onepage/check; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

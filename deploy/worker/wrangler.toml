@@ -323,6 +323,13 @@ FREE_IP_WINDOW_DAYS = ""
 # Protection > captcha: Turnstile), which checks each sign-in mail's token. Order: this key + deploy first, then switch
 # Supabase's captcha on (the other way round, every sign-in mail is refused until the page sends tokens). "" = no check.
 TURNSTILE_SIGNIN_SITEKEY = "0x4AAAAAAG0B_2Z9ZFiwfBOY"
+# The free one-page translator (src/onepage.js; RUNBOOK §4f): one page without an account. ONEPAGE_PER_DAY: how many
+# pages a day (UTC) for all visitors together (failed ones are given back, up to half this number); "0" = off, the switch
+# (deploy the Worker after a change).
+# ONEPAGE_PER_VISITOR: pages per network (IPv4, or IPv6 /64) in 24 hours. It uses the contact box's Turnstile pair
+# (TURNSTILE_SITEKEY above + TURNSTILE_SECRET) and FREE_GUARD_KEY; while any is missing the tool is off.
+ONEPAGE_PER_DAY = "0"
+ONEPAGE_PER_VISITOR = "3"
 
 # The daily job (index.js scheduled -> dailyJob): the purge of kept records past their period (schema.sql
 # purge_retained), the expiry of paid credits 5 years after purchase (expire_lots), the Japan watch, the self-check of

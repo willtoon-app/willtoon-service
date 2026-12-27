@@ -41,6 +41,7 @@ export async function sendTask(env, fetchFn, task) {
     const maybe = r.ok || UNSURE_STATUS.includes(r.status);
     logLine(maybe ? "modal start answer unclear" : "modal start refused", r.status, code, task.user, task.job, task.action);
     const e = err(502, "translator_refused", "the translator service refused the work; try again in a minute");
+    e.badTask = r.status === 400;   // refused for what is in it, not for a fault of ours (onepage.js asks; not part of the answer's body)
     throw maybe ? unsure(e) : e;
   }
   return body;

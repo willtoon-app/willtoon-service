@@ -671,6 +671,7 @@ const ABOUT_I18N = {
     "tools.h": "Useful external tools",
     /* hosted */
     "free.h": "Free tools by Willtoon", "free.other": "Other useful programs", "free.empty": "Empty the bubbles", "free.emptyL": "Get a page back with blank speech bubbles.",
+    "free.page": "Translate one page", "free.pageL": "Drop in a Japanese or Korean page and get it back in English.",
     "free.convert": "Convert files (CBZ, ZIP, PDF)", "free.convertL": "Turn a CBZ, ZIP, PDF or pictures into the kind of file you need.",
     "free.letter": "Put text into bubbles", "free.letterL": "Type your own words and they fit into the speech bubble.",
     "free.cut": "Cut and join long strips", "free.cutL": "Cut a long strip into pages, or join pages into one strip.",
@@ -771,6 +772,7 @@ const ABOUT_I18N = {
     "tools.h": "外部の便利なツール",
     /* hosted */
     "free.h": "Willtoonの無料ツール", "free.other": "その他の便利なツール", "free.empty": "吹き出しを空にする", "free.emptyL": "吹き出しを空にしたページを受け取れます。",
+    "free.page": "1ページを翻訳", "free.pageL": "日本語か韓国語の漫画を1ページ入れると、英語で返ってきます。",
     "free.convert": "ファイル変換（CBZ・ZIP・PDF）", "free.convertL": "CBZ・ZIP・PDFや画像を、必要な形式のファイルに変換します。",
     "free.letter": "吹き出しに文字を入れる", "free.letterL": "好きな文字を入力すると、吹き出しに収まります。",
     "free.cut": "長い画像を切る・つなげる", "free.cutL": "長い画像をページに分けたり、ページを1枚につなげたりできます。",
@@ -878,6 +880,7 @@ const ABOUT_I18N = {
     "tools.h": "유용한 외부 도구",
     /* hosted */
     "free.h": "Willtoon 무료 도구", "free.other": "그 밖의 유용한 프로그램", "free.empty": "말풍선 비우기", "free.emptyL": "말풍선을 비운 페이지를 받을 수 있어요.",
+    "free.page": "한 페이지 번역하기", "free.pageL": "일본어나 한국어 만화 한 페이지를 넣으면 영어로 바꿔 드려요.",
     "free.convert": "파일 변환 (CBZ, ZIP, PDF)", "free.convertL": "CBZ, ZIP, PDF나 이미지를 원하는 파일 형식으로 바꿀 수 있어요.",
     "free.letter": "말풍선에 글자 넣기", "free.letterL": "원하는 말을 적으면 말풍선 안에 알맞게 들어가요.",
     "free.cut": "긴 이미지 자르고 붙이기", "free.cutL": "긴 이미지를 페이지별로 자르거나 여러 페이지를 하나로 붙일 수 있어요.",
@@ -985,6 +988,7 @@ const ABOUT_I18N = {
     "tools.h": "Herramientas externas útiles",
     /* hosted */
     "free.h": "Herramientas gratuitas de Willtoon", "free.other": "Otros programas útiles", "free.empty": "Vaciar los globos", "free.emptyL": "Recibe la página con los globos de texto en blanco.",
+    "free.page": "Traducir una página", "free.pageL": "Elige una página en japonés o coreano y recíbela en inglés.",
     "free.convert": "Convertir archivos (CBZ, ZIP, PDF)", "free.convertL": "Pasa CBZ, ZIP, PDF o imágenes al archivo que necesites.",
     "free.letter": "Poner texto en los globos", "free.letterL": "Escribe tu texto y se ajusta dentro del globo.",
     "free.cut": "Cortar y unir tiras largas", "free.cutL": "Corta una tira en páginas o une páginas en una tira.",
@@ -1092,6 +1096,7 @@ const ABOUT_I18N = {
     "tools.h": "Ferramentas externas úteis",
     /* hosted */
     "free.h": "Ferramentas gratuitas do Willtoon", "free.other": "Outros programas úteis", "free.empty": "Esvaziar os balões", "free.emptyL": "Receba a página com os balões de fala em branco.",
+    "free.page": "Traduzir uma página", "free.pageL": "Escolha uma página em japonês ou coreano e receba de volta em inglês.",
     "free.convert": "Converter arquivos (CBZ, ZIP, PDF)", "free.convertL": "Transforme CBZ, ZIP, PDF ou imagens no arquivo que quiser.",
     "free.letter": "Colocar texto nos balões", "free.letterL": "Digite o texto e ele se ajusta dentro do balão.",
     "free.cut": "Cortar e juntar tiras longas", "free.cutL": "Corte uma tira em páginas ou junte páginas em uma tira.",
@@ -1199,6 +1204,7 @@ const ABOUT_I18N = {
     "tools.h": "Nützliche externe Tools",
     /* hosted */
     "free.h": "Kostenlose Tools von Willtoon", "free.other": "Andere nützliche Programme", "free.empty": "Sprechblasen leeren", "free.emptyL": "Du bekommst die Seite mit leeren Sprechblasen zurück.",
+    "free.page": "Eine Seite übersetzen", "free.pageL": "Aus einer japanischen oder koreanischen Seite wird eine englische.",
     "free.convert": "Dateien umwandeln (CBZ, ZIP, PDF)", "free.convertL": "Wandle CBZ, ZIP, PDF oder Bilder in dein Format um.",
     "free.letter": "Text in Sprechblasen einfügen", "free.letterL": "Gib deinen Text ein und er passt in die Sprechblase.",
     "free.cut": "Lange Streifen teilen und verbinden", "free.cutL": "Teile Streifen in Seiten oder füge Seiten zusammen.",
@@ -1306,6 +1312,7 @@ const ABOUT_I18N = {
     "tools.h": "Полезные внешние инструменты",
     /* hosted */
     "free.h": "Бесплатные инструменты Willtoon", "free.other": "Другие полезные программы", "free.empty": "Очистить облачка", "free.emptyL": "Получите страницу с пустыми речевыми облачками.",
+    "free.page": "Перевести одну страницу", "free.pageL": "Добавьте одну страницу на японском или корейском: вернём на английском.",
     "free.convert": "Конвертация файлов (CBZ, ZIP, PDF)", "free.convertL": "Превратите CBZ, ZIP, PDF или картинки в нужный файл.",
     "free.letter": "Вписать текст в облачка", "free.letterL": "Введите свой текст, и он поместится в облачке.",
     "free.cut": "Разрезать и склеить ленты", "free.cutL": "Разрежьте длинную ленту на страницы или склейте их в одну.",
@@ -1413,6 +1420,7 @@ const ABOUT_I18N = {
     "tools.h": "实用的外部工具",
     /* hosted */
     "free.h": "Willtoon 免费工具", "free.other": "其他实用程序", "free.empty": "清空气泡", "free.emptyL": "拿到气泡已清空的页面。",
+    "free.page": "翻译一页漫画", "free.pageL": "放进一页日文或韩文漫画，就能拿回英文版。",
     "free.convert": "转换文件（CBZ、ZIP、PDF）", "free.convertL": "把 CBZ、ZIP、PDF 或图片转成你需要的文件格式。",
     "free.letter": "在气泡里填字", "free.letterL": "输入你的文字，它会自动放进气泡里。",
     "free.cut": "裁剪和拼接长图", "free.cutL": "把长图切成多页，或把多页拼成一张长图。",
@@ -1520,6 +1528,7 @@ const ABOUT_I18N = {
     "tools.h": "實用的外部工具",
     /* hosted */
     "free.h": "Willtoon 免費工具", "free.other": "其他實用程式", "free.empty": "清空氣泡", "free.emptyL": "取得氣泡已清空的頁面。",
+    "free.page": "翻譯一頁漫畫", "free.pageL": "放進一頁日文或韓文漫畫，就能拿回英文版。",
     "free.convert": "轉換檔案（CBZ、ZIP、PDF）", "free.convertL": "將 CBZ、ZIP、PDF 或圖片轉成你需要的檔案格式。",
     "free.letter": "在氣泡裡填字", "free.letterL": "輸入你的文字，它會自動放進氣泡裡。",
     "free.cut": "裁切與合併長圖", "free.cutL": "把長圖切成多頁，或把多頁合併成一張長圖。",
@@ -1627,6 +1636,7 @@ const ABOUT_I18N = {
     "tools.h": "Корисні зовнішні інструменти",
     /* hosted */
     "free.h": "Безкоштовні інструменти Willtoon", "free.other": "Інші корисні програми", "free.empty": "Очистити бульбашки", "free.emptyL": "Отримайте сторінку з порожніми бульбашками.",
+    "free.page": "Перекласти одну сторінку", "free.pageL": "Додайте одну сторінку японською чи корейською — повернемо англійською.",
     "free.convert": "Конвертувати файли (CBZ, ZIP, PDF)", "free.convertL": "Перетворіть CBZ, ZIP, PDF чи зображення в потрібний файл.",
     "free.letter": "Вписати текст у бульбашки", "free.letterL": "Введіть свої слова, і вони вмістяться в бульбашці.",
     "free.cut": "Різати та склеювати стрічки", "free.cutL": "Розріжте стрічку на сторінки або склейте їх в одну.",
@@ -1734,6 +1744,7 @@ const ABOUT_I18N = {
     "tools.h": "Công cụ bên ngoài hữu ích",
     /* hosted */
     "free.h": "Công cụ miễn phí của Willtoon", "free.other": "Các chương trình hữu ích khác", "free.empty": "Làm trống bong bóng thoại", "free.emptyL": "Nhận lại trang với các bong bóng thoại trống.",
+    "free.page": "Dịch một trang truyện", "free.pageL": "Thả một trang truyện tiếng Nhật hoặc Hàn vào, nhận lại bản tiếng Anh.",
     "free.convert": "Chuyển đổi file (CBZ, ZIP, PDF)", "free.convertL": "Đổi CBZ, ZIP, PDF hoặc ảnh thành loại file bạn cần.",
     "free.letter": "Điền chữ vào bong bóng", "free.letterL": "Gõ chữ của bạn, chữ sẽ tự vừa trong bong bóng thoại.",
     "free.cut": "Cắt và ghép ảnh dài", "free.cutL": "Cắt ảnh dài thành nhiều trang hoặc ghép thành một ảnh.",
@@ -1841,6 +1852,7 @@ const ABOUT_I18N = {
     "tools.h": "Outils externes utiles",
     /* hosted */
     "free.h": "Outils gratuits de Willtoon", "free.other": "Autres programmes utiles", "free.empty": "Vider les bulles", "free.emptyL": "Récupérez la page avec des bulles vides.",
+    "free.page": "Traduire une page", "free.pageL": "Déposez une page en japonais ou en coréen et récupérez-la en anglais.",
     "free.convert": "Convertir des fichiers (CBZ, ZIP, PDF)", "free.convertL": "Transformez CBZ, ZIP, PDF ou images au format voulu.",
     "free.letter": "Écrire dans les bulles", "free.letterL": "Saisissez votre texte, il s'ajuste dans la bulle.",
     "free.cut": "Couper et joindre des bandes", "free.cutL": "Coupez une bande en pages ou assemblez-les en une bande.",
@@ -1948,6 +1960,7 @@ const ABOUT_I18N = {
     "tools.h": "Alat eksternal yang berguna",
     /* hosted */
     "free.h": "Alat gratis dari Willtoon", "free.other": "Program berguna lainnya", "free.empty": "Kosongkan balon", "free.emptyL": "Dapatkan halaman dengan balon kata yang kosong.",
+    "free.page": "Terjemahkan satu halaman", "free.pageL": "Pilih satu halaman Jepang atau Korea, Anda dapat versi bahasa Inggris.",
     "free.convert": "Ubah file (CBZ, ZIP, PDF)", "free.convertL": "Ubah CBZ, ZIP, PDF, atau gambar ke file yang dibutuhkan.",
     "free.letter": "Tulis teks di balon", "free.letterL": "Ketik teks Anda, nanti langsung pas di balon kata.",
     "free.cut": "Potong dan gabung strip panjang", "free.cutL": "Potong strip jadi halaman, atau gabung jadi satu strip.",
@@ -2055,6 +2068,7 @@ const ABOUT_I18N = {
     "tools.h": "Strumenti esterni utili",
     /* hosted */
     "free.h": "Strumenti gratuiti di Willtoon", "free.other": "Altri programmi utili", "free.empty": "Svuota le nuvolette", "free.emptyL": "Ottieni la pagina con le nuvolette vuote.",
+    "free.page": "Traduci una pagina", "free.pageL": "Scegli una pagina in giapponese o coreano e la ricevi in inglese.",
     "free.convert": "Converti file (CBZ, ZIP, PDF)", "free.convertL": "Trasforma CBZ, ZIP, PDF o immagini nel file che ti serve.",
     "free.letter": "Scrivi nelle nuvolette", "free.letterL": "Scrivi il tuo testo e si adatta alla nuvoletta.",
     "free.cut": "Taglia e unisci strisce lunghe", "free.cutL": "Taglia una striscia in pagine o uniscile in una striscia.",
@@ -2162,6 +2176,7 @@ const ABOUT_I18N = {
     "tools.h": "Przydatne narzędzia zewnętrzne",
     /* hosted */
     "free.h": "Darmowe narzędzia Willtoon", "free.other": "Inne przydatne programy", "free.empty": "Wyczyść dymki", "free.emptyL": "Otrzymasz stronę z pustymi dymkami.",
+    "free.page": "Przetłumacz jedną stronę", "free.pageL": "Wybierz stronę po japońsku lub koreańsku, a dostaniesz ją po angielsku.",
     "free.convert": "Konwertuj pliki (CBZ, ZIP, PDF)", "free.convertL": "Zamień CBZ, ZIP, PDF lub obrazy w potrzebny plik.",
     "free.letter": "Wpisz tekst w dymki", "free.letterL": "Wpisz własne słowa, a same zmieszczą się w dymku.",
     "free.cut": "Podziel i połącz długie paski", "free.cutL": "Podziel długi pasek na strony albo połącz je w jeden.",
@@ -2351,7 +2366,8 @@ function abT(key, vars) {
   const GUIDES_IN = ["en", "es", "id", "ja", "ko", "pt", "ru", "vi", "zh-hans"];
   // our own free tools (pages of willtoon.com, tools/make_guides.py): the picture, the keys of its name and of its
   // half a sentence, the page. A tool stands here only once its page is live.
-  const FREE = [{ pic: "/tools/empty.svg", name: "free.empty", line: "free.emptyL", href: "/en/tools/empty-bubbles" },
+  const FREE = [{ pic: "/tools/translate.svg", name: "free.page", line: "free.pageL", href: "/en/tools/translate-comic-page" },
+    { pic: "/tools/empty.svg", name: "free.empty", line: "free.emptyL", href: "/en/tools/empty-bubbles" },
     { pic: "/tools/cut.svg", name: "free.cut", line: "free.cutL", href: "/en/tools/cut-join-webtoons" },
     { pic: "/tools/letter.svg", name: "free.letter", line: "free.letterL", href: "/en/tools/text-into-bubbles" },
     { pic: "/tools/convert.svg", name: "free.convert", line: "free.convertL", href: "/en/tools/convert-comic-files" }];

@@ -481,7 +481,8 @@ test("schema.sql and its JS twin name the same functions; the Worker's are grant
   const fake = fs.readFileSync(new URL("../testlib/fakes.mjs", import.meta.url), "utf8");
   const rpc = [...fake.matchAll(/"rpc\/([a-z_]+)"/g)].map((m) => m[1]);
   assert.deepEqual([...new Set(rpc)].sort(), ["account_ack", "billing_check", "claim_refund", "credit_lots", "dispute_back", "dispute_end",
-    "dispute_take", "expire_lots", "free_decide", "free_first_hold", "free_month", "hold_credits", "hold_pages", "notice_to", "pay_block",
+    "dispute_take", "expire_lots", "free_decide", "free_first_hold", "free_month", "hold_credits", "hold_pages", "notice_to",
+    "onepage_clean", "onepage_end", "onepage_left", "onepage_no_check", "onepage_take", "pay_block",
     "purge_auth_orphans", "purge_auth_traces", "purge_retained", "record_used_refund", "refund_part", "refund_watch",
     "request_refund", "retained_refund", "retire_account",
     "set_purchase_country", "settle_credits", "settle_pages", "unused_paid_value", "waitlist_clean", "waitlist_confirm",

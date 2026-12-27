@@ -2,7 +2,7 @@
 // "Empty the bubbles", off the page's own thread. The text finder (web/tools/find_text.onnx) runs right here on the visitor's
 // device, by onnxruntime-web (web/tools/ort/); the picture is sent nowhere. This file alone is allowed to start it: web/_headers
 // gives it its own policy, the page's stays as strict as every page's.
-// In: { id, do: "ready" } · { id, do: "empty", px, w, h } · { id, do: "rub", px, w, h, mask, whole: [w, h] } (a cut-out of the page)
+// In: { id, do: "ready" } · { id, do: "bubbles", px, w, h, ref } ("Translate one page": where the bubbles with words are, translate_core.mjs) · { id, do: "empty", px, w, h } · { id, do: "rub", px, w, h, mask, whole: [w, h] } (a cut-out of the page)
 // Out: { load } while its own files come · { id, part } while it works · { id, ok: true, px, ... } · { id, ok: false, why }
 import * as ort from "./ort/ort.wasm.min.mjs";
 import { find, emptyAll, rub, unit } from "./empty_core.mjs";
@@ -42,6 +42,7 @@ async function work(m) {
     }
     await finder(); self.postMessage({ id: m.id, part: 0.1 });
     const text = await find(px, m.w, m.h, run, (p) => self.postMessage({ id: m.id, part: 0.1 + 0.7 * p }));
+    if (m.do === "bubbles") { const { bubbles } = await import("./translate_core.mjs"); return self.postMessage({ id: m.id, ok: true, ...bubbles(px, m.w, m.h, text, m.ref) }); }
     const r = emptyAll(px, m.w, m.h, text);
     self.postMessage({ id: m.id, ok: true, ...r, px: px.buffer }, [px.buffer]);
   } catch (e) {

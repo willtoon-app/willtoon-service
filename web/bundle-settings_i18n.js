@@ -8651,7 +8651,7 @@ window.boxRender = () => {
 };
 // the account leaves the page (projects.js mgWipe): nothing of its prices stays
 window.boxWipe = () => {
-  Object.assign(BOXC, { hist: null, histAt: 0, histKey: "", histBusy: null, headHtml: "", quoteOf: "" });
+  Object.assign(BOXC, { hist: null, histAt: 0, histKey: "", histBusy: null, headHtml: "", quoteOf: "", quoteAsks: "", quoteOpen: "" });
   const q = document.getElementById("box-quote"); if (q) { ovClose("box-quote", false); q.replaceChildren(); }
 };
 
@@ -8671,7 +8671,11 @@ function boxQuoteRender(note = "") {
   BOXC.quoteOf = j.id;
   // a project started in an earlier month is paid from bought credits only: the balance is those
   const old = b.old === true;
-  const avail = old ? boxWhole(Number(CLOUD.acct?.credits)) : boxWhole(CLOUD.acct?.available), short = Math.max(0, q.credits - avail);
+  const avail = boxQuoteAvail(b), lacks = Math.max(0, q.credits - avail);
+  // too few by the balance this page has: asked anew first (boxQuoteOpen), meanwhile neither "You need" nor a button to buy;
+  // no answer (quoteOpen): the old number says nothing, the button works and the Worker decides (402: the account box)
+  const asks = lacks > 0 && BOXC.quoteAsks === j.id, open = lacks > 0 && !asks && BOXC.quoteOpen === j.id, short = asks || open ? 0 : lacks;
+  BOXC.quoteAvail = avail;
   // the pages with boxes beyond their room (what this confirm translates on them), each with 🙈
   const pages = (j.pages || []).map((p) => {
     const a = p.bx ? boxAfter(p, p.bx) : null;
@@ -8690,7 +8694,7 @@ function boxQuoteRender(note = "") {
         <tbody>${lines.map((l) => `<tr><td>${esc(l.label)}</td><td class="box-quote-cr">${esc(boxF(l.credits))}</td></tr>`).join("")}</tbody></table>` : ""}
       <div class="box-quote-total"><b>${esc(tn("box.quoteTotal", q.credits, { credits: boxF(q.credits) }))}</b></div>
       ${short ? `<div class="danger-text">${esc(tn("box.quoteShort", short, { short: boxF(short) }))}</div>${sells ? "" : `<div>${esc(t("acct.buySoon"))}</div>`}`
-        : `<div>${esc(t("box.quoteBalance", { available: boxF(avail), left: boxF(avail - q.credits) }))}</div>`}
+        : asks || open ? "" : `<div>${esc(t("box.quoteBalance", { available: boxF(avail), left: boxF(avail - q.credits) }))}</div>`}
     </div>
     ${old ? `<p class="box-quote-note">${esc(t("box.oldBought"))}</p>` : ""}
     <p class="mg-hint">${esc(t("box.quoteNoRefund"))}</p>
@@ -8705,7 +8709,7 @@ function boxQuoteRender(note = "") {
       ${lines.length && q.round ? `<p class="mg-hint">${esc(t("box.quoteRounded"))}</p>` : ""}</details>
     <div class="box-quote-go">
       ${short ? (sells ? `<button type="button" class="primary" id="box-quote-buy">${esc(t("box.quoteBuy"))}</button>` : "")
-        : `<button type="button" class="primary" id="box-quote-go">${esc(tn("box.quoteGo", q.credits, { credits: boxF(q.credits) }))}</button>`}
+        : `<button type="button" class="primary" id="box-quote-go"${asks ? " disabled" : ""}>${esc(tn("box.quoteGo", q.credits, { credits: boxF(q.credits) }))}</button>`}
       <button type="button" class="ghost" id="box-quote-later">${esc(t("box.quoteLater"))}</button></div></div>`;
   box.querySelector("#box-quote-later").onclick = () => ovClose("box-quote");
   const go = box.querySelector("#box-quote-go");
@@ -8714,10 +8718,41 @@ function boxQuoteRender(note = "") {
   if (buy) buy.onclick = () => { ovClose("box-quote", false); acctShow({ credits: q.credits, left: avail }); };
   box.querySelectorAll("[data-box-hide]").forEach((el) => el.onclick = () => boxQuoteHide(el, el.dataset.boxHide));
 }
+// what this project can be paid from (one started in an earlier month: bought credits only)
+const boxQuoteAvail = (b) => (b.old === true ? boxWhole(Number(CLOUD.acct?.credits)) : boxWhole(CLOUD.acct?.available));
+// the open window drawn again, the focus where it was
+function boxQuoteAgain() {
+  const box = boxQuoteBox(), el = box.contains(document.activeElement) ? document.activeElement : null, at = el?.id;
+  const folds = () => [...box.querySelectorAll("summary")], k = el ? folds().indexOf(el) : -1;
+  const per = () => box.querySelector(".box-quote-pages:not(.box-quote-more)"), wide = !!per()?.open, top = box.firstElementChild?.scrollTop || 0;
+  boxQuoteRender(box.querySelector(".box-quote-note[role=status]")?.textContent || "");
+  if (box.hidden) return;
+  if (wide && per()) per().open = true;
+  if (box.firstElementChild) box.firstElementChild.scrollTop = top;
+  // (never onto the button that pays: a key meant for "Per page" or "Buy credits" would press it)
+  if (el) ((at && document.getElementById(at)) || folds()[k] || box.querySelector("#box-quote-later"))?.focus({ preventScroll: true });
+}
+const boxQuoteShown = (id) => MG.job?.id === id && BOXC.quoteOf === id && !boxQuoteBox().hidden && !QUOTE_SENT.has(id);
+// a newer balance (cloud.js cloudAcctLoad): while a project is read, credits for its text boxes are held too, so the balance
+// of a moment ago can be far too low
+window.boxQuoteAcct = () => {
+  const j = MG.job;
+  if (!j?.box?.quote || !boxQuoteShown(j.id)) return;
+  const said = BOXC.quoteOpen !== j.id; BOXC.quoteOpen = "";
+  if (!said || boxQuoteAvail(j.box) !== BOXC.quoteAvail) boxQuoteAgain();
+};
 function boxQuoteOpen(note = "") {
   if (!boxWaits(MG.job)) return;
+  const id = MG.job.id;
+  const was = CLOUD.acct;
+  BOXC.quoteAsks = boxQuoteAvail(MG.job.box) < (MG.job.box?.quote?.credits || 0) ? id : ""; BOXC.quoteOpen = "";
   boxQuoteRender(note);
   ovOpen("box-quote", true);
+  if (BOXC.quoteAsks) Promise.race([cloudAcctLoad(), new Promise((r) => setTimeout(r, 6000))]).catch(() => {}).then(() => {
+    if (BOXC.quoteAsks !== id) return;
+    BOXC.quoteAsks = ""; BOXC.quoteOpen = CLOUD.acct === was ? id : "";
+    if (boxQuoteShown(id)) boxQuoteAgain();
+  });
   // (a small window: the focus on "Per page" scrolled the price out of view; the window starts at its top)
   for (const b of [boxQuoteBox(), boxQuoteBox().firstElementChild]) if (b) b.scrollTop = 0;
 }

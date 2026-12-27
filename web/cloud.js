@@ -1954,6 +1954,7 @@ async function cloudAcctLoad() {
   buySeen(); needSeen();
   if (KEYS.ak) { keyAcct(CLOUD.acct); keysShelf(); }
   acctRender();
+  window.boxQuoteAcct?.();   // (an open price window shows the balance of now)
 }
 const fmtN = (n) => Number(n || 0).toLocaleString(uiLang());
 // a text with counts in it: counts = {name: the number} of the {name}s that count something ("1 page", "2 pages"). When

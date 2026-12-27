@@ -5134,6 +5134,12 @@ document.addEventListener("keydown", (e) => {
   if (e.key !== "Tab" || box.id === "dr-ed") return;   // (Draw is a part of ✎ Edit mode's window: Tab goes round there, reader.js)
   const f = ovFocusables(box), i = f.indexOf(document.activeElement);
   if (!f.length) { e.preventDefault(); return; }
+  // (the focus on something that is no stop itself, such as the heading a link led to: on from there, not from the top)
+  const a = document.activeElement;
+  if (i < 0 && a && a !== box && box.contains(a)) {
+    const n = f.findIndex((el) => a.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING), to = e.shiftKey ? (n < 0 ? f.length : n) - 1 : n;
+    e.preventDefault(); (f[to] || f[e.shiftKey ? f.length - 1 : 0]).focus(); return;
+  }
   if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
   else if (!e.shiftKey && (i < 0 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); }
 }, true);

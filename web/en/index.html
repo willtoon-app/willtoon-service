@@ -235,6 +235,7 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
 .demo a { display: block; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--card); }
 .demo a:hover, .demo a:focus-visible { border-color: var(--ink3); }
 .demo img { display: block; width: 100%; height: auto; }
+.demo figure > img { box-sizing: border-box; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
 .demo figcaption { color: var(--ink2); font-size: 14px; margin-top: 6px; }
 .demo + .note { margin-top: 8px; }
 @media (max-width: 520px) { .demo { grid-template-columns: minmax(0, 1fr); } }
@@ -245,6 +246,21 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
 .guide h1 { max-width: 22ch; }
 .guide h3 { margin-top: 26px; }
 .guide code { overflow-wrap: anywhere; }
+.guide .tw { max-width: 960px; margin: 0 0 16px; overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); }
+.guide table { width: 100%; border-collapse: collapse; font-size: 15.5px; line-height: 1.55; }
+.guide td, .guide th { padding: 10px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; color: var(--ink2); }
+.guide th { font-size: 14px; color: var(--ink3); background: var(--paper2); }
+.guide tr:last-child td { border-bottom: 0; }
+.guide td:first-child { color: var(--ink); font-weight: 600; }
+@media (max-width: 560px) {
+  .guide .words tr { display: grid; grid-template-columns: 7.8em minmax(0, 1fr); grid-template-rows: auto auto; grid-auto-flow: column; border-bottom: 1px solid var(--line); }
+  .guide .words tr:last-child { border-bottom: 0; }
+  .guide .words th, .guide .words td { border-bottom: 0; padding: 2px 14px; }
+  .guide .words tr > :first-child, .guide .words tr > :nth-last-child(2) { padding-top: 9px; }
+  .guide .words tr > :last-child, .guide .words tr > :nth-last-child(3):not(:first-child) { padding-bottom: 9px; }
+  .guide .words tr > :first-child:nth-last-child(3) { grid-row: span 2; }
+  .guide .words td:nth-last-child(2) { color: var(--ink); font-weight: 600; }
+}
 .guide pre { max-width: 68ch; margin: 0 0 16px; padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); white-space: pre-wrap; }
 .guide pre code { padding: 0; border: 0; background: none; font-size: 14.5px; }
 .guides { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
@@ -252,7 +268,9 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
 .guides a:hover, .guides a:focus-visible { border-color: var(--ink3); }
 .guides b { display: block; font-family: var(--head); font-size: 18px; color: var(--ink); }
 .guides span { display: block; margin-top: 4px; font-size: 15px; color: var(--ink2); }
+.guides small { display: block; margin-top: 8px; font-size: 13.5px; color: var(--ink3); }
 .shot { margin: 18px 0; max-width: 960px; }
+.shot:has(img[height="1018"]) { max-width: 480px; }
 .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--r); }
 .shot figcaption { color: var(--ink2); font-size: 14px; margin-top: 8px; }
 </style>
@@ -477,7 +495,7 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
 <h3 class="demo-title">One page, before and after</h3>
 <div class="demo">
 <figure><a href="/showcase/s8/src/001.webp"><img src="/demo/s8-001-ko.webp" width="480" height="679" alt="Sample 5, page 1, in Korean: on an autumn evening in a park, a young man finds a hungry cat by a bench and feeds it; the caption, two speech balloons and four sound effects are in Korean." loading="lazy" decoding="async"></a><figcaption>Before: the Korean original (Sample 5, page 1)</figcaption></figure>
-<figure><a href="/showcase/s8/out/en/001.webp"><img src="/demo/s8-001-en.webp" width="480" height="679" alt="The same page after Willtoon: the caption, both speech balloons and the four sound effects drawn on the art are now lettered in English." loading="lazy" decoding="async"></a><figcaption>After: translated into English and lettered by Willtoon, sound effects too (with “Also translate sound effects” switched on; it is off by default)</figcaption></figure>
+<figure><a href="/demo/page-en-full.webp"><img src="/demo/page-en.webp" width="480" height="679" alt="The same page after Willtoon: the caption, both speech balloons and the four sound effects drawn on the art are now lettered in English." loading="lazy" decoding="async"></a><figcaption>After: translated into English and lettered by Willtoon, sound effects too (with “Also translate sound effects” switched on; it is off by default); we then adjusted the lettering in Edit mode</figcaption></figure>
 </div>
 <p class="note">Click or tap a page to open it full size.</p>
 </section>

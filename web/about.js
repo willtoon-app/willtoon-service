@@ -20,7 +20,7 @@
 // tool is started or linked from the import step itself.
 (function () {
   "use strict";
-  const CHECKED = "2026-12-12";   // the day the tools list was checked (research list §5: checked again before each release)
+  const CHECKED = "2026-12-28";   // the day the tools list was checked (research list §5: checked again before each release)
   // a plain address for a mailto: link (the letters only, as web/contact.js TO_RE: it can hold no ?, & or #)
   const TO_RE = /^[A-Za-z0-9._+-]{1,64}@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
   const $id = (id) => document.getElementById(id);
@@ -45,7 +45,7 @@
         links: [["httrack.com", "https://www.httrack.com/"]] } ] },
     { h: "g.cli", rows: [
       { lit: "gallery-dl", own: true, kind: "k.cli", line: "t.gallerydl.line", meta: ["m.os3", ["m.open", { lic: "GPL-2.0" }]],
-        links: [["github.com/mikf/gallery-dl", "https://github.com/mikf/gallery-dl"]] },
+        links: [["codeberg.org/mikf/gallery-dl", "https://codeberg.org/mikf/gallery-dl"]] },
       { lit: "GNU Wget", kind: "k.cli", line: "t.wget.line", meta: ["m.os3", ["m.open", { lic: "GPL-3.0-or-later" }]],
         links: [["gnu.org/software/wget", "https://www.gnu.org/software/wget/"]] } ] },
     { h: "g.phone", rows: [
@@ -54,6 +54,8 @@
       { name: "t.ios.name", kind: "k.phone", line: "t.ios.line", meta: ["t.ios.meta"], links: [] } ] },
   ];
   /* hosted */
+  // the languages that have a list of guides of their own (folders of tools/guides; tests/test_seo.py compares)
+  const GUIDES_IN = ["en", "es", "id", "ja", "ko", "pt", "ru", "vi", "zh-hans"];
   // our own free tools (pages of willtoon.com, tools/make_guides.py): the picture, the keys of its name and of its
   // half a sentence, the page. A tool stands here only once its page is live.
   const FREE = [{ pic: "/tools/empty.svg", name: "free.empty", line: "free.emptyL", href: "/en/tools/empty-bubbles" },
@@ -103,6 +105,10 @@
     $id("ab-howto").setAttribute("href", `/static/howto/${aboutLang()}.html`);
     /* hosted */
     if (h) $id("ab-howto").setAttribute("href", `/${aboutLang()}/how-to-use`);
+    // the guides: the list in the bar's language where there is one, else the English one
+    const gl = GUIDES_IN.includes(aboutLang()) ? aboutLang() : "en";
+    $id("ab-guides").setAttribute("href", `/${gl}/guides/`);
+    $id("ab-guides").setAttribute("hreflang", gl);
     /* /hosted */
     // GitHub: once the address is written (a release), and always on the live hosted site (features.legal: AGPL-3.0 §13,
     // the source of the page served from the network, as the old footer's "Source code")
@@ -229,7 +235,9 @@
     fill();
     $id("ab-box").scrollTop = 0;   // (the overlay scrolls, not the box inside it)
     ovOpen("ab-box", !!OV.open && OV.open !== "ab-box");
-    if (at) $id(at)?.scrollIntoView({ block: "start" });   // (from the import box: straight to the programs that save pages)
+    // from the import box: straight to the programs that save pages. The heading takes the focus: Safari brings a newly
+    // focused button (here Close) into sight a moment later, and the box would jump back to its top
+    if (at) { $id(at)?.focus({ preventScroll: true }); $id(at)?.scrollIntoView({ block: "start" }); }
   }
 
   // ---------------------------------------------------------------- wiring

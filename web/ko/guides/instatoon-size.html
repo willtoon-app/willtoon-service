@@ -1,0 +1,422 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Written by tools/make_guides.py from tools/guides/: change it there. -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>인스타툰 사이즈: 캔버스, 글자 크기와 영어판</title>
+<meta name="description" content="인스타툰은 1080 × 1350 px, 글자 44 px 이상으로 그리세요. 피드·프로필 비율별 크기, 휴대폰 글자 크기, 영어판까지 정리했어요.">
+<link rel="canonical" href="https://willtoon.com/ko/guides/instatoon-size">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Willtoon">
+<meta property="og:title" content="인스타툰 사이즈: 캔버스, 글자 크기와 영어판">
+<meta property="og:description" content="인스타툰은 1080 × 1350 px, 글자 44 px 이상으로 그리세요. 피드·프로필 비율별 크기, 휴대폰 글자 크기, 영어판까지 정리했어요.">
+<meta property="og:url" content="https://willtoon.com/ko/guides/instatoon-size">
+<meta property="og:image" content="https://willtoon.com/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="위는 한국어 만화 페이지, 아래는 Willtoon이 영어로 번역한 같은 페이지예요. 옆에 “Translate comics into many languages”라는 글이 있어요.">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="인스타툰 사이즈: 캔버스, 글자 크기와 영어판">
+<meta name="twitter:description" content="인스타툰은 1080 × 1350 px, 글자 44 px 이상으로 그리세요. 피드·프로필 비율별 크기, 휴대폰 글자 크기, 영어판까지 정리했어요.">
+<meta name="twitter:image" content="https://willtoon.com/og.png">
+<meta name="twitter:image:alt" content="위는 한국어 만화 페이지, 아래는 Willtoon이 영어로 번역한 같은 페이지예요. 옆에 “Translate comics into many languages”라는 글이 있어요.">
+<link rel="stylesheet" href="/static/uifonts.css" integrity="sha384-sE/9qoL3mUUnnfKVsSjTh9ZbWb4t1dLAMDLw5LShrXWt0eu4pCAB9ohdKURyhCfq" crossorigin="anonymous">
+<style>/* /landing.css */
+:root {
+  --paper: #fbfaf7; --paper2: #f3f1ec; --card: #ffffff; --ink: #16161a; --ink2: #4a4a52; --ink3: #6b6b73; --line: #e4e1da;
+  --accent: #c2381f; --accent-soft: #fbe9e5; --ok: #1f7a4d; --ok-soft: #e3f3ea; --warn: #8a5a00; --warn-soft: #fbf0d9;
+  --r: 12px; --sh: 0 1px 2px rgba(22, 22, 26, .06), 0 8px 24px rgba(22, 22, 26, .08); --sh2: 0 12px 40px rgba(22, 22, 26, .18);
+  --sans: "Willtoon Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans CJK JP",
+    "Hiragino Sans", "Yu Gothic", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --head: "Willtoon Round", "Willtoon Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans CJK JP", "Hiragino Sans", "Yu Gothic", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+:lang(ja) { --sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic",
+  "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; --head: var(--sans); }
+:lang(ko) { --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR",
+  sans-serif; --head: var(--sans); }
+html:lang(ja), html:lang(ja) :lang(ja) {
+  --sans: "Willtoon Sans CJK", "Willtoon JA", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon JA", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; }
+html:lang(ko), html:lang(ko) :lang(ko) {
+  --sans: "Willtoon Sans CJK", "Willtoon KO", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
+    "Noto Sans CJK KR", "Noto Sans KR", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon KO", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
+    "Noto Sans CJK KR", "Noto Sans KR", sans-serif; }
+:lang(zh-hans) { --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+  "Noto Sans CJK SC", "Noto Sans SC", sans-serif; --head: var(--sans); }
+:lang(zh-hant) { --sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC",
+  "Noto Sans TC", sans-serif; --head: var(--sans); }
+html:lang(zh-hans), html:lang(zh-hans) :lang(zh-hans) {
+  --sans: "Willtoon Sans CJK", "Willtoon ZHS", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon ZHS", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; }
+html:lang(zh-hant), html:lang(zh-hant) :lang(zh-hant) {
+  --sans: "Willtoon Sans CJK", "Willtoon ZHT", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei",
+    "Noto Sans CJK TC", "Noto Sans TC", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon ZHT", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei",
+    "Noto Sans CJK TC", "Noto Sans TC", sans-serif; }
+:lang(vi), :lang(pl), :lang(uk) {
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans",
+    "Liberation Sans", "DejaVu Sans", sans-serif;
+  --head: var(--sans); }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.7 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-underline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+html:lang(ko) body { word-break: keep-all; overflow-wrap: break-word; }
+html:lang(ja) body { line-break: strict; }
+@media (max-width: 960px) {
+  body { text-wrap-style: pretty; }
+  html:lang(ja) :is(h1, h2, h3, a.button, .cta) { word-break: auto-phrase; text-wrap-style: pretty; }
+}
+.top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 12px max(20px, calc((100vw - 980px) / 2));
+  background: rgba(251, 250, 247, .92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.brand { font-family: var(--head); font-weight: 700; font-size: 22px; letter-spacing: -.01em; color: var(--ink); text-decoration: none;
+  display: inline-flex; align-items: center; gap: 10px; }
+.brand-mark { display: block; height: 38px; width: auto; }
+@media (forced-colors: active) { .brand-mark { forced-color-adjust: none; background: #fbfaf7; border-radius: 6px; padding: 2px 4px; } }
+.spacer { flex: 1; }
+.soon-line { margin: 0; padding: 7px 16px; background: var(--accent); color: #fff; font-size: 14px; line-height: 1.35; text-align: center; }
+nav.langs { display: flex; flex-wrap: wrap; font-size: 13px; background: var(--paper2); border-radius: 10px; padding: 3px;
+  flex: 0 1 auto; min-width: 0; }
+nav.langs a { flex: 0 0 auto; }
+nav.langs a { padding: 4px 6px; white-space: nowrap; border-radius: 8px; color: var(--ink2); text-decoration: none; }
+nav.langs a:hover { color: var(--ink); }
+nav.langs a[aria-current="page"] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+main { max-width: 980px; margin: 0 auto; padding: 24px 20px 64px; }
+section { margin: 0 0 40px; }
+section + section { border-top: 1px solid var(--line); padding-top: 40px; }
+main p, main ul.limits, main blockquote, .lead { max-width: 68ch; }
+h1, h2, h3 { font-family: var(--head); font-weight: 700; color: var(--ink); }
+h1 { font-size: 44px; line-height: 1.12; letter-spacing: -.02em; margin: 32px 0 16px; max-width: 22ch; }
+h2 { font-size: 26px; line-height: 1.25; margin: 0 0 16px; }
+h3 { font-size: 19px; margin: 24px 0 6px; }
+p { margin: 0 0 14px; color: var(--ink2); }
+.lead { font-size: 19px; line-height: 1.6; color: var(--ink2); }
+.note { color: var(--ink3); font-size: 14.5px; }
+.btn { display: inline-block; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; border: 1px solid var(--accent);
+  padding: 11px 20px; border-radius: 10px; margin: 6px 10px 6px 0; line-height: 1.4; }
+.btn:hover { background: #a92f19; border-color: #a92f19; }
+.btn.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); font-weight: 500; }
+.btn.ghost:hover { border-color: var(--ink3); background: var(--card); }
+.btn.sm { padding: 6px 14px; margin: 0; font-size: 14px; }
+ol.steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+ol.steps li { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); padding: 18px 20px; color: var(--ink2); }
+ol.steps b { display: block; margin-bottom: 6px; font-family: var(--head); font-size: 18px; color: var(--ink); }
+ul.pairs { list-style: none; padding: 0; margin: 0 0 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+ul.pairs li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; text-align: center; font-weight: 600; }
+blockquote { margin: 0 0 16px; padding: 14px 18px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+  border-radius: 0 var(--r) var(--r) 0; color: var(--ink2); }
+ul.limits { padding-left: 22px; margin: 0 0 14px; color: var(--ink2); }
+ul.limits li { margin: 4px 0; }
+code { background: var(--paper2); padding: 1px 6px; border-radius: 4px; font-size: 14px; word-break: break-all;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; }
+footer { border-top: 1px solid var(--line); color: var(--ink3); font-size: 14px; }
+footer a { color: var(--ink2); }
+footer .in { max-width: 980px; margin: 0 auto; padding: 20px 20px 36px; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+footer .note { flex: 1 0 100%; margin: 2px 0 0; }
+footer .seller-line { padding: 0 20px 32px; margin-top: -12px; font-size: 12.5px; line-height: 1.8; text-align: center; overflow-wrap: anywhere; }
+footer .seller-line[hidden] { display: none; }
+footer .sl-it { display: inline-block; }
+footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; padding-left: 7px; }
+@media (max-width: 520px) {
+  footer .seller-line { text-align: left; line-height: 1.6; }
+  footer .sl-it { display: block; }
+  footer .sl-it:not(:last-child)::after { content: none; }
+  footer .seller-line a { display: inline-flex; align-items: center; min-height: 40px; }
+}
+.sec-page main { max-width: 980px; padding: 28px 20px 72px; }
+.sec-page main ul, .sec-page main ol { max-width: 68ch; padding-left: 22px; color: var(--ink2); }
+.sec-page main li { margin: 0 0 10px; }
+.sec-page b { color: var(--ink); }
+.sec-page h1 { font-size: 40px; max-width: none; margin: 28px 0 14px; }
+.sec-page h2 { font-size: 25px; line-height: 1.3; margin: 48px 0 14px; padding-top: 32px; border-top: 1px solid var(--line); }
+.sec-page section + section { border-top: 0; padding-top: 0; }
+.sec-page nav { display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: center; font-size: 14px; color: var(--ink3); }
+.sec-page nav.langs { display: inline-flex; flex-wrap: wrap; gap: 2px; background: var(--paper2); border-radius: 10px; padding: 3px; margin-bottom: 18px; color: transparent; }
+.sec-page nav.langs a { padding: 4px 8px; white-space: nowrap; border-radius: 8px; color: var(--ink2); text-decoration: none; }
+.sec-page nav.langs a.on { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+.sec-page .tw { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); margin: 0 0 16px; }
+.sec-page table { border-collapse: collapse; font-size: 14px; line-height: 1.55; width: 100%; min-width: 560px; }
+.sec-page td, .sec-page th { border: 0; border-bottom: 1px solid var(--line); padding: 12px 14px; vertical-align: top; text-align: left; color: var(--ink2); }
+.sec-page th { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); background: var(--paper2); }
+.sec-page tr:last-child td { border-bottom: 0; }
+.sec-page td:first-child { color: var(--ink); font-weight: 600; }
+.sec-page code { padding: 1px 6px; }
+.sec-page .note { color: var(--ink3); font-size: 14px; }
+.connect-page main code { overflow-wrap: anywhere; word-break: break-word; }
+.connect-page main ul ul { margin-top: 8px; }
+@media (max-width: 520px) {
+  .sec-page main { padding: 16px 16px 48px; }
+  .sec-page h1 { font-size: 30px; margin-top: 18px; }
+  .sec-page h2 { font-size: 21px; margin-top: 36px; padding-top: 24px; }
+  .sec-page td, .sec-page th { padding: 9px 10px; }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  h1 { font-size: 32px; margin-top: 20px; }
+  h2 { font-size: 22px; }
+  .lead { font-size: 17px; }
+  .top { padding: 10px 14px; gap: 8px; }
+  .brand { font-size: 19px; }
+  .brand-mark { height: 32px; }
+  main { padding: 12px 16px 40px; }
+  section { margin-bottom: 28px; }
+  section + section { padding-top: 28px; }
+  ul.pairs { grid-template-columns: repeat(2, 1fr); }
+  nav.langs { flex-wrap: wrap; overflow-x: visible; justify-content: flex-end;
+    -webkit-mask-image: none; mask-image: none; }
+  .btn { display: block; text-align: center; margin: 8px 0; }
+  .btn.sm { display: inline-block; }
+}
+.samples { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.samples li { flex: 1 1 260px; min-width: 0; }
+.sample { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; min-height: 44px; border: 1px solid var(--line);
+  border-radius: 12px; background: var(--card); color: var(--ink); text-decoration: none; }
+.sample:hover { border-color: var(--ink3); }
+.sample img { width: 72px; height: 98px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); flex: none; }
+.sample span { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.sample small { color: var(--ink2); font-size: 14px; }
+.hitl { max-width: 68ch; border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; color: var(--ink); }
+.demo-title { margin-top: 28px; }
+.demo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 760px; }
+.demo figure { margin: 0; }
+.demo a { display: block; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--card); }
+.demo a:hover, .demo a:focus-visible { border-color: var(--ink3); }
+.demo img { display: block; width: 100%; height: auto; }
+.demo figure > img { box-sizing: border-box; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
+.demo figcaption { color: var(--ink2); font-size: 14px; margin-top: 6px; }
+.demo + .note { margin-top: 8px; }
+@media (max-width: 520px) { .demo { grid-template-columns: minmax(0, 1fr); } }
+.guide main { padding-top: 18px; }
+.crumbs { font-size: 14.5px; color: var(--ink2); margin: 0 0 18px; }
+.crumbs a { color: inherit; }
+.crumbs a:hover { color: var(--ink); }
+.guide h1 { max-width: 22ch; }
+.guide h3 { margin-top: 26px; }
+.guide code { overflow-wrap: anywhere; }
+.guide .tw { max-width: 960px; margin: 0 0 16px; overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); }
+.guide table { width: 100%; border-collapse: collapse; font-size: 15.5px; line-height: 1.55; }
+.guide td, .guide th { padding: 10px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; color: var(--ink2); }
+.guide th { font-size: 14px; color: var(--ink3); background: var(--paper2); }
+.guide tr:last-child td { border-bottom: 0; }
+.guide td:first-child { color: var(--ink); font-weight: 600; }
+@media (max-width: 560px) {
+  .guide .words tr { display: grid; grid-template-columns: 7.8em minmax(0, 1fr); grid-template-rows: auto auto; grid-auto-flow: column; border-bottom: 1px solid var(--line); }
+  .guide .words tr:last-child { border-bottom: 0; }
+  .guide .words th, .guide .words td { border-bottom: 0; padding: 2px 14px; }
+  .guide .words tr > :first-child, .guide .words tr > :nth-last-child(2) { padding-top: 9px; }
+  .guide .words tr > :last-child, .guide .words tr > :nth-last-child(3):not(:first-child) { padding-bottom: 9px; }
+  .guide .words tr > :first-child:nth-last-child(3) { grid-row: span 2; }
+  .guide .words td:nth-last-child(2) { color: var(--ink); font-weight: 600; }
+}
+.guide pre { max-width: 68ch; margin: 0 0 16px; padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); white-space: pre-wrap; }
+.guide pre code { padding: 0; border: 0; background: none; font-size: 14.5px; }
+.guides { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+.guides a { display: block; height: 100%; padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); text-decoration: none; }
+.guides a:hover, .guides a:focus-visible { border-color: var(--ink3); }
+.guides b { display: block; font-family: var(--head); font-size: 18px; color: var(--ink); }
+.guides span { display: block; margin-top: 4px; font-size: 15px; color: var(--ink2); }
+.guides small { display: block; margin-top: 8px; font-size: 13.5px; color: var(--ink3); }
+.shot { margin: 18px 0; max-width: 960px; }
+.shot:has(img[height="1018"]) { max-width: 480px; }
+.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--r); }
+.shot figcaption { color: var(--ink2); font-size: 14px; margin-top: 8px; }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://willtoon.com/ko/guides/instatoon-size#article",
+   "headline": "인스타툰 사이즈와 글자 크기",
+   "description": "인스타툰은 1080 × 1350 px, 글자 44 px 이상으로 그리세요. 피드·프로필 비율별 크기, 휴대폰 글자 크기, 영어판까지 정리했어요.",
+   "inLanguage": "ko",
+   "url": "https://willtoon.com/ko/guides/instatoon-size",
+   "image": "https://willtoon.com/og.png",
+   "author": {
+    "@type": "Organization",
+    "name": "Willtoon",
+    "url": "https://willtoon.com/"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "Willtoon",
+    "url": "https://willtoon.com/"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Willtoon",
+     "item": "https://willtoon.com/ko/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "가이드",
+     "item": "https://willtoon.com/ko/guides/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "인스타툰 사이즈와 글자 크기",
+     "item": "https://willtoon.com/ko/guides/instatoon-size"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://willtoon.com/ko/guides/instatoon-size#questions",
+   "inLanguage": "ko",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "정사각형 인스타툰은 안 좋나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "아니요. 4:5보다 화면을 덜 차지하고, 3:4로 보여 주는 프로필 격자에서 좌우가 잘릴 뿐이에요. 제목만 가운데에 두면 괜찮아요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "인스타툰 한 편은 몇 컷이 적당할까요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "한 게시물에 20장까지 올릴 수 있어요. 먼저 한 장에 한두 컷씩, 6~10장으로 시작해 보세요. 첫 장에서 질문을 던지거나 문제를 보여 주고, 마지막 장에서 이야기를 마무리하면 좋아요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "어떤 무료 한글 폰트를 쓰면 좋을까요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "두 가지만 확인하세요. 상업적 이용이 가능한 라이선스인지, 그리고 모든 한글 음절이 들어 있는지예요. 나눔고딕은 11,172자를 모두 담고 있어요. 손글씨 폰트는 글자 수가 적은 경우가 많아요. 예를 들어 Gaegu는 2,350자만 들어 있어서 ‘뷁’ 같은 드문 글자는 빠질 수 있어요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Willtoon으로 번역하면 비용이 얼마나 드나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "그림 한 장에 3크레딧, 텍스트 상자 하나에 2크레딧, 프로젝트마다 고정으로 80크레딧이 들어요. 말풍선이 두 개씩 있는 그림 10장이라면 150크레딧이에요. 새 계정에는 한 달에 300크레딧이 무료로 주어져요."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body class="guide">
+<header class="top">
+<a class="brand" href="/ko/"><img class="brand-mark" src="/logo.svg" width="122" height="38" alt="Willtoon"></a>
+<span class="spacer"></span>
+<a class="btn sm" href="/?lang=ko">앱 열기</a>
+</header>
+<main>
+<nav class="crumbs" aria-label="현재 위치"><a href="/ko/">Willtoon</a> › <a href="/ko/guides/">가이드</a> › <span>인스타툰 사이즈와 글자 크기</span></nav>
+<section id="top">
+<h1>인스타툰 사이즈와 글자 크기</h1>
+<p class="lead">인스타툰 사이즈는 1080 × 1350 px(4:5)로 잡고, 대사는 44 px 이상으로 넣으세요. 휴대폰 화면을 크게 채우고 모든 Instagram 피드에서 잘 보이며 글자도 편하게 읽혀요. 첫 장은 프로필 격자에서 양옆이 조금 잘리니, 좌우 40 px에는 글자를 넣지 마세요.</p>
+<p><a class="btn" href="/?lang=ko">앱 열기</a></p>
+<p class="note">2026년 12월 기준 크기예요. Instagram은 이 기준을 종종 바꿔요.</p>
+</section>
+
+<section id="canvas">
+<h2>캔버스 크기 세 가지, 뭘 고르면 좋을까요?</h2>
+<figure class="shot"><img src="/ko/guides/instatoon-size.webp" width="1200" height="640" alt="실제 비율로 나란히 놓은 인스타툰 캔버스 세 가지예요. 1080 × 1080, 1080 × 1350, 1080 × 1440 px이며, 가운데 캔버스에는 프로필 격자에서 잘리는 좌우 34 px 영역이 표시돼 있어요." loading="lazy" decoding="async"><figcaption>세 가지 크기를 실제 비율로 비교했어요. 프로필 격자는 3:4로 보여서 4:5 그림은 양옆이 약 34 px씩 잘려요</figcaption></figure>
+<div class="tw"><table>
+<tr><th>크기</th><th>비율</th><th>어울리는 용도</th></tr>
+<tr><td>1080&nbsp;×&nbsp;1350 px</td><td>4:5</td><td>가장 무난한 선택이에요. 정사각형보다 면적이 4분의 1 더 넓고, 위아래 두 컷을 넣기 좋아요</td></tr>
+<tr><td>1080&nbsp;×&nbsp;1440 px</td><td>3:4</td><td>프로필 격자에 딱 맞아요. Instagram이 2025년 5월부터 지원해요</td></tr>
+<tr><td>1080&nbsp;×&nbsp;1080 px</td><td>1:1</td><td>한 장에 한 컷, 개그 만화, 다른 곳에도 함께 올릴 연재물에 잘 맞아요</td></tr>
+</table></div>
+<ul class="limits">
+<li><b>게시물 하나엔 크기 하나만 써요.</b> 첫 장이 비율을 정해요. 비율이 다른 장은 첫 장에 맞춰 잘려요.</li>
+<li><b>한 게시물에 최대 20장까지 올라가요.</b> 2024년 8월까지는 10장이었어요.</li>
+<li><b>두 배 크기로 작업하고 1080으로 저장하세요.</b> 2160 × 2700 px로 그리면 줄였을 때 선이 깔끔하고, 인쇄나 굿즈 제작에도 넉넉해요.</li>
+<li><b>화면에선 dpi가 상관없어요.</b> 휴대폰은 픽셀 수만 따져요. 300 dpi는 인쇄할 때만 중요해요.</li>
+</ul>
+</section>
+
+<section id="letters">
+<h2>인스타툰 글자 크기, 얼마나 커야 할까요?</h2>
+<p>캔버스 가로는 1080 px이지만, 많은 휴대폰은 이걸 약 390포인트 너비로 보여 줘요. 그림 전체가 2.8배 작아지는 셈이에요. 태블릿에선 적당해 보이던 30 px 글자가 휴대폰에선 11이 되는데, 대부분 앱의 기본 글자보다 작아요.</p>
+<div class="tw"><table>
+<tr><th>작업 파일에서</th><th>휴대폰에서</th><th>추천 용도</th></tr>
+<tr><td>30 px</td><td>11</td><td>대사로 쓰기엔 너무 작아요</td></tr>
+<tr><td>36 px</td><td>13</td><td>메모, 손글씨 혼잣말</td></tr>
+<tr><td>44 px</td><td>16</td><td>대사 최소 크기</td></tr>
+<tr><td>50 px</td><td>18</td><td>대사로 보기 편한 크기</td></tr>
+<tr><td>80 px 이상</td><td>29</td><td>첫 장 제목</td></tr>
+</table></div>
+<figure class="shot"><img src="/ko/guides/instatoon-letters.webp" width="1200" height="560" alt="같은 말풍선에 글자를 30, 36, 44, 50 px로 넣어 실제 비율로 나란히 비교한 그림이에요. 30 px은 너무 작고 50 px은 편하게 읽혀요." loading="lazy" decoding="async"><figcaption>너비 300 px짜리 같은 말풍선에 넣은 네 가지 글자 크기</figcaption></figure>
+<p>44 px 기준으로 그림 전체 너비엔 한 줄에 한글 20자쯤, 400 px 말풍선엔 8~9자쯤 들어가요. 한 줄에 다 안 들어가면 글자 크기를 줄이지 말고 문장을 줄이세요. 가장 빠른 확인법은 내 휴대폰으로 그림을 보내 팔을 뻗어 읽어 보는 거예요.</p>
+</section>
+
+<section id="english">
+<h2>영어판도 함께 만들고 싶다면</h2>
+<p>인스타툰은 말만 통하면 어디서나 공감하기 좋아요. 그릴 때 아래 세 가지만 챙기면 훨씬 수월해요.</p>
+<ul class="limits">
+<li><b>글자는 별도 레이어에 두세요.</b> 글자가 없는 파일도 하나 저장해 두면, 그 파일 하나로 모든 언어 버전을 만들 수 있어요.</li>
+<li><b>말풍선은 세로보다 가로로 넓게 그리세요.</b> 한글은 거의 아무 데서나 줄을 바꿀 수 있지만, 영어는 단어 사이에서만 줄이 바뀌어요. “UNBELIEVABLE” 같은 긴 단어는 좁고 긴 말풍선에 들어가지 않아요.</li>
+<li><b>여백을 조금 남겨 두세요.</b> 저희 웹사이트 문장으로 재 보니, 같은 글자 크기에서 영어가 한국어보다 6~11% 더 넓었어요. 말풍선 안에 5분의 1쯤 빈 공간을 두면 안심할 수 있어요.</li>
+</ul>
+<figure class="shot"><img src="/ko/guides/instatoon-english.webp" width="1200" height="520" alt="좁고 긴 말풍선과 가로로 넓은 말풍선에 같은 대사를 한국어와 영어로 넣은 모습이에요. 좁은 말풍선에서는 영어 글자가 훨씬 작아져야 해요." loading="lazy" decoding="async"><figcaption>같은 대사, 다른 말풍선: 좁은 말풍선에선 영어가 작아져야 해요</figcaption></figure>
+<p>글자 없는 파일이 없나요? 무료 도구 <a href="/en/tools/empty-bubbles" hreflang="en">말풍선 비우기</a>(영어 페이지)를 쓰면 계정 없이 브라우저에서 말풍선 속 글자를 지울 수 있어요. 아니면 둘 다 Willtoon에 맡겨 보세요. 말풍선을 읽어 번역하고 같은 말풍선에 영어를 식자해 줘요. 각 대사를 원문과 나란히 보면서 내 말투가 아닌 부분만 고치면 돼요.</p>
+<p>영어판은 한 게시물에 섞지 말고 별도 게시물이나 따로 만든 계정에 올리세요. 넘기다가 모르는 언어가 나오면 독자는 그대로 떠나 버려요.</p>
+</section>
+
+<section id="webtoon">
+<h2>인스타툰을 세로 스크롤 웹툰으로 옮기기</h2>
+<p>같은 그림을 위아래로 이어 붙일 수도 있어요. WEBTOON CANVAS는 최대 800 × 1280 px 이미지까지 올릴 수 있어서, 1080 px가 800으로 줄고 44 px 글자도 33이 돼요. 그래도 세로 그림이 휴대폰 너비를 똑같이 채우니까 잘 읽혀요. 컷과 컷 사이엔 최소 200 px 여백을 두세요. WEBTOON 공식 안내서에도 그렇게 나와 있어요. 무료 도구인 <a href="/en/tools/cut-join-webtoons" hreflang="en">긴 이미지 자르고 붙이기</a>(영어 페이지)를 이용하면 계정 없이 브라우저에서 바로 그림들을 하나로 길게 이어 붙일 수 있어요.</p>
+</section>
+
+<section id="questions">
+<h2>자주 묻는 질문</h2>
+<h3>정사각형 인스타툰은 안 좋나요?</h3>
+<p>아니요. 4:5보다 화면을 덜 차지하고, 3:4로 보여 주는 프로필 격자에서 좌우가 잘릴 뿐이에요. 제목만 가운데에 두면 괜찮아요.</p>
+<h3>인스타툰 한 편은 몇 컷이 적당할까요?</h3>
+<p>한 게시물에 20장까지 올릴 수 있어요. 먼저 한 장에 한두 컷씩, 6~10장으로 시작해 보세요. 첫 장에서 질문을 던지거나 문제를 보여 주고, 마지막 장에서 이야기를 마무리하면 좋아요.</p>
+<h3>어떤 무료 한글 폰트를 쓰면 좋을까요?</h3>
+<p>두 가지만 확인하세요. 상업적 이용이 가능한 라이선스인지, 그리고 모든 한글 음절이 들어 있는지예요. 나눔고딕은 11,172자를 모두 담고 있어요. 손글씨 폰트는 글자 수가 적은 경우가 많아요. 예를 들어 Gaegu는 2,350자만 들어 있어서 ‘뷁’ 같은 드문 글자는 빠질 수 있어요.</p>
+<h3>Willtoon으로 번역하면 비용이 얼마나 드나요?</h3>
+<p>그림 한 장에 3크레딧, 텍스트 상자 하나에 2크레딧, 프로젝트마다 고정으로 80크레딧이 들어요. 말풍선이 두 개씩 있는 그림 10장이라면 150크레딧이에요. 새 계정에는 한 달에 300크레딧이 무료로 주어져요.</p>
+</section>
+
+<section id="more">
+<p><a class="btn" href="/?lang=ko">앱 열기</a></p>
+<h2>더 많은 도구와 가이드</h2>
+<ul class="guides">
+<li><a href="/en/tools/empty-bubbles" hreflang="en"><b>말풍선 비우기</b><span>말풍선을 비운 페이지를 받을 수 있어요.</span><small>영어 페이지</small></a></li>
+<li><a href="/en/tools/text-into-bubbles" hreflang="en"><b>말풍선에 글자 넣기</b><span>원하는 말을 적으면 말풍선 안에 알맞게 들어가요.</span><small>영어 페이지</small></a></li>
+<li><a href="/en/tools/cut-join-webtoons" hreflang="en"><b>긴 이미지 자르고 붙이기</b><span>긴 이미지를 페이지별로 자르거나 여러 페이지를 하나로 붙일 수 있어요.</span><small>영어 페이지</small></a></li>
+<li><a href="/en/guides/translate-manga-pdf-cbz-zip" hreflang="en"><b lang="en">Translate a manga PDF, CBZ or ZIP</b><span lang="en">Add the whole file, see the price first, get the same pages back in another language.</span><small>영어 페이지</small></a></li>
+<li><a href="/en/guides/open-source-manga-translator" hreflang="en"><b lang="en">Open source manga translator for your own PC</b><span lang="en">Free, no account, your pages stay on your computer. What it needs and how to install it.</span><small>영어 페이지</small></a></li>
+</ul>
+</section>
+</main>
+<footer>
+<div class="in">
+<a href="/ko/guides/">가이드</a> <a href="/ko/how-to-use">사용법</a> <a href="/security">보안</a> <a href="/legal/privacy#s2-1">개인정보 처리방침</a> <a href="/legal/terms#s1-1">이용약관</a> <a href="/legal/refund#s4-2">환불 정책</a> <a href="/legal/pricing#pr-ko">요금</a> <a href="/legal/terms#seller">사업자 정보</a>
+</div>
+</footer>
+</body>
+</html>

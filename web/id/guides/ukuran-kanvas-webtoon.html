@@ -1,0 +1,439 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Written by tools/make_guides.py from tools/guides/: change it there. -->
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Ukuran kanvas webtoon: gambar, pasang teks, dan upload</title>
+<meta name="description" content="Gambar webtoon selebar 1600 px, upload 800 px. Batas WEBTOON CANVAS, ukuran font webtoon yang tetap terbaca di HP, dan daftar periksa sebelum upload.">
+<link rel="canonical" href="https://willtoon.com/id/guides/ukuran-kanvas-webtoon">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Willtoon">
+<meta property="og:title" content="Ukuran kanvas webtoon: gambar, pasang teks, dan upload">
+<meta property="og:description" content="Gambar webtoon selebar 1600 px, upload 800 px. Batas WEBTOON CANVAS, ukuran font webtoon yang tetap terbaca di HP, dan daftar periksa sebelum upload.">
+<meta property="og:url" content="https://willtoon.com/id/guides/ukuran-kanvas-webtoon">
+<meta property="og:image" content="https://willtoon.com/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Di atas, satu halaman komik berbahasa Korea; di bawah, halaman yang sama yang diterjemahkan Willtoon ke bahasa Inggris, di samping tulisan “Translate comics into many languages”.">
+<meta property="og:locale" content="id_ID">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ukuran kanvas webtoon: gambar, pasang teks, dan upload">
+<meta name="twitter:description" content="Gambar webtoon selebar 1600 px, upload 800 px. Batas WEBTOON CANVAS, ukuran font webtoon yang tetap terbaca di HP, dan daftar periksa sebelum upload.">
+<meta name="twitter:image" content="https://willtoon.com/og.png">
+<meta name="twitter:image:alt" content="Di atas, satu halaman komik berbahasa Korea; di bawah, halaman yang sama yang diterjemahkan Willtoon ke bahasa Inggris, di samping tulisan “Translate comics into many languages”.">
+<link rel="stylesheet" href="/static/uifonts.css" integrity="sha384-sE/9qoL3mUUnnfKVsSjTh9ZbWb4t1dLAMDLw5LShrXWt0eu4pCAB9ohdKURyhCfq" crossorigin="anonymous">
+<style>/* /landing.css */
+:root {
+  --paper: #fbfaf7; --paper2: #f3f1ec; --card: #ffffff; --ink: #16161a; --ink2: #4a4a52; --ink3: #6b6b73; --line: #e4e1da;
+  --accent: #c2381f; --accent-soft: #fbe9e5; --ok: #1f7a4d; --ok-soft: #e3f3ea; --warn: #8a5a00; --warn-soft: #fbf0d9;
+  --r: 12px; --sh: 0 1px 2px rgba(22, 22, 26, .06), 0 8px 24px rgba(22, 22, 26, .08); --sh2: 0 12px 40px rgba(22, 22, 26, .18);
+  --sans: "Willtoon Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans CJK JP",
+    "Hiragino Sans", "Yu Gothic", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --head: "Willtoon Round", "Willtoon Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans CJK JP", "Hiragino Sans", "Yu Gothic", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+:lang(ja) { --sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic",
+  "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; --head: var(--sans); }
+:lang(ko) { --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR",
+  sans-serif; --head: var(--sans); }
+html:lang(ja), html:lang(ja) :lang(ja) {
+  --sans: "Willtoon Sans CJK", "Willtoon JA", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon JA", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; }
+html:lang(ko), html:lang(ko) :lang(ko) {
+  --sans: "Willtoon Sans CJK", "Willtoon KO", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
+    "Noto Sans CJK KR", "Noto Sans KR", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon KO", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
+    "Noto Sans CJK KR", "Noto Sans KR", sans-serif; }
+:lang(zh-hans) { --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+  "Noto Sans CJK SC", "Noto Sans SC", sans-serif; --head: var(--sans); }
+:lang(zh-hant) { --sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC",
+  "Noto Sans TC", sans-serif; --head: var(--sans); }
+html:lang(zh-hans), html:lang(zh-hans) :lang(zh-hans) {
+  --sans: "Willtoon Sans CJK", "Willtoon ZHS", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon ZHS", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; }
+html:lang(zh-hant), html:lang(zh-hant) :lang(zh-hant) {
+  --sans: "Willtoon Sans CJK", "Willtoon ZHT", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei",
+    "Noto Sans CJK TC", "Noto Sans TC", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon ZHT", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei",
+    "Noto Sans CJK TC", "Noto Sans TC", sans-serif; }
+:lang(vi), :lang(pl), :lang(uk) {
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans",
+    "Liberation Sans", "DejaVu Sans", sans-serif;
+  --head: var(--sans); }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.7 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-underline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+html:lang(ko) body { word-break: keep-all; overflow-wrap: break-word; }
+html:lang(ja) body { line-break: strict; }
+@media (max-width: 960px) {
+  body { text-wrap-style: pretty; }
+  html:lang(ja) :is(h1, h2, h3, a.button, .cta) { word-break: auto-phrase; text-wrap-style: pretty; }
+}
+.top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 12px max(20px, calc((100vw - 980px) / 2));
+  background: rgba(251, 250, 247, .92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.brand { font-family: var(--head); font-weight: 700; font-size: 22px; letter-spacing: -.01em; color: var(--ink); text-decoration: none;
+  display: inline-flex; align-items: center; gap: 10px; }
+.brand-mark { display: block; height: 38px; width: auto; }
+@media (forced-colors: active) { .brand-mark { forced-color-adjust: none; background: #fbfaf7; border-radius: 6px; padding: 2px 4px; } }
+.spacer { flex: 1; }
+.soon-line { margin: 0; padding: 7px 16px; background: var(--accent); color: #fff; font-size: 14px; line-height: 1.35; text-align: center; }
+nav.langs { display: flex; flex-wrap: wrap; font-size: 13px; background: var(--paper2); border-radius: 10px; padding: 3px;
+  flex: 0 1 auto; min-width: 0; }
+nav.langs a { flex: 0 0 auto; }
+nav.langs a { padding: 4px 6px; white-space: nowrap; border-radius: 8px; color: var(--ink2); text-decoration: none; }
+nav.langs a:hover { color: var(--ink); }
+nav.langs a[aria-current="page"] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+main { max-width: 980px; margin: 0 auto; padding: 24px 20px 64px; }
+section { margin: 0 0 40px; }
+section + section { border-top: 1px solid var(--line); padding-top: 40px; }
+main p, main ul.limits, main blockquote, .lead { max-width: 68ch; }
+h1, h2, h3 { font-family: var(--head); font-weight: 700; color: var(--ink); }
+h1 { font-size: 44px; line-height: 1.12; letter-spacing: -.02em; margin: 32px 0 16px; max-width: 22ch; }
+h2 { font-size: 26px; line-height: 1.25; margin: 0 0 16px; }
+h3 { font-size: 19px; margin: 24px 0 6px; }
+p { margin: 0 0 14px; color: var(--ink2); }
+.lead { font-size: 19px; line-height: 1.6; color: var(--ink2); }
+.note { color: var(--ink3); font-size: 14.5px; }
+.btn { display: inline-block; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; border: 1px solid var(--accent);
+  padding: 11px 20px; border-radius: 10px; margin: 6px 10px 6px 0; line-height: 1.4; }
+.btn:hover { background: #a92f19; border-color: #a92f19; }
+.btn.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); font-weight: 500; }
+.btn.ghost:hover { border-color: var(--ink3); background: var(--card); }
+.btn.sm { padding: 6px 14px; margin: 0; font-size: 14px; }
+ol.steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+ol.steps li { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); padding: 18px 20px; color: var(--ink2); }
+ol.steps b { display: block; margin-bottom: 6px; font-family: var(--head); font-size: 18px; color: var(--ink); }
+ul.pairs { list-style: none; padding: 0; margin: 0 0 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+ul.pairs li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; text-align: center; font-weight: 600; }
+blockquote { margin: 0 0 16px; padding: 14px 18px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+  border-radius: 0 var(--r) var(--r) 0; color: var(--ink2); }
+ul.limits { padding-left: 22px; margin: 0 0 14px; color: var(--ink2); }
+ul.limits li { margin: 4px 0; }
+code { background: var(--paper2); padding: 1px 6px; border-radius: 4px; font-size: 14px; word-break: break-all;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; }
+footer { border-top: 1px solid var(--line); color: var(--ink3); font-size: 14px; }
+footer a { color: var(--ink2); }
+footer .in { max-width: 980px; margin: 0 auto; padding: 20px 20px 36px; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+footer .note { flex: 1 0 100%; margin: 2px 0 0; }
+footer .seller-line { padding: 0 20px 32px; margin-top: -12px; font-size: 12.5px; line-height: 1.8; text-align: center; overflow-wrap: anywhere; }
+footer .seller-line[hidden] { display: none; }
+footer .sl-it { display: inline-block; }
+footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; padding-left: 7px; }
+@media (max-width: 520px) {
+  footer .seller-line { text-align: left; line-height: 1.6; }
+  footer .sl-it { display: block; }
+  footer .sl-it:not(:last-child)::after { content: none; }
+  footer .seller-line a { display: inline-flex; align-items: center; min-height: 40px; }
+}
+.sec-page main { max-width: 980px; padding: 28px 20px 72px; }
+.sec-page main ul, .sec-page main ol { max-width: 68ch; padding-left: 22px; color: var(--ink2); }
+.sec-page main li { margin: 0 0 10px; }
+.sec-page b { color: var(--ink); }
+.sec-page h1 { font-size: 40px; max-width: none; margin: 28px 0 14px; }
+.sec-page h2 { font-size: 25px; line-height: 1.3; margin: 48px 0 14px; padding-top: 32px; border-top: 1px solid var(--line); }
+.sec-page section + section { border-top: 0; padding-top: 0; }
+.sec-page nav { display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: center; font-size: 14px; color: var(--ink3); }
+.sec-page nav.langs { display: inline-flex; flex-wrap: wrap; gap: 2px; background: var(--paper2); border-radius: 10px; padding: 3px; margin-bottom: 18px; color: transparent; }
+.sec-page nav.langs a { padding: 4px 8px; white-space: nowrap; border-radius: 8px; color: var(--ink2); text-decoration: none; }
+.sec-page nav.langs a.on { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+.sec-page .tw { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); margin: 0 0 16px; }
+.sec-page table { border-collapse: collapse; font-size: 14px; line-height: 1.55; width: 100%; min-width: 560px; }
+.sec-page td, .sec-page th { border: 0; border-bottom: 1px solid var(--line); padding: 12px 14px; vertical-align: top; text-align: left; color: var(--ink2); }
+.sec-page th { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); background: var(--paper2); }
+.sec-page tr:last-child td { border-bottom: 0; }
+.sec-page td:first-child { color: var(--ink); font-weight: 600; }
+.sec-page code { padding: 1px 6px; }
+.sec-page .note { color: var(--ink3); font-size: 14px; }
+.connect-page main code { overflow-wrap: anywhere; word-break: break-word; }
+.connect-page main ul ul { margin-top: 8px; }
+@media (max-width: 520px) {
+  .sec-page main { padding: 16px 16px 48px; }
+  .sec-page h1 { font-size: 30px; margin-top: 18px; }
+  .sec-page h2 { font-size: 21px; margin-top: 36px; padding-top: 24px; }
+  .sec-page td, .sec-page th { padding: 9px 10px; }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  h1 { font-size: 32px; margin-top: 20px; }
+  h2 { font-size: 22px; }
+  .lead { font-size: 17px; }
+  .top { padding: 10px 14px; gap: 8px; }
+  .brand { font-size: 19px; }
+  .brand-mark { height: 32px; }
+  main { padding: 12px 16px 40px; }
+  section { margin-bottom: 28px; }
+  section + section { padding-top: 28px; }
+  ul.pairs { grid-template-columns: repeat(2, 1fr); }
+  nav.langs { flex-wrap: wrap; overflow-x: visible; justify-content: flex-end;
+    -webkit-mask-image: none; mask-image: none; }
+  .btn { display: block; text-align: center; margin: 8px 0; }
+  .btn.sm { display: inline-block; }
+}
+.samples { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.samples li { flex: 1 1 260px; min-width: 0; }
+.sample { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; min-height: 44px; border: 1px solid var(--line);
+  border-radius: 12px; background: var(--card); color: var(--ink); text-decoration: none; }
+.sample:hover { border-color: var(--ink3); }
+.sample img { width: 72px; height: 98px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); flex: none; }
+.sample span { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.sample small { color: var(--ink2); font-size: 14px; }
+.hitl { max-width: 68ch; border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; color: var(--ink); }
+.demo-title { margin-top: 28px; }
+.demo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 760px; }
+.demo figure { margin: 0; }
+.demo a { display: block; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--card); }
+.demo a:hover, .demo a:focus-visible { border-color: var(--ink3); }
+.demo img { display: block; width: 100%; height: auto; }
+.demo figure > img { box-sizing: border-box; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
+.demo figcaption { color: var(--ink2); font-size: 14px; margin-top: 6px; }
+.demo + .note { margin-top: 8px; }
+@media (max-width: 520px) { .demo { grid-template-columns: minmax(0, 1fr); } }
+.guide main { padding-top: 18px; }
+.crumbs { font-size: 14.5px; color: var(--ink2); margin: 0 0 18px; }
+.crumbs a { color: inherit; }
+.crumbs a:hover { color: var(--ink); }
+.guide h1 { max-width: 22ch; }
+.guide h3 { margin-top: 26px; }
+.guide code { overflow-wrap: anywhere; }
+.guide .tw { max-width: 960px; margin: 0 0 16px; overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); }
+.guide table { width: 100%; border-collapse: collapse; font-size: 15.5px; line-height: 1.55; }
+.guide td, .guide th { padding: 10px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; color: var(--ink2); }
+.guide th { font-size: 14px; color: var(--ink3); background: var(--paper2); }
+.guide tr:last-child td { border-bottom: 0; }
+.guide td:first-child { color: var(--ink); font-weight: 600; }
+@media (max-width: 560px) {
+  .guide .words tr { display: grid; grid-template-columns: 7.8em minmax(0, 1fr); grid-template-rows: auto auto; grid-auto-flow: column; border-bottom: 1px solid var(--line); }
+  .guide .words tr:last-child { border-bottom: 0; }
+  .guide .words th, .guide .words td { border-bottom: 0; padding: 2px 14px; }
+  .guide .words tr > :first-child, .guide .words tr > :nth-last-child(2) { padding-top: 9px; }
+  .guide .words tr > :last-child, .guide .words tr > :nth-last-child(3):not(:first-child) { padding-bottom: 9px; }
+  .guide .words tr > :first-child:nth-last-child(3) { grid-row: span 2; }
+  .guide .words td:nth-last-child(2) { color: var(--ink); font-weight: 600; }
+}
+.guide pre { max-width: 68ch; margin: 0 0 16px; padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); white-space: pre-wrap; }
+.guide pre code { padding: 0; border: 0; background: none; font-size: 14.5px; }
+.guides { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+.guides a { display: block; height: 100%; padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); text-decoration: none; }
+.guides a:hover, .guides a:focus-visible { border-color: var(--ink3); }
+.guides b { display: block; font-family: var(--head); font-size: 18px; color: var(--ink); }
+.guides span { display: block; margin-top: 4px; font-size: 15px; color: var(--ink2); }
+.guides small { display: block; margin-top: 8px; font-size: 13.5px; color: var(--ink3); }
+.shot { margin: 18px 0; max-width: 960px; }
+.shot:has(img[height="1018"]) { max-width: 480px; }
+.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--r); }
+.shot figcaption { color: var(--ink2); font-size: 14px; margin-top: 8px; }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://willtoon.com/id/guides/ukuran-kanvas-webtoon#article",
+   "headline": "Ukuran kanvas webtoon",
+   "description": "Gambar webtoon selebar 1600 px, upload 800 px. Batas WEBTOON CANVAS, ukuran font webtoon yang tetap terbaca di HP, dan daftar periksa sebelum upload.",
+   "inLanguage": "id",
+   "url": "https://willtoon.com/id/guides/ukuran-kanvas-webtoon",
+   "image": "https://willtoon.com/og.png",
+   "author": {
+    "@type": "Organization",
+    "name": "Willtoon",
+    "url": "https://willtoon.com/"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "Willtoon",
+    "url": "https://willtoon.com/"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Willtoon",
+     "item": "https://willtoon.com/id/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Panduan",
+     "item": "https://willtoon.com/id/guides/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Ukuran kanvas webtoon",
+     "item": "https://willtoon.com/id/guides/ukuran-kanvas-webtoon"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://willtoon.com/id/guides/ukuran-kanvas-webtoon#questions",
+   "inLanguage": "id",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Bisakah langsung menggambar di ukuran 800 px?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Bisa, tetapi Anda tidak punya cadangan ukuran. Garis tipis akan tampak kasar, dan gambarnya terlalu kecil untuk dicetak."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Sebaiknya berapa panjang satu episode?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "WEBTOON tidak menetapkan panjang pasti. Lihat seri yang Anda suka, hitung jumlah panelnya, lalu mulailah lebih pendek dari rencana Anda. Buku panduan menyarankan agar tiga episode sudah siap saat Anda mulai."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Program apa yang saya perlukan?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Program apa saja yang punya fitur layer dan sanggup menangani kanvas panjang. Ukuran di atas sama di semua program."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Apakah ukurannya sama di platform lain?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Tidak, tiap platform punya batasnya sendiri. Kalau Anda menyimpan berkas 1600 px, Anda bisa membuat versi yang sesuai untuk masing-masing platform."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body class="guide">
+<header class="top">
+<a class="brand" href="/id/"><img class="brand-mark" src="/logo.svg" width="122" height="38" alt="Willtoon"></a>
+<span class="spacer"></span>
+<a class="btn sm" href="/?lang=id">Buka aplikasi</a>
+</header>
+<main>
+<nav class="crumbs" aria-label="Anda di sini"><a href="/id/">Willtoon</a> › <a href="/id/guides/">Panduan</a> › <span>Ukuran kanvas webtoon</span></nav>
+<section id="top">
+<h1>Ukuran kanvas webtoon</h1>
+<p class="lead">Untuk ukuran kanvas webtoon, gambar pada lebar 1600 px lalu upload pada lebar 800 px. WEBTOON CANVAS menerima gambar hingga 800 × 1280 px, maksimal 2 MB per gambar, dengan total 100 gambar dan 20 MB untuk satu kali upload. Kalau gambarnya lebih panjang, sistem akan memotongnya sendiri. Pasang teks dialog setinggi 28 sampai 30 px pada gambar 800 px agar tetap terbaca di HP.</p>
+<p><a class="btn" href="/?lang=id">Buka aplikasi</a></p>
+<p class="note">Batas ini diambil dari buku panduan resmi WEBTOON untuk kreator, dibaca pada 27 Desember 2026. Periksa lagi di sana sebelum upload dalam jumlah besar.</p>
+</section>
+
+<section id="sizes">
+<h2>Dua kanvas: satu untuk menggambar, satu untuk upload</h2>
+<figure class="shot"><img src="/id/guides/ukuran-kanvas.webp" width="1200" height="680" alt="Perbandingan skala dua kanvas: kanvas kerja selebar 1600 piksel dan memanjang, berdampingan dengan versi upload selebar 800 piksel yang dipotong di antara panel menjadi tiga gambar setinggi 1140, 810, dan 680 piksel." loading="lazy" decoding="async"><figcaption>Gambar dengan lebar dua kali lipat, perkecil jadi setengahnya, lalu potong di antara panel</figcaption></figure>
+<div class="tw"><table>
+<tr><th></th><th>Kanvas kerja</th><th>Upload</th></tr>
+<tr><td>Lebar</td><td>1600 px</td><td>800 px</td></tr>
+<tr><td>Panjang</td><td>Selama program Anda masih lancar, misalnya 10.000 px per berkas</td><td>1280 px per gambar</td></tr>
+<tr><td>Resolusi</td><td>dpi tidak berpengaruh di layar; pilih 300 atau lebih kalau nanti ingin dicetak</td><td>Hanya piksel yang dihitung</td></tr>
+<tr><td>Berkas</td><td>Dengan layer, teks dipisah di layer sendiri</td><td>JPG atau PNG, maksimal 2 MB per gambar</td></tr>
+</table></div>
+<p>Mengapa dua kali lipat? Saat gambar diperkecil, garisnya jadi lebih bersih. Selain itu, kalau suatu hari Anda mencetak webtoon atau menjual posternya, piksel berkasnya sudah mencukupi.</p>
+</section>
+
+<section id="limits">
+<h2>Arti batas ini dalam praktik</h2>
+<ul class="limits">
+<li><b>Strip terpanjang:</b> 100 gambar berukuran 1280 px berarti 128.000 px. Tidak ada yang butuh sepanjang itu; ukuran berkas akan membatasi Anda lebih dulu.</li>
+<li><b>20 MB untuk 100 gambar</b> hanya sekitar 200 KB per gambar. Dengan 40 gambar, masing-masing sekitar 500 KB. Simpan sebagai JPG, dan pakai PNG hanya untuk gambar dengan sedikit warna datar.</li>
+<li><b>Potong sendiri.</b> Potongan otomatis bisa jatuh di mana saja, juga di tengah wajah atau balon percakapan. Kalau Anda memotong sendiri di antara dua panel, hal itu tidak terjadi. Alat gratis kami, <a href="/en/tools/cut-join-webtoons" hreflang="en">Potong dan gabung strip panjang</a> (halaman dalam bahasa Inggris), mencari ruang kosong di antara panel untuk Anda, langsung di browser. Setelah itu, periksa tinggi setiap potongan.</li>
+</ul>
+<h3>Sampul</h3>
+<div class="tw"><table>
+<tr><th>Gambar</th><th>Ukuran</th><th>Berkas</th></tr>
+<tr><td>Seri, persegi</td><td>1080 × 1080 px</td><td>Di bawah 500 KB</td></tr>
+<tr><td>Seri, memanjang</td><td>1080 × 1920 px</td><td>Di bawah 700 KB</td></tr>
+<tr><td>Episode</td><td>202 × 142 px (pusat bantuan; buku panduan lama menyebut 160 × 151 px)</td><td>Di bawah 500 KB</td></tr>
+</table></div>
+<p>Semuanya berformat JPG, JPEG, atau PNG, dengan nama berkas yang hanya berisi huruf Inggris dan angka. WEBTOON menyarankan agar tidak memasang teks pada sampul karena sulit dibaca saat tampil kecil.</p>
+</section>
+
+<section id="letters">
+<h2>Ukuran font webtoon: kesalahan paling umum</h2>
+<p>Buku panduan menyebut 12 sampai 30 px sebagai ukuran umum untuk dialog. Namun, banyak HP menampilkan gambar 800 px pada lebar sekitar 390 poin, sehingga semuanya tampak sekitar setengah ukurannya. Teks 12 px di gambar berubah jadi 6. Itu terlalu kecil untuk siapa pun.</p>
+<figure class="shot"><img src="/id/guides/ukuran-huruf.webp" width="1200" height="520" alt="Satu balon percakapan yang sama dengan teks berukuran 14, 20, 28, dan 32 piksel, berdampingan dalam perbandingan yang sebenarnya: 14 terlalu kecil, 28 enak dibaca." loading="lazy" decoding="async"><figcaption>Empat ukuran huruf dalam balon percakapan yang sama, dengan perbandingan sebenarnya</figcaption></figure>
+<div class="tw"><table>
+<tr><th>Di gambar 800 px</th><th>Di kanvas 1600 px</th><th>Di layar HP</th></tr>
+<tr><td>20 px</td><td>40 px</td><td>10, hanya untuk catatan</td></tr>
+<tr><td>28 px</td><td>56 px</td><td>14, pas untuk dialog</td></tr>
+<tr><td>32 px</td><td>64 px</td><td>16, nyaman dibaca</td></tr>
+</table></div>
+<p>Kata-kata dalam bahasa Indonesia panjang. Di situs kami sendiri, teks bahasa Indonesia 17 sampai 20% lebih lebar daripada bahasa Inggris pada ukuran huruf yang sama. Gambarlah balon percakapan sedikit lebih lebar kalau Anda ingin terbit dalam dua bahasa.</p>
+</section>
+
+<section id="space">
+<h2>Jarak antarpanel</h2>
+<p>Dalam webtoon, ruang kosong melambangkan waktu yang berlalu. Buku panduan menyarankan jarak minimal 200 px di antara dua panel, serta 600 sampai 1000 px saat tempat atau waktu berubah. Pada kanvas 1600 px Anda, angkanya dua kali lipat: 400 px, serta 1200 sampai 2000 px. Cliffhanger bekerja paling baik saat pembaca harus menggulir sekali lagi sebelum jawabannya muncul.</p>
+</section>
+
+<section id="checklist">
+<h2>Daftar periksa sebelum upload</h2>
+<ol>
+<li>Strip sudah diperkecil ke lebar 800 px.</li>
+<li>Tidak ada potongan yang mengenai wajah atau balon percakapan.</li>
+<li>Tiap gambar di bawah 2 MB, dan seluruhnya di bawah 20 MB.</li>
+<li>Nama berkas berurutan: 001, 002, 003, bukan 1, 2, 10.</li>
+<li>Sudah Anda baca di HP sendiri, bukan hanya di tablet.</li>
+<li>Satu versi tanpa teks sudah disimpan untuk bahasa lain.</li>
+</ol>
+</section>
+
+<section id="languages">
+<h2>Satu webtoon, pembaca dalam dua bahasa</h2>
+<p>WEBTOON punya pembaca di banyak negara, dan seri berbahasa Inggris menjangkau lebih banyak dari mereka. Anda cukup menggambar sekali dan memasang teks dua kali.</p>
+<figure class="shot"><img src="/id/guides/contoh-id.webp" width="720" height="1018" alt="Satu halaman komik pendek berbahasa Indonesia: teks narasi, balon percakapan, dan efek suara dipasang oleh Willtoon." loading="lazy" decoding="async"><figcaption>Satu halaman komik buatan kami sendiri, diterjemahkan dari bahasa Korea ke bahasa Indonesia oleh Willtoon; lalu kami sesuaikan tampilan teksnya di Mode ubah</figcaption></figure>
+<p>Willtoon membuka gambar, ZIP, atau PDF milik Anda, menerjemahkan balon percakapan, lalu memasang terjemahannya di tempat yang sama. Anda membaca tiap baris di samping teks aslinya dan memperbaiki kalimat yang belum terasa sesuai dengan karakter Anda. Akun baru mendapat 300 kredit gratis per bulan; itu cukup untuk satu proyek hingga sekitar 14 halaman dengan 6 kotak teks per halaman. Kalau Anda ingin memasang teksnya sendiri, alat gratis <a href="/en/tools/empty-bubbles" hreflang="en">Kosongkan balon</a> (halaman dalam bahasa Inggris) memberi Anda halaman dengan balon percakapan kosong. Keduanya ditujukan untuk komik buatan Anda sendiri atau komik yang memang berhak Anda terjemahkan.</p>
+</section>
+
+<section id="questions">
+<h2>Pertanyaan</h2>
+<h3>Bisakah langsung menggambar di ukuran 800 px?</h3>
+<p>Bisa, tetapi Anda tidak punya cadangan ukuran. Garis tipis akan tampak kasar, dan gambarnya terlalu kecil untuk dicetak.</p>
+<h3>Sebaiknya berapa panjang satu episode?</h3>
+<p>WEBTOON tidak menetapkan panjang pasti. Lihat seri yang Anda suka, hitung jumlah panelnya, lalu mulailah lebih pendek dari rencana Anda. Buku panduan menyarankan agar tiga episode sudah siap saat Anda mulai.</p>
+<h3>Program apa yang saya perlukan?</h3>
+<p>Program apa saja yang punya fitur layer dan sanggup menangani kanvas panjang. Ukuran di atas sama di semua program.</p>
+<h3>Apakah ukurannya sama di platform lain?</h3>
+<p>Tidak, tiap platform punya batasnya sendiri. Kalau Anda menyimpan berkas 1600 px, Anda bisa membuat versi yang sesuai untuk masing-masing platform.</p>
+</section>
+
+<section id="more">
+<p><a class="btn" href="/?lang=id">Buka aplikasi</a></p>
+<h2>Alat dan panduan lainnya</h2>
+<ul class="guides">
+<li><a href="/en/tools/empty-bubbles" hreflang="en"><b>Kosongkan balon</b><span>Dapatkan halaman dengan balon kata yang kosong.</span><small>Halaman dalam bahasa Inggris</small></a></li>
+<li><a href="/en/tools/text-into-bubbles" hreflang="en"><b>Tulis teks di balon</b><span>Ketik teks Anda, nanti langsung pas di balon kata.</span><small>Halaman dalam bahasa Inggris</small></a></li>
+<li><a href="/en/tools/cut-join-webtoons" hreflang="en"><b>Potong dan gabung strip panjang</b><span>Potong strip jadi halaman, atau gabung jadi satu strip.</span><small>Halaman dalam bahasa Inggris</small></a></li>
+<li><a href="/en/guides/translate-manga-pdf-cbz-zip" hreflang="en"><b lang="en">Translate a manga PDF, CBZ or ZIP</b><span lang="en">Add the whole file, see the price first, get the same pages back in another language.</span><small>Halaman dalam bahasa Inggris</small></a></li>
+<li><a href="/en/guides/open-source-manga-translator" hreflang="en"><b lang="en">Open source manga translator for your own PC</b><span lang="en">Free, no account, your pages stay on your computer. What it needs and how to install it.</span><small>Halaman dalam bahasa Inggris</small></a></li>
+</ul>
+</section>
+</main>
+<footer>
+<div class="in">
+<a href="/id/guides/">Panduan</a> <a href="/id/how-to-use">Cara pakai</a> <a href="/security">Keamanan</a> <a href="/legal/privacy#s2-2">Privasi</a> <a href="/legal/terms#s1-2">Ketentuan</a> <a href="/legal/refund#s4-3">Pengembalian dana</a> <a href="/legal/pricing#pr-en">Harga</a>
+</div>
+</footer>
+</body>
+</html>

@@ -727,10 +727,10 @@ const ABOUT_I18N = {
     "k.browser": "browser feature", "k.ffExt": "Firefox extension (also on Android)", "k.ext3": "Firefox, Chrome and Edge extension",
     "k.desktop": "desktop app", "k.cli": "command line", "k.phone": "phone",
     "t.browser.name": "Your browser's own “Save page as…”",
-    "t.browser.line": "Every browser can save a page with its pictures (Save page as…), or a single picture (right-click → Save image as).",
+    "t.browser.line": "Every browser can save a page with its pictures (Save page as…), or a single picture (right-click → Save image as). In Safari, save the pictures one by one.",
     "t.browser.meta": "Every desktop browser", "t.browser.link": "Chrome help",
     "t.picka.line": "A browser extension that saves the pictures of the open tab, one by one or together as a ZIP file.",
-    "t.picka.fact": "When you save many at once, choose ZIP: the import box takes .zip, not .tar.",
+    "t.picka.fact": "When you save many at once, choose ZIP in the add-on's options: the import box takes .zip, not .tar.",
     "t.picka.meta": "Firefox (desktop and Android)",
     "t.dai.line": "A browser extension that lists the pictures of the open page, filters them by size or type, and saves them as a ZIP file.",
     "t.dai.fact": "Opens its author's web page after install and after some updates (you can turn this off in its options).",
@@ -829,11 +829,11 @@ const ABOUT_I18N = {
     "k.cli": "コマンドライン",
     "k.phone": "スマートフォン",
     "t.browser.name": "ブラウザ標準の「名前を付けて保存…」",
-    "t.browser.line": "どのブラウザでも、ページを画像ごと保存したり（「名前を付けて保存…」）、画像1枚を保存したり（右クリック →「画像を別名で保存…」）できます。",
+    "t.browser.line": "どのブラウザでも、ページを画像ごと保存したり（「名前を付けて保存…」）、画像1枚を保存したり（右クリック →「名前を付けて画像を保存…」）できます。Safariでは、画像を1枚ずつ保存してください。",
     "t.browser.meta": "すべてのデスクトップブラウザ",
     "t.browser.link": "Chromeヘルプ",
     "t.picka.line": "開いているタブの画像を、1枚ずつ、またはZIPファイルにまとめて保存するブラウザ拡張機能です。",
-    "t.picka.fact": "一度にたくさん保存するときはZIPを選んでください。取り込み欄は.zipに対応しており、.tarには対応していません。",
+    "t.picka.fact": "一度にたくさん保存するときは拡張機能のオプションでZIPを選んでください。取り込み欄は.zipに対応しており、.tarには対応していません。",
     "t.picka.meta": "Firefox（デスクトップとAndroid）",
     "t.dai.line": "開いているページの画像を一覧にし、サイズや種類で絞り込んで、ZIPファイルとして保存するブラウザ拡張機能です。",
     "t.dai.fact": "インストール後と一部の更新後に、作者のウェブページを開きます（オプションでオフにできます）。",
@@ -935,11 +935,11 @@ const ABOUT_I18N = {
     "k.cli": "명령줄",
     "k.phone": "휴대폰",
     "t.browser.name": "브라우저 자체의 “다른 이름으로 저장…”",
-    "t.browser.line": "모든 브라우저는 페이지를 그림과 함께 저장하거나(다른 이름으로 저장…), 그림 한 장을 저장할 수 있어요(오른쪽 클릭 → 이미지를 다른 이름으로 저장…).",
+    "t.browser.line": "모든 브라우저는 페이지를 그림과 함께 저장하거나(다른 이름으로 저장…), 그림 한 장을 저장할 수 있어요(오른쪽 클릭 → 이미지를 다른 이름으로 저장…). Safari에서는 그림을 한 장씩 저장하세요.",
     "t.browser.meta": "모든 데스크톱 브라우저",
     "t.browser.link": "Chrome 도움말",
     "t.picka.line": "열려 있는 탭의 그림을 한 장씩, 또는 ZIP 파일로 한꺼번에 저장하는 브라우저 확장 프로그램이에요.",
-    "t.picka.fact": "한꺼번에 많이 저장할 때는 ZIP을 고르세요. 가져오기 상자는 .zip은 받고 .tar는 받지 않아요.",
+    "t.picka.fact": "한꺼번에 많이 저장할 때는 확장 프로그램 옵션에서 ZIP을 고르세요. 가져오기 상자는 .zip은 받고 .tar는 받지 않아요.",
     "t.picka.meta": "Firefox(데스크톱과 Android)",
     "t.dai.line": "열려 있는 페이지의 그림을 목록으로 보여 주고, 크기나 종류로 걸러서 ZIP 파일로 저장하는 브라우저 확장 프로그램이에요.",
     "t.dai.fact": "설치한 뒤와 일부 업데이트 뒤에 제작자의 웹 페이지를 열어요(옵션에서 끌 수 있어요).",
@@ -1041,11 +1041,11 @@ const ABOUT_I18N = {
     "k.cli": "línea de comandos",
     "k.phone": "teléfono",
     "t.browser.name": "«Guardar como…» de tu navegador",
-    "t.browser.line": "Todos los navegadores pueden guardar una página con sus imágenes (Guardar como…) o una sola imagen (clic derecho → Guardar imagen como…).",
+    "t.browser.line": "Todos los navegadores pueden guardar una página con sus imágenes (Guardar como…) o una sola imagen (clic derecho → Guardar imagen como…). En Safari, guarda las imágenes una por una.",
     "t.browser.meta": "Todos los navegadores de escritorio",
     "t.browser.link": "Ayuda de Chrome",
     "t.picka.line": "Una extensión del navegador que guarda las imágenes de la pestaña abierta, una a una o juntas en un archivo ZIP.",
-    "t.picka.fact": "Cuando guardes muchas a la vez, elige ZIP: el cuadro de importación acepta .zip, no .tar.",
+    "t.picka.fact": "Cuando guardes muchas a la vez, elige ZIP en las opciones de la extensión: el cuadro de importación acepta .zip, no .tar.",
     "t.picka.meta": "Firefox (escritorio y Android)",
     "t.dai.line": "Una extensión del navegador que lista las imágenes de la página abierta, las filtra por tamaño o tipo y las guarda en un archivo ZIP.",
     "t.dai.fact": "Abre la página web de su autor tras la instalación y tras algunas actualizaciones (puedes desactivarlo en sus opciones).",
@@ -1147,11 +1147,11 @@ const ABOUT_I18N = {
     "k.cli": "linha de comando",
     "k.phone": "celular",
     "t.browser.name": "“Salvar como…” do seu navegador",
-    "t.browser.line": "Todo navegador pode salvar uma página com as imagens (Salvar como…) ou uma imagem só (botão direito → Salvar imagem como…).",
+    "t.browser.line": "Todo navegador pode salvar uma página com as imagens (Salvar como…) ou uma imagem só (botão direito → Salvar imagem como…). No Safari, salve as imagens uma por uma.",
     "t.browser.meta": "Todo navegador de computador",
     "t.browser.link": "Ajuda do Chrome",
     "t.picka.line": "Uma extensão do navegador que salva as imagens da aba aberta, uma a uma ou juntas em um arquivo ZIP.",
-    "t.picka.fact": "Quando salvar muitas de uma vez, escolha ZIP: a caixa de importação aceita .zip, não .tar.",
+    "t.picka.fact": "Quando salvar muitas de uma vez, escolha ZIP nas opções da extensão: a caixa de importação aceita .zip, não .tar.",
     "t.picka.meta": "Firefox (computador e Android)",
     "t.dai.line": "Uma extensão do navegador que lista as imagens da página aberta, filtra por tamanho ou tipo e salva em um arquivo ZIP.",
     "t.dai.fact": "Abre a página do autor depois da instalação e de algumas atualizações (você pode desativar isso nas opções dela).",
@@ -1253,11 +1253,11 @@ const ABOUT_I18N = {
     "k.cli": "Kommandozeile",
     "k.phone": "Smartphone",
     "t.browser.name": "„Seite speichern unter…“ deines Browsers",
-    "t.browser.line": "Jeder Browser kann eine Seite mit ihren Bildern speichern (Seite speichern unter…) oder ein einzelnes Bild (Rechtsklick → Bild speichern unter…).",
+    "t.browser.line": "Jeder Browser kann eine Seite mit ihren Bildern speichern (Seite speichern unter…) oder ein einzelnes Bild (Rechtsklick → Bild speichern unter…). Speichere die Bilder in Safari einzeln.",
     "t.browser.meta": "Jeder Desktop-Browser",
     "t.browser.link": "Chrome-Hilfe",
     "t.picka.line": "Eine Browser-Erweiterung, die die Bilder des geöffneten Tabs einzeln oder zusammen als ZIP-Datei speichert.",
-    "t.picka.fact": "Wenn du viele auf einmal speicherst, wähle ZIP: Das Importfeld nimmt .zip, nicht .tar.",
+    "t.picka.fact": "Wenn du viele auf einmal speicherst, wähle in den Optionen der Erweiterung ZIP: Das Importfeld nimmt .zip, nicht .tar.",
     "t.picka.meta": "Firefox (Desktop und Android)",
     "t.dai.line": "Eine Browser-Erweiterung, die die Bilder der geöffneten Seite auflistet, nach Größe oder Typ filtert und als ZIP-Datei speichert.",
     "t.dai.fact": "Öffnet nach der Installation und nach manchen Updates die Webseite ihres Autors (in ihren Optionen abschaltbar).",
@@ -1359,11 +1359,11 @@ const ABOUT_I18N = {
     "k.cli": "командная строка",
     "k.phone": "телефон",
     "t.browser.name": "«Сохранить как…» в вашем браузере",
-    "t.browser.line": "Любой браузер может сохранить страницу вместе с картинками (Сохранить как…) или одну картинку (правая кнопка → Сохранить картинку как…).",
+    "t.browser.line": "Любой браузер может сохранить страницу вместе с картинками (Сохранить как…) или одну картинку (правая кнопка → Сохранить картинку как…). В Safari сохраняйте картинки по одной.",
     "t.browser.meta": "Любой браузер для компьютера",
     "t.browser.link": "Справка Chrome",
     "t.picka.line": "Расширение браузера, которое сохраняет картинки с открытой вкладки по одной или все вместе в ZIP-файл.",
-    "t.picka.fact": "Если сохраняете сразу много, выберите ZIP: поле импорта принимает .zip, а не .tar.",
+    "t.picka.fact": "Если сохраняете сразу много, выберите ZIP в настройках расширения: поле импорта принимает .zip, а не .tar.",
     "t.picka.meta": "Firefox (компьютер и Android)",
     "t.dai.line": "Расширение браузера, которое показывает список картинок с открытой страницы, фильтрует их по размеру или типу и сохраняет в ZIP-файл.",
     "t.dai.fact": "После установки и после некоторых обновлений открывает веб-страницу своего автора (в настройках расширения это можно отключить).",
@@ -1465,11 +1465,11 @@ const ABOUT_I18N = {
     "k.cli": "命令行",
     "k.phone": "手机",
     "t.browser.name": "浏览器自带的“另存为…”",
-    "t.browser.line": "每个浏览器都能把一个页面连同图片保存下来（另存为…），或只保存一张图片（右键 → 图片另存为…）。",
+    "t.browser.line": "每个浏览器都能把一个页面连同图片保存下来（另存为…），或只保存一张图片（右键 → 图片另存为…）。在 Safari 里，请一张一张保存图片。",
     "t.browser.meta": "所有桌面浏览器",
     "t.browser.link": "Chrome 帮助",
     "t.picka.line": "一个浏览器扩展，把当前标签页的图片一张张保存，或打包成一个 ZIP 文件一起保存。",
-    "t.picka.fact": "一次保存很多张时请选 ZIP：导入框接受 .zip，不接受 .tar。",
+    "t.picka.fact": "一次保存很多张时，请在扩展的选项里选 ZIP：导入框接受 .zip，不接受 .tar。",
     "t.picka.meta": "Firefox（桌面和 Android）",
     "t.dai.line": "一个浏览器扩展，列出当前页面的图片，按大小或类型筛选，再保存成一个 ZIP 文件。",
     "t.dai.fact": "安装后以及某些更新后会打开作者的网页（可在它的选项里关掉）。",
@@ -1571,11 +1571,11 @@ const ABOUT_I18N = {
     "k.cli": "命令列",
     "k.phone": "手機",
     "t.browser.name": "瀏覽器內建的「另存新檔…」",
-    "t.browser.line": "每個瀏覽器都能把一個頁面連同圖片儲存下來（另存新檔…），或只儲存一張圖片（按右鍵 → 另存圖片…）。",
+    "t.browser.line": "每個瀏覽器都能把一個頁面連同圖片儲存下來（另存新檔…），或只儲存一張圖片（按右鍵 → 另存圖片…）。在 Safari 裡，請一張一張儲存圖片。",
     "t.browser.meta": "所有桌面瀏覽器",
     "t.browser.link": "Chrome 說明",
     "t.picka.line": "一個瀏覽器擴充功能，把目前分頁的圖片一張張儲存，或打包成一個 ZIP 檔一起儲存。",
-    "t.picka.fact": "一次儲存很多張時請選 ZIP：匯入框接受 .zip，不接受 .tar。",
+    "t.picka.fact": "一次儲存很多張時，請在擴充功能的選項裡選 ZIP：匯入框接受 .zip，不接受 .tar。",
     "t.picka.meta": "Firefox（桌面和 Android）",
     "t.dai.line": "一個瀏覽器擴充功能，列出目前頁面的圖片，依大小或類型篩選，再儲存成一個 ZIP 檔。",
     "t.dai.fact": "安裝後以及某些更新後會開啟作者的網頁（可在它的選項裡關掉）。",
@@ -1677,11 +1677,11 @@ const ABOUT_I18N = {
     "k.cli": "командний рядок",
     "k.phone": "телефон",
     "t.browser.name": "«Зберегти як…» у вашому браузері",
-    "t.browser.line": "Будь-який браузер може зберегти сторінку разом із зображеннями (Зберегти як…) або одне зображення (права кнопка → Зберегти зображення як…).",
+    "t.browser.line": "Будь-який браузер може зберегти сторінку разом із зображеннями (Зберегти як…) або одне зображення (права кнопка → Зберегти зображення як…). У Safari зберігайте зображення по одному.",
     "t.browser.meta": "Будь-який браузер для комп’ютера",
     "t.browser.link": "Довідка Chrome",
     "t.picka.line": "Розширення браузера, яке зберігає зображення відкритої вкладки по одному або всі разом у ZIP-файл.",
-    "t.picka.fact": "Коли зберігаєте багато одразу, виберіть ZIP: поле імпорту приймає .zip, а не .tar.",
+    "t.picka.fact": "Коли зберігаєте багато одразу, виберіть ZIP у налаштуваннях розширення: поле імпорту приймає .zip, а не .tar.",
     "t.picka.meta": "Firefox (комп’ютер і Android)",
     "t.dai.line": "Розширення браузера, яке перелічує зображення відкритої сторінки, відбирає їх за розміром чи типом і зберігає в ZIP-файл.",
     "t.dai.fact": "Після встановлення та після деяких оновлень відкриває вебсторінку свого автора (у налаштуваннях розширення це можна вимкнути).",
@@ -1783,11 +1783,11 @@ const ABOUT_I18N = {
     "k.cli": "dòng lệnh",
     "k.phone": "điện thoại",
     "t.browser.name": "“Lưu trang thành…” của trình duyệt",
-    "t.browser.line": "Trình duyệt nào cũng lưu được một trang cùng ảnh của nó (Lưu trang thành…) hoặc một ảnh riêng (nhấp chuột phải → Lưu hình ảnh thành…).",
+    "t.browser.line": "Trình duyệt nào cũng lưu được một trang cùng ảnh của nó (Lưu trang thành…) hoặc một ảnh riêng (nhấp chuột phải → Lưu hình ảnh thành…). Trong Safari, hãy lưu từng ảnh một.",
     "t.browser.meta": "Mọi trình duyệt máy tính",
     "t.browser.link": "Trợ giúp Chrome",
     "t.picka.line": "Một tiện ích mở rộng trình duyệt lưu các ảnh của tab đang mở, từng ảnh một hoặc gộp trong một tệp ZIP.",
-    "t.picka.fact": "Khi lưu nhiều ảnh cùng lúc, hãy chọn ZIP: ô nhập nhận .zip, không nhận .tar.",
+    "t.picka.fact": "Khi lưu nhiều ảnh cùng lúc, hãy chọn ZIP trong tùy chọn của tiện ích mở rộng: ô nhập nhận .zip, không nhận .tar.",
     "t.picka.meta": "Firefox (máy tính và Android)",
     "t.dai.line": "Một tiện ích mở rộng trình duyệt liệt kê các ảnh của trang đang mở, lọc theo kích thước hoặc loại, rồi lưu thành một tệp ZIP.",
     "t.dai.fact": "Mở trang web của tác giả sau khi cài và sau một số lần cập nhật (có thể tắt trong tùy chọn của nó).",
@@ -1889,11 +1889,11 @@ const ABOUT_I18N = {
     "k.cli": "ligne de commande",
     "k.phone": "téléphone",
     "t.browser.name": "« Enregistrer sous… » de votre navigateur",
-    "t.browser.line": "Tous les navigateurs peuvent enregistrer une page avec ses images (Enregistrer sous…) ou une seule image (clic droit → Enregistrer l'image sous…).",
+    "t.browser.line": "Tous les navigateurs peuvent enregistrer une page avec ses images (Enregistrer sous…) ou une seule image (clic droit → Enregistrer l'image sous…). Dans Safari, enregistrez les images une par une.",
     "t.browser.meta": "Tous les navigateurs de bureau",
     "t.browser.link": "Aide de Chrome",
     "t.picka.line": "Une extension de navigateur qui enregistre les images de l'onglet ouvert, une par une ou ensemble dans un fichier ZIP.",
-    "t.picka.fact": "Quand vous en enregistrez beaucoup à la fois, choisissez ZIP : la zone d'import accepte .zip, pas .tar.",
+    "t.picka.fact": "Quand vous en enregistrez beaucoup à la fois, choisissez ZIP dans les options de l'extension : la zone d'import accepte .zip, pas .tar.",
     "t.picka.meta": "Firefox (bureau et Android)",
     "t.dai.line": "Une extension de navigateur qui liste les images de la page ouverte, les filtre par taille ou par type et les enregistre dans un fichier ZIP.",
     "t.dai.fact": "Ouvre la page web de son auteur après l'installation et après certaines mises à jour (désactivable dans ses options).",
@@ -1995,11 +1995,11 @@ const ABOUT_I18N = {
     "k.cli": "baris perintah",
     "k.phone": "ponsel",
     "t.browser.name": "“Simpan sebagai…” di peramban Anda",
-    "t.browser.line": "Setiap peramban bisa menyimpan halaman beserta gambarnya (Simpan sebagai…) atau satu gambar (klik kanan → Simpan gambar sebagai…).",
+    "t.browser.line": "Setiap peramban bisa menyimpan halaman beserta gambarnya (Simpan sebagai…) atau satu gambar (klik kanan → Simpan gambar sebagai…). Di Safari, simpan gambarnya satu per satu.",
     "t.browser.meta": "Semua peramban desktop",
     "t.browser.link": "Bantuan Chrome",
     "t.picka.line": "Ekstensi peramban yang menyimpan gambar di tab yang terbuka, satu per satu atau sekaligus dalam berkas ZIP.",
-    "t.picka.fact": "Saat menyimpan banyak sekaligus, pilih ZIP: kotak impor menerima .zip, bukan .tar.",
+    "t.picka.fact": "Saat menyimpan banyak sekaligus, pilih ZIP di opsi ekstensi: kotak impor menerima .zip, bukan .tar.",
     "t.picka.meta": "Firefox (desktop dan Android)",
     "t.dai.line": "Ekstensi peramban yang menampilkan daftar gambar di halaman yang terbuka, menyaringnya menurut ukuran atau jenis, dan menyimpannya dalam berkas ZIP.",
     "t.dai.fact": "Membuka halaman web pembuatnya setelah pemasangan dan setelah beberapa pembaruan (bisa dimatikan di opsinya).",
@@ -2101,11 +2101,11 @@ const ABOUT_I18N = {
     "k.cli": "riga di comando",
     "k.phone": "telefono",
     "t.browser.name": "«Salva con nome…» del tuo browser",
-    "t.browser.line": "Ogni browser può salvare una pagina con le sue immagini (Salva con nome…) o una sola immagine (clic destro → Salva immagine con nome…).",
+    "t.browser.line": "Ogni browser può salvare una pagina con le sue immagini (Salva con nome…) o una sola immagine (clic destro → Salva immagine con nome…). In Safari, salva le immagini una alla volta.",
     "t.browser.meta": "Ogni browser desktop",
     "t.browser.link": "Guida di Chrome",
     "t.picka.line": "Un'estensione del browser che salva le immagini della scheda aperta, una alla volta o insieme in un file ZIP.",
-    "t.picka.fact": "Quando ne salvi molte insieme, scegli ZIP: il riquadro di importazione accetta .zip, non .tar.",
+    "t.picka.fact": "Quando ne salvi molte insieme, scegli ZIP nelle opzioni dell'estensione: il riquadro di importazione accetta .zip, non .tar.",
     "t.picka.meta": "Firefox (desktop e Android)",
     "t.dai.line": "Un'estensione del browser che elenca le immagini della pagina aperta, le filtra per dimensione o tipo e le salva in un file ZIP.",
     "t.dai.fact": "Apre la pagina web dell'autore dopo l'installazione e dopo alcuni aggiornamenti (puoi disattivarlo nelle opzioni).",
@@ -2207,11 +2207,11 @@ const ABOUT_I18N = {
     "k.cli": "wiersz poleceń",
     "k.phone": "telefon",
     "t.browser.name": "„Zapisz jako…” w twojej przeglądarce",
-    "t.browser.line": "Każda przeglądarka może zapisać stronę z jej obrazami (Zapisz jako…) albo jeden obraz (prawy przycisk → Zapisz obraz jako…).",
+    "t.browser.line": "Każda przeglądarka może zapisać stronę z jej obrazami (Zapisz jako…) albo jeden obraz (prawy przycisk → Zapisz obraz jako…). W Safari zapisuj obrazy pojedynczo.",
     "t.browser.meta": "Każda przeglądarka na komputer",
     "t.browser.link": "Pomoc Chrome",
     "t.picka.line": "Rozszerzenie przeglądarki, które zapisuje obrazy z otwartej karty, pojedynczo albo razem w pliku ZIP.",
-    "t.picka.fact": "Gdy zapisujesz wiele naraz, wybierz ZIP: pole importu przyjmuje .zip, nie .tar.",
+    "t.picka.fact": "Gdy zapisujesz wiele naraz, wybierz ZIP w opcjach rozszerzenia: pole importu przyjmuje .zip, nie .tar.",
     "t.picka.meta": "Firefox (komputer i Android)",
     "t.dai.line": "Rozszerzenie przeglądarki, które wyświetla listę obrazów z otwartej strony, filtruje je według rozmiaru lub typu i zapisuje w pliku ZIP.",
     "t.dai.fact": "Po instalacji i po niektórych aktualizacjach otwiera stronę internetową autora (możesz to wyłączyć w opcjach rozszerzenia).",
@@ -2298,7 +2298,7 @@ function abT(key, vars) {
 // tool is started or linked from the import step itself.
 (function () {
   "use strict";
-  const CHECKED = "2026-12-12";   // the day the tools list was checked (research list §5: checked again before each release)
+  const CHECKED = "2026-12-28";   // the day the tools list was checked (research list §5: checked again before each release)
   // a plain address for a mailto: link (the letters only, as web/contact.js TO_RE: it can hold no ?, & or #)
   const TO_RE = /^[A-Za-z0-9._+-]{1,64}@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
   const $id = (id) => document.getElementById(id);
@@ -2323,7 +2323,7 @@ function abT(key, vars) {
         links: [["httrack.com", "https://www.httrack.com/"]] } ] },
     { h: "g.cli", rows: [
       { lit: "gallery-dl", own: true, kind: "k.cli", line: "t.gallerydl.line", meta: ["m.os3", ["m.open", { lic: "GPL-2.0" }]],
-        links: [["github.com/mikf/gallery-dl", "https://github.com/mikf/gallery-dl"]] },
+        links: [["codeberg.org/mikf/gallery-dl", "https://codeberg.org/mikf/gallery-dl"]] },
       { lit: "GNU Wget", kind: "k.cli", line: "t.wget.line", meta: ["m.os3", ["m.open", { lic: "GPL-3.0-or-later" }]],
         links: [["gnu.org/software/wget", "https://www.gnu.org/software/wget/"]] } ] },
     { h: "g.phone", rows: [
@@ -2332,6 +2332,8 @@ function abT(key, vars) {
       { name: "t.ios.name", kind: "k.phone", line: "t.ios.line", meta: ["t.ios.meta"], links: [] } ] },
   ];
   /* hosted */
+  // the languages that have a list of guides of their own (folders of tools/guides; tests/test_seo.py compares)
+  const GUIDES_IN = ["en", "es", "id", "ja", "ko", "pt", "ru", "vi", "zh-hans"];
   // our own free tools (pages of willtoon.com, tools/make_guides.py): the picture, the keys of its name and of its
   // half a sentence, the page. A tool stands here only once its page is live.
   const FREE = [{ pic: "/tools/empty.svg", name: "free.empty", line: "free.emptyL", href: "/en/tools/empty-bubbles" },
@@ -2381,6 +2383,10 @@ function abT(key, vars) {
     $id("ab-howto").setAttribute("href", `/static/howto/${aboutLang()}.html`);
     /* hosted */
     if (h) $id("ab-howto").setAttribute("href", `/${aboutLang()}/how-to-use`);
+    // the guides: the list in the bar's language where there is one, else the English one
+    const gl = GUIDES_IN.includes(aboutLang()) ? aboutLang() : "en";
+    $id("ab-guides").setAttribute("href", `/${gl}/guides/`);
+    $id("ab-guides").setAttribute("hreflang", gl);
     /* /hosted */
     // GitHub: once the address is written (a release), and always on the live hosted site (features.legal: AGPL-3.0 §13,
     // the source of the page served from the network, as the old footer's "Source code")
@@ -2507,7 +2513,9 @@ function abT(key, vars) {
     fill();
     $id("ab-box").scrollTop = 0;   // (the overlay scrolls, not the box inside it)
     ovOpen("ab-box", !!OV.open && OV.open !== "ab-box");
-    if (at) $id(at)?.scrollIntoView({ block: "start" });   // (from the import box: straight to the programs that save pages)
+    // from the import box: straight to the programs that save pages. The heading takes the focus: Safari brings a newly
+    // focused button (here Close) into sight a moment later, and the box would jump back to its top
+    if (at) { $id(at)?.focus({ preventScroll: true }); $id(at)?.scrollIntoView({ block: "start" }); }
   }
 
   // ---------------------------------------------------------------- wiring

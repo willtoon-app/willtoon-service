@@ -76,15 +76,25 @@
   }
   /** A page as this tool keeps it: its bytes, what it is, its sum for the ZIP. */
   async function pageOf(blob, bytes) { const b = bytes || await C.u8(blob); return { ...C.lookAt(b), blob, crc: C.crc32(b) }; }
+  /** Is a corner of it nothing but one even grey? So a JPG looks where the file has no more of it: in its last corner, or in another one when the camera was turned. */
+  function endsGrey(i, w, h) {
+    const c = document.createElement("canvas"); c.width = 8; c.height = 2; const g = c.getContext("2d", { alpha: false });
+    [[0, 0], [w - 2, 0], [0, h - 2], [w - 2, h - 2]].forEach(([x, y], k) => g.drawImage(i, x, y, 2, 2, 2 * k, 0, 2, 2)); const d = g.getImageData(0, 0, 8, 2).data;
+    return [0, 1, 2, 3].some((k) => { const a = [0, 1, 8, 9].flatMap((o) => [...d.subarray((o + 2 * k) * 4, (o + 2 * k) * 4 + 3)]), lo = Math.min(...a), hi = Math.max(...a); return hi - lo < 5 && lo > 60 && hi < 200; });
+  }
   /** A picture from somebody's file -> a page, or null when it is none that opens here. */
   async function readPage(blob, crc) {
     if (!blob.size || blob.size > C.LIMIT.one) return null;
-    const p = await pageOf(blob); if (!C.PICTURE.test(p.type)) return null;
-    const hurt = crc !== undefined && crc !== p.crc || p.type === "png" && p.colour === 3 && !p.list;   // (a wrong check sum, or a PNG without its colours: it goes in when it still opens, and is named)
+    let p = await pageOf(blob); if (!C.PICTURE.test(p.type)) return null;
+    let hurt = crc !== undefined && crc !== p.crc || p.type === "png" && p.colour === 3 && !p.list;   // (a wrong check sum, or a PNG without its colours: it goes in when it still opens, and is named)
     if (!C.KEEP.test(p.type)) return asJpg(p).then((q) => ({ ...q, hurt }), () => null);
     if (p.whole && p.w && p.h && !hurt) return p;
     if (p.w * p.h > OPEN) return null;
-    try { const i = await opened(blob); p.w ||= i.width || i.naturalWidth; p.h ||= i.height || i.naturalHeight; i.close?.(); return { ...p, hurt }; } catch (e) { return null; }   // (cut off: does it still open?)
+    const cut = p.cut; if (cut) p = await pageOf(new Blob([blob, new Uint8Array([0xff, 0xd9])]));   // (with an end mark every browser and every reader shows all that is there)
+    try {
+      const i = await opened(p.blob), w = i.width || i.naturalWidth, h = i.height || i.naturalHeight; p.w ||= w; p.h ||= h;
+      hurt ||= cut ? p.steps || endsGrey(i, w, h) : !p.whole && p.type !== "jpg"; i.close?.(); return { ...p, hurt };   // (cut off: it goes in when it still opens, and is named; one that lacks only the end mark is whole)
+    } catch (e) { return null; }
   }
 
   // ---------------------------------------------------------------- the part for PDF or CBR files, loaded once and only for such a file
@@ -382,7 +392,7 @@
   });
   addEventListener("paste", (e) => { const f = [...e.clipboardData?.files || []]; if (f.length) { e.preventDefault(); begin(f); } });
   $("tl-example").addEventListener("click", async () => {
-    const my = turn;                                               // (it comes late, and somebody chose an own comic meanwhile: that one stays)
+    const my = ++turn; $("tl-sorry").hidden = true; show("work"); part(0, SAY.open);   // (on a slow line, too, one sees that it began; an own comic chosen meanwhile stays)
     try { const r = await fetch("/en/tools/convert-example.cbz"); if (!r.ok) throw new Error("load"); const b = await r.blob(); if (my === turn) begin([new File([b], "Our example.cbz")]); } catch (e) { if (my === turn) sorry(SAY.net); }
   });
   const fresh = () => { turn++; kept = apart = false; back = null; $("tc-files").replaceChildren(); $("tl-sorry").hidden = true; making++; clearTimeout(later); pages = []; undo = []; made = null; book = null; queue.clear(); seen.disconnect(); list.replaceChildren(); show("start"); $("tl-file").focus({ preventScroll: true }); };

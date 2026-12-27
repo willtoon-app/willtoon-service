@@ -5,7 +5,7 @@
 (() => {
   const $ = (id) => document.getElementById(id), box = $("tl"), pic = $("tl-pic"), over = $("tl-over"), g = pic.getContext("2d", { willReadFrequently: true });
   const SAY = {
-    open: "Opening your page…", find: "Looking for the words…", first: "Getting the tool ready…", again: "Save the picture",
+    open: "Opening your page…", find: "Looking for the words…", first: "Getting the tool ready…", come: (n) => `Getting the tool ready… ${n} of about 9 MB`, again: "Save the picture",
     done: "Done. The words are gone.", art: "Words drawn on the picture itself usually stay as they are.",
     small: "Your picture was very big, so it is a little smaller now.",
     none: "We found no words in bubbles here. If you see some, rub them out yourself.",
@@ -14,6 +14,8 @@
     book: "This is a whole book. Here it goes one picture at a time, so please choose a single page.",
     big: "This picture is too big for this page. Cut it into shorter pieces and try one of them.",
     one: "You dropped several pictures. This page takes one at a time, so this is the first.",
+    later: "One picture at a time, please. When this one is done and saved, drop the next one.",
+    broken: "This picture is damaged, most of it is missing. Please try another copy.", torn: "A part of this picture is missing in the file.",
     net: "This did not load. Please check your connection and try again.",
     fail: "That did not work on this device. A smaller picture or another browser may help.",
   };
@@ -42,9 +44,25 @@
   function show(state) { box.dataset.state = state; $("tl-start").hidden = state !== "start"; $("tl-work").hidden = state !== "work"; $("tl-done").hidden = state !== "done"; }
   function sorry(t) { show("start"); $("tl-sorry").textContent = t; $("tl-sorry").hidden = false; }
   // the tool's own files, once (the browser keeps them): the bar moves with them, and the line under it says so
-  function loading(p) { loaded = p; if (box.dataset.state === "work") { part(p, p < 1 ? SAY.first : SAY.find); $("tl-slow").hidden = p >= 1; } }
+  function loading(p) { loaded = p; if (box.dataset.state === "work") { part(Math.max(0.02, p), p === 1 ? SAY.find : p * 9 < 1 ? SAY.first : SAY.come(Math.floor(p * 9))); $("tl-slow").hidden = p >= 1; } }
   function part(p, t) { $("tl-bar").value = p; if (t) $("tl-doing").textContent = t; }
 
+  /** Does the file end too early? (JPG: no end mark after the picture began; PNG: no last part; WebP: shorter than it says; as in letter.js) */
+  async function torn(blob) {
+    const a = new Uint8Array(await blob.slice().arrayBuffer()), n = a.length, at = (o, ...b) => b.every((x, i) => a[o + i] === x);
+    if (at(0, 0x52, 0x49, 0x46, 0x46)) return new DataView(a.buffer).getUint32(4, true) + 8 > n + 1;
+    const png = at(0, 0x89, 0x50), end = png ? [0x49, 0x45, 0x4e, 0x44] : [0xff, 0xd9]; let from = 0;
+    if (!png) { if (!at(0, 0xff, 0xd8)) return false; for (from = 2; from + 3 < n && a[from] === 0xff && a[from + 1] !== 0xda;) from += a[from + 1] === 0xff ? 1 : 2 + a[from + 2] * 256 + a[from + 3]; }   // (two ff: a filling byte)
+    for (let o = n - end.length; o >= from; o--) if (at(o, ...end)) return false;
+    return png || "jpg";
+  }
+  const ended = (blob) => new Blob([blob, new Uint8Array([0xff, 0xd9])], { type: "image/jpeg" });   // with an end mark every browser shows the part that is there
+  // how much of it is there? from the foot up, rows of one flat colour are missing (of 200; as in letter.js)
+  function there(i) {
+    const t = document.createElement("canvas"), q = t.getContext("2d", { willReadFrequently: true }); t.width = 40; t.height = 200; q.fillStyle = "#fff"; q.fillRect(0, 0, 40, 200); q.drawImage(i, 0, 0, 40, 200); const d = q.getImageData(0, 0, 40, 200).data; let r = 199;
+    while (r >= 0) { let flat = true; for (let x = r * 160; x < r * 160 + 160 && flat; x += 4) flat = Math.abs(d[x] - d[31840]) + Math.abs(d[x + 1] - d[31841]) + Math.abs(d[x + 2] - d[31842]) < 12; if (!flat) break; r--; }
+    return r;
+  }
   async function opened(blob) {
     try { return await createImageBitmap(blob); } catch (e) { /* some browsers open more kinds as an <img> */ }
     const url = URL.createObjectURL(blob);
@@ -58,7 +76,8 @@
     $("tl-sorry").hidden = true; show("work"); part(0.02, SAY.open); $("tl-slow").hidden = true;
     try {
       if (/\.(cbz|cbr|cb7|zip|rar|7z|pdf|epub)$/i.test(title)) return no_(SAY.book);
-      let i; try { i = await opened(blob); } catch (e) { return no_(SAY.notPic); }
+      let i, short; try { short = await torn(blob); i = await opened(short === "jpg" ? ended(blob) : blob); } catch (e) { return no_(SAY.notPic); }
+      if (short) { const r = there(i); if (r < 60) return no_(SAY.broken); short = r <= 197; }   // (above: only the end mark was missing, the picture is whole)
       const w0 = i.width || i.naturalWidth, h0 = i.height || i.naturalHeight, phone = touch();
       const k = Math.min(1, Math.sqrt((phone ? PHONE : DESK) / (w0 * h0)), (phone ? TALL : TALL_DESK) / Math.max(w0, h0));   // a photo from a new phone: made smaller
       if (!(k >= (Math.max(w0, h0) > 3 * Math.min(w0, h0) ? 0.6 : 0.4))) return no_(SAY.big);   // (a long strip has small letters, a photo of one page has not)
@@ -72,24 +91,28 @@
       if (my !== turn) return;
       g.putImageData(new ImageData(new Uint8ClampedArray(r.px), w, h), 0, 0);
       over.width = w; over.height = h; rubbing(false); looking(false); $("tl-undo").disabled = true; show("done");
-      say((r.done ? SAY.done + (r.left ? " " + SAY.art : "") : SAY.none) + (k < 1 ? " " + SAY.small : "") + (more ? " " + SAY.one : "")); $("tl-hint").textContent = SAY.rubOff;
+      say((r.done ? SAY.done + (r.left ? " " + SAY.art : "") : SAY.none) + (k < 1 ? " " + SAY.small : "") + (short ? " " + SAY.torn : "") + (more ? " " + SAY.one : "")); $("tl-hint").textContent = SAY.rubOff;
       $("tl-save").focus({ preventScroll: true });
       box.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     } catch (e) { fresh(); sorry(/fetch|network|load|import/i.test(e.message) || !navigator.onLine ? SAY.net : SAY.fail); } finally { busy = false; }
   }
 
   // ---------------------------------------------------------------- choosing, dropping, pasting a picture
-  $("tl-file").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) begin(f, f.name); });
+  // one more while the first is at work: a friendly line, which stays beside the finished page (taking its turn it would push that page away unsaved)
+  const take = (f, title, more) => { if (!busy) return begin(f, title, more); $("tl-sorry").textContent = SAY.later; $("tl-sorry").hidden = false; };
+  $("tl-file").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) take(f, f.name); });
   for (const t of ["pointerenter", "focusin", "touchstart"]) $("tl-drop").addEventListener(t, getReady, { passive: true });
   addEventListener("dragover", (e) => { if ([...e.dataTransfer?.types || []].includes("Files")) { e.preventDefault(); getReady(); box.classList.add("over"); } });
   addEventListener("dragleave", (e) => { if (!e.relatedTarget) box.classList.remove("over"); });
-  addEventListener("drop", (e) => { box.classList.remove("over"); const f = e.dataTransfer?.files[0]; if (f) { e.preventDefault(); begin(f, f.name, e.dataTransfer.files.length > 1); } });
-  addEventListener("paste", (e) => { const f = [...e.clipboardData?.files || []].find((x) => x.type.startsWith("image/")); if (f) begin(f, f.name || "page.png"); });
+  addEventListener("drop", (e) => { box.classList.remove("over"); const f = e.dataTransfer?.files[0]; if (f) { e.preventDefault(); take(f, f.name, e.dataTransfer.files.length > 1); } });
+  addEventListener("paste", (e) => { const f = [...e.clipboardData?.files || []].find((x) => x.type.startsWith("image/")); if (f) take(f, f.name || "page.png"); });
   $("tl-example").addEventListener("click", async () => {
-    getReady();
-    try { const r = await fetch("/en/tools/empty-example.webp"); if (!r.ok) throw new Error("load"); begin(await r.blob(), "example.webp"); } catch (e) { sorry(SAY.net); }
+    const my = ++turn; $("tl-sorry").hidden = true; show("work"); part(0.02, SAY.open); $("tl-slow").hidden = true; getReady();   // (on a slow line the page itself takes its time)
+    let b = null; try { const r = await fetch("/en/tools/empty-example.webp"); if (!r.ok) throw new Error("load"); b = await r.blob(); } catch (e) { /* said below */ }
+    if (my !== turn || busy) return;                              // the visitor's own picture was quicker
+    if (b) begin(b, "example.webp"); else sorry(SAY.net);
   });
-  $("tl-again").addEventListener("click", () => { looking(false); turn++; before = null; undo = []; rubbing(false); show("start"); $("tl-file").focus({ preventScroll: true }); });
+  $("tl-again").addEventListener("click", () => { looking(false); $("tl-sorry").hidden = true; turn++; before = null; undo = []; rubbing(false); show("start"); $("tl-file").focus({ preventScroll: true }); });
 
   // ---------------------------------------------------------------- saving
   $("tl-save").addEventListener("click", async () => {

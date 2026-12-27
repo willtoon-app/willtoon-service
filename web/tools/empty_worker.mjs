@@ -10,16 +10,17 @@ import { find, emptyAll, rub, unit } from "./empty_core.mjs";
 const at = (f) => new URL(f, import.meta.url).href;
 ort.env.wasm.numThreads = 1;                                      // more would need headers that the other parts of the site don't want
 ort.env.wasm.wasmPaths = { mjs: at("./ort/ort-wasm-simd-threaded.mjs"), wasm: at("./ort/ort-wasm-simd-threaded.wasm") };
-const BIG = { "./ort/ort-wasm-simd-threaded.wasm": 14848852, "./find_text.onnx": 4826518 }, SUM = Object.values(BIG).reduce((a, b) => a + b);   // their sizes, for the bar
+// their sizes, and how much of the bar each one is: what it weighs on the line, in MB (the first one comes packed)
+const BIG = { "./ort/ort-wasm-simd-threaded.wasm": [14848852, 3.6], "./find_text.onnx": [4826518, 4.8] }, SUM = Object.values(BIG).reduce((a, [, b]) => a + b, 0);
 let made = null, had = 0;
 async function big(f) {
   const r = await fetch(at(f)); if (!r.ok) throw new Error("load " + r.status);
   const parts = [], rd = r.body.getReader();
-  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); had += value.length; self.postMessage({ load: Math.min(1, had / SUM) }); }
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); had += value.length / BIG[f][0] * BIG[f][1]; self.postMessage({ load: Math.min(0.999, had / SUM) }); }
   return new Uint8Array(await new Blob(parts).arrayBuffer());
 }
 const finder = () => (made ||= (async () => {
-  had = 0; const [wasm, net] = await Promise.all(Object.keys(BIG).map(big)); ort.env.wasm.wasmBinary = wasm;
+  had = 0; const [wasm, net] = await Promise.all(Object.keys(BIG).map(big)); self.postMessage({ load: 1 }); ort.env.wasm.wasmBinary = wasm;
   return ort.InferenceSession.create(net, { executionProviders: ["wasm"], graphOptimizationLevel: "all" });
 })().catch((e) => { made = null; throw e; }));
 

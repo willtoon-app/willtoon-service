@@ -30,10 +30,10 @@ preview_urls = false
 directory = "../../web"
 # /security -> security.html (200); /security.html -> 307 to /security; /en -> 307 to /en/; /en/ -> en/index.html (200).
 html_handling = "auto-trailing-slash"
-# An unknown path: 404 with an empty body (the default, written out). Pages differed: with no top-level 404.html it
-# answered every unknown path with index.html and 200. "404-page" would serve the nearest 404.html with status 404:
-# web/ has none yet.
-not_found_handling = "none"
+# An unknown path: web/404.html with status 404, at any depth (the nearest 404.html upwards; web/ has the one), with the
+# lines _headers gives that path. The page is in the visitor's language (web/lost.js) and leads on. /404 itself answers
+# 200, so the page carries its own noindex.
+not_found_handling = "404-page"
 
 # Logs off (PRIVACY_DESIGN.md §7b: no request is kept). Observability "Defaults to true for all new Workers"; requests
 # served from the assets run no Worker code, and nothing of them is to be kept either: every switch written off.

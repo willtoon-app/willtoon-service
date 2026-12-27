@@ -33,23 +33,23 @@ export const PICTURE = /^(jpg|png|gif|webp|avif|heic|jxl|tif|bmp)$/;
 /** Pictures a comic reader opens as they are; every other kind is made into a JPG on the way. */
 export const KEEP = /^(jpg|png|gif|webp|avif)$/;
 
-/** A picture's size and shape from its own bytes, nothing opened: {type, w, h, whole} and for a JPG {parts, turn, adobe, plain}. */
+/** A picture's size and shape from its own bytes, nothing opened: {type, w, h, whole} and for a JPG {parts, turn, adobe, plain, steps, cut}. */
 export function lookAt(b) {
   const type = kindOf(b), v = view(b), n = b.length, p = { type, w: 0, h: 0, whole: true };
   try {
     if (type === "jpg") {
-      p.turn = 1; p.whole = false;
+      p.turn = 1; p.whole = false; let from = 2;
       for (let i = 2; i + 9 < n;) {
         if (b[i] !== 0xff) { i++; continue; }
         const m = b[i + 1]; if (m === 0xff) { i++; continue; } if (m === 1 || (m >= 0xd0 && m <= 0xd9)) { i += 2; continue; }
         const len = v.getUint16(i + 2);
-        if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) { p.h = v.getUint16(i + 5); p.w = v.getUint16(i + 7); p.parts = b[i + 9]; p.plain = m <= 0xc2 && b[i + 4] === 8; }
+        if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) { p.h = v.getUint16(i + 5); p.w = v.getUint16(i + 7); p.parts = b[i + 9]; p.plain = m <= 0xc2 && b[i + 4] === 8; p.steps = m === 0xc2; }
         if (m === 0xe1 && latin(b, i + 4, i + 8) === "Exif") p.turn = turnOf(b.subarray(i + 10, i + 2 + len)) || 1;
         if (m === 0xee && latin(b, i + 4, i + 9) === "Adobe") p.adobe = true;
-        if (m === 0xda) break;
+        if (m === 0xda) { from = i; break; }
         i += 2 + len;
       }
-      for (let i = n - 2; i > Math.max(1, n - 70000); i--) if (b[i] === 0xff && b[i + 1] === 0xd9) { p.whole = true; break; }   // (its end mark)
+      p.cut = true; for (let i = n - 2; i > from; i--) if (b[i] === 0xff && b[i + 1] === 0xd9) { p.cut = false; p.whole = i > n - 70000; break; }   // (its end mark; a phone may put a film behind it. None after the picture began: the file is cut off)
     } else if (type === "png") {
       p.w = v.getUint32(16); p.h = v.getUint32(20); p.depth = b[24]; p.colour = b[25]; p.lace = b[28]; p.whole = false;
       for (let i = 8; i + 12 <= n;) { const len = v.getUint32(i), name = latin(b, i + 4, i + 8); if (name === "tRNS") p.clear = true; if (name === "PLTE") p.list = len > 0 && len % 3 === 0; if (name === "IEND") { p.whole = true; break; } i += 12 + len; }

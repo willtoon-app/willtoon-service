@@ -16,12 +16,14 @@
     long: (l) => (l.length === 1 ? ` Page ${l[0]} is longer, because there is no calm place in it.` : " Some pages are longer, because there is no calm place in them."),
     single: "This is one page already. Add more pages to join them into one strip.", noCalm: `We found no calm place to cut here. ${TAP} the strip where you want a cut.`,
     strip: (n) => `Done: ${n} pictures in one long strip.`, alone: "This is one picture. Add more pictures to join them.", parts: (n) => ` It is very long, so you get it in ${n} parts.`,
+    next: "Got it. That comes next, at the end of your strip.",
     pagesHint: `${TAP} the strip to add a cut. Drag a line by its handle to move it, or take it out with ×.`, stripHint: "Wrong order? Drag a picture by its handle. With × you leave it out.",
     make: (i, n) => (n > 1 ? `Making picture ${i} of ${n}…` : "Making your picture…"), pack: "Putting them together…", ready: "Ready. Tap “Save” once more.",
     savedZip: (n) => `Your ${n} pictures are in one ZIP file. Look in your downloads.`, savedOne: "Your picture is saved. Look in your downloads.",
     notPic: "This did not open as a picture. JPG, PNG, WebP, ZIP and CBZ files work best. For a folder, open it and choose the pictures inside.",
     book: "This kind of book does not open here. Pictures, ZIP and CBZ files do.", locked: "This file has a password. Please open it on your device first, then choose the pictures.",
     empty: "There are no pictures in this file.", torn: "This file is not complete. Please try to get it once more.", big: "This picture is too big for this device. A computer may manage it.",
+    short: (l, all) => (all < 2 ? "A part of this picture is missing in the file." : l.length === 1 ? `A part of picture ${l[0]} is missing in the file.` : `Parts of ${l.length} pictures are missing in their files. The first of them is picture ${l[0]}.`),
     left: (n) => `${many(n, "file", "files")} did not open as a picture and ${n === 1 ? "was" : "were"} left out.`, some: (n) => `That is a lot of pictures. Here are the first ${n}.`,
     net: "This did not load. Please check your connection and try again.", fail: "That did not work on this device. Fewer pictures at a time may help.", kept: " Your strip is still here.",
     gone: "One of your pictures did not open again. If it was moved or deleted, please choose your pictures once more.", auto: " Your own cuts are gone. Undo brings them back.",
@@ -78,14 +80,31 @@
     return { list, left, said, title: zip || (list.length === 1 ? list[0].name : prefix(list)) };
   }
   // what the names have in common ("ep 1_001.jpg", "ep 1_002.jpg" -> "ep 1"), as a name a file may have
-  function prefix(list) { let s = list[0]?.name || ""; for (const p of list) while (!p.name.startsWith(s)) s = s.slice(0, -1); return s.replace(/\d*$/, "").replace(/[\s._(-]+$/, "") + "."; }
+  function prefix(list) {
+    const all = list.map((p) => p.name.replace(/\.[^.]*$/, "")); let s = all[0] || ""; for (const n of all) while (!n.startsWith(s)) s = s.slice(0, -1);
+    return (all.every((n) => n === s) ? s : s.replace(/\d*$/, "").replace(/[\s._(-]+$/, "")) + ".";
+  }
   const clean = (s) => s.replace(/\.[^.]*$/, "").replace(/[\\/:*?"<>|\u0000-\u001f\u200e\u200f\u202a-\u202e\u2066-\u2069]+/g, " ").replace(/^[\s.]+|[\s.]+$/g, "").slice(0, 60) || "webtoon";
 
   function asImage(blob, use) {
     const url = URL.createObjectURL(blob), i = new Image();
     return new Promise((ok, no) => { i.onload = () => ok(i); i.onerror = () => no(new Error("no picture")); i.src = url; }).then(use).finally(() => setTimeout(() => URL.revokeObjectURL(url), 1000));
   }
-  const measure = async (p) => asImage(await p.get(), (i) => { p.w = i.naturalWidth; p.h = i.naturalHeight; if (!p.w || !p.h) throw new Error("no size"); });   // its size, before anything is opened
+  /** Does the file end too early? (JPG: no end mark after the picture began; PNG: no last part; WebP: shorter than it says; as in letter.js) */
+  async function torn(blob) {
+    const a = new Uint8Array(await blob.slice().arrayBuffer()), n = a.length, at = (o, ...b) => b.every((x, i) => a[o + i] === x);
+    if (at(0, 0x52, 0x49, 0x46, 0x46)) return new DataView(a.buffer).getUint32(4, true) + 8 > n + 1;
+    const png = at(0, 0x89, 0x50), end = png ? [0x49, 0x45, 0x4e, 0x44] : [0xff, 0xd9]; let from = 0;
+    if (!png) { if (!at(0, 0xff, 0xd8)) return false; for (from = 2; from + 3 < n && a[from] === 0xff && a[from + 1] !== 0xda;) from += a[from + 1] === 0xff ? 1 : 2 + a[from + 2] * 256 + a[from + 3]; }   // (two ff: a filling byte)
+    for (let o = n - end.length; o >= from; o--) if (at(o, ...end)) return false;
+    return png || "jpg";
+  }
+  const ended = (blob) => new Blob([blob, new Uint8Array([0xff, 0xd9])], { type: "image/jpeg" });   // with an end mark every browser shows the part that is there
+  const measure = async (p) => asImage(await whole(p), (i) => { p.w = i.naturalWidth; p.h = i.naturalHeight; if (!p.w || !p.h) throw new Error("no size"); });   // its size, before anything is opened
+  async function whole(p) {
+    const b = await p.get(); p.torn = await torn(b); if (p.torn !== "jpg") return b;
+    const get = p.get; p.get = async () => ended(await get()); return ended(b);
+  }
   async function opened(p) {
     const blob = await p.get();
     try { const b = await createImageBitmap(blob); if (b.width === p.w && b.height === p.h) return b; b.close(); } catch (e) { /* some browsers open more kinds, and longer ones, as an <img> */ }
@@ -94,20 +113,23 @@
   function canvas(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d", { willReadFrequently: true }); if (!g) throw why(SAY.big); g.imageSmoothingQuality = "high"; return [c, g]; }
   const saved = (c, kind, q) => new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(why(SAY.big))), kind, q));
 
-  // one picture: which of its rows are calm (one plain colour from edge to edge), how light they are, and the small copies the page shows
+  // one picture: which of its rows are calm (one plain colour from edge to edge), how light they are, six rows as they are, and the small copies the page shows
   async function read(p) {
-    const b = await opened(p), H = p.H, step = Math.max(64, Math.floor(1e6 / W)), small = Math.min(W, 640), [c, g] = canvas(W, Math.min(step, H));
-    p.calm = new Uint8Array(H); p.tone = new Uint8Array(H); p.tiles = [];
+    const b = await opened(p), H = p.H, step = Math.max(64, Math.floor(1e6 / W)), small = Math.min(W, 640), [c, g] = canvas(W, Math.min(step, H)), k = Math.min(H - 1, Math.max(8, Math.round(W / 60))), keep = [0, 1, k, H - 1 - k, H - 2, H - 1];
+    p.calm = new Uint8Array(H); p.tone = new Uint8Array(H); p.tiles = []; p.ends = [];
     try {
       for (let y = 0; y < H; y += step) {
         const n = Math.min(step, H - y); g.fillStyle = "#fff"; g.fillRect(0, 0, W, n); g.drawImage(b, 0, y * p.h / H, p.w, n * p.h / H, 0, 0, W, n);
         const d = g.getImageData(0, 0, W, n).data; if (!d[3]) throw why(SAY.big);   // a browser that gave no room for the picture
         for (let r = 0; r < n; r++) calmRow(d, r * W * 4, p, y + r);
+        keep.forEach((r, i) => { r = Math.max(0, Math.min(H - 1, r)); if (r >= y && r < y + n) p.ends[i] = someOf(d, (r - y) * W * 4); });
         const [s, sg] = canvas(small, Math.max(1, Math.round(n * small / W))); sg.drawImage(c, 0, 0, W, n, 0, 0, s.width, s.height);
         p.tiles.push({ y, n, url: URL.createObjectURL(await saved(s, "image/jpeg", 0.82)) }); s.width = 0;
       }
     } finally { b.close?.(); c.width = 0; }
+    if (p.torn) { let r = H; while (r && p.calm[r - 1]) r--; p.short = r < 0.985 * H; }   // (only the end mark was missing: the picture is whole)
   }
+  const someOf = (d, o) => Uint8Array.from({ length: Math.min(W, 1024) }, (_, x) => { const i = o + Math.floor(x * W / Math.min(W, 1024)) * 4; return (d[i] + 2 * d[i + 1] + d[i + 2]) >> 2; });
   function calmRow(d, o, p, row) {
     let a = 255, b = 0, a1 = 255, b1 = 0, a2 = 255, b2 = 0, s = 0, q = 0; const end = o + W * 4;
     for (let i = o; i < end; i += 4) {
@@ -138,12 +160,12 @@
     for (let y = a + 1; y < b; y++) { const t = toneAt(y); if (Math.abs(t - was) > 12 && (best < 0 || Math.abs(y - m) < Math.abs(best - m))) best = y; was = t; }
     return best < 0 ? m : best;
   }
-  function calmCuts(from = 0) {
+  function calmCuts(from, to) {
     const [least, best, most] = SIZE[size].map((k) => k * W), rest = 0.35 * W, out = []; let a = from;
-    while (total - a > most) {
+    while (to - a > most) {
       let hit = null, top = -9;
       for (const g of gaps) {
-        const h = g.at - a; if (h < least || total - g.at < rest) continue;
+        const h = g.at - a; if (h < least || to - g.at < rest) continue;
         if (h > most) { hit = hit || g; break; }                  // no calm place in time: the page is longer, never cut through a drawing
         const s = Math.min(g.n / (W / 8), 1) - Math.abs(h - best) / best; if (s > top) { top = s; hit = g; }
       }
@@ -151,6 +173,24 @@
       out.push(hit.at); a = hit.at;
     }
     return out;
+  }
+  // Are these pictures slices of one strip, cut right through its drawings? Then over most of the joins the drawing runs on: one row to the next
+  // changes no more than inside a picture, while a few rows further it has moved. Real pages end there, and the next one begins with something else
+  const apart = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return s / a.length; };
+  function runsOn({ ends: p }, { ends: q }) {
+    const step = apart(p[5], q[0]), near = Math.max(apart(p[4], p[5]), apart(q[0], q[1])), moved = Math.max(apart(p[3], p[5]), apart(q[0], q[2]));
+    return moved > 2 && step < 0.75 * moved && step < 1.7 * near + 0.5;
+  }
+  function slices(list) {
+    let on = 0, all = 0; for (let i = 1; i < list.length; i++) { const p = list[i - 1], q = list[i]; if (p.calm[p.H - 1] && q.calm[0]) continue; all++; if (runsOn(p, q)) on++; }
+    return on * 2 > all;
+  }
+  // The cuts these pictures get by themselves. One picture, or a strip that came in slices: in its calm places. Otherwise they are somebody's
+  // own pages and stay as they came; only one that is longer than a page of the chosen length is cut inside, too
+  function ownCuts(list) {
+    const end = (p) => p.at + p.H, one = list.length < 2;
+    if (one || slices(list)) { const r = calmCuts(list[0].at, end(list.at(-1))); if (one || r.length) return r; }
+    return list.flatMap((p) => [p.at, ...calmCuts(p.at, end(p))]).slice(1);
   }
   const rows = () => [...new Set(cuts.filter((c) => strip.includes(c.p)).map((c) => c.p.at + c.y))].filter((r) => r > 0 && r < total).sort((a, b) => a - b);
   const pages = () => { const r = [0, ...rows(), total]; return r.slice(1).map((b, i) => [r[i], b]); };
@@ -220,13 +260,17 @@
   }
   function back() { if (busy || !undo.length) return; const u = undo.pop(); drag = null; ({ strip, cuts, mode, size, own } = u); last = ""; ready = null; sorry(""); draw(); }
   const setCuts = (r) => { cuts = r.map(place); };
-  const automatic = () => { if (laid !== strip) lay(); setCuts(calmCuts()); own = false; };
+  const automatic = () => { if (laid !== strip) lay(); setCuts(ownCuts(strip)); own = false; };
 
   // ---------------------------------------------------------------- taking in what was chosen, dropped or pasted
-  async function take(files) {
-    if (busy || !files.length) return;
-    busy = true; drag = null; const add = box.dataset.state === "done" && strip.length > 0, before = strip, was = W; sorry(""); show("work"); toTop(); part(0.02, SAY.open);
-    let note = "";
+  // what comes while the tool is at work waits for its turn, and the page says so; a line about the first ones stays beside the next
+  let later = [], turn = 0;
+  function free(said) { busy = false; if (later.length) take(later.splice(0), said || ""); }
+  async function take(files, said = "") {
+    if (!files.length) return;
+    if (busy) { later.push(...files); return sorry(SAY.next); }
+    busy = true; turn++; drag = null; const add = box.dataset.state === "done" && strip.length > 0, before = strip, was = W; sorry(""); show("work"); toTop(); part(0.02, SAY.open);
+    let note = ""; const tell = (t) => sorry(said = [...new Set([said, t])].filter(Boolean).join(" "));
     try {
       const got = await collect(files); let left = got.left, big = false; note = got.said;
       let list = got.list; const room = MAX.pics - (add ? strip.length : 0); if (list.length > room) { note = SAY.some(MAX.pics); list = list.slice(0, room); }
@@ -240,19 +284,20 @@
         try { await read(p); good.push(p); } catch (e) { if (e.say === SAY.big) big = true; else left++; }
       }
       if (big) note = SAY.big; else if (left && !note) note = good.length ? SAY.left(left) : SAY.notPic;
-      if (!good.length) { W = was; if (add) { show("done"); } else show("start"); return sorry(note || SAY.notPic); }
+      const first = add ? strip.length : 0, cut = good.flatMap((p, i) => (p.short ? first + i + 1 : [])); if (cut.length) note = [note, SAY.short(cut, first + good.length)].filter(Boolean).join(" ");
+      if (!good.length) { W = was; if (add) { show("done"); } else show("start"); return tell(note || SAY.notPic); }
       if (add) {
         const end = total, r = rows();                            // (cuts made by hand stay; the new part is cut by itself)
-        change("", () => { if (!r.length && strip.length === 1) mode = kind(good); strip = [...strip, ...good]; if (own) { lay(); setCuts([...r, end, ...calmCuts(end)]); } else automatic(); });
+        change("", () => { if (!r.length && strip.length === 1) mode = kind(good); strip = [...strip, ...good]; if (own) { lay(); setCuts([...r, end, ...ownCuts(good)]); } else automatic(); });
       } else {
         for (const p of new Set([before, ...undo.map((u) => u.strip)].flat())) forget(p);
         name = clean(got.title); undo = []; last = ""; ready = null; size = "book"; strip = good; mode = good.length > 1 ? kind(good) : "pages"; automatic(); draw();
       }
-      show("done"); sorry(note); $("tl-save").focus({ preventScroll: true });
+      show("done"); tell(note); $("tl-save").focus({ preventScroll: true });
       view.scrollTop = add ? view.scrollHeight * (strip[before.length]?.at || 0) / total : 0;
       if (!add) inSight(viewTop() - box.getBoundingClientRect().top + (parseFloat(getComputedStyle(box).scrollMarginTop) || 0));
       if (!add) box.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    } catch (e) { if (strip === before) W = was; show(add ? "done" : "start"); sorry(e.say || SAY.fail + (strip.length ? SAY.kept : "")); } finally { busy = false; }
+    } catch (e) { if (strip === before) W = was; show(add ? "done" : "start"); tell(e.say || SAY.fail + (strip.length ? SAY.kept : "")); } finally { free(said); }
   }
   const kind = (list) => (list.map((p) => p.H / W).sort((a, b) => a - b)[list.length >> 1] < 2.5 ? "strip" : "pages");   // pages are for joining, long strips for cutting
   // the width most pictures have; as many of one as of another: the one that makes up most of the strip
@@ -266,7 +311,11 @@
   addEventListener("drop", (e) => { box.classList.remove("over"); const f = [...e.dataTransfer?.files || []]; if (f.length) { e.preventDefault(); take(f); } });
   addEventListener("paste", (e) => { const f = [...e.clipboardData?.files || []]; if (f.length) take(f); });
   $("tl-example").addEventListener("click", async () => {
-    let b; try { const r = await fetch("/en/tools/cut-example.webp"); if (!r.ok) throw new Error("load"); b = await r.blob(); } catch (e) { return sorry(SAY.net); }
+    if (busy) return;
+    const my = ++turn; let b = null; sorry(""); show("work"); part(0.02, SAY.open);   // (on a slow line, too, one sees that it began)
+    try { const r = await fetch("/en/tools/cut-example.webp"); if (!r.ok) throw new Error("load"); b = await r.blob(); } catch (e) { /* said below */ }
+    if (my !== turn) return;                                      // the visitor's own pictures were quicker
+    if (!b) { show("start"); return sorry(SAY.net); }
     take([new File([b], "Mr. Will.webp", { type: "image/webp" })]);
   });
   $("tl-again").addEventListener("click", () => { if (busy) return; sorry(""); show("start"); toTop(); $("tl-file").focus({ preventScroll: true }); });
@@ -410,8 +459,8 @@
   }
   $("tl-save").addEventListener("click", async () => {
     if (busy || drag) return;
-    busy = true; box.classList.add("busy"); sorry(""); $("cj-bar").value = 0; $("cj-bar").hidden = !!ready;
-    try { const was = ready; ready = null; say(await hand(was || await make(), !!was)); } catch (e) { say(told(rows())); sorry(e.say || SAY.fail + SAY.kept); } finally { busy = false; box.classList.remove("busy"); $("cj-bar").hidden = true; }
+    let said = ""; busy = true; box.classList.add("busy"); sorry(""); $("cj-bar").value = 0; $("cj-bar").hidden = !!ready;
+    try { const was = ready; ready = null; say(await hand(was || await make(), !!was)); } catch (e) { say(told(rows())); sorry(said = e.say || SAY.fail + SAY.kept); } finally { box.classList.remove("busy"); $("cj-bar").hidden = true; free(said); }
   });
   box.dataset.ready = "1";
 })();

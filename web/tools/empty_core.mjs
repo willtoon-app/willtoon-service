@@ -164,32 +164,67 @@ function fill(px, w, box, ink, paper, reach) {
 /** Sound words are often filled in one colour and outlined in another, one of them lighter than what they stand on and one
  *  darker. Printed text in a bubble or a box is only ever one of the two. -> true for such lettering: it stays whole. */
 function drawn(px, w, box, rest, R, letter, zone, col, plain) {
-  const { x0, y0, W, H } = box, lum = (a, b, c) => 0.3 * a + 0.59 * b + 0.11 * c, l0 = lum(...col); let light = 0, dark = 0, all = 0;
+  const { x0, y0, W, H } = box, lum = (a, b, c) => 0.3 * a + 0.59 * b + 0.11 * c, l0 = lum(...col); let light = 0, dark = 0, all = 0, ink = 0;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = y * W + x; if (!rest[i] || !zone[i] || !letter[R.lab[i]]) continue;
+    const i = y * W + x; if (!rest[i] || !zone[i]) continue;
+    ink++; if (!letter[R.lab[i]]) continue;
     const q = ((y0 + y) * w + x0 + x) * 4, l = lum(px[q], px[q + 1], px[q + 2]) - l0, a = px[q] - col[0], b = px[q + 1] - col[1], c = px[q + 2] - col[2]; all++;
     if (l > 22 || (Math.max(a, b, c) > 35 && Math.min(a, b, c) > -20)) light++; else if (l < -45) dark++;   // (white on yellow differs in the blue only)
   }
-  // no letter that stands free on the paper is no print either. Old, spotted paper has light grains round its print (up to 0.18), but
+  // hardly a letter that stands free on the paper is no print either (sound words 0.03 of the ink, print 0.3 and more).
+  // Old, spotted paper has light grains round its print (up to 0.18), but
   // much paper too (0.72 and more of the zone; sound words 0.58 and less)
-  return !all || (dark > 0.1 * all && light > (plain < 0.65 ? 0.1 : 0.25) * all);
+  return all <= 0.1 * ink || (dark > 0.1 * all && light > (plain < 0.65 ? 0.1 : 0.25) * all);
 }
 
-/** One place with text. `zone` (box-sized mask) = where the finder saw it, a little grown. -> true when emptied. */
-function place(px, w, box, zone, u, byHand) {
-  const { x0, y0, W, H } = box, N = W * H, col = common(px, w, box, zone);
-  if (!col) return false;
-  const near = new Uint8Array(N); let inZone = 0, plain = 0;
+/** The areas of the colour `col` that the text's zone lies on. -> near: its pixels; P: its pieces; hit: how much of each lies in
+ *  the zone, and the most; plain: its share of the zone; open: how much of that lies in areas that go on outside the zone. */
+function areas(px, w, box, zone, col) {
+  const { x0, y0, W, H } = box, N = W * H, near = new Uint8Array(N); let inZone = 0, plain = 0;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, q = ((y0 + y) * w + x0 + x) * 4;
     if (Math.max(Math.abs(px[q] - col[0]), Math.abs(px[q + 1] - col[1]), Math.abs(px[q + 2] - col[2])) <= FAR) near[i] = 1;
     if (zone[i]) { inZone++; plain += near[i]; }
   }
-  if (!byHand && plain / inZone < 0.42) return false;             // more art than paper there: lettering on the art
-  // the paper = the plain areas that the text's zone lies on; the loops of an "o" are paper too, but small: they go with the letter
   const P = pieces(near, W, H, false), hit = new Int32Array(P.list.length + 1);
   for (let i = 0; i < N; i++) if (near[i] && zone[i]) hit[P.lab[i]]++;
-  let most = 0; for (const n of hit) most = Math.max(most, n);
+  let most = 0, open = 0; for (const n of hit) most = Math.max(most, n);
+  P.list.forEach((p, k) => { if (hit[k + 1] < 0.8 * p.n) open += hit[k + 1]; });
+  return { near, P, hit, most, plain: plain / inZone, open: open / plain };
+}
+
+/** Is the biggest area of A one sheet with the words cut out of it (a small box or bubble), and not a letter? Then the words are
+ *  islands in it: two or more, and together more than the loops of an "O" or a "B"; and it fills
+ *  its rectangle as a box or an oval does (0.71 and more; a sky with leaves between trees 0.64 and less). */
+function sheet({ P, hit }, W, u) {
+  let k = 0, all = 0; for (let i = 1; i < hit.length; i++) { all += hit[i]; if (hit[i] > hit[k]) k = i; }
+  if (!k || hit[k] < 0.7 * all) return false;                     // heavy letters are several areas, a sheet is one
+  const p = P.list[k - 1], w = p.x1 - p.x0 + 3, h = p.y1 - p.y0 + 3, not = new Uint8Array(w * h).fill(1);
+  for (let y = p.y0; y <= p.y1; y++) for (let x = p.x0; x <= p.x1; x++) if (P.lab[y * W + x] === k) not[(y - p.y0 + 1) * w + x - p.x0 + 1] = 0;
+  const Q = pieces(not, w, h, true); let n = 0, islands = 0;      // the first piece is what lies round the sheet
+  for (const q of Q.list.slice(1)) { n += q.n; if (q.n > 6 * u * u) islands++; }
+  return islands > 1 && n > 0.08 * (p.n + n) && p.n + n > 0.7 * (w - 2) * (h - 2);
+}
+
+/** One place with text. `zone` (box-sized mask) = where the finder saw it, a little grown. -> true when emptied. */
+function place(px, w, box, zone, u, byHand) {
+  const { W, H } = box, N = W * H; let col = common(px, w, box, zone);
+  if (!col) return false;
+  // the paper = the plain areas that the text's zone lies on; the loops of an "o" are paper too, but small: they go with the letter
+  let A = areas(px, w, box, zone, col), share = A.plain;
+  // heavy letters cover more than the paper between them, and the commonest colour is the ink's. So: does it lie round the words
+  // too? If not, the next colour may be the paper: one that goes on outside the zone and does lie round it
+  const wide = grow(zone, W, H, 20 * u), round = (near) => { let n = 0, on = 0; for (let i = 0; i < N; i++) if (wide[i] && !zone[i]) { n++; on += near[i]; } return on > 0.5 * n; };
+  if (!round(A.near) && !sheet(A, W, u)) {
+    const other = common(px, w, box, zone.map((z, i) => (z && !A.near[i] ? 1 : 0))), B = other && areas(px, w, box, zone, other);
+    if (B && B.open > 0.5) {
+      share += B.plain;
+      if (round(B.near) && (byHand || share > 0.75)) { col = other; A = B; }   // print is ink and paper, hardly a third colour
+      else if (!byHand) return false;                             // a word filled in one colour and outlined in another, on the drawing
+    }
+  }
+  if (!byHand && share < 0.42) return false;                      // more art than paper there: lettering on the art
+  const { near, P, hit, most } = A;
   const paper = new Uint8Array(N), rest = new Uint8Array(N);
   for (let i = 0; i < N; i++) { if (near[i] && hit[P.lab[i]] > 0.15 * most) paper[i] = 1; else rest[i] = 1; }
   // what stands on the paper, piece by piece: a piece that lies in the zone is a letter and goes as a whole; one that only
@@ -216,7 +251,7 @@ function place(px, w, box, zone, u, byHand) {
       });
     }
   }
-  if (!byHand && drawn(px, w, box, rest, R, letter, zone, col, plain / inZone)) return false;
+  if (!byHand && drawn(px, w, box, rest, R, letter, zone, col, A.plain)) return false;
   // a letter that touches the bubble's line is one piece with it: of such a piece goes what has paper on both sides (the
   // paper, closed over strokes of a letter's thickness, covers it), and the line itself, with the art behind it, stays
   const r = Math.max(2 * u, Math.round((em || 20 * u) * 0.3)), off = grow(paper, W, H, r);

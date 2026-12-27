@@ -22,11 +22,11 @@ function depth(m, w, h, out = 0) {
   return d;
 }
 
-/** The connected piece of the cells with yes(i), from cell s on (4 neighbours). */
-function flood(yes, w, h, s) {
+/** The connected piece of the cells with yes(i), from cell s on (4 neighbours); it stops when it has more than `most`. */
+function flood(yes, w, h, s, most = 1e9) {
   const on = new Uint8Array(w * h); let stack = new Int32Array(4096), k = 1, n = 0, x0 = w, y0 = h, x1 = 0, y1 = 0;
   on[s] = 1; stack[0] = s;
-  while (k) {
+  while (k && n <= most) {
     if (k + 4 > stack.length) { const more = new Int32Array(stack.length * 2); more.set(stack); stack = more; }
     const i = stack[--k], x = i % w, y = (i - x) / w;
     n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
@@ -70,18 +70,20 @@ function coarser(m, w, h, k) {
   return { m: out, W, H };
 }
 
+/** The commonest colour of the pixels that each(add) hands over. */
+function commonest(px, each) {
+  const count = new Map(); let best = null;
+  each((q) => { q *= 4; const k = (px[q] + 8 >> 4) << 10 | (px[q + 1] + 8 >> 4) << 5 | (px[q + 2] + 8 >> 4), c = count.get(k) || [0, 0, 0, 0]; c[0]++; c[1] += px[q]; c[2] += px[q + 1]; c[3] += px[q + 2]; count.set(k, c); });
+  for (const c of count.values()) if (!best || c[0] > best[0]) best = c;
+  return best && [1, 2, 3].map((i) => best[i] / best[0]);
+}
+const alike = (px, c, d) => (i) => { i *= 4; return Math.abs(px[i] - c[0]) <= d && Math.abs(px[i + 1] - c[1]) <= d && Math.abs(px[i + 2] - c[2]) <= d; };
+
 /** The colours the paper under the finger may have: the pixel's own, then the commonest around it (the finger may be on a letter). */
 function papers(px, w, h, x, y, u) {
   const out = [];
   for (const r of [2, 9 * u, 26 * u]) {
-    const count = new Map(), R = Math.max(2, Math.round(r));
-    for (let b = Math.max(0, y - R); b <= Math.min(h - 1, y + R); b++) for (let a = Math.max(0, x - R); a <= Math.min(w - 1, x + R); a++) {
-      if ((a - x) ** 2 + (b - y) ** 2 > R * R + 1) continue;
-      const q = (b * w + a) * 4, k = (px[q] + 8 >> 4) << 10 | (px[q + 1] + 8 >> 4) << 5 | (px[q + 2] + 8 >> 4), c = count.get(k) || [0, 0, 0, 0];
-      c[0]++; c[1] += px[q]; c[2] += px[q + 1]; c[3] += px[q + 2]; count.set(k, c);
-    }
-    let best = null; for (const c of count.values()) if (!best || c[0] > best[0]) best = c;
-    const p = [1, 2, 3].map((i) => best[i] / best[0]);
+    const R = Math.max(2, Math.round(r)), p = commonest(px, (add) => { for (let b = Math.max(0, y - R); b <= Math.min(h - 1, y + R); b++) for (let a = Math.max(0, x - R); a <= Math.min(w - 1, x + R); a++) if ((a - x) ** 2 + (b - y) ** 2 <= R * R + 1) add(b * w + a); });
     if (!out.some((o) => o.every((v, i) => Math.abs(v - p[i]) < 14))) out.push(p);
   }
   return out;
@@ -90,11 +92,36 @@ function papers(px, w, h, x, y, u) {
 export function bubbleAt(px, w, h, x, y, ref) {
   x = Math.max(0, Math.min(w - 1, Math.floor(x))); y = Math.max(0, Math.min(h - 1, Math.floor(y)));
   const u = ref / 1000;
-  for (const paper of papers(px, w, h, x, y, u)) { const b = inside(px, w, h, x, y, u, ref, paper); if (b) return b; }
+  let b = null; for (const paper of papers(px, w, h, x, y, u)) if ((b = inside(px, w, h, x, y, u, ref, paper))) break;
+  // nothing, or something that could be a letter itself (or several that touch, or the hole of an O): is it one of a heavy word?
+  return !b || (!b.heavy && b.area < 0.08 * ref * ref && (b.full < 0.98 || Math.max(b.W, b.H) * b.g < 0.2 * ref) && !written(b, u)) ? around(px, w, h, x, y, u, ref, b) || b : b;
+}
+
+/** Is there writing in the bubble? A letter has a hole or two (O, B), a few that touch have a big one among them. */
+function written(b, u) {
+  const L = pieces(b.ink, b.W * b.g, b.H * b.g, true).list.filter((o) => o.n > 8 * u * u), size = Math.min(b.W, b.H) * b.g;
+  return L.length > (b.full >= 0.98 ? 2 : 4) && !L.some((o) => Math.max(o.x1 - o.x0, o.y1 - o.y0) >= 0.35 * size && b.full < 0.98);
+}
+
+/** From the even patch under the finger outwards (the hole of a letter, the letter, the paper): the bubble whose words these are, or null. */
+function around(px, w, h, x, y, u, ref, was) {
+  let s = y * w + x, c = commonest(px, (add) => { for (let b = Math.max(0, y - 2); b <= Math.min(h - 1, y + 2); b++) for (let a = Math.max(0, x - 2); a <= Math.min(w - 1, x + 2); a++) add(b * w + a); });
+  for (let step = 0; step < 3; step++) {
+    const yes = alike(px, c, FAR), from = nearest(yes, w, h, s % w, Math.floor(s / w), 3 * u + 2); if (from < 0) return null;
+    const P = flood(yes, w, h, from, 0.08 * ref * ref), a = P.x1 - P.x0 + 1, b = P.y1 - P.y0 + 1;
+    if (P.n > 0.08 * ref * ref || Math.min(a, b) > 0.25 * ref || Math.max(a, b) > 0.6 * ref) return null;   // more than a word
+    const e = Math.ceil(3 * u) + 2, X = Math.max(0, P.x0 - e), Y = Math.max(0, P.y0 - e), W = Math.min(w, P.x1 + e + 1) - X, H = Math.min(h, P.y1 + e + 1) - Y, on = new Uint8Array(W * H);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) on[j * W + i] = P.on[(Y + j) * w + X + i];
+    const far = grow(on, W, H, e), close = grow(on, W, H, e - 2), ring = []; for (let q = 0; q < far.length; q++) if (far[q] && !close[q]) ring.push((Y + Math.floor(q / W)) * w + X + q % W);
+    const own = alike(px, c, 90); c = commonest(px, (add) => ring.forEach((q) => { if (!own(q)) add(q); })); if (!c) return null;   // (the letters beside it stand close)
+    s = ring.find(alike(px, c, FAR)); if (s === undefined) return null;
+    const r = inside(px, w, h, s % w, Math.floor(s / w), u, ref, c, true), i = r && Math.floor((x - r.x0) / r.g), j = r && Math.floor((y - r.y0) / r.g);
+    if (r && i >= 0 && j >= 0 && i < r.W && j < r.H && r.S[j * r.W + i] && r.area > 1.25 * a * b && (r.heavy || (!was && Math.min(...c) >= 196))) return r;
+  }
   return null;
 }
 
-function inside(px, w, h, x, y, u, ref, c) {
+function inside(px, w, h, x, y, u, ref, c, quick) {
   const near = (i) => { i *= 4; return Math.abs(px[i] - c[0]) <= FAR && Math.abs(px[i + 1] - c[1]) <= FAR && Math.abs(px[i + 2] - c[2]) <= FAR; };
   const s = nearest(near, w, h, x, y, 24 * u); if (s < 0) return null;
   const like = (i, j, d) => Math.abs(px[i] - px[j]) <= d && Math.abs(px[i + 1] - px[j + 1]) <= d && Math.abs(px[i + 2] - px[j + 2]) <= d;
@@ -102,11 +129,35 @@ function inside(px, w, h, x, y, u, ref, c) {
   // the same colour, or a shade that comes so softly that neither the pixel before nor the four before it differ much
   const P = flood((i, from) => near(i) || (shade(i) && like(i * 4, from * 4, 5) && like(i * 4, (from + 4 * (from - i)) * 4, 9)), w, h, s);
   if (P.n < 500 * u * u) return null;
-  const page = w * Math.min(h, 1.5 * w), light = Math.min(...c) >= 196 && Math.max(...c) - Math.min(...c) <= 44;
+  const page = w * Math.min(h, 1.5 * w), light = Math.min(...c) >= 196 && Math.max(...c) - Math.min(...c) <= 44, own = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11, dark = own < 90;
   if (!light && P.n > 0.09 * page) return null;                   // a sky, a road: speech() would say no after a long look
-  const wide = look(0); if (!light) return wide;
+  const loud = shout(); if (loud || (quick && !light)) return loud;
+  const wide = look(0); if (!light || quick) return wide;
   // nothing, or a big place (a white panel?): is there a bubble in it whose line is drawn in dashes, or has a gap?
   return P.n > 0.03 * page && (!wide || wide.area > 0.03 * page) && (look(1) || look(2)) || wide;
+
+  /** Words as heavy as in "STOP!!": one by one their letters are too big and too full to pass for words (see bulge). So the bubble is
+   *  judged as a whole: a closed form with a line around it, and all that stands in it is of one even colour, in the middle,
+   *  and nowhere thicker than a stroke is (a head, a cat, a black box is). */
+  function shout() {
+    const p = { x0: P.x0, y0: P.y0, w: P.x1 - P.x0 + 1, h: P.y1 - P.y0 + 1 }, most = (light ? 0.14 : 0.07) * page;
+    if (Math.min(p.w, p.h) < 40 * u || P.n > most || p.w * p.h > 2 * most) return null;
+    const g = Math.max(1, Math.ceil(Math.max(p.w, p.h) / 420)), { m, W, H } = coarse(p, g), { lab, list } = pieces(m.map((v) => v ^ 1), W, H, true);
+    const holes = list.map((o) => o.x0 > 0 && o.y0 > 0 && o.x1 < W - 1 && o.y1 < H - 1); if (list.length > 600 || !list.some((o, i) => holes[i] && (quick || !small(o, g)))) return null;
+    const S = m.slice(), ink = new Uint8Array(W * H), at = (q) => (p.y0 + Math.min(p.h - 1, Math.floor(q / W) * g + (g >> 1))) * w + p.x0 + Math.min(p.w - 1, (q % W) * g + (g >> 1)), not = []; let n = 0, x0 = W, x1 = 0, y0 = H, y1 = 0, size = 0, all = 0;
+    for (let q = 0; q < S.length; q++) { if (lab[q] && holes[lab[q] - 1]) { S[q] = 1; if (!near(at(q))) not.push(q); } n += S[q]; }
+    const full = solid(S, W, { x0: 0, y0: 0, x1: W - 1, y1: H - 1 }, n); if (full < 0.86 || n * g * g > most || P.n < 0.25 * n * g * g || !not.length) return null;   // (little paper: a frame, not a bubble)
+    const one = commonest(px, (add) => not.forEach((q) => add(at(q)))), same = alike(px, one, 48); let even = 0; for (const q of not) if (same(at(q))) { ink[q] = 1; even++; }
+    list.forEach((o, i) => { if (!holes[i] || Math.max(o.x1 - o.x0, o.y1 - o.y0) * g < 0.012 * ref) return; x0 = Math.min(x0, o.x0); x1 = Math.max(x1, o.x1); y0 = Math.min(y0, o.y0); y1 = Math.max(y1, o.y1); size = Math.max(size, Math.min(o.x1 - o.x0, o.y1 - o.y0) + 1); all += o.n; });
+    const big = list.map((o, i) => i + 1).filter((k) => holes[k - 1] && Math.max(list[k - 1].x1 - list[k - 1].x0, list[k - 1].y1 - list[k - 1].y0) >= 0.4 * size), lone = big.length === 1 && list[big[0] - 1];
+    const smooth = lone ? solid(lab.map((k) => (k === big[0] ? 1 : 0)), W, lone, lone.n) : 0, inner = lone ? pieces(lab.map((k, q) => (k === big[0] && !ink[q] ? 1 : 0)), W, H).list.filter((o) => o.n > 8).length : 0;
+    let thick = 0; for (const d of depth(ink, W, H)) if (d > thick) thick = d;
+    const b = { paper: c, x0: p.x0, y0: p.y0, g, W, H, S, area: n * g * g, ink: new Uint8Array(W * g * H * g), full, heavy: true }, off = [Math.abs(x0 + x1 + 1 - W) / 2 / W, Math.abs(y0 + y1 + 1 - H) / 2 / H];
+    if (even < 0.7 * not.length || Math.max(...one.map((v, i) => Math.abs(v - c[i]))) < 90 || even < 0.3 * (x1 - x0 + 1) * (y1 - y0 + 1) || thick > 0.3 * size || Math.max(...off) > 0.1
+      || even < 0.65 * all || (lone && even < 0.6 * (x1 - x0 + 1) * (y1 - y0 + 1)) || (smooth > 0.96 && inner > 1)) return null;   // (a face in its outline; a car; a bubble that stands in a dark panel)
+    for (let j = 0; j < H * g && p.y0 + j < h; j++) for (let i = 0; i < W * g && p.x0 + i < w; i++) if (S[(j / g | 0) * W + (i / g | 0)] && !P.on[(p.y0 + j) * w + p.x0 + i]) b.ink[j * W * g + i] = 1;
+    return lined(b) >= (dark ? 0.6 : 0.85) ? b : null;
+  }
 
   function look(how) {
    let at = { x0: P.x0, y0: P.y0, w: P.x1 - P.x0 + 1, h: P.y1 - P.y0 + 1 };
@@ -122,7 +173,7 @@ function inside(px, w, h, x, y, u, ref, c) {
     const S = new Uint8Array(W * H); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) S[j * W + i] = r.on[(r.y0 + j) * r.w + r.x0 + i];
     const b = { paper: c, x0, y0, g, W, H, S, area: r.n * g * g, ink: new Uint8Array(W * g * H * g) };   // ink: pixel by pixel, what stands on the paper in there
     for (let j = 0; j < H * g && y0 + j < h; j++) for (let i = 0; i < W * g && x0 + i < w; i++) if (S[(j / g | 0) * W + (i / g | 0)] && !P.on[(y0 + j) * w + x0 + i]) b.ink[j * W * g + i] = 1;
-    return speech(b, r.full, closer * r.part) ? b : null;
+    b.full = r.full; return speech(b, r.full, closer * r.part) ? b : null;
    }
   }
 
@@ -138,10 +189,7 @@ function inside(px, w, h, x, y, u, ref, c) {
       for (let q = 0; q < on.length; q++) not[q] = on[q] ^ 1;
       const holes = pieces(not, W, H, true); let n = 0;
       if (holes.list.length > 600) return -1;                     // a dotted tone, not paper
-      const word = holes.list.map((o) => {
-        const a = o.x1 - o.x0 + 1, b = o.y1 - o.y0 + 1, big = Math.max(a, b) * g;
-        return o.x0 > 0 && o.y0 > 0 && o.x1 < W - 1 && o.y1 < H - 1 && big < 0.2 * ref && (big < 0.05 * ref || (o.n > 0.1 * a * b && o.n < 0.85 * a * b && Math.min(a, b) * g < 0.075 * ref));   // not a thin arc, a full box, a drawing
-      });
+      const word = holes.list.map((o) => o.x0 > 0 && o.y0 > 0 && o.x1 < W - 1 && o.y1 < H - 1 && small(o, g));
       for (let q = 0; q < on.length; q++) if (holes.lab[q] && word[holes.lab[q] - 1]) { on[q] = 1; n++; }
       return n;
     };
@@ -172,6 +220,12 @@ function inside(px, w, h, x, y, u, ref, c) {
     return best && best.full > (how ? 0.9 : 0.78) ? best : null;
   }
 
+  /** Is a hole of a letter's or a word's size and form: not a thin arc, a full box, a drawing? */
+  function small(o, g) {
+    const a = o.x1 - o.x0 + 1, b = o.y1 - o.y0 + 1, big = Math.max(a, b) * g;
+    return big < 0.2 * ref && (big < 0.05 * ref || (o.n > 0.1 * a * b && o.n < 0.85 * a * b && Math.min(a, b) * g < 0.075 * ref));
+  }
+
   /** The paper of the part p of the picture, a cell g pixels wide: 1 only when all of them are paper, so that no thin line is lost. */
   function coarse(p, g) {
     const W = Math.ceil(p.w / g), H = Math.ceil(p.h / g), m = new Uint8Array(W * H).fill(1);
@@ -179,9 +233,8 @@ function inside(px, w, h, x, y, u, ref, c) {
     return { m, W, H };
   }
 
-  /** A bubble or a caption box, not a flat part of the drawing (a sky, a shirt)? By its form, its paper and the line around it. */
-  function speech(b, full, part) {
-    const own = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11, dark = own < 90;
+  /** How much of the rim has a line, or something dark, along it (0..1); around dark paper something light. */
+  function lined(b) {
     const edge = []; for (let j = 0; j < b.H; j++) for (let i = 0; i < b.W; i++) if (b.S[j * b.W + i] && (!i || !j || i === b.W - 1 || j === b.H - 1 || !b.S[j * b.W + i - 1] || !b.S[j * b.W + i + 1] || !b.S[(j - 1) * b.W + i] || !b.S[(j + 1) * b.W + i])) edge.push([i, j]);
     const R = Math.ceil(3.5 * u) + b.g, step = Math.max(1, Math.floor(edge.length / 160)); let line = 0, all = 0;
     for (let e = 0; e < edge.length; e += step) {
@@ -189,7 +242,12 @@ function inside(px, w, h, x, y, u, ref, c) {
       for (let y2 = Math.max(0, Y - R); y2 <= Math.min(h - 1, Y + R) && far < 80; y2++) for (let x2 = Math.max(0, X - R); x2 <= Math.min(w - 1, X + R); x2++) { const q = (y2 * w + x2) * 4, d = own - (px[q] * 0.3 + px[q + 1] * 0.59 + px[q + 2] * 0.11); far = Math.max(far, dark ? -d : d); }
       if (far >= 80) line++;
     }
-    line /= Math.max(1, all);
+    return line / Math.max(1, all);
+  }
+
+  /** A bubble or a caption box, not a flat part of the drawing (a sky, a shirt)? By its form, its paper and the line around it. */
+  function speech(b, full, part) {
+    const line = lined(b);
     if (light) return part < 0.6 ? line >= 0.6 && full >= 0.84 : full >= 0.9 || (full >= 0.84 && line >= 0.6) || line >= 0.85;
     let ink = 0; for (const i of b.ink) ink += i;                 // a small one has to have writing in it
     return part >= 0.8 && (b.area > 2500 * u * u || ink > 0.08 * b.area) && b.area < 0.07 * page && full >= (dark ? 0.95 : 0.93) && line >= (dark ? 0.6 : 0.85);

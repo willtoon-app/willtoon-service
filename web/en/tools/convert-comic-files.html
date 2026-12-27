@@ -247,6 +247,7 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
 .tl-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .tl-under { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; margin: 12px 2px 0; font-size: 15px; color: var(--ink2); }
 .tl-link { padding: 4px 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+@media (pointer: coarse), (max-width: 560px) { .tl-link { min-height: 44px; } .tl-under { align-items: center; } }
 .tl-sorry { margin: 0 0 14px; padding: 12px 16px; border-radius: 10px; background: var(--warn-soft); color: var(--ink); }
 .tl-work { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 230px; padding: 28px 20px; background: var(--card);
   border: 1px solid var(--line); border-radius: var(--r); text-align: center; }
@@ -339,7 +340,7 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
   .tc-tools { top: 56px; }
 }
 </style>
-<script defer src="/tools/convert.js" integrity="sha384-HRp3PC04fEIgMd/ZHbT0Tmzr/PEDQNMy0hUL19cud/Y/cfgSfWeAfMN41h3z7ICs" crossorigin="anonymous"></script>
+<script defer src="/tools/convert.js" integrity="sha384-emEzRRJMh2jGG1NMsZ2VeuCGDCRwoukdiIIUSRVLuR4w4UQ5m7agJtNBCrgFUocF" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -443,7 +444,7 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
 <header class="top">
 <a class="brand" href="/en/"><img class="brand-mark" src="/logo.svg" width="122" height="38" alt="Willtoon"></a>
 <span class="spacer"></span>
-<a class="btn sm" href="/?lang=en">Open the app</a>
+<a class="btn sm" href="/">Open the app</a>
 </header>
 <main>
 <nav class="crumbs" aria-label="You are here"><a href="/en/">Willtoon</a> › <a href="/en/guides/">All guides</a> › <span>Convert comic files: CBZ, CBR, PDF, ZIP and pictures</span></nav>
@@ -471,7 +472,7 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
 <div class="tc-more"><label class="tc-name">Name <input type="text" id="tc-name" maxlength="80" autocomplete="off" spellcheck="false"></label><label class="tc-rtl"><input type="checkbox" id="tc-rtl"> Reads from right to left, like manga</label></div>
 <div class="tc-tools" role="group" aria-label="Pages"><span id="tc-about" role="status"></span><button type="button" class="btn" id="tc-save">Save</button><span class="tc-do"><button type="button" class="btn ghost" id="tc-before" disabled>Earlier</button><button type="button" class="btn ghost" id="tc-after" disabled>Later</button><button type="button" class="btn ghost" id="tc-out" disabled>Leave out</button><button type="button" class="btn ghost" id="tc-undo" disabled>Undo</button></span></div>
 <ol class="tc-list" id="tc-list" aria-label="The pages of your comic"></ol>
-<div class="tl-next"><b>Want to read it in your own language?</b><p>Willtoon translates a whole comic and letters it back into the same bubbles. Every account gets free credits each month.</p><a class="btn" href="/?lang=en">Translate it in Willtoon</a></div>
+<div class="tl-next"><b>Want to read it in your own language?</b><p>Willtoon translates a whole comic and letters it back into the same bubbles. Every account gets free credits each month.</p><a class="btn" href="/">Translate it in Willtoon</a></div>
 </div>
 <noscript><p class="tl-sorry">Please switch on JavaScript in your browser to use this tool.</p></noscript>
 </div>

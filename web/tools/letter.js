@@ -103,7 +103,7 @@
   addEventListener("drop", (e) => { box.classList.remove("over"); const f = e.dataTransfer?.files[0]; if (f) { e.preventDefault(); take(f, f.name, e.dataTransfer.files.length > 1); } });
   addEventListener("paste", (e) => { if (e.target === field) return; const f = [...e.clipboardData?.files || []].find((x) => x.type.startsWith("image/")); if (f) take(f, f.name || "page.png"); });
   $("tl-example").addEventListener("click", async () => {
-    const my = turn;                                              // (somebody may choose a page of their own while ours is on its way)
+    const my = turn; $("tl-sorry").hidden = true; show("work");   // (on a slow line, too, one sees that it began; a page dropped in meanwhile goes first)
     try { const r = await fetch("/en/tools/letter-example.webp"); if (!r.ok) throw new Error("load"); const b = await r.blob(); if (my === turn) begin(b, "example.webp"); } catch (e) { if (my === turn) sorry(SAY.net); }
   });
   for (const id of ["tl-again", "lt-again2"]) $(id).addEventListener("click", () => leave(() => { items = []; past = []; unsaved = false; base = null; show("start"); $("tl-file").focus({ preventScroll: true }); box.scrollIntoView({ block: "start", behavior: calm() }); }));

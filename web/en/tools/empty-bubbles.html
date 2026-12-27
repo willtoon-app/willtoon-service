@@ -247,6 +247,7 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
 .tl-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .tl-under { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; margin: 12px 2px 0; font-size: 15px; color: var(--ink2); }
 .tl-link { padding: 4px 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+@media (pointer: coarse), (max-width: 560px) { .tl-link { min-height: 44px; } .tl-under { align-items: center; } }
 .tl-sorry { margin: 0 0 14px; padding: 12px 16px; border-radius: 10px; background: var(--warn-soft); color: var(--ink); }
 .tl-work { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 230px; padding: 28px 20px; background: var(--card);
   border: 1px solid var(--line); border-radius: var(--r); text-align: center; }
@@ -281,7 +282,7 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
 }
 .tl [hidden] { display: none !important; }
 </style>
-<script defer src="/tools/empty.js" integrity="sha384-u1nZNMk9VJxWiXfp9vFupkdzUWF4V1wD5jUWQRMWX1u5EHGYpeKxTzXuPszKJ9DT" crossorigin="anonymous"></script>
+<script defer src="/tools/empty.js" integrity="sha384-UaW5H0VBZbQZ1Vk5iTV4+IB61d4TNceIOd2FJLDcglyD9pMIDq4naWN1kiuxuiss" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -385,7 +386,7 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
 <header class="top">
 <a class="brand" href="/en/"><img class="brand-mark" src="/logo.svg" width="122" height="38" alt="Willtoon"></a>
 <span class="spacer"></span>
-<a class="btn sm" href="/?lang=en">Open the app</a>
+<a class="btn sm" href="/">Open the app</a>
 </header>
 <main>
 <nav class="crumbs" aria-label="You are here"><a href="/en/">Willtoon</a> › <a href="/en/guides/">All guides</a> › <span>Empty the bubbles of a comic page</span></nav>
@@ -404,7 +405,7 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
 <div class="tl-bar2"><button type="button" class="btn" id="tl-save">Save the picture</button><button type="button" class="btn ghost" id="tl-rub" aria-pressed="false">Rub out</button><button type="button" class="btn ghost" id="tl-undo" disabled>Undo</button><button type="button" class="btn ghost" id="tl-look" aria-pressed="false">Show it as it was</button><button type="button" class="btn ghost" id="tl-again">Another page</button></div>
 <p class="tl-hint" id="tl-hint"></p>
 <div class="tl-stage" id="tl-stage"><canvas id="tl-pic" width="1" height="1" role="img" aria-label="Your page with empty bubbles"></canvas><canvas id="tl-over" width="1" height="1" aria-hidden="true"></canvas></div>
-<div class="tl-next"><b>Want your own language in those bubbles?</b><p>Willtoon translates the page and letters it back in, in the same bubbles. Every account gets free credits each month.</p><a class="btn" href="/?lang=en">Open Willtoon</a></div>
+<div class="tl-next"><b>Want your own language in those bubbles?</b><p>Willtoon translates the page and letters it back in, in the same bubbles. Every account gets free credits each month.</p><a class="btn" href="/">Open Willtoon</a></div>
 </div>
 <noscript><p class="tl-sorry">Please switch on JavaScript in your browser to use this tool.</p></noscript>
 </div>
@@ -423,7 +424,7 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
 <section id="for">
 <h2>What it is good for</h2>
 <ul>
-<li>Writing a new text into a page they drew themselves, in another language or with better jokes.</li>
+<li>Writing a new text into a page you drew yourself, in another language or with better jokes.</li>
 <li>Lettering a page by hand, or in a drawing program, on clean bubbles.</li>
 <li>Printing a page with empty bubbles, so that children or a language class can write their own story.</li>
 </ul>

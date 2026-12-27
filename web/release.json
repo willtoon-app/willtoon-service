@@ -1,7 +1,7 @@
 {
  "v": 1,
- "commit": "864c4c3153ec9674cd36f85557dfc0bc7d4e4bf8",
- "made": "2026-12-27T12:12:36Z",
+ "commit": "3af25f41d74b9677e7e33817a42c692983d908da",
+ "made": "2026-12-27T12:34:04Z",
  "files": {
   "about.css": "d6ec1daaf1eeb30944d3c862afbc80a91dbcf978eb484ca31aa27a5a1debe95a",
   "about.js": "64ff96af85279151be048256dbabc4fc2f6e1f026ccabe06f0cc23707f67cf6a",
@@ -31,7 +31,7 @@
   "bundle-i18n.js": "1769b1273640810f1c0026252bbda88fadf5692af9b86b057489215425f95b7b",
   "bundle-lang_boot.js": "55a960d78b69c8279b98d5085e6dd76d8149fe9a1f2224ba9cecd24f5ba1c337",
   "bundle-lines.js": "e8bc0fcf84dd8223aa7809afaa63149367e74004e320784766610954d68dc1a5",
-  "bundle-load_guard.js": "fb3083dc54b8d4756ad4e7654fb63364df77781abf5aa1033123accd38b66691",
+  "bundle-load_guard.js": "56624b79188ec85cb0940e20b0cb6124daa09419d5d1d67198776593bbfcfef0",
   "bundle-newproject.js": "98c08dc45046535ad668119c3561377329e035e79ac8e775f001248316ccade0",
   "bundle-pdfwrite.js": "29574d5edc423b6506d78f8ef701dc014df77f06147610e8ac36aafe2e0bcb0c",
   "bundle-projects.js": "2b3af4af321fcb6acfc48c248fc4fb809a4103014ffe2de60ce815cf6e5436a7",
@@ -120,7 +120,7 @@
   "lines.js": "468c42a0923523c506dfca790199af723736d2e5647f7fcc3a9a6595d750ba0b",
   "lines_i18n.js": "d059a900459f0aaedaac5f16320009bcaf4a9f536bcae642e88605742f7799c4",
   "llms.txt": "e09ce31ae8f8c1d96ec0eaa3c3e0547974e4eac54a57a4fc3dec1bdb9ad76d02",
-  "load_guard.js": "60b48b8e88b64294c5c7e48e214d86cdf641d12cb08efd28ab0b85d3cba26902",
+  "load_guard.js": "afd228553fd3253b30dee3ea5fd48d9df3063eaad3b130b2cc7a2ff10bb7ff6c",
   "logo-dark.svg": "2e6de7c1aa0c1fc56c3df06ce5a26fd2e348ed961023c2e43500c7aa9184f9f2",
   "logo.svg": "5b26fb8d348001272e7b1015171989be2a039b1a06ac40ac151d5c41280cc255",
   "marks.css": "cdb3f230ad0856a64e86765310a56105a09d02e12370a56e4018b23a94545444",
@@ -233,7 +233,7 @@
   "showcase/s8/thumb.webp": "e51968ed5c8008a46c78f0a221d8c3e7c56fe98022aa0de61b001cf32d7b2719",
   "showcase_i18n.js": "b440b3d8168081d9a54f878e200d0f40d531072f0a2cbbe452cefa599ea311c0",
   "signs_later.js": "57e21527fcb02060daae083c7bc992e71cc452b4d6f118296a4288e2985a4ecc",
-  "site.html": "dfa70e0905f0250ad92bdfba0bb36cef53df83d1e0f6c226d16cbbe1f129c0d2",
+  "site.html": "c1e88c7bb91359f0d3fe3181402c1aa8ead626d0bab221d466d7709097447062",
   "sitemap.xml": "bc3fc07eb6a2599bfdb67f1d7434a371d9ad3e1f6a776a56d6061f93b6623ef3",
   "source/index.html": "7198054ae37a9a4d1c1e4a5ebfdae54c838b54ced2665364d6ac3dae201c03de",
   "style.css": "efbf15233a81626a34e4152e186bdd9f607b22897a53e9925bc3f19b87e0928b",
@@ -328,7 +328,7 @@
  },
  "source": {
   "repo": "https://github.com/willtoon-app/willtoon-service",
-  "tag": "release-864c4c3",
+  "tag": "release-3af25f4",
   "app": "https://github.com/willtoon-app/willtoon"
  }
 }

@@ -72,7 +72,7 @@
     if (tries < 1) again(1); else { say(); at = Infinity; }   // (still coming, only slowly: the line goes when all is there)
   }, 1000);
   document.addEventListener("DOMContentLoaded", (e) => {   // (the first of its listeners: this is the page's first script)
-    if (away) { e.stopImmediatePropagation(); return; }
+    if (away && over) { e.stopImmediatePropagation(); return; }
     if (over) return;
     over = true; clearInterval(clock); left(0); if (line) line.remove();
   });

@@ -9,8 +9,8 @@ This script writes what lets anyone check that:
   Cloudflare reads and never serves: Workers static assets, deploy/site/wrangler.toml), `web/pipeline_keys.json` among them;
 - `integrity="sha384-…" crossorigin="anonymous"` on every `<script src>` and `<link rel="stylesheet">` of the HTML files,
   so a browser refuses a script or style sheet that differs from the one the HTML names;
-- `web/site.html` and `web/bundle-*.js` / `.css`: the page the site serves at / (web/_redirects), index.html with its
-  scripts and style sheets joined into a few files (SOURCE_PAGE / HOSTED_PAGE below); written into the repo like the
+- `web/site.html` and `web/bundle-*.js`: the page the site serves at / (web/_redirects), index.html with its
+  scripts joined into a few files and its style sheets inside it (SOURCE_PAGE / HOSTED_PAGE below); written into the repo like the
   integrity attributes, so the site still serves the repo's files one for one (index.html stays off the site:
   web/.assetsignore); a joined file an earlier release wrote and this one does not is removed;
 - `web/_headers` (read by Cloudflare at deploy): the Content-Security-Policy and the other headers, from TEMPLATE below. The hosts
@@ -64,6 +64,7 @@ import datetime
 import hashlib
 import json
 import os
+import posixpath
 import re
 import subprocess
 import sys
@@ -160,7 +161,7 @@ TEMPLATE ="""# Cloudflare Workers static-assets response headers (developers.clo
 /static/showcase/:d/src/:f
   Cache-Control: public, max-age=3600
 
-# The hosted page's joined scripts and style sheets (web/bundle-*.js / .css, written with web/site.html by
+# The hosted page's joined scripts (web/bundle-*.js, written with web/site.html by
 # deploy/make_release.py) have no rule here, on purpose: the site's default applies (asked again on every load, answered
 # 304 while unchanged), as for every other file of the page. site.html asks for each with "?v=" and the start of its
 # sha256, but the site answers by path and ignores "?v=": a long or "immutable" rule would let a load that meets a
@@ -706,8 +707,11 @@ def html_with_sri(web, html_rel, text, rules):
 
 # ---------------------------------------------------------------- the hosted page: index.html with its files joined
 # The site serves web/site.html at / (web/_redirects "/ /site 200"; web/.assetsignore keeps index.html off the site):
-# index.html with each run of its script and style-sheet tags loaded as joined files, web/bundle-<first file>.js / .css,
-# so a first visit asks for a few files instead of eighty. The app on your own PC and the open-source copy keep
+# index.html with each run of its script tags loaded as joined files, web/bundle-<first file>.js, and each run of its
+# style sheets inside the page, in a <style> (the policy names its hash: style_hashes). So a first visit asks for a few files
+# instead of eighty, and the page never stands without its looks: before 2026-12-27 they were files too, and a visit
+# that lost one of them on the way (a phone, a VPN) showed the bare page. A script file that does not come:
+# web/load_guard.js. The app on your own PC and the open-source copy keep
 # index.html and the separate files. Joining keeps what the page does:
 # - a run is a row of such tags with only white space and comments between them; anything else in the HTML (an element,
 #   text, another kind of tag, e.g. the language packs' inert <script type="text/plain">) ends it, so every script still
@@ -719,7 +723,8 @@ def html_with_sri(web, html_rel, text, rules):
 #   addresses inside it would change), a byte order mark, a script that reads document.currentScript, a style sheet with
 #   @import / @charset / @namespace or an open comment, string or brace at its end, a tag with other attributes (async,
 #   defer, media, id …);
-# - each joined file names its files in comments; between two scripts a line ";" (a file that ends without one cannot
+# - each joined file and each <style> names its files in comments; a style sheet stands there without its own comments, its
+#   relative addresses from the site's root (css_for_page); between two scripts a line ";" (a file that ends without one cannot
 #   run into the next).
 # What does change: an error thrown while a file's top level runs stops the rest of its joined file (alone, it stopped
 # that file only); a syntax error, or a top-level let / const / class name declared in two of its files, stops all of
@@ -731,14 +736,14 @@ def html_with_sri(web, html_rel, text, rules):
 SOURCE_PAGE = "index.html"   # the page as kept in the repo (the app on your own PC, the open-source copy, the tests)
 HOSTED_PAGE = "site.html"    # the page the site serves at /
 HOSTED_ROUTE = ["/", "/site", "200"]   # its web/_redirects rule (html_handling serves /site from site.html)
-BUNDLE_FILE = re.compile(r"bundle-[a-z0-9_]+\.(?:js|css)")   # a joined file (in web/ itself only)
+BUNDLE_FILE = re.compile(r"bundle-[a-z0-9_]+\.(?:js|css)")   # a joined file (in web/ itself only; .css: an earlier release's)
 BUNDLE_HEAD = (b"// /static/", b"/* /static/")              # how a joined file starts (js, css)
 RUN_TAG = re.compile(r"<script\b([^>]*)>\s*</script>|<link\b([^>]*)>", re.I)
 RUN_GAP = re.compile(r"(?:\s|<!--(?:(?!-->).)*-->)*", re.S)   # (a comment ends at its first "-->", white space one
 #   character per step: one way to read a gap, so no backtracking blow-up)
 USE_STRICT = re.compile(rb"(?:\s|//[^\n]*(?:\n|\Z)|/\*.*?\*/)*([\"'])use strict\1", re.S)
-HOSTED_NOTE = ("<!-- The page the site serves at /: web/index.html with its scripts and style sheets joined into "
-               "web/bundle-*.js / .css. Written by deploy/make_release.py; never edit by hand. -->")
+HOSTED_NOTE = ("<!-- The page the site serves at /: web/index.html with its scripts joined into "
+               "web/bundle-*.js and its style sheets inside. Written by deploy/make_release.py; never edit by hand. -->")
 
 
 def made_here(rel):
@@ -785,6 +790,54 @@ def css_apart(t):
             return "@import / @charset / @namespace (only allowed at the start of a style sheet)"
         i += 1
     return "a { open at its end" if depth else ""
+
+
+CSS_PART = re.compile(r"""/\*.*?\*/|url\(\s*("[^"\n]*"|'[^'\n]*'|[^)"'\s]*)\s*\)|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'""", re.S | re.I)
+
+
+def css_for_page(ref, text):
+    """A style sheet's text as it stands inside a page's <style>: without its comments, and with every relative address
+    in it made from the site's root (it was relative to the style sheet's own address)."""
+    folder = posixpath.dirname(ref.split("?", 1)[0])
+
+    def part(m):
+        if m.group(0).startswith("/*"):
+            a, b = text[m.start() - 1:m.start()], text[m.end():m.end() + 1]
+            if re.match(r"[\w#.%)\]-]", a) and re.match(r"[\w#.%(\[:-]", b):
+                raise ReleaseError(f"{ref}: a comment in the middle of a word ({text[m.start() - 20:m.end() + 20]!r})")
+            return ""
+        if m.group(1) is None:
+            return m.group(0)
+        v = unquote(m.group(1))
+        if not v or re.match(r"[a-z][a-z0-9+.-]*:|[/#]", v, re.I):
+            return m.group(0)
+        return f'url("{posixpath.normpath(posixpath.join(folder, v))}")'
+    out = re.sub(r"[ \t]+(?=\n)", "", CSS_PART.sub(part, text))
+    out = re.sub(r"\n{2,}", "\n", out).strip("\n") + "\n"
+    if re.search(r"</?style|<!--|-->", out, re.I):   # (it would end the page's <style>, or hide it from style_hashes)
+        raise ReleaseError(f"{ref}: </style or an HTML comment's mark in a style sheet")
+    return out
+
+
+def looks_in_page(web, html_rel, text, rules):
+    """A served page's own style sheets (landing.css, howto.css) as <style> in the place of their tags: a page whose style
+    sheet is lost on the way stands bare, one file is there or not. A sheet of fonts (@font-face) keeps its tag: without it
+    the page has its looks in the device's own letters."""
+    comments = [m.span() for m in COMMENT.finditer(text)]
+
+    def fix(m):
+        if m.group(2) is None or any(a <= m.start() < b for a, b in comments):
+            return m.group(0)
+        attrs, rest = parse_attrs(m.group(2).rstrip("/"))
+        names = {a[1].lower(): unquote(a[3]) for a in attrs}
+        if rest.strip() or names.get("rel", "").lower() != "stylesheet" or not set(names) <= {"rel", "href", "integrity", "crossorigin"}:
+            return m.group(0)
+        rel = resolve(web, html_rel, names["href"], rules)
+        css = read(os.path.join(web, rel)).decode("utf-8")
+        if "@font-face" in css or css_apart(css):
+            return m.group(0)
+        return f"<style>/* /{rel} */\n{css_for_page('/' + rel, css)}</style>"
+    return RUN_TAG.sub(fix, text)
 
 
 def bundle_page(text, rules, data_of):
@@ -853,6 +906,9 @@ def bundle_page(text, rules, data_of):
         runs.append(cur)
     bundles = {}
 
+    def looks(group):
+        return "<style>" + "".join(f"/* {it['ref']} */\n" + css_for_page(it["ref"], it["data"].decode("utf-8")) for it in group) + "</style>"
+
     def joined(group, ext):
         stem = re.sub(r"[^a-z0-9_]", "_", group[0]["name"].rsplit(".", 1)[0].lower())
         fname, k = f"bundle-{stem}.{ext}", 2
@@ -860,23 +916,18 @@ def bundle_page(text, rules, data_of):
             fname, k = f"bundle-{stem}_{k}.{ext}", k + 1
         parts = []
         for j, it in enumerate(group):
-            if ext == "js":
-                parts.append((b";\n" if j else b"") + b"// " + it["ref"].encode() + b"\n")
-            else:
-                parts.append(b"/* " + it["ref"].encode() + b" */\n")
+            parts.append((b";\n" if j else b"") + b"// " + it["ref"].encode() + b"\n")
             parts.append(it["data"] if it["data"].endswith(b"\n") else it["data"] + b"\n")
         data = bundles[fname] = b"".join(parts)
         src = f"{prefix}{fname}?v={sha256_hex(data)[:16]}"
-        if ext == "js":
-            return f'<script src="{src}" integrity="{sri(data)}" crossorigin="anonymous"></script>'
-        return f'<link rel="stylesheet" href="{src}" integrity="{sri(data)}" crossorigin="anonymous">'
+        return f'<script src="{src}" integrity="{sri(data)}" crossorigin="anonymous"></script>'
 
     out, pos = [], 0
     for run in runs:
         tags = []
         css = [it for it in run if it["kind"] == "css"]
         if css:
-            tags.append(joined(css, "css"))
+            tags.append(looks(css))
         group = []
         for it in (it for it in run if it["kind"] == "js"):
             if group and it["strict"] != group[0]["strict"]:
@@ -922,11 +973,12 @@ def leftovers(web, new):
     return out
 
 
-def style_hashes(web, htmls):
-    """'sha256-…' of every inline <style> block's text (the CSP hash of an inline style element), sorted, no doubles."""
+def style_hashes(web, htmls, new=None):
+    """'sha256-…' of every inline <style> block's text (the CSP hash of an inline style element), sorted, no doubles;
+    new: {file: bytes} of files this run writes."""
     out = set()
     for rel in htmls:
-        for m in STYLE_BLOCK.finditer(COMMENT.sub("", read(os.path.join(web, rel)).decode("utf-8"))):
+        for m in STYLE_BLOCK.finditer(COMMENT.sub("", (new[rel] if rel in (new or {}) else read(os.path.join(web, rel))).decode("utf-8"))):
             out.add("'sha256-" + base64.b64encode(hashlib.sha256(m.group(1).encode("utf-8")).digest()).decode() + "'")
     return sorted(out)
 
@@ -993,6 +1045,8 @@ def plan(web, commit, made, origins, digest, deployed=False, allow_empty_keys=Fa
     for rel in htmls:
         old = read(os.path.join(web, rel)).decode("utf-8")
         new = html_with_sri(web, rel, later_html(soon_html(old, soon), later), rules)
+        if deployed and rel in files:   # (the repo's own pages keep the tags; site.html below has its looks inside in both)
+            new = looks_in_page(web, rel, new, rules)
         if new != old:
             out[rel] = new.encode("utf-8")
     if LLMS in every:   # (plain text: the landing pages' sentences, swapped as in their JSON-LD)
@@ -1072,7 +1126,7 @@ def plan(web, commit, made, origins, digest, deployed=False, allow_empty_keys=Fa
     if source:   # the public repository and the tag of this release's files (check_source)
         rel_obj["source"] = source
     out[RELEASE] = (json.dumps(rel_obj, indent=1, ensure_ascii=False, sort_keys=False) + "\n").encode("utf-8")
-    out["_headers"] = render_headers(origins, style_hashes(web, htmls), deployed).encode("utf-8")
+    out["_headers"] = render_headers(origins, style_hashes(web, htmls + ([HOSTED_PAGE] if hosted else []), out), deployed).encode("utf-8")
     return out
 
 

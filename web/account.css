@@ -305,3 +305,14 @@ body.si-cover .si-close { display: none; }
 @media (max-width: 520px) {
   #signin.overlay.si-modal { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 }
+
+/* the page did not come whole (web/load_guard.js: #load-line, with its button). #load-note: the same without that script, when
+   it is the file that did not come: shown by this style sheet alone after 25 s, unless the page started (web/app.js: html.up) */
+#load-line, #load-note { position: fixed; z-index: 90; left: 50%; top: 12px; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: calc(100vw - 24px);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; padding: 10px 16px; border-radius: 12px; background: var(--ink); color: var(--paper);
+  font-size: 15px; line-height: 1.45; box-shadow: var(--sh2); visibility: visible; }
+#load-line button, #load-note a { font: inherit; font-weight: 700; color: var(--ink); background: var(--paper); border: 0; border-radius: 999px; min-height: 40px; padding: 0 18px;
+  display: inline-flex; align-items: center; text-decoration: none; cursor: pointer; }
+#load-note { visibility: hidden; animation: load-note 0s 25s forwards; }
+html.guarded #load-note, html.up #load-note { display: none; }
+@keyframes load-note { to { visibility: visible; } }

@@ -363,6 +363,9 @@ def test_opening_soon(root):
     code, out = run(make_release.main, args + hosts + ["--opening-soon"])
     check(code == 0 and "no \"opening soon\" block" not in out and "<!--soon-->" in get(os.path.join(web, "ko", "index.html")).decode(),
           f"every landing page with its block: the deployment release is made ({code})\n{out}")
+    on = get(en).decode()
+    check('<style>/* /s.css */\np{color:red}\n</style>' in on and 'rel="stylesheet"' not in on,
+          "a deployment release: a landing page holds its style sheet's text, no tag that could be lost on the way")
     # launch day: the same release without the flag takes every line out again, to the repo's form
     code, out = run(make_release.main, args + hosts)
     back = get(en).decode()
@@ -441,7 +444,8 @@ def test_packs_later(root):
     check(code == 0 and "refuses them" not in out and PAIR_ON in get(ko).decode(), f"every landing page with its pair: the deployment release is made ({code})\n{out}")
     # the day buying goes on: the same release without the flag, byte for byte the pages of before
     code, out = run(make_release.main, args + hosts)
-    check(code == 0 and all(get(p) == b for p, b in off.items()) and get(ko).decode() == get(en).decode().replace('lang="en"', 'lang="ko"')
+    looks = lambda b: re.sub(rb'<style>.*?</style>|<link rel="stylesheet"[^>]*>', b"", b, flags=re.S)   # noqa: E731 (a deployment release: inside the page)
+    check(code == 0 and all(looks(get(p)) == looks(b) for p, b in off.items()) and get(ko).decode() == get(en).decode().replace('lang="en"', 'lang="ko"')
           and "packs_later" not in rel(), f"without the flag again: every page as before, release.json without it ({code})")
     # opening soon alone leaves both sentences alone
     code, out = run(make_release.main, args + hosts + ["--opening-soon"])
@@ -1271,9 +1275,10 @@ HOSTED_INDEX = (f'<!doctype html>\n<html><head>\n<meta name="transapp-api" conte
                 '<link rel="stylesheet" href="/static/imp.css">\n<link rel="stylesheet" href="/static/open.css">\n'
                 '<script src="/static/x/sub.js"></script>\n<script src="/static/b1.js"></script>\n'
                 '<!-- <script src="/static/none.js"></script> -->\n</body></html>\n')
-HOSTED_BUNDLES = ["bundle-a1.css", "bundle-b1.js", "bundle-b1_2.js", "bundle-b2.js", "bundle-h1.js", "bundle-h3.js"]
-# the order of the scripts and style sheets site.html names ("?v=" without its value), the joined files in their runs
-HOSTED_REFS = ["/static/bundle-a1.css?v=", "/static/bundle-h1.js?v=", "/static/bundle-h3.js?v=", "/static/i18n/de.js",
+HOSTED_BUNDLES = ["bundle-b1.js", "bundle-b1_2.js", "bundle-b2.js", "bundle-h1.js", "bundle-h3.js"]
+# the order of the scripts and style sheets site.html names ("?v=" without its value), the joined files in their runs (a run of
+# style sheets is inside the page, no file)
+HOSTED_REFS = ["/static/bundle-h1.js?v=", "/static/bundle-h3.js?v=", "/static/i18n/de.js",
                "/static/bundle-b1.js?v=", "/static/bundle-b2.js?v=", "/static/late.js", "/static/cs.js", "/static/imp.css",
                "/static/open.css", "/static/x/sub.js", "/static/bundle-b1_2.js?v="]
 JS_RUN = r"""// <json file>: [[page, [[code, deferred], …]], …] -> each page's scripts in one fresh context, in order (the
@@ -1333,7 +1338,7 @@ def test_hosted_page(root):
     no_comments = re.sub(r"<!--.*?-->", "", site_html, flags=re.S)
     got = re.findall(r'(?:src|href)="(/static/[^"]+)"', no_comments)
     check([re.sub(r"\?v=[0-9a-f]{16}$", "?v=", g) for g in got] == HOSTED_REFS,
-          f"site.html: each run of tags as its joined files (style sheets first, strict and non-strict scripts apart); "
+          f"site.html: each run of tags as its joined files (style sheets inside the page, strict and non-strict scripts apart); "
           f"an inert pack, an element, other attributes, a file kept apart end a run: {got}")
     tags_ok = True
     for g in got:
@@ -1345,8 +1350,9 @@ def test_hosted_page(root):
     check("<!-- between two tags: stays -->" in site_html and '<!-- <script src="/static/none.js"></script> -->' in site_html
           and '<meta name="transapp-api"' in site_html and '<div id="x"></div>' in site_html,
           "site.html keeps the page's comments and everything that is not a joined tag")
-    check(get(os.path.join(web, "bundle-a1.css")) == b"/* /static/a1.css */\nbody{color:red}\n/* /static/a2.css */\np{color:blue}\n",
-          "a joined style sheet: each file after a comment naming it, a line end added where a file has none")
+    styles = re.findall(r"<style[^>]*>(.*?)</style>", no_comments, flags=re.S)
+    check([re.sub(r"/\*.*?\*/|\s+", "", s) for s in styles] == ["body{color:red}p{color:blue}"] and no_comments.index("<style") < no_comments.index("bundle-h1.js"),
+          f"the run of style sheets stands inside the page, before the scripts, in its order: {styles}")
     check(get(os.path.join(web, "bundle-h3.js")) == (b'// /static/h3.js\n' + HOSTED_FILES["h3.js"].encode() + b'\n;\n// /static/h4.js\n'
                                                       + HOSTED_FILES["h4.js"].encode()),
           "a joined script: each file after a comment naming it, a line \";\" between two files")

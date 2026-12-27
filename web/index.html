@@ -4,6 +4,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- hosted -->
+<!-- a file of the page that does not come: the page loads again by itself, then says so (web/load_guard.js) -->
+<script src="/static/load_guard.js" integrity="sha384-AKKXNtI/ktcO7KS+TmI+pU+i4tNT6iJvn7PB9i4uND5gTIx0jTesEYcmtTw7uRQf" crossorigin="anonymous"></script>
+<!-- /hosted -->
 <!-- the icon: the Willtoon mark without its letters (favicon.svg; the PNGs for browsers and phones without SVG icons) -->
 <link rel="icon" href="/static/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
@@ -145,7 +149,7 @@
 <link rel="stylesheet" href="/static/style.css" integrity="sha384-WbX9ME+dal/xEGdNRRBXJajlsu3DqW/BKj1wO7gmbcRJTebJVtW1odgINzNcVyDa" crossorigin="anonymous">
 <!-- hosted -->
 <!-- account screens: the looks of sign-in, the password box, your pages, refund and claim (web/account.css) -->
-<link rel="stylesheet" href="/static/account.css" integrity="sha384-SsdJVtsxX8eJFBBxmf9OGFm027BXdMDiYEN40pPZGNGs7ng0QCM3996yKezz2n59" crossorigin="anonymous">
+<link rel="stylesheet" href="/static/account.css" integrity="sha384-SbDiTFbdVtNvo3SAe+IOBna3FijrNjwnSLwf+g/pjU0cJEHJEhHpxeKkxo88lTpi" crossorigin="anonymous">
 <!-- /account screens -->
 <!-- account screens: their words (web/account_i18n.js; they join the dictionary once the page has loaded) -->
 <script src="/static/account_i18n.js" integrity="sha384-NjgVlDQoSBR9oRZbuiT28gjflOFvl0y92U4Md4Ggr4QOm7DGFQB4RtfY8GM2MxPA" crossorigin="anonymous"></script>
@@ -196,6 +200,10 @@
 <!-- /hosted -->
 </head>
 <body>
+<!-- hosted -->
+<!-- shown by the style sheet alone, and only when not even web/load_guard.js came (web/account.css) -->
+<div id="load-note" role="status">This page did not load completely. <a href="/">Reload</a></div>
+<!-- /hosted -->
 <!-- icons: drawn by <svg class="ico" aria-hidden="true"><use href="#i-…"/></svg> beside a word -->
 <svg class="sprite" hidden aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
@@ -1086,7 +1094,7 @@
 <!-- hosted -->
 <script src="/static/crypto.js" integrity="sha384-+OcBO6vkFuHtXCCtwAH9pxyPlzQxXlySL6dWIYYEpbiyfgVhilqQzHGcFOWJzRzC" crossorigin="anonymous"></script>
 <!-- /hosted -->
-<script src="/static/app.js" integrity="sha384-gyH5FrINoznix5uXifDaviODKTmVmiM0A2kWa7zsdK330126Z2xi8pCAEAdJuPZL" crossorigin="anonymous"></script>
+<script src="/static/app.js" integrity="sha384-Q0jR3UcmuGk210l1WKwQ3L9u/Nn0KdJNc7uqknnh92/l0yzBQ1CJgsv/AFyQuzGQ" crossorigin="anonymous"></script>
 <!-- hosted -->
 <!-- the PDF the page makes itself from the sealed pages (web/pdfwrite.js) and the .cbz's ComicInfo.xml (web/comicinfo.js) -->
 <script src="/static/pdfwrite.js" integrity="sha384-yBwHya5EhxmbCVFUPnSIOym8QZS4jkl75zd+i5at6D0A0CbodByypaEPTuxEOQxR" crossorigin="anonymous"></script>
@@ -1233,7 +1241,7 @@
 <!-- /hosted -->
 <!-- the "Why Willtoon?" window: inert tags (type="text/plain", as the language packs'); web/about.js whyLoad starts them when
      the window first opens, so the page's start does not wait for them -->
-<script type="text/plain" data-why src="/static/why.css" integrity="sha384-Q3vdclmP5WU8pCiXOl1BwlaqLpYkIIPFRqHAtdfKkKU3tmeVMXSwyZOpyjAE/AIe" crossorigin="anonymous"></script>
+<script type="text/plain" data-why src="/static/why.css" integrity="sha384-Hk7jXGdpn6WetorfSVoJNvmaXhPWo0WdU4tzWzTCw5ks0b2Blmpmhhmn5evi0W6q" crossorigin="anonymous"></script>
 <script type="text/plain" data-why src="/static/why_i18n.js" integrity="sha384-WuPIDPThdGPhAJEzrfkWuK+KdjURPrVpN6BdPYENm6OIUoQKUfjISyXcFs8ATMOY" crossorigin="anonymous"></script>
 <script type="text/plain" data-why src="/static/why.js" integrity="sha384-L61qg3McRyf1AO4V5mSKqHxDf4Az2mudSpe3e1KmZCcLiLj4tevy+vIZtk0OeL7E" crossorigin="anonymous"></script>
 </body>

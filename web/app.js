@@ -976,6 +976,7 @@ function agentLoad() {
 /* /hosted */
 async function appStart() {
   /* hosted */
+  document.documentElement.classList.add("up");   // (web/account.css #load-note)
   agentLoad();
   /* /hosted */
   topHeight(); topMenuStart(); topFitStart(); libTabStart(); themeStart();

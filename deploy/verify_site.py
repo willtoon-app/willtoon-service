@@ -8,7 +8,7 @@ Usage (Python 3.8+, standard library only, no account):
 2. Downloads every file it lists and compares it byte for byte with this checkout's web/<file>, or, with a tag or commit,
    with `git show <tag>:web/<file>` (run inside a clone of the repo). Also: every file of web/ that the list leaves out
    (but those web/.assetsignore keeps off the site). The page served at / is site.html: deploy/make_release.py makes
-   it and its joined files (bundle-*.js / .css) from index.html and the files it names; they must be exactly that.
+   it and its joined files (bundle-*.js) from index.html and the files it names; they must be exactly that.
    A served page that the repo lists in deploy/withheld.json "served" (the hosted service's public repository leaves
    out the terms page, which holds the seller's registration number) is not compared with the repo: its bytes must
    have release.json's hash, and it is named as withheld with its reason. Only the legal pages (legal/*.html) may be
@@ -512,7 +512,7 @@ def check_files(site, src, files, line, label=""):
 
 
 def check_hosted(src, files, line, label=""):
-    """Step 2b: the page served at / (site.html) and its joined files (bundle-*.js / .css) are exactly what
+    """Step 2b: the page served at / (site.html) and its joined files (bundle-*.js) are exactly what
     deploy/make_release.py makes from the release's index.html and the files it names: each joined file is those
     files one after the other, with comments naming them, nothing else."""
     listed = [rel for rel in files if make_release.made_here(rel)]

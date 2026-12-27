@@ -233,7 +233,7 @@ a new device needs the password (or an older account's recovery code).
 ## 7a. "You can verify it in our source": the page your browser got = the repo
 - **No build step on the host:** the hosted page is the repo's `web/` folder, file for file. A release is a git tag.
   The page at `/` is `web/site.html`: `index.html` with each row of its script and style-sheet tags loaded as one
-  joined file (`web/bundle-*.js` / `.css`; a first visit asks for about twenty files instead of about ninety). Both are
+  joined file (`web/bundle-*.js`), its style sheets inside the page; a first visit asks for about twenty files instead of about ninety. Both are
   files of the repo like the integrity attributes: `deploy/make_release.py` writes them (each joined file is its files
   one after the other, each after a comment naming it), its `--check` fails while they are not current, and
   `deploy/verify_site.py` makes them again from the tag's `index.html` and files and compares. `index.html` itself is

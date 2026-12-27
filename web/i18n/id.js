@@ -653,7 +653,7 @@ i18nPack("id", {
     "srv.notFile": "tautan ini halaman web, bukan berkas: simpan halamannya di perangkat Anda dan tambahkan sebagai berkas, atau tautkan langsung ke .zip, .cbz, .pdf atau gambar",
     "srv.notLinkBare": "bukan tautan web",
     "srv.linkTooMany": "tautan menghasilkan lebih dari {max} halaman; pecah proyeknya",
-    "cloud.uploadNote": "Tambahkan hanya halaman yang berhak Anda terjemahkan: tanpa pindaian bajakan, tanpa konten seksual. Proyek Anda disimpan selama 14 hari. Setelah itu, proyek dihapus permanen beserta semua yang Anda unggah.",
+    "cloud.uploadNote": "Tambahkan hanya halaman yang berhak Anda terjemahkan: tanpa pindaian bajakan. Proyek Anda disimpan selama 14 hari. Setelah itu, proyek dihapus permanen beserta semua yang Anda unggah.",
     "cloud.sizeLine": "Halaman di atas {mp} megapiksel diperkecil. Hasil unduhan juga berukuran itu.",
     "cloud.siH2": "Masuk ke Willtoon",
     "si.sub": "Tanpa kata sandi: kami kirim tautan masuk ke surel Anda.",

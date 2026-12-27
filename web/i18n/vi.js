@@ -653,7 +653,7 @@ i18nPack("vi", {
     "srv.notFile": "liên kết này là một trang web, không phải tệp: hãy lưu các trang của nó trên thiết bị rồi thêm dưới dạng tệp, hoặc liên kết trực tiếp đến .zip, .cbz, .pdf hoặc một ảnh",
     "srv.notLinkBare": "không phải liên kết web",
     "srv.linkTooMany": "liên kết có hơn {max} trang; hãy chia nhỏ dự án",
-    "cloud.uploadNote": "Chỉ thêm những trang bạn có quyền dịch: không dùng bản quét lậu, không có nội dung khiêu dâm. Dự án của bạn được giữ trong 14 ngày. Sau đó, dự án bị xóa vĩnh viễn cùng với mọi thứ bạn đã tải lên.",
+    "cloud.uploadNote": "Chỉ thêm những trang bạn có quyền dịch: không dùng bản quét lậu. Dự án của bạn được giữ trong 14 ngày. Sau đó, dự án bị xóa vĩnh viễn cùng với mọi thứ bạn đã tải lên.",
     "cloud.sizeLine": "Trang trên {mp} megapixel sẽ được thu nhỏ. Bản tải xuống cũng có kích thước đó.",
     "cloud.siH2": "Đăng nhập Willtoon",
     "si.sub": "Không cần mật khẩu: chúng tôi sẽ gửi liên kết đăng nhập qua email.",

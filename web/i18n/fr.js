@@ -653,7 +653,7 @@ i18nPack("fr", {
     "srv.notFile": "ce lien est une page web, pas un fichier : enregistrez ses pages sur votre appareil et ajoutez-les comme fichiers, ou indiquez un lien direct vers un .zip, .cbz, .pdf ou une image",
     "srv.notLinkBare": "ce n'est pas un lien web",
     "srv.linkTooMany": "le lien donne plus de {max} pages ; scindez le projet",
-    "cloud.uploadNote": "N'ajoutez que des pages que vous avez le droit de traduire : pas de scans piratés, pas de contenu sexuel. Votre projet est conservé 14 jours. Ensuite, il est définitivement supprimé avec tout ce que vous avez envoyé.",
+    "cloud.uploadNote": "N'ajoutez que des pages que vous avez le droit de traduire : pas de scans piratés. Votre projet est conservé 14 jours. Ensuite, il est définitivement supprimé avec tout ce que vous avez envoyé.",
     "cloud.sizeLine": "Les pages de plus de {mp} mégapixels sont réduites. Le téléchargement a aussi cette taille.",
     "cloud.siH2": "Se connecter à Willtoon",
     "si.sub": "Pas de mot de passe : nous vous envoyons un lien de connexion par e-mail.",

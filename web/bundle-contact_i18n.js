@@ -665,6 +665,9 @@ const ABOUT_I18N = {
     // ---- the import box's hint
     "hint.have": "Have a link?", "hint.see": "See useful tools",
     // ---- the boxes
+    /* hosted */
+    "bar.guides": "Guides",
+    /* /hosted */
     "tools.h": "Useful external tools",
     // the hosted site
     "q.see": "Who can see my pages?",
@@ -756,6 +759,9 @@ const ABOUT_I18N = {
     "bar.secpol": "セキュリティポリシー",
     "hint.have": "リンクをお持ちですか？",
     "hint.see": "便利なツールを見る",
+    /* hosted */
+    "bar.guides": "ガイド",
+    /* /hosted */
     "tools.h": "外部の便利なツール",
     "q.see": "ページは誰が見られますか？",
     "a.see.1": "ページは端末を出る前にブラウザーで暗号化され、どこに保管されても暗号化されたままです。こちら側でページを開くのは、Modal 上の当社自身のジョブだけです。あなたが開始した一つの処理のあいだ、そのメモリの中でだけ開きます。開くのはGPUジョブ、または非表示・表示・削除・元に戻す・やり直すなど、ページに文字入れをしない軽い操作の場合は、同じホスト上で同じ鍵を使う小さなCPUタスクです。処理が終わると、ページは忘れられます。",
@@ -854,6 +860,9 @@ const ABOUT_I18N = {
     "bar.secpol": "보안 정책",
     "hint.have": "링크가 있나요?",
     "hint.see": "유용한 도구 보기",
+    /* hosted */
+    "bar.guides": "가이드",
+    /* /hosted */
     "tools.h": "유용한 외부 도구",
     "q.see": "내 페이지는 누가 볼 수 있나요?",
     "a.see.1": "페이지는 기기를 떠나기 전에 브라우저에서 암호화되고, 어디에 보관되든 암호화된 상태로 유지돼요. 저희 쪽에서 페이지를 여는 것은 Modal에서 실행되는 저희 작업뿐이에요. 사용자가 시작한 그 한 작업 동안, 그 작업의 메모리 안에서만 열어요. GPU 작업이거나, 숨기기·보이기·삭제·실행 취소·다시 실행처럼 페이지에 글자를 넣지 않는 가벼운 동작을 할 때는 같은 호스트에서 같은 키를 쓰는 작은 CPU 작업이에요. 작업이 끝나면 바로 지워져요.",
@@ -952,6 +961,9 @@ const ABOUT_I18N = {
     "bar.secpol": "Política de seguridad",
     "hint.have": "¿Tienes un enlace?",
     "hint.see": "Ver herramientas útiles",
+    /* hosted */
+    "bar.guides": "Guías",
+    /* /hosted */
     "tools.h": "Herramientas externas útiles",
     "q.see": "¿Quién puede ver mis páginas?",
     "a.see.1": "Tus páginas se cifran en tu navegador antes de salir de tu dispositivo y siguen cifradas dondequiera que se guarden. De nuestro lado, solo nuestro propio trabajo en Modal las abre, en su memoria, para la única tarea que iniciaste: el trabajo de GPU o, para acciones ligeras que no rotulan ninguna página, como ocultar, mostrar, borrar, deshacer y rehacer, una pequeña tarea de CPU en el mismo host con la misma clave. Cuando la tarea termina, las olvida.",
@@ -1050,6 +1062,9 @@ const ABOUT_I18N = {
     "bar.secpol": "Política de segurança",
     "hint.have": "Tem um link?",
     "hint.see": "Ver ferramentas úteis",
+    /* hosted */
+    "bar.guides": "Guias",
+    /* /hosted */
     "tools.h": "Ferramentas externas úteis",
     "q.see": "Quem pode ver minhas páginas?",
     "a.see.1": "Suas páginas são criptografadas no seu navegador antes de saírem do seu aparelho e continuam criptografadas onde quer que sejam guardadas. Do nosso lado, só o nosso próprio processo na Modal as abre, na memória dele, para a única tarefa que você iniciou: o processo de GPU ou, para ações leves que não letreiram nenhuma página, como ocultar, mostrar, excluir, desfazer e refazer, uma pequena tarefa de CPU no mesmo host, com a mesma chave. Quando a tarefa termina, ele as esquece.",
@@ -1148,6 +1163,9 @@ const ABOUT_I18N = {
     "bar.secpol": "Sicherheitsrichtlinie",
     "hint.have": "Du hast einen Link?",
     "hint.see": "Nützliche Tools ansehen",
+    /* hosted */
+    "bar.guides": "Ratgeber",
+    /* /hosted */
     "tools.h": "Nützliche externe Tools",
     "q.see": "Wer kann meine Seiten sehen?",
     "a.see.1": "Deine Seiten werden in deinem Browser verschlüsselt, bevor sie dein Gerät verlassen, und bleiben verschlüsselt, wo auch immer sie gespeichert sind. Bei uns öffnet sie nur unser eigener Job bei Modal im Arbeitsspeicher für die eine Aufgabe, die du gestartet hast: der GPU-Job – oder, für leichte Aktionen, die keine Seite beschriften, etwa Ausblenden, Einblenden, Löschen, Rückgängig und Wiederholen, eine kleine CPU-Aufgabe auf demselben Host mit demselben Schlüssel. Wenn die Aufgabe endet, vergisst er sie.",
@@ -1246,6 +1264,9 @@ const ABOUT_I18N = {
     "bar.secpol": "Политика безопасности",
     "hint.have": "Есть ссылка?",
     "hint.see": "Смотреть полезные инструменты",
+    /* hosted */
+    "bar.guides": "Руководства",
+    /* /hosted */
     "tools.h": "Полезные внешние инструменты",
     "q.see": "Кто может видеть мои страницы?",
     "a.see.1": "Ваши страницы шифруются в браузере до того, как покинут устройство, и остаются зашифрованными, где бы ни хранились. С нашей стороны их открывает только наш собственный обработчик на Modal, в своей памяти, для той одной задачи, которую вы запустили: GPU-обработчик или (для лёгких действий, при которых текст на страницы не вписывается, например скрытия, показа, удаления, отмены и повтора) небольшая CPU-задача на том же хосте с тем же ключом. Когда задача заканчивается, он их забывает.",
@@ -1344,6 +1365,9 @@ const ABOUT_I18N = {
     "bar.secpol": "安全政策",
     "hint.have": "有链接吗？",
     "hint.see": "查看实用工具",
+    /* hosted */
+    "bar.guides": "指南",
+    /* /hosted */
     "tools.h": "实用的外部工具",
     "q.see": "谁能看到我的页面？",
     "a.see.1": "你的页面在离开设备之前就在浏览器里加密，无论存在哪里都保持加密。在我们这边，只有我们自己在 Modal 上的任务会打开它们，而且只在内存里、只为你启动的那一项任务打开：GPU 任务；如果是不给任何页面嵌字的轻量操作，例如隐藏、显示、删除、撤销和重做，则由同一主机上使用同一把密钥的小型 CPU 任务打开。任务结束后，它就会忘掉这些页面。",
@@ -1442,6 +1466,9 @@ const ABOUT_I18N = {
     "bar.secpol": "安全政策",
     "hint.have": "有連結嗎？",
     "hint.see": "查看實用工具",
+    /* hosted */
+    "bar.guides": "指南",
+    /* /hosted */
     "tools.h": "實用的外部工具",
     "q.see": "誰能看到我的頁面？",
     "a.see.1": "你的頁面在離開裝置之前就在瀏覽器裡加密，無論存在哪裡都保持加密。在我們這邊，只有我們自己在 Modal 上的任務會開啟它們，而且只在記憶體裡、只為你啟動的那一項任務開啟：GPU 任務；如果是不替任何頁面嵌字的輕量操作，例如隱藏、顯示、刪除、復原和重做，則由同一主機上使用同一把金鑰的小型 CPU 任務開啟。任務結束後，它就會忘掉這些頁面。",
@@ -1540,6 +1567,9 @@ const ABOUT_I18N = {
     "bar.secpol": "Політика безпеки",
     "hint.have": "Є посилання?",
     "hint.see": "Дивитися корисні інструменти",
+    /* hosted */
+    "bar.guides": "Посібники",
+    /* /hosted */
     "tools.h": "Корисні зовнішні інструменти",
     "q.see": "Хто може бачити мої сторінки?",
     "a.see.1": "Ваші сторінки шифруються у вашому браузері, перш ніж залишити пристрій, і лишаються зашифрованими, де б їх не зберігали. З нашого боку їх відкриває лише наше власне завдання на Modal, у своїй пам’яті, для тієї єдиної задачі, яку ви запустили: GPU-завдання або, для легких дій, під час яких текст на сторінки не вписується, наприклад приховування, показу, видалення, скасування та повторення, невелика CPU-задача на тому самому хості з тим самим ключем. Коли задача закінчується, вона їх «забуває».",
@@ -1638,6 +1668,9 @@ const ABOUT_I18N = {
     "bar.secpol": "Chính sách bảo mật",
     "hint.have": "Bạn có liên kết?",
     "hint.see": "Xem công cụ hữu ích",
+    /* hosted */
+    "bar.guides": "Hướng dẫn",
+    /* /hosted */
     "tools.h": "Công cụ bên ngoài hữu ích",
     "q.see": "Ai có thể xem các trang của tôi?",
     "a.see.1": "Các trang của bạn được mã hóa trong trình duyệt trước khi rời khỏi thiết bị, và vẫn giữ nguyên trạng thái mã hóa dù được lưu ở đâu. Về phía chúng tôi, chỉ tác vụ riêng của chúng tôi trên Modal mới mở chúng trong bộ nhớ cho đúng một tác vụ bạn đã bắt đầu: tác vụ GPU, hoặc — với các thao tác nhẹ không chèn chữ lên trang nào, như ẩn, hiện, xóa, hoàn tác và làm lại — một tác vụ CPU nhỏ trên cùng máy chủ với cùng một khóa. Khi tác vụ kết thúc, tác vụ đó không còn lưu giữ chúng nữa.",
@@ -1736,6 +1769,9 @@ const ABOUT_I18N = {
     "bar.secpol": "Politique de sécurité",
     "hint.have": "Vous avez un lien ?",
     "hint.see": "Voir les outils utiles",
+    /* hosted */
+    "bar.guides": "Guides",
+    /* /hosted */
     "tools.h": "Outils externes utiles",
     "q.see": "Qui peut voir mes pages ?",
     "a.see.1": "Vos pages sont chiffrées dans votre navigateur avant de quitter votre appareil, et restent chiffrées où qu'elles soient stockées. De notre côté, seul notre propre traitement sur Modal les ouvre, dans sa mémoire, pour l'unique tâche que vous avez lancée : le traitement GPU ou, pour les actions légères qui ne lettrent aucune page, comme masquer, afficher, supprimer, annuler et rétablir, une petite tâche CPU sur le même hôte avec la même clé. Quand la tâche se termine, il les oublie.",
@@ -1834,6 +1870,9 @@ const ABOUT_I18N = {
     "bar.secpol": "Kebijakan keamanan",
     "hint.have": "Punya tautan?",
     "hint.see": "Lihat alat berguna",
+    /* hosted */
+    "bar.guides": "Panduan",
+    /* /hosted */
     "tools.h": "Alat eksternal yang berguna",
     "q.see": "Siapa yang bisa melihat halaman saya?",
     "a.see.1": "Halaman Anda dienkripsi di peramban sebelum meninggalkan perangkat Anda, dan tetap terenkripsi di mana pun disimpan. Di sisi kami, hanya proses kami sendiri di Modal yang membukanya, di memorinya, untuk satu tugas yang Anda mulai: proses GPU, atau untuk tindakan ringan yang tidak menulis teks di halaman mana pun, seperti menyembunyikan, menampilkan, menghapus, membatalkan, dan mengulangi, tugas CPU kecil di host yang sama dengan kunci yang sama. Setelah tugas selesai, proses itu melupakannya.",
@@ -1932,6 +1971,9 @@ const ABOUT_I18N = {
     "bar.secpol": "Politica di sicurezza",
     "hint.have": "Hai un link?",
     "hint.see": "Vedi gli strumenti utili",
+    /* hosted */
+    "bar.guides": "Guide e consigli",
+    /* /hosted */
     "tools.h": "Strumenti esterni utili",
     "q.see": "Chi può vedere le mie pagine?",
     "a.see.1": "Le tue pagine vengono cifrate nel browser prima di lasciare il tuo dispositivo e restano cifrate ovunque siano conservate. Da parte nostra, solo il nostro processo su Modal le apre, nella sua memoria, per l'unica operazione che hai avviato: il processo GPU oppure, per azioni leggere che non letterano nessuna pagina, come nascondere, mostrare, eliminare, annullare e ripetere, una piccola operazione CPU sullo stesso host con la stessa chiave. Quando l'operazione termina, le dimentica.",
@@ -2030,6 +2072,9 @@ const ABOUT_I18N = {
     "bar.secpol": "Polityka bezpieczeństwa",
     "hint.have": "Masz link?",
     "hint.see": "Zobacz przydatne narzędzia",
+    /* hosted */
+    "bar.guides": "Poradniki",
+    /* /hosted */
     "tools.h": "Przydatne narzędzia zewnętrzne",
     "q.see": "Kto może widzieć moje strony?",
     "a.see.1": "Twoje strony są szyfrowane w przeglądarce, zanim opuszczą twoje urządzenie, i pozostają zaszyfrowane, gdziekolwiek są przechowywane. Po naszej stronie otwiera je tylko nasz własny proces w Modal, w swojej pamięci, na potrzeby jednego uruchomionego przez ciebie zadania: zadanie GPU albo — przy lekkich czynnościach, które nie nanoszą napisów na żadną stronę, takich jak ukrywanie, pokazywanie, usuwanie, cofanie i ponawianie — małe zadanie CPU na tym samym hoście z tym samym kluczem. Gdy zadanie się kończy, zapomina je.",
@@ -2280,7 +2325,6 @@ function abT(key, vars) {
     // once the repository's address is written)
     /* hosted */
     $id("ab-low-hosted").hidden = !(h && f.legal);
-    $id("ab-guides").hidden = !h;                       // the guides are pages of willtoon.com (English page only: about.css)
     // under it, on a Korean page of the live site once real payments are on: the seller's line (web/seller_line.js)
     window.sellerLine?.($id("ab-seller-line"), h && f.legal && f.seller_front === true && al === "ko" ? apiUrl("/api/seller?at=front") : "");
     /* /hosted */

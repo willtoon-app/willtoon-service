@@ -1,11 +1,11 @@
 {
  "v": 1,
- "commit": "eee9a38b2650d73dd754c9597791419f20e8d75b",
- "made": "2026-12-27T13:11:42Z",
+ "commit": "80ac8615be93af37a268c060bf0981d4c5ffd064",
+ "made": "2026-12-27T13:31:22Z",
  "files": {
-  "about.css": "b08ba4d04e08e0a98b19d0ad7dfcf3a57bd179a4e81b0d89e01d9a77cf2662d8",
-  "about.js": "b3a44aa8c1a986ea85eb000eb40258f4ec61a210542fbee6741ec6d6000df19c",
-  "about_i18n.js": "439fb09d2949f54a492308c4187b6635faf7cf6e44d89608b788008f3060d104",
+  "about.css": "d6ec1daaf1eeb30944d3c862afbc80a91dbcf978eb484ca31aa27a5a1debe95a",
+  "about.js": "64ff96af85279151be048256dbabc4fc2f6e1f026ccabe06f0cc23707f67cf6a",
+  "about_i18n.js": "8790a4328a75d73056f233bf7ec3ac5b93388ff825afb335a0aa5e215c0c0def",
   "access.js": "e6bae47603005a21eeb9ec59d0cb8ecc3512b29a97854f2e911a44866fcc92cf",
   "access_i18n.js": "92c9543e9cecbb81594cc405e070680e2ab3e86e07b8f9074a27779a96caccf7",
   "account.css": "b1442a2bbf89c024472f3e98161c1d185d41b720b86ab25f26f35cb424381a17",
@@ -27,7 +27,7 @@
   "bundle-account_i18n.js": "f65702f51e65b7e47025dd2f3199df08385abbefba13267f3b823e833cb3009c",
   "bundle-cloud.js": "3fa9e6ce7baf6fbe6aae0603a9b0739844e34c00ff0921be1feaa8c3853a381a",
   "bundle-collect.js": "7eab7f4ca8d759d54dacd4356e4d14ebd74eda075e6364a3fffc2d82f3b22697",
-  "bundle-contact_i18n.js": "73af51589e6b0a4031d1fffbceebde4f08dbd1749a0f7e5d47dc6eb8894fb331",
+  "bundle-contact_i18n.js": "c8291f641940900fe0a11ffb73d7219ff87c2d2bb319d9eeb6cfbf61d3e3a8e1",
   "bundle-i18n.js": "1769b1273640810f1c0026252bbda88fadf5692af9b86b057489215425f95b7b",
   "bundle-lang_boot.js": "55a960d78b69c8279b98d5085e6dd76d8149fe9a1f2224ba9cecd24f5ba1c337",
   "bundle-lines.js": "e8bc0fcf84dd8223aa7809afaa63149367e74004e320784766610954d68dc1a5",
@@ -240,7 +240,7 @@
   "showcase/s8/thumb.webp": "e51968ed5c8008a46c78f0a221d8c3e7c56fe98022aa0de61b001cf32d7b2719",
   "showcase_i18n.js": "b440b3d8168081d9a54f878e200d0f40d531072f0a2cbbe452cefa599ea311c0",
   "signs_later.js": "57e21527fcb02060daae083c7bc992e71cc452b4d6f118296a4288e2985a4ecc",
-  "site.html": "02d548da65345aa4ef6ad660af6c1db014c845449a2cc03a7a324f5bf69121ab",
+  "site.html": "d47d330e388a4715c64a05b996503c6118c42fe3f56e64cf50b7ef9fc67759f4",
   "sitemap.xml": "b3ff61bab853ae0b8eec8e57135cc2a22e79b15ba1eb2f3a24f5451c30739d49",
   "source/index.html": "7198054ae37a9a4d1c1e4a5ebfdae54c838b54ced2665364d6ac3dae201c03de",
   "style.css": "efbf15233a81626a34e4152e186bdd9f607b22897a53e9925bc3f19b87e0928b",
@@ -335,7 +335,7 @@
  },
  "source": {
   "repo": "https://github.com/willtoon-app/willtoon-service",
-  "tag": "release-eee9a38",
+  "tag": "release-80ac861",
   "app": "https://github.com/willtoon-app/willtoon"
  }
 }

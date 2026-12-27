@@ -754,15 +754,15 @@ export default {
      "horizontal"
     ],
     "fonts": {
-     "vi_comic": "Dela Gothic One (round, every Vietnamese mark)",
+     "vi_comic": "Resource Han Rounded (round, every Vietnamese mark)",
      "vi_comic_light": "LXGW Marker Gothic (thin: whispers, every mark)",
      "vi_shout": "Bangers (loud: shouts, sound effects; every mark)"
     },
     "default_font": "vi_comic",
     "css": {
      "vi_comic": [
-      "Dela Gothic One",
-      400,
+      "Resource Han Rounded TW",
+      700,
       "normal"
      ],
      "vi_comic_light": [

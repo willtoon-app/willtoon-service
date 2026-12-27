@@ -57,3 +57,4 @@
   .tc-do .btn { width: 100%; padding: 6px 4px; }
   .tc-tools { top: 56px; }
 }
+.tl-say, .tl-sorry { overflow-wrap: anywhere; }                 /* (names of files stand in them) */

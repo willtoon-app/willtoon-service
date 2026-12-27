@@ -1,7 +1,7 @@
 {
  "v": 1,
- "commit": "d83309a420dfae0d0cef6d487fdb58cb4ab0b120",
- "made": "2026-12-27T18:49:41Z",
+ "commit": "45d60a6c6de9918598fd66030932a4118030a084",
+ "made": "2026-12-27T19:59:50Z",
  "files": {
   "404.html": "fe75575588a905733cb2473b7e47e458de3a6cd8c2bed2ac48efa3da6b4d51e1",
   "about.css": "017cdf59febb43b623907b4aa50c80cc8fe6487048f3c8dcf5561759e330ad1b",
@@ -70,7 +70,7 @@
   "en/guides/translate-manga-pdf-cbz-zip.html": "3f8d43119f644d2c197e912b2d5b534ba773572c98361fe3e6eab1c5564b82ca",
   "en/how-to-use.html": "7ad0fab2cacffa23500b02b76b8757c4271995e1ee5bf427e58c5c3666c32303",
   "en/index.html": "675467e7cbaa1a72b180875db0415a4eb8e246a295c7346f7a616042d53495ac",
-  "en/tools/convert-comic-files.html": "1feb6d283e24f1ed3b8cbb1005a50743b8b1a4f89c89cb09ae03b33911523a84",
+  "en/tools/convert-comic-files.html": "c31061d5ff2121f8a4028b6e78c99c11682431efb13f22c85f20303ca63388fc",
   "en/tools/convert-example.cbz": "3c6fb8070f8139f725c161a3a2366840862dc68180540c64377235566b7aaf46",
   "en/tools/cut-before-after.webp": "3419dfada1942266fe87f7660d813f4abd7be0abd3a5f984ae933952d31f6ccb",
   "en/tools/cut-example.webp": "9d287567b6fff2b42677d9638487c2390dccf7425866b578c560aefb12fbd15d",
@@ -172,7 +172,7 @@
   "mcp/draw_core.mjs": "a419c3f604ff489ae1faef7ca145485b3e17dd5c944b9562025bb37e650e409a",
   "mcp/find_core.mjs": "9fc06a986cbd73afabb692a56a3d6c0470a5628d44a183c9a9b6e01ec48765a9",
   "mcp/letter_tools.mjs": "cd25cc10b0bc65fa64afd286cb1efe2d8b88f3bb5e76582b6fb6f08da42a8446",
-  "mcp/lettering.json": "6f97bcfcdf42be2abb703186cb99af4d6442b2a74f0808849122e8a2e985e05a",
+  "mcp/lettering.json": "4ee8be892f21b8b7309e93e87bb9a1d044cbd4f9c8e08e74cd77d9e38bffc4d7",
   "mcp/review_core.mjs": "321c6410d2f49df628c8265a335fe69167cec7ae5e4b70206548b6477c121c73",
   "mcp/tools.json": "8a937fbc519ef2fb388a4d8a8a9465ee54fa9bc44c4cea452d223ed5687ec84b",
   "mcp/tools.mjs": "99985466d8b50c4dd3240a7c66e1b1c4412373cba7578890ff1b27d18b633214",
@@ -295,10 +295,10 @@
   "tools/arc/LICENSE_libarchive-wasm": "21bb89fe4aa3f9b150a696f792639fa895b1bf58f7ffb745e508db5a6dea03d2",
   "tools/arc/libarchive.js": "a6ff1e5c9b3e43c4c0344b80bcac10b8fbd88167245804d88d923357102c721e",
   "tools/arc/libarchive.wasm": "99889a4e7c3d1968303ef334a0ca89efffaf8867eb7cbd7c265602d8e0b50e63",
-  "tools/convert.js": "a0a3872df93d8074dd2bab785ff0393449bdc5552caabb66ac72f60320c9455e",
+  "tools/convert.js": "25c795b94f075b40fee314e9880e3d109a06951d6d5f27689dc45a9fb0ae276a",
   "tools/convert.svg": "79fe0c6ad24adb279597dd5c4cfe7379d41f712a49b62648b6675e776287a063",
-  "tools/convert_add.css": "859ddb67390677993298890b6bf3c2641f31b22466041173ed57da387a2ffcf1",
-  "tools/convert_core.mjs": "392fe4ee2c5ba7121b234e969e4487c56f58e63757958e7f245218975f1b7e1b",
+  "tools/convert_add.css": "26cc9f2a28cd7137168200dfb064d3511c90bb46ebb0ac5960488fb5a6bcc052",
+  "tools/convert_core.mjs": "d14fde8c7f4743eb67a96492d8e7ff07a62f9cfe4cc71c0d1309b8af2614531f",
   "tools/convert_rar.mjs": "24327748d40ff8656061e74347d52d229fb83794a7cc5e16bbbd3a4321fa012d",
   "tools/cut.js": "db97f2ddfe6d1b34a268ffe377c7f88982cc460546853b2bdf0ea94833fd2574",
   "tools/cut.svg": "c9e7ec13cafcbfa1d5268d868ca2185c697c08709577a92571c5cbffcaf25c96",
@@ -436,7 +436,7 @@
  },
  "source": {
   "repo": "https://github.com/willtoon-app/willtoon-service",
-  "tag": "release-d83309a",
+  "tag": "release-45d60a6",
   "app": "https://github.com/willtoon-app/willtoon"
  }
 }

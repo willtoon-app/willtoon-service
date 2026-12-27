@@ -47,7 +47,7 @@
   // ---------------------------------------------------------------- what stands on the page
   function show(state) { box.dataset.state = state; $("tl-start").hidden = state !== "start"; $("tl-work").hidden = state !== "work"; $("tl-done").hidden = state !== "done"; }
   /** What went wrong, in one line; a comic that was ready before stays where it was. */
-  function sorry(t) { show(kept ? "done" : "start"); $("tl-sorry").textContent = t; $("tl-sorry").hidden = false; if (kept && !made) make(); kept = false; }
+  function sorry(t) { show(kept ? "done" : "start"); $("tl-sorry").textContent = t; $("tl-sorry").hidden = false; if (kept) { if (made) ready(); else make(); } kept = false; }
   /** The comic that was open comes back, as it was: the new one was stopped, or could not be put together. */
   function giveBack() {
     if (!back) return; const b = back; back = null; ({ pages, undo, picked, book, note, joined, apart } = b); made = null; making++;
@@ -274,6 +274,12 @@
 
   // ---------------------------------------------------------------- the file to save: always ready before the button is pressed
   const chosen = () => box.querySelector("[name=tc-as]:checked")?.value || "pdf";
+  const nameOf = (m) => (m.name || C.cleanName($("tc-name").value) || book.name) + m.end;
+  /** The line over the button. Beside a line about a file that did not open it names the comic it means, the one from before: “Vol 1.pdf”: 5 pages, 1.6 MB. */
+  function ready() {
+    const many = made.length > 1, n = made.reduce((k, m) => k + m.pages, 0), size = sizeOf(made.reduce((k, m) => k + m.blob.size, 0));
+    $("tl-say").textContent = !$("tl-sorry").hidden ? `${made.slice(0, 2).map((m) => `“${short(nameOf(m))}”`).join(", ")}${made.length > 2 ? "…" : ""}: ${s(n, "page", "pages")}, ${size}.` : many ? SAY.several(made.length, n, size) : SAY.ready(chosen(), n, size);
+  }
   /** One file of all pages, or one for each file they came from: made = [{name (null: the one in the field), blob, end, pages}]. */
   async function make(my = turn) {
     const it = ++making, as = chosen(), rtl = $("tc-rtl").checked, go = () => { still(my); if (it !== making) throw new Stopped(); };
@@ -297,8 +303,7 @@
         out.push({ name, blob, end, pages: now.length - lost }); skipped += lost; done += now.length;
       }
       const hurt = pages.map((p, i) => p.hurt ? i + 1 : 0).filter(Boolean);
-      go(); made = out; const size = sizeOf(out.reduce((n, m) => n + m.blob.size, 0)), many = out.length > 1;
-      $("tl-say").textContent = many ? SAY.several(out.length, all - skipped, size) : SAY.ready(as, all - skipped, size);
+      go(); made = out; const many = out.length > 1; ready();
       $("tl-hint").textContent = [many ? (SHEET ? "" : SAY.allow) : joined, note, hurt.length ? SAY.hurt(hurt, !apart) : "", skipped ? SAY.pages(skipped) : "", less ? SAY.small : ""].filter(Boolean).join(" ");
       if (many) $("tc-files").replaceChildren(...out.map((m) => {
         const li = document.createElement("li"), t = document.createElement("span"), n = document.createElement("b"), k = document.createElement("button"); n.textContent = m.name; t.append(n, `${s(m.pages, "page", "pages")}, ${sizeOf(m.blob.size)}`);
@@ -315,7 +320,7 @@
   let later = 0; const again = () => { made = null; making++; saving(false); clearTimeout(later); later = setTimeout(make, 250); };
 
   async function save(some) {
-    const files = some.map((m) => new File([m.blob], (m.name || C.cleanName($("tc-name").value) || book.name) + m.end, { type: m.blob.type }));
+    const files = some.map((m) => new File([m.blob], nameOf(m), { type: m.blob.type }));
     if (SHEET && navigator.canShare?.({ files })) {
       try { return void await navigator.share({ files }); } catch (e) { if (e.name === "AbortError") return; }
     }
@@ -325,6 +330,7 @@
     }
   }
   $("tl-save").addEventListener("click", () => { if (made) save(made); });
+  $("tc-name").addEventListener("change", () => { if (made) ready(); });
   for (const r of box.querySelectorAll("[name=tc-as]")) r.addEventListener("change", again);
   $("tc-rtl").addEventListener("change", () => { list.dir = $("tc-rtl").checked ? "rtl" : "ltr"; again(); });
 
@@ -388,7 +394,8 @@
     const entries = [...d.items || []].map((i) => i.webkitGetAsEntry?.()).filter(Boolean), files = [...d.files], folder = entries.find((x) => x.isDirectory);
     if (!folder) return void begin(files);
     const out = []; for (const x of entries) await inside(x, "", out);
-    if (out.length) begin(out, { name: folder.name }); else sorry(SAY.empty);
+    if (out.length) return void begin(out, { name: folder.name });
+    if (box.dataset.state !== "work") { kept = pages.length > 0 && !$("tl-done").hidden; sorry(SAY.empty); }   // (an open comic stays)
   });
   addEventListener("paste", (e) => { const f = [...e.clipboardData?.files || []]; if (f.length) { e.preventDefault(); begin(f); } });
   $("tl-example").addEventListener("click", async () => {
@@ -397,7 +404,7 @@
   });
   const fresh = () => { turn++; kept = apart = false; back = null; $("tc-files").replaceChildren(); $("tl-sorry").hidden = true; making++; clearTimeout(later); pages = []; undo = []; made = null; book = null; queue.clear(); seen.disconnect(); list.replaceChildren(); show("start"); $("tl-file").focus({ preventScroll: true }); };
   $("tl-again").addEventListener("click", fresh);
-  $("tc-stop").addEventListener("click", () => { if (!kept) return fresh(); turn++; giveBack(); kept = false; show("done"); if (!made) make(); $("tl-save").focus({ preventScroll: true }); });
+  $("tc-stop").addEventListener("click", () => { if (!kept) return fresh(); turn++; giveBack(); kept = false; show("done"); if (made) ready(); else make(); $("tl-save").focus({ preventScroll: true }); });
   // a link pressed beside an open comic opens in its own tab: the comic stays
   addEventListener("click", (e) => { const l = e.target.closest?.("a[href]"); if (l && !l.target && !l.download && box.dataset.state !== "start" && !l.getAttribute("href").startsWith("#")) { l.target = "_blank"; l.rel = "noopener"; setTimeout(() => l.removeAttribute("target")); } }, true);
   box.dataset.ready = "1";

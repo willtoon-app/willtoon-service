@@ -38,7 +38,7 @@ export function lookAt(b) {
   const type = kindOf(b), v = view(b), n = b.length, p = { type, w: 0, h: 0, whole: true };
   try {
     if (type === "jpg") {
-      p.turn = 1; p.whole = false; let from = 2;
+      p.turn = 1; p.whole = false; let from = n;                       // (where the picture itself begins. Nowhere: an end mark in the head is that of the small preview in it)
       for (let i = 2; i + 9 < n;) {
         if (b[i] !== 0xff) { i++; continue; }
         const m = b[i + 1]; if (m === 0xff) { i++; continue; } if (m === 1 || (m >= 0xd0 && m <= 0xd9)) { i += 2; continue; }

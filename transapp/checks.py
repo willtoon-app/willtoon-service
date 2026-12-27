@@ -949,7 +949,8 @@ def echo(src, tr, src_lang, dst_lang):
     if src_lang in _OWN and dst_lang in _OWN and src_mark >= 2 and not dst_mark \
             and src_mark * 2 >= len(words):
         return "source_lang"
-    if d_hits or s_hits < 2 or s_hits < 0.4 * len(words):
+    # (two different words at least: "Ha ha ha!", "La la la", "No, no, no!" are the same in many languages)
+    if d_hits or s_hits < 0.4 * len(words) or len(_STOP[src_lang].intersection(words)) < 2:
         return ""
     if src_lang in _OWN and dst_lang in _OWN and src_mark < 2:
         return ""      # a Spanish / Portuguese line of shared words alone (não, mas, muito): the lists cannot tell it

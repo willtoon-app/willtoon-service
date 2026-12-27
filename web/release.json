@@ -1,7 +1,7 @@
 {
  "v": 1,
- "commit": "e117d3e361cf5b31d8222cc949cc9b6c71f50f8c",
- "made": "2026-12-27T09:03:49Z",
+ "commit": "4d410da524f1619f7dd2b81f4de50a9883be31b3",
+ "made": "2026-12-27T09:25:32Z",
  "files": {
   "about.css": "d6ec1daaf1eeb30944d3c862afbc80a91dbcf978eb484ca31aa27a5a1debe95a",
   "about.js": "64ff96af85279151be048256dbabc4fc2f6e1f026ccabe06f0cc23707f67cf6a",
@@ -234,7 +234,7 @@
   "showcase/s8/thumb.webp": "e51968ed5c8008a46c78f0a221d8c3e7c56fe98022aa0de61b001cf32d7b2719",
   "showcase_i18n.js": "b440b3d8168081d9a54f878e200d0f40d531072f0a2cbbe452cefa599ea311c0",
   "signs_later.js": "57e21527fcb02060daae083c7bc992e71cc452b4d6f118296a4288e2985a4ecc",
-  "site.html": "b406e4ca9721f3c13d115dec4d962c965ad6a8fb593024e34acc1a47d497073a",
+  "site.html": "0de77565d67256d9d609d80093e7ff236988b9eb00c14feaa649a5fb1cf9e8ba",
   "sitemap.xml": "5865dc6fd8bd02af383a93bed9e09fd9e288a2f5965be4a0c6706de6fb9a12ec",
   "source/index.html": "7198054ae37a9a4d1c1e4a5ebfdae54c838b54ced2665364d6ac3dae201c03de",
   "style.css": "efbf15233a81626a34e4152e186bdd9f607b22897a53e9925bc3f19b87e0928b",
@@ -295,8 +295,8 @@
   "who_cloud_i18n.js": "d1581d40cd3c894448447bba402407ec20f3331034ece16870bcf4b044f7f3fa",
   "who_core.js": "2e7be6d1f1fba4f9d0c30a9659cac1366bdf600849c83bd39273711db977d5b8",
   "who_i18n.js": "f341bf4ba55350c9f32e473fea67fd4456bec087bcce539f76144c28d7aa7525",
-  "why.css": "13095f705913153327782396e07cc11cb4f86533aa4c4e577ef8714231c3add2",
-  "why.js": "9b273a6f30136d25cd95c511b3735a9148844fb17157ccf0f85033b148d6990f",
+  "why.css": "25c79ffd165b650e96428ebc6839ba82e3acbd516c9406d5f9251bbe7317ffb6",
+  "why.js": "1f74b09ae6b7f3549a4b12ac418bb4bef05faf3da9e9f4d129e527f33ef4bc59",
   "why/agent.webp": "bcbcfc26288b9a4a981f967a43de527b2a912c99c0a60ed309eb8f4ddefeda03",
   "why/cat.webp": "8d5b2c6b48d620628ce0aae2d3857ce50ab8cb8d7939bc4fa949498cae77c11f",
   "why/edit.webp": "013f081e11f626244290a9c31c07689894681d51fd1b8aed0baebdf628109e63",
@@ -329,7 +329,7 @@
  },
  "source": {
   "repo": "https://github.com/willtoon-app/willtoon-service",
-  "tag": "release-e117d3e",
+  "tag": "release-4d410da",
   "app": "https://github.com/willtoon-app/willtoon"
  }
 }

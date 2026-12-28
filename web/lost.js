@@ -9,7 +9,7 @@
   var WORDS = {
     "de": ["Seite nicht gefunden", "Der Link ist vielleicht alt oder unvollständig, aber du kannst hier weitermachen.", "Startseite", "Kostenlose Tools (Englisch)", "Ratgeber (Englisch)"],
     "es": ["Página no encontrada", "Puede que el enlace sea antiguo o esté incompleto, pero puedes seguir desde aquí.", "Página de inicio", "Herramientas gratuitas", "Guías"],
-    "fr": ["Page introuvable", "Le lien est peut-être ancien ou incomplet, mais vous pouvez continuer à partir d'ici.", "Accueil", "Outils gratuits (en anglais)", "Guides (en anglais)"],
+    "fr": ["Page introuvable", "Le lien est peut-être ancien ou incomplet, mais vous pouvez continuer à partir d'ici.", "Accueil", "Outils gratuits", "Guides"],
     "id": ["Halaman tidak ditemukan", "Tautannya mungkin sudah lama atau kurang lengkap, tapi Anda bisa lanjut dari sini.", "Beranda", "Alat gratis", "Panduan"],
     "it": ["Pagina non trovata", "Il link potrebbe essere vecchio o incompleto, ma puoi continuare da qui.", "Pagina iniziale", "Strumenti gratuiti (inglese)", "Guide e consigli (inglese)"],
     "ja": ["ページが見つかりません", "リンクが古いか、途中で切れているかもしれませんが、ここから先に進めます。", "トップページ", "無料ツール", "ガイド"],
@@ -22,7 +22,7 @@
     "zh-hans": ["找不到页面", "链接可能已过期或不完整，但你可以从这里继续。", "首页", "免费工具", "指南"],
     "zh-hant": ["找不到頁面", "連結可能已過期或不完整，但你可以從這裡繼續。", "首頁", "免費工具（英文）", "指南（英文）"]
   };
-  var IN_ENGLISH = ["de", "fr", "it", "pl", "uk", "zh-hant"];   // no guides of their own: the two buttons lead to the English list and say so
+  var IN_ENGLISH = ["de", "it", "pl", "uk", "zh-hant"];   // no guides of their own: the two buttons lead to the English list and say so
 
   function known(c) { return c === "en" || Object.prototype.hasOwnProperty.call(WORDS, c); }
   // a language tag -> the page's language (the mapping of web/lang_boot.js)

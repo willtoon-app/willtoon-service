@@ -1,0 +1,455 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Written by tools/make_guides.py from tools/guides/: change it there. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Japanese manga dialogue translation: how it works</title>
+<meta name="description" content="How the words on a manga panel become English: reading order, vertical text, missing subjects, names, signs and sound words, with real lines.">
+<link rel="canonical" href="https://willtoon.com/en/guides/how-manga-is-translated">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Willtoon">
+<meta property="og:title" content="Japanese manga dialogue translation: how it works">
+<meta property="og:description" content="How the words on a manga panel become English: reading order, vertical text, missing subjects, names, signs and sound words, with real lines.">
+<meta property="og:url" content="https://willtoon.com/en/guides/how-manga-is-translated">
+<meta property="og:image" content="https://willtoon.com/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Korean comic page above and the same page translated into English by Willtoon below, beside the words “Translate comics into many languages”.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Japanese manga dialogue translation: how it works">
+<meta name="twitter:description" content="How the words on a manga panel become English: reading order, vertical text, missing subjects, names, signs and sound words, with real lines.">
+<meta name="twitter:image" content="https://willtoon.com/og.png">
+<meta name="twitter:image:alt" content="A Korean comic page above and the same page translated into English by Willtoon below, beside the words “Translate comics into many languages”.">
+<link rel="stylesheet" href="/static/uifonts.css" integrity="sha384-sE/9qoL3mUUnnfKVsSjTh9ZbWb4t1dLAMDLw5LShrXWt0eu4pCAB9ohdKURyhCfq" crossorigin="anonymous">
+<style>/* /landing.css */
+:root {
+  --paper: #fbfaf7; --paper2: #f3f1ec; --card: #ffffff; --ink: #16161a; --ink2: #4a4a52; --ink3: #6b6b73; --line: #e4e1da;
+  --accent: #c2381f; --accent-soft: #fbe9e5; --ok: #1f7a4d; --ok-soft: #e3f3ea; --warn: #8a5a00; --warn-soft: #fbf0d9;
+  --r: 12px; --sh: 0 1px 2px rgba(22, 22, 26, .06), 0 8px 24px rgba(22, 22, 26, .08); --sh2: 0 12px 40px rgba(22, 22, 26, .18);
+  --sans: "Willtoon Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans CJK JP",
+    "Hiragino Sans", "Yu Gothic", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --head: "Willtoon Round", "Willtoon Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans CJK JP", "Hiragino Sans", "Yu Gothic", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+:lang(ja) { --sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic",
+  "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; --head: var(--sans); }
+:lang(ko) { --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR",
+  sans-serif; --head: var(--sans); }
+html:lang(ja), html:lang(ja) :lang(ja) {
+  --sans: "Willtoon Sans CJK", "Willtoon JA", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon JA", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; }
+html:lang(ko), html:lang(ko) :lang(ko) {
+  --sans: "Willtoon Sans CJK", "Willtoon KO", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
+    "Noto Sans CJK KR", "Noto Sans KR", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon KO", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
+    "Noto Sans CJK KR", "Noto Sans KR", sans-serif; }
+:lang(zh-hans) { --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+  "Noto Sans CJK SC", "Noto Sans SC", sans-serif; --head: var(--sans); }
+:lang(zh-hant) { --sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC",
+  "Noto Sans TC", sans-serif; --head: var(--sans); }
+html:lang(zh-hans), html:lang(zh-hans) :lang(zh-hans) {
+  --sans: "Willtoon Sans CJK", "Willtoon ZHS", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon ZHS", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; }
+html:lang(zh-hant), html:lang(zh-hant) :lang(zh-hant) {
+  --sans: "Willtoon Sans CJK", "Willtoon ZHT", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei",
+    "Noto Sans CJK TC", "Noto Sans TC", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon ZHT", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei",
+    "Noto Sans CJK TC", "Noto Sans TC", sans-serif; }
+:lang(vi), :lang(pl), :lang(uk) {
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans",
+    "Liberation Sans", "DejaVu Sans", sans-serif;
+  --head: var(--sans); }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.7 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-underline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+html:lang(ko) body { word-break: keep-all; overflow-wrap: break-word; }
+html:lang(ja) body { line-break: strict; }
+@media (max-width: 960px) {
+  body { text-wrap-style: pretty; }
+  html:lang(ja) :is(h1, h2, h3, a.button, .cta) { word-break: auto-phrase; text-wrap-style: pretty; }
+}
+.top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 12px max(20px, calc((100vw - 980px) / 2));
+  background: rgba(251, 250, 247, .92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.brand { font-family: var(--head); font-weight: 700; font-size: 22px; letter-spacing: -.01em; color: var(--ink); text-decoration: none;
+  display: inline-flex; align-items: center; gap: 10px; }
+.brand-mark { display: block; height: 38px; width: auto; }
+@media (forced-colors: active) { .brand-mark { forced-color-adjust: none; background: #fbfaf7; border-radius: 6px; padding: 2px 4px; } }
+.spacer { flex: 1; }
+.soon-line { margin: 0; padding: 7px 16px; background: var(--accent); color: #fff; font-size: 14px; line-height: 1.35; text-align: center; }
+nav.langs { display: flex; flex-wrap: wrap; font-size: 13px; background: var(--paper2); border-radius: 10px; padding: 3px;
+  flex: 0 1 auto; min-width: 0; }
+nav.langs a { flex: 0 0 auto; }
+nav.langs a { padding: 4px 6px; white-space: nowrap; border-radius: 8px; color: var(--ink2); text-decoration: none; }
+nav.langs a:hover { color: var(--ink); }
+nav.langs a[aria-current="page"] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+main { max-width: 980px; margin: 0 auto; padding: 24px 20px 64px; }
+section { margin: 0 0 40px; }
+section + section { border-top: 1px solid var(--line); padding-top: 40px; }
+main p, main ul.limits, main blockquote, .lead { max-width: 68ch; }
+h1, h2, h3 { font-family: var(--head); font-weight: 700; color: var(--ink); }
+h1 { font-size: 44px; line-height: 1.12; letter-spacing: -.02em; margin: 32px 0 16px; max-width: 22ch; }
+h2 { font-size: 26px; line-height: 1.25; margin: 0 0 16px; }
+h3 { font-size: 19px; margin: 24px 0 6px; }
+p { margin: 0 0 14px; color: var(--ink2); }
+.lead { font-size: 19px; line-height: 1.6; color: var(--ink2); }
+.note { color: var(--ink3); font-size: 14.5px; }
+.btn { display: inline-block; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; border: 1px solid var(--accent);
+  padding: 11px 20px; border-radius: 10px; margin: 6px 10px 6px 0; line-height: 1.4; }
+.btn:hover { background: #a92f19; border-color: #a92f19; }
+.btn.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); font-weight: 500; }
+.btn.ghost:hover { border-color: var(--ink3); background: var(--card); }
+.btn.sm { padding: 6px 14px; margin: 0; font-size: 14px; }
+ol.steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+ol.steps li { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); padding: 18px 20px; color: var(--ink2); }
+ol.steps b { display: block; margin-bottom: 6px; font-family: var(--head); font-size: 18px; color: var(--ink); }
+ul.pairs { list-style: none; padding: 0; margin: 0 0 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+ul.pairs li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; text-align: center; font-weight: 600; }
+blockquote { margin: 0 0 16px; padding: 14px 18px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+  border-radius: 0 var(--r) var(--r) 0; color: var(--ink2); }
+ul.limits { padding-left: 22px; margin: 0 0 14px; color: var(--ink2); }
+ul.limits li { margin: 4px 0; }
+code { background: var(--paper2); padding: 1px 6px; border-radius: 4px; font-size: 14px; word-break: break-all;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; }
+footer { border-top: 1px solid var(--line); color: var(--ink3); font-size: 14px; }
+footer a { color: var(--ink2); }
+footer .in { max-width: 980px; margin: 0 auto; padding: 20px 20px 36px; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+footer .note { flex: 1 0 100%; margin: 2px 0 0; }
+footer .seller-line { padding: 0 20px 32px; margin-top: -12px; font-size: 12.5px; line-height: 1.8; text-align: center; overflow-wrap: anywhere; }
+footer .seller-line[hidden] { display: none; }
+footer .sl-it { display: inline-block; }
+footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; padding-left: 7px; }
+@media (max-width: 520px) {
+  footer .seller-line { text-align: left; line-height: 1.6; }
+  footer .sl-it { display: block; }
+  footer .sl-it:not(:last-child)::after { content: none; }
+  footer .seller-line a { display: inline-flex; align-items: center; min-height: 40px; }
+}
+.sec-page main { max-width: 980px; padding: 28px 20px 72px; }
+.sec-page main ul, .sec-page main ol { max-width: 68ch; padding-left: 22px; color: var(--ink2); }
+.sec-page main li { margin: 0 0 10px; }
+.sec-page b { color: var(--ink); }
+.sec-page h1 { font-size: 40px; max-width: none; margin: 28px 0 14px; }
+.sec-page h2 { font-size: 25px; line-height: 1.3; margin: 48px 0 14px; padding-top: 32px; border-top: 1px solid var(--line); }
+.sec-page section + section { border-top: 0; padding-top: 0; }
+.sec-page nav { display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: center; font-size: 14px; color: var(--ink3); }
+.sec-page nav.langs { display: inline-flex; flex-wrap: wrap; gap: 2px; background: var(--paper2); border-radius: 10px; padding: 3px; margin-bottom: 18px; color: transparent; }
+.sec-page nav.langs a { padding: 4px 8px; white-space: nowrap; border-radius: 8px; color: var(--ink2); text-decoration: none; }
+.sec-page nav.langs a.on { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+.sec-page .tw { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); margin: 0 0 16px; }
+.sec-page table { border-collapse: collapse; font-size: 14px; line-height: 1.55; width: 100%; min-width: 560px; }
+.sec-page td, .sec-page th { border: 0; border-bottom: 1px solid var(--line); padding: 12px 14px; vertical-align: top; text-align: left; color: var(--ink2); }
+.sec-page th { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); background: var(--paper2); }
+.sec-page tr:last-child td { border-bottom: 0; }
+.sec-page td:first-child { color: var(--ink); font-weight: 600; }
+.sec-page code { padding: 1px 6px; }
+.sec-page .note { color: var(--ink3); font-size: 14px; }
+.connect-page main code { overflow-wrap: anywhere; word-break: break-word; }
+.connect-page main ul ul { margin-top: 8px; }
+@media (max-width: 520px) {
+  .sec-page main { padding: 16px 16px 48px; }
+  .sec-page h1 { font-size: 30px; margin-top: 18px; }
+  .sec-page h2 { font-size: 21px; margin-top: 36px; padding-top: 24px; }
+  .sec-page td, .sec-page th { padding: 9px 10px; }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  h1 { font-size: 32px; margin-top: 20px; }
+  h2 { font-size: 22px; }
+  .lead { font-size: 17px; }
+  .top { padding: 10px 14px; gap: 8px; }
+  .brand { font-size: 19px; }
+  .brand-mark { height: 32px; }
+  main { padding: 12px 16px 40px; }
+  section { margin-bottom: 28px; }
+  section + section { padding-top: 28px; }
+  ul.pairs { grid-template-columns: repeat(2, 1fr); }
+  nav.langs { flex-wrap: wrap; overflow-x: visible; justify-content: flex-end;
+    -webkit-mask-image: none; mask-image: none; }
+  .btn { display: block; text-align: center; margin: 8px 0; }
+  .btn.sm { display: inline-block; }
+}
+.samples { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.samples li { flex: 1 1 260px; min-width: 0; }
+.sample { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; min-height: 44px; border: 1px solid var(--line);
+  border-radius: 12px; background: var(--card); color: var(--ink); text-decoration: none; }
+.sample:hover { border-color: var(--ink3); }
+.sample img { width: 72px; height: 98px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); flex: none; }
+.sample span { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.sample small { color: var(--ink2); font-size: 14px; }
+.hitl { max-width: 68ch; border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; color: var(--ink); }
+.demo-title { margin-top: 28px; }
+.demo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 760px; }
+.demo figure { margin: 0; }
+.demo a { display: block; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--card); }
+.demo a:hover, .demo a:focus-visible { border-color: var(--ink3); }
+.demo img { display: block; width: 100%; height: auto; }
+.demo figure > img { box-sizing: border-box; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
+.demo figcaption { color: var(--ink2); font-size: 14px; margin-top: 6px; }
+.demo + .note { margin-top: 8px; }
+@media (max-width: 520px) { .demo { grid-template-columns: minmax(0, 1fr); } }
+.guide main { padding-top: 18px; }
+.crumbs { font-size: 14.5px; color: var(--ink2); margin: 0 0 18px; }
+.crumbs a { color: inherit; }
+.crumbs a:hover { color: var(--ink); }
+.guide h1 { max-width: 22ch; }
+.guide h3 { margin-top: 26px; }
+.guide code { overflow-wrap: anywhere; }
+.guide .tw { max-width: 960px; margin: 0 0 16px; overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); }
+.guide table { width: 100%; border-collapse: collapse; font-size: 15.5px; line-height: 1.55; }
+.guide td, .guide th { padding: 10px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; color: var(--ink2); }
+.guide th { font-size: 14px; color: var(--ink3); background: var(--paper2); }
+.guide tr:last-child td { border-bottom: 0; }
+.guide td:first-child { color: var(--ink); font-weight: 600; }
+@media (max-width: 560px) {
+  .guide .words tr { display: grid; grid-template-columns: 7.8em minmax(0, 1fr); grid-template-rows: auto auto; grid-auto-flow: column; border-bottom: 1px solid var(--line); }
+  .guide .words tr:last-child { border-bottom: 0; }
+  .guide .words th, .guide .words td { border-bottom: 0; padding: 2px 14px; }
+  .guide .words tr > :first-child, .guide .words tr > :nth-last-child(2) { padding-top: 9px; }
+  .guide .words tr > :last-child, .guide .words tr > :nth-last-child(3):not(:first-child) { padding-bottom: 9px; }
+  .guide .words tr > :first-child:nth-last-child(3) { grid-row: span 2; }
+  .guide .words td:nth-last-child(2) { color: var(--ink); font-weight: 600; }
+}
+.guide pre { max-width: 68ch; margin: 0 0 16px; padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); white-space: pre-wrap; }
+.guide pre code { padding: 0; border: 0; background: none; font-size: 14.5px; }
+.guides { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+.guides a { display: block; height: 100%; padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); text-decoration: none; }
+.guides a:hover, .guides a:focus-visible { border-color: var(--ink3); }
+.guides b { display: block; font-family: var(--head); font-size: 18px; color: var(--ink); }
+.guides span { display: block; margin-top: 4px; font-size: 15px; color: var(--ink2); }
+.guides small { display: block; margin-top: 8px; font-size: 13.5px; color: var(--ink3); }
+.shot { margin: 18px 0; max-width: 960px; }
+.shot:has(img[height="1018"]) { max-width: 480px; }
+.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--r); }
+.shot figcaption { color: var(--ink2); font-size: 14px; margin-top: 8px; }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://willtoon.com/en/guides/how-manga-is-translated#article",
+   "headline": "How Japanese manga dialogue is translated",
+   "description": "How the words on a manga panel become English: reading order, vertical text, missing subjects, names, signs and sound words, with real lines.",
+   "inLanguage": "en",
+   "url": "https://willtoon.com/en/guides/how-manga-is-translated",
+   "image": "https://willtoon.com/og.png",
+   "author": {
+    "@type": "Organization",
+    "name": "Willtoon",
+    "url": "https://willtoon.com/"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "Willtoon",
+    "url": "https://willtoon.com/"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Willtoon",
+     "item": "https://willtoon.com/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Guides",
+     "item": "https://willtoon.com/en/guides/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "How Japanese manga dialogue is translated",
+     "item": "https://willtoon.com/en/guides/how-manga-is-translated"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://willtoon.com/en/guides/how-manga-is-translated#questions",
+   "inLanguage": "en",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Why is manga read from right to left?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Because Japanese is traditionally written in vertical columns that start on the right. The panels and the pages follow the writing. Korean webtoons are different: they run from top to bottom, and their text from left to right."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I translate just one panel?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. If you only want to know what it says, the camera translator of a phone is enough, though vertical and handwritten text can come out wrong. If you want a clean panel with English in the bubbles, crop it and use the one-page tool above."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Should a translation keep -san?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "If the story is set in Japan and the way people address each other matters, keep it. In a fantasy world or a joke strip it is mostly in the way. Decide once and stay with it."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is a translation from the Japanese better than one from another translation?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes, whenever you have the Japanese page. A translation of a translation repeats the mistakes of the first one, and things that were cut to fit the bubble are gone for good."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body class="guide">
+<header class="top">
+<a class="brand" href="/en/"><img class="brand-mark" src="/logo.svg" width="122" height="38" alt="Willtoon"></a>
+<span class="spacer"></span>
+<a class="btn sm" href="/">Open the app</a>
+</header>
+<main>
+<nav class="crumbs" aria-label="You are here"><a href="/en/">Willtoon</a> › <a href="/en/guides/">All guides</a> › <span>How Japanese manga dialogue is translated</span></nav>
+<section id="top">
+<h1>How Japanese manga dialogue is translated</h1>
+<p class="lead">To translate the dialogue on a manga panel, read the bubbles from right to left, work out who is talking to whom, and write what that person would say in English, short enough for the bubble. Signs, side remarks and drawn sound words are decided one by one. Here is every step, with real lines from a short comic of our own.</p>
+<p><a class="btn" href="/en/tools/translate-comic-page">Translate one page now</a></p>
+<p class="note">For your own comics, and comics you have the right to translate.</p>
+</section>
+
+<section id="order">
+<h2>1. Read the panel in the right order</h2>
+<figure class="shot"><img src="/en/guides/manga-reading-order.webp" width="1200" height="640" alt="Left: a manga page with five panels, numbered from the top right to the bottom left. Right: one tall speech bubble with three columns of Japanese, numbered from the right column to the left." loading="lazy" decoding="async"><figcaption>Panels, bubbles and columns all start on the right</figcaption></figure>
+<ul class="limits">
+<li><b>Panels:</b> start at the top right, go left, then down to the next row.</li>
+<li><b>Bubbles in one panel:</b> the same way. The higher and further right a bubble is, the earlier you read it.</li>
+<li><b>Words in one bubble:</b> vertical columns, from top to bottom, the right column first.</li>
+<li><b>Four-panel strips:</b> straight down.</li>
+</ul>
+<p>Most English editions today leave the pictures as they are. The page is still read from right to left, and only the English inside each bubble runs from left to right. If you take the bubbles in the wrong order, an answer comes before its question, and the best translation will not help.</p>
+</section>
+
+<section id="line">
+<h2>2. The same line in Japanese and in English</h2>
+<p>These lines are from our own short comic about a man and a hungry cat. We wrote it in Korean and made both versions ourselves, so you can compare the same line in Japanese and in English.</p>
+<div class="tw words"><table>
+<tr><th>Japanese</th><th>In the bubble</th><th>What changes</th></tr>
+<tr><td lang="ja">お腹すいてるだろ？ほら、これ食べな。</td><td>Hungry, huh? Here, eat this.</td><td>Word for word: “Stomach is empty, right? Look, eat this.” Nobody says “you” in it. The endings だろ and な sound casual and kind, so the English does, too.</td></tr>
+<tr><td lang="ja">ニャンコ、いっしょにうちに来る？</td><td>Kitty, wanna come home with me?</td><td>Word for word: “Kitty, together come to home?” うち is the home of the person who speaks. English has to say whose.</td></tr>
+<tr><td lang="ja">ちょっと我慢な。あったかいよ。</td><td>Hang in there. The water’s warm.</td><td>Word for word: “Bear it a little. It is warm.” What is warm? The picture shows a bath, so the Japanese leaves it out.</td></tr>
+<tr><td lang="ja">新しい家族ができた。</td><td>And just like that, a new family.</td><td>Word for word: “A new family came to be.” It is the last line of the story, so the feeling counts more than the grammar.</td></tr>
+</table></div>
+<p>Three things are missing in many Japanese lines, and the picture has to give them back:</p>
+<ul class="limits">
+<li><b>Who?</b> “I”, “you”, “he” and “she” are often left out. Look at the tail of the bubble, the faces, and the answer in the next bubble.</li>
+<li><b>What kind of person?</b> <span lang="ja">わたし, ぼく and おれ</span> all become “I”. The difference moves into the rest of the sentence: slang and short forms for one person, full sentences for another.</li>
+<li><b>How polite?</b> The same request can be “Move.” or “Would you mind stepping aside?”. Japanese shows it in the ending of the verb, English in the choice of words.</li>
+</ul>
+</section>
+
+<section id="names">
+<h2>3. Names, -san and senpai</h2>
+<p>Write a short list before the first page: every name with one spelling, the family name first or last, and what happens to -san, -kun, -chan and senpai. Keeping them suits a story set in Japan where it matters who is close to whom. Without them a line reads more easily, but then the closeness has to show somewhere else, for example in a nickname. Both are fine. Changing the rule in the middle is not.</p>
+</section>
+
+<section id="kinds">
+<h2>4. What kind of text is it?</h2>
+<div class="tw words"><table>
+<tr><th>On the panel</th><th>How you know it</th><th>What is usually done</th></tr>
+<tr><td>Speech</td><td>A bubble with a tail</td><td>Translated, in the same bubble</td></tr>
+<tr><td>Thoughts</td><td>A cloud, a bubble without a tail, or words beside a face</td><td>Translated, often in italics</td></tr>
+<tr><td>Narration</td><td>A box, or words on an empty background</td><td>Translated</td></tr>
+<tr><td>Side remarks</td><td>Small handwriting next to a person</td><td>Translated in small letters</td></tr>
+<tr><td>Signs, letters, screens</td><td>Part of the drawing</td><td>Translated if the story needs it, as a small note where new letters would harm the drawing</td></tr>
+<tr><td>Small kana beside a word</td><td>Tiny letters on its right side</td><td>Left out: they show how the word is read. If they say something different from the word itself, both meanings belong in the line</td></tr>
+</table></div>
+</section>
+
+<section id="sounds">
+<h2>5. Sound words</h2>
+<figure class="shot"><img src="/en/guides/sound-three-ways.webp" width="1200" height="520" alt="The same panel with a hungry cat three times: with the Japanese sound word only, with a small English word beside it, and with the English word GRRRMBL drawn in its place." loading="lazy" decoding="async"><figcaption>The same panel of our own comic, three ways</figcaption></figure>
+<p>Leave the sound alone when the picture says it all, add a small note when the drawing is too good to touch, and draw it anew on a plain background. Some Japanese “sounds” make no sound at all:</p>
+<div class="tw words"><table>
+<tr><th>Japanese</th><th>Read</th><th>In English</th></tr>
+<tr><td lang="ja">ドキドキ</td><td>doki doki</td><td>BA-DUMP, a beating heart</td></tr>
+<tr><td lang="ja">ゴゴゴ</td><td>go go go</td><td>RUMBLE, or simply danger in the air</td></tr>
+<tr><td lang="ja">バタン</td><td>batan</td><td>SLAM</td></tr>
+<tr><td lang="ja">ざわざわ</td><td>zawa zawa</td><td>MURMUR, an uneasy crowd</td></tr>
+<tr><td lang="ja">シーン</td><td>shiin</td><td>Silence, often left without a word</td></tr>
+<tr><td lang="ja">じーっ</td><td>jii</td><td>STARE</td></tr>
+<tr><td lang="ja">キラキラ</td><td>kira kira</td><td>SPARKLE</td></tr>
+<tr><td lang="ja">ガーン</td><td>gaan</td><td>Shock, bad news sinking in</td></tr>
+</table></div>
+</section>
+
+<section id="fit">
+<h2>6. Make it fit</h2>
+<p>The 15 spoken and narrated texts of our comic have 249 characters in Japanese and, with the spaces, 549 in English: more than twice as many. On top of that, a manga bubble is tall and narrow, made for vertical columns, while English needs width.</p>
+<ul class="limits">
+<li>Choose the short word: “hungry”, not “in the mood for something to eat”.</li>
+<li>Break the line where a speaker would breathe, not in the middle of a phrase.</li>
+<li>Short line, long line, short line: that shape fills a round bubble best.</li>
+<li>Shorten the sentence first. Smaller letters come last.</li>
+</ul>
+</section>
+
+<section id="ways">
+<h2>Three ways to do it</h2>
+<ul class="limits">
+<li><b>One page, now:</b> the free tool <a href="/en/tools/translate-comic-page">Translate one comic page into English</a> reads a Japanese or Korean page and puts the English into the same bubbles. Three pages in 24 hours, no account. Drawn sounds stay as they are.</li>
+<li><b>In your own words:</b> take the words out with <a href="/en/tools/empty-bubbles">Empty the bubbles</a>, then write yours with <a href="/en/tools/text-into-bubbles">Put text into speech bubbles</a>. Both are free.</li>
+<li><b>A whole comic:</b> our <a href="/en/">manga translator</a> translates all pages together, signs too, and shows every line beside its original. You can change any of them; a change after the translation has its own price, shown first (<a href="/legal/pricing#pr-en">prices</a>). How that works with a file and what it costs: <a href="/en/guides/translate-manga-pdf-cbz-zip">Translate a manga PDF, CBZ or ZIP</a>.</li>
+</ul>
+<p>A machine gives you a draft. Names, jokes and the question of who is speaking are where it goes wrong most often, so read it once beside the pictures.</p>
+</section>
+
+<section id="questions">
+<h2>Questions</h2>
+<h3>Why is manga read from right to left?</h3>
+<p>Because Japanese is traditionally written in vertical columns that start on the right. The panels and the pages follow the writing. Korean webtoons are different: they run from top to bottom, and their text from left to right.</p>
+<h3>Can I translate just one panel?</h3>
+<p>Yes. If you only want to know what it says, the camera translator of a phone is enough, though vertical and handwritten text can come out wrong. If you want a clean panel with English in the bubbles, crop it and use the one-page tool above.</p>
+<h3>Should a translation keep -san?</h3>
+<p>If the story is set in Japan and the way people address each other matters, keep it. In a fantasy world or a joke strip it is mostly in the way. Decide once and stay with it.</p>
+<h3>Is a translation from the Japanese better than one from another translation?</h3>
+<p>Yes, whenever you have the Japanese page. A translation of a translation repeats the mistakes of the first one, and things that were cut to fit the bubble are gone for good.</p>
+</section>
+
+<section id="more">
+<p><a class="btn" href="/">Open the app</a></p>
+<h2>More guides</h2>
+<ul class="guides">
+<li><a href="/en/guides/translate-manga-pdf-cbz-zip"><b>Translate a manga PDF, CBZ or ZIP</b><span>Add the whole file, see the price first, get the same pages back in another language.</span></a></li>
+<li><a href="/en/guides/open-source-manga-translator"><b>Open source manga translator for your own PC</b><span>Free, no account, your pages stay on your computer. What it needs and how to install it.</span></a></li>
+</ul>
+</section>
+</main>
+<footer>
+<div class="in">
+<a href="/en/guides/">All guides</a> <a href="/en/how-to-use">How to use</a> <a href="/security">Security</a> <a href="/legal/privacy#s2-2">Privacy</a> <a href="/legal/terms#s1-2">Terms</a> <a href="/legal/refund#s4-3">Refunds</a> <a href="/legal/pricing#pr-en">Pricing</a>
+</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,434 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Written by tools/make_guides.py from tools/guides/: change it there. -->
+<html lang="zh-hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>漫画怎么翻译？三种方法和嵌字步骤</title>
+<meta name="description" content="想知道漫画怎么翻译成中文？这里对比三种方法以及各自什么时候够用，教你怎么手动给页面嵌字，并整理中文翻译里要检查的标点、人名和语气。">
+<link rel="canonical" href="https://willtoon.com/zh-hans/guides/manhua-zenme-fanyi">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Willtoon">
+<meta property="og:title" content="漫画怎么翻译？三种方法和嵌字步骤">
+<meta property="og:description" content="想知道漫画怎么翻译成中文？这里对比三种方法以及各自什么时候够用，教你怎么手动给页面嵌字，并整理中文翻译里要检查的标点、人名和语气。">
+<meta property="og:url" content="https://willtoon.com/zh-hans/guides/manhua-zenme-fanyi">
+<meta property="og:image" content="https://willtoon.com/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="上方是一页韩语漫画，下方是 Willtoon 译成英语的同一页，旁边写着“Translate comics into many languages”。">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="漫画怎么翻译？三种方法和嵌字步骤">
+<meta name="twitter:description" content="想知道漫画怎么翻译成中文？这里对比三种方法以及各自什么时候够用，教你怎么手动给页面嵌字，并整理中文翻译里要检查的标点、人名和语气。">
+<meta name="twitter:image" content="https://willtoon.com/og.png">
+<meta name="twitter:image:alt" content="上方是一页韩语漫画，下方是 Willtoon 译成英语的同一页，旁边写着“Translate comics into many languages”。">
+<link rel="stylesheet" href="/static/uifonts.css" integrity="sha384-sE/9qoL3mUUnnfKVsSjTh9ZbWb4t1dLAMDLw5LShrXWt0eu4pCAB9ohdKURyhCfq" crossorigin="anonymous">
+<style>/* /landing.css */
+:root {
+  --paper: #fbfaf7; --paper2: #f3f1ec; --card: #ffffff; --ink: #16161a; --ink2: #4a4a52; --ink3: #6b6b73; --line: #e4e1da;
+  --accent: #c2381f; --accent-soft: #fbe9e5; --ok: #1f7a4d; --ok-soft: #e3f3ea; --warn: #8a5a00; --warn-soft: #fbf0d9;
+  --r: 12px; --sh: 0 1px 2px rgba(22, 22, 26, .06), 0 8px 24px rgba(22, 22, 26, .08); --sh2: 0 12px 40px rgba(22, 22, 26, .18);
+  --sans: "Willtoon Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans CJK JP",
+    "Hiragino Sans", "Yu Gothic", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --head: "Willtoon Round", "Willtoon Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans CJK JP", "Hiragino Sans", "Yu Gothic", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+:lang(ja) { --sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic",
+  "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; --head: var(--sans); }
+:lang(ko) { --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR",
+  sans-serif; --head: var(--sans); }
+html:lang(ja), html:lang(ja) :lang(ja) {
+  --sans: "Willtoon Sans CJK", "Willtoon JA", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon JA", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; }
+html:lang(ko), html:lang(ko) :lang(ko) {
+  --sans: "Willtoon Sans CJK", "Willtoon KO", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
+    "Noto Sans CJK KR", "Noto Sans KR", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon KO", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
+    "Noto Sans CJK KR", "Noto Sans KR", sans-serif; }
+:lang(zh-hans) { --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+  "Noto Sans CJK SC", "Noto Sans SC", sans-serif; --head: var(--sans); }
+:lang(zh-hant) { --sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC",
+  "Noto Sans TC", sans-serif; --head: var(--sans); }
+html:lang(zh-hans), html:lang(zh-hans) :lang(zh-hans) {
+  --sans: "Willtoon Sans CJK", "Willtoon ZHS", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon ZHS", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; }
+html:lang(zh-hant), html:lang(zh-hant) :lang(zh-hant) {
+  --sans: "Willtoon Sans CJK", "Willtoon ZHT", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei",
+    "Noto Sans CJK TC", "Noto Sans TC", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon ZHT", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei",
+    "Noto Sans CJK TC", "Noto Sans TC", sans-serif; }
+:lang(vi), :lang(pl), :lang(uk) {
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans",
+    "Liberation Sans", "DejaVu Sans", sans-serif;
+  --head: var(--sans); }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.7 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-underline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+html:lang(ko) body { word-break: keep-all; overflow-wrap: break-word; }
+html:lang(ja) body { line-break: strict; }
+@media (max-width: 960px) {
+  body { text-wrap-style: pretty; }
+  html:lang(ja) :is(h1, h2, h3, a.button, .cta) { word-break: auto-phrase; text-wrap-style: pretty; }
+}
+.top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 12px max(20px, calc((100vw - 980px) / 2));
+  background: rgba(251, 250, 247, .92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.brand { font-family: var(--head); font-weight: 700; font-size: 22px; letter-spacing: -.01em; color: var(--ink); text-decoration: none;
+  display: inline-flex; align-items: center; gap: 10px; }
+.brand-mark { display: block; height: 38px; width: auto; }
+@media (forced-colors: active) { .brand-mark { forced-color-adjust: none; background: #fbfaf7; border-radius: 6px; padding: 2px 4px; } }
+.spacer { flex: 1; }
+.soon-line { margin: 0; padding: 7px 16px; background: var(--accent); color: #fff; font-size: 14px; line-height: 1.35; text-align: center; }
+nav.langs { display: flex; flex-wrap: wrap; font-size: 13px; background: var(--paper2); border-radius: 10px; padding: 3px;
+  flex: 0 1 auto; min-width: 0; }
+nav.langs a { flex: 0 0 auto; }
+nav.langs a { padding: 4px 6px; white-space: nowrap; border-radius: 8px; color: var(--ink2); text-decoration: none; }
+nav.langs a:hover { color: var(--ink); }
+nav.langs a[aria-current="page"] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+main { max-width: 980px; margin: 0 auto; padding: 24px 20px 64px; }
+section { margin: 0 0 40px; }
+section + section { border-top: 1px solid var(--line); padding-top: 40px; }
+main p, main ul.limits, main blockquote, .lead { max-width: 68ch; }
+h1, h2, h3 { font-family: var(--head); font-weight: 700; color: var(--ink); }
+h1 { font-size: 44px; line-height: 1.12; letter-spacing: -.02em; margin: 32px 0 16px; max-width: 22ch; }
+h2 { font-size: 26px; line-height: 1.25; margin: 0 0 16px; }
+h3 { font-size: 19px; margin: 24px 0 6px; }
+p { margin: 0 0 14px; color: var(--ink2); }
+.lead { font-size: 19px; line-height: 1.6; color: var(--ink2); }
+.note { color: var(--ink3); font-size: 14.5px; }
+.btn { display: inline-block; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; border: 1px solid var(--accent);
+  padding: 11px 20px; border-radius: 10px; margin: 6px 10px 6px 0; line-height: 1.4; }
+.btn:hover { background: #a92f19; border-color: #a92f19; }
+.btn.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); font-weight: 500; }
+.btn.ghost:hover { border-color: var(--ink3); background: var(--card); }
+.btn.sm { padding: 6px 14px; margin: 0; font-size: 14px; }
+ol.steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+ol.steps li { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); padding: 18px 20px; color: var(--ink2); }
+ol.steps b { display: block; margin-bottom: 6px; font-family: var(--head); font-size: 18px; color: var(--ink); }
+ul.pairs { list-style: none; padding: 0; margin: 0 0 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+ul.pairs li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; text-align: center; font-weight: 600; }
+blockquote { margin: 0 0 16px; padding: 14px 18px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+  border-radius: 0 var(--r) var(--r) 0; color: var(--ink2); }
+ul.limits { padding-left: 22px; margin: 0 0 14px; color: var(--ink2); }
+ul.limits li { margin: 4px 0; }
+code { background: var(--paper2); padding: 1px 6px; border-radius: 4px; font-size: 14px; word-break: break-all;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; }
+footer { border-top: 1px solid var(--line); color: var(--ink3); font-size: 14px; }
+footer a { color: var(--ink2); }
+footer .in { max-width: 980px; margin: 0 auto; padding: 20px 20px 36px; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+footer .note { flex: 1 0 100%; margin: 2px 0 0; }
+footer .seller-line { padding: 0 20px 32px; margin-top: -12px; font-size: 12.5px; line-height: 1.8; text-align: center; overflow-wrap: anywhere; }
+footer .seller-line[hidden] { display: none; }
+footer .sl-it { display: inline-block; }
+footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; padding-left: 7px; }
+@media (max-width: 520px) {
+  footer .seller-line { text-align: left; line-height: 1.6; }
+  footer .sl-it { display: block; }
+  footer .sl-it:not(:last-child)::after { content: none; }
+  footer .seller-line a { display: inline-flex; align-items: center; min-height: 40px; }
+}
+.sec-page main { max-width: 980px; padding: 28px 20px 72px; }
+.sec-page main ul, .sec-page main ol { max-width: 68ch; padding-left: 22px; color: var(--ink2); }
+.sec-page main li { margin: 0 0 10px; }
+.sec-page b { color: var(--ink); }
+.sec-page h1 { font-size: 40px; max-width: none; margin: 28px 0 14px; }
+.sec-page h2 { font-size: 25px; line-height: 1.3; margin: 48px 0 14px; padding-top: 32px; border-top: 1px solid var(--line); }
+.sec-page section + section { border-top: 0; padding-top: 0; }
+.sec-page nav { display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: center; font-size: 14px; color: var(--ink3); }
+.sec-page nav.langs { display: inline-flex; flex-wrap: wrap; gap: 2px; background: var(--paper2); border-radius: 10px; padding: 3px; margin-bottom: 18px; color: transparent; }
+.sec-page nav.langs a { padding: 4px 8px; white-space: nowrap; border-radius: 8px; color: var(--ink2); text-decoration: none; }
+.sec-page nav.langs a.on { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+.sec-page .tw { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); margin: 0 0 16px; }
+.sec-page table { border-collapse: collapse; font-size: 14px; line-height: 1.55; width: 100%; min-width: 560px; }
+.sec-page td, .sec-page th { border: 0; border-bottom: 1px solid var(--line); padding: 12px 14px; vertical-align: top; text-align: left; color: var(--ink2); }
+.sec-page th { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); background: var(--paper2); }
+.sec-page tr:last-child td { border-bottom: 0; }
+.sec-page td:first-child { color: var(--ink); font-weight: 600; }
+.sec-page code { padding: 1px 6px; }
+.sec-page .note { color: var(--ink3); font-size: 14px; }
+.connect-page main code { overflow-wrap: anywhere; word-break: break-word; }
+.connect-page main ul ul { margin-top: 8px; }
+@media (max-width: 520px) {
+  .sec-page main { padding: 16px 16px 48px; }
+  .sec-page h1 { font-size: 30px; margin-top: 18px; }
+  .sec-page h2 { font-size: 21px; margin-top: 36px; padding-top: 24px; }
+  .sec-page td, .sec-page th { padding: 9px 10px; }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  h1 { font-size: 32px; margin-top: 20px; }
+  h2 { font-size: 22px; }
+  .lead { font-size: 17px; }
+  .top { padding: 10px 14px; gap: 8px; }
+  .brand { font-size: 19px; }
+  .brand-mark { height: 32px; }
+  main { padding: 12px 16px 40px; }
+  section { margin-bottom: 28px; }
+  section + section { padding-top: 28px; }
+  ul.pairs { grid-template-columns: repeat(2, 1fr); }
+  nav.langs { flex-wrap: wrap; overflow-x: visible; justify-content: flex-end;
+    -webkit-mask-image: none; mask-image: none; }
+  .btn { display: block; text-align: center; margin: 8px 0; }
+  .btn.sm { display: inline-block; }
+}
+.samples { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.samples li { flex: 1 1 260px; min-width: 0; }
+.sample { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; min-height: 44px; border: 1px solid var(--line);
+  border-radius: 12px; background: var(--card); color: var(--ink); text-decoration: none; }
+.sample:hover { border-color: var(--ink3); }
+.sample img { width: 72px; height: 98px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); flex: none; }
+.sample span { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.sample small { color: var(--ink2); font-size: 14px; }
+.hitl { max-width: 68ch; border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; color: var(--ink); }
+.demo-title { margin-top: 28px; }
+.demo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 760px; }
+.demo figure { margin: 0; }
+.demo a { display: block; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--card); }
+.demo a:hover, .demo a:focus-visible { border-color: var(--ink3); }
+.demo img { display: block; width: 100%; height: auto; }
+.demo figure > img { box-sizing: border-box; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
+.demo figcaption { color: var(--ink2); font-size: 14px; margin-top: 6px; }
+.demo + .note { margin-top: 8px; }
+@media (max-width: 520px) { .demo { grid-template-columns: minmax(0, 1fr); } }
+.guide main { padding-top: 18px; }
+.crumbs { font-size: 14.5px; color: var(--ink2); margin: 0 0 18px; }
+.crumbs a { color: inherit; }
+.crumbs a:hover { color: var(--ink); }
+.guide h1 { max-width: 22ch; }
+.guide h3 { margin-top: 26px; }
+.guide code { overflow-wrap: anywhere; }
+.guide .tw { max-width: 960px; margin: 0 0 16px; overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); }
+.guide table { width: 100%; border-collapse: collapse; font-size: 15.5px; line-height: 1.55; }
+.guide td, .guide th { padding: 10px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; color: var(--ink2); }
+.guide th { font-size: 14px; color: var(--ink3); background: var(--paper2); }
+.guide tr:last-child td { border-bottom: 0; }
+.guide td:first-child { color: var(--ink); font-weight: 600; }
+@media (max-width: 560px) {
+  .guide .words tr { display: grid; grid-template-columns: 7.8em minmax(0, 1fr); grid-template-rows: auto auto; grid-auto-flow: column; border-bottom: 1px solid var(--line); }
+  .guide .words tr:last-child { border-bottom: 0; }
+  .guide .words th, .guide .words td { border-bottom: 0; padding: 2px 14px; }
+  .guide .words tr > :first-child, .guide .words tr > :nth-last-child(2) { padding-top: 9px; }
+  .guide .words tr > :last-child, .guide .words tr > :nth-last-child(3):not(:first-child) { padding-bottom: 9px; }
+  .guide .words tr > :first-child:nth-last-child(3) { grid-row: span 2; }
+  .guide .words td:nth-last-child(2) { color: var(--ink); font-weight: 600; }
+}
+.guide pre { max-width: 68ch; margin: 0 0 16px; padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); white-space: pre-wrap; }
+.guide pre code { padding: 0; border: 0; background: none; font-size: 14.5px; }
+.guides { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+.guides a { display: block; height: 100%; padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); text-decoration: none; }
+.guides a:hover, .guides a:focus-visible { border-color: var(--ink3); }
+.guides b { display: block; font-family: var(--head); font-size: 18px; color: var(--ink); }
+.guides span { display: block; margin-top: 4px; font-size: 15px; color: var(--ink2); }
+.guides small { display: block; margin-top: 8px; font-size: 13.5px; color: var(--ink3); }
+.shot { margin: 18px 0; max-width: 960px; }
+.shot:has(img[height="1018"]) { max-width: 480px; }
+.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--r); }
+.shot figcaption { color: var(--ink2); font-size: 14px; margin-top: 8px; }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://willtoon.com/zh-hans/guides/manhua-zenme-fanyi#article",
+   "headline": "漫画怎么翻译",
+   "description": "想知道漫画怎么翻译成中文？这里对比三种方法以及各自什么时候够用，教你怎么手动给页面嵌字，并整理中文翻译里要检查的标点、人名和语气。",
+   "inLanguage": "zh-hans",
+   "url": "https://willtoon.com/zh-hans/guides/manhua-zenme-fanyi",
+   "image": "https://willtoon.com/og.png",
+   "author": {
+    "@type": "Organization",
+    "name": "Willtoon",
+    "url": "https://willtoon.com/"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "Willtoon",
+    "url": "https://willtoon.com/"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Willtoon",
+     "item": "https://willtoon.com/zh-hans/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "指南",
+     "item": "https://willtoon.com/zh-hans/guides/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "漫画怎么翻译",
+     "item": "https://willtoon.com/zh-hans/guides/manhua-zenme-fanyi"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://willtoon.com/zh-hans/guides/manhua-zenme-fanyi#questions",
+   "inLanguage": "zh-hans",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "能免费翻译漫画吗？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "可以。手动做不花钱，只花时间；用 Willtoon 的话，每月 300 点免费点数够翻译一个短项目，另外在自己电脑上运行的版本也是免费的。它需要哪些条件，可以看这篇指南（英文）。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "手机上能操作吗？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "可以。Willtoon 和免费工具都能直接在手机浏览器里使用，不用安装任何东西。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "也能把中文漫画翻译成英文吗？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "可以。把页面语言选成中文，目标语言选成英文就行。英文比中文更占地方，如果你还在画稿阶段，记得把气泡画得宽裕一点。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "我的漫画是 CBZ 文件，怎么打开？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "可以直接把它添加到 Willtoon 里。怎么在电脑或手机上查看 CBZ 文件，可以参考这篇指南。"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body class="guide">
+<header class="top">
+<a class="brand" href="/zh-hans/"><img class="brand-mark" src="/logo.svg" width="122" height="38" alt="Willtoon"></a>
+<span class="spacer"></span>
+<a class="btn sm" href="/?lang=zh-hans">打开应用</a>
+</header>
+<main>
+<nav class="crumbs" aria-label="你在这里"><a href="/zh-hans/">Willtoon</a> › <a href="/zh-hans/guides/">指南</a> › <span>漫画怎么翻译</span></nav>
+<section id="top">
+<h1>漫画怎么翻译</h1>
+<p class="lead">漫画怎么翻译，得看你的需求。如果只是想看懂一个气泡里说了什么，用手机的图片翻译就够了。如果想要一页干净的成品，就得把原来的文字去掉，再把中文放进去：只有几页的话可以手动做，一整本漫画就适合用漫画翻译软件。下面说说这三种方法、手动操作的步骤，以及中文最容易出错的地方。</p>
+<p><a class="btn" href="/?lang=zh-hans">打开应用</a></p>
+<p class="note">适用于你自己的漫画，或者你有权翻译的漫画。</p>
+</section>
+
+<section id="ways">
+<h2>三种方法，各自什么时候够用</h2>
+<div class="tw words"><table>
+<tr><th>方法</th><th>适合场景</th><th>结果和局限</th></tr>
+<tr><td>手机的图片翻译</td><td>一张图、某一句想看懂的台词</td><td>大概意思，直接显示在图上。竖排字和手写字可能会识别错，也得不到干净的页面</td></tr>
+<tr><td>手动：清空气泡、翻译、嵌字</td><td>几页漫画、封面，或者要求特别高的页面</td><td>完全符合你要求的页面，但最费时间</td></tr>
+<tr><td>漫画翻译软件</td><td>整本漫画：PDF、CBZ、ZIP 或图片</td><td>还是原来的页面，气泡里换成了中文。只是初稿：人名、笑点、谁在说话，都要再看一遍</td></tr>
+</table></div>
+<p>挑选软件时，可以看这四件事：能不能把字放回气泡里，能不能改每一句台词，能不能先看到价格，还有能不能把页面保存成普通图片、CBZ 或 PDF。</p>
+</section>
+
+<section id="hand">
+<h2>手动操作：五个步骤</h2>
+<ol>
+<li><b>给气泡编号。</b>日漫从右往左，条漫从上往下。把原文和说话人写进清单里。</li>
+<li><b>对着清单翻译，</b>别一个个气泡分开翻。一句话经常跨两个气泡，翻成中文时可能要调整语序。</li>
+<li><b>清空气泡。</b>用绘图软件把气泡涂白，或者交给免费工具<a href="/en/tools/empty-bubbles" hreflang="en">清空气泡</a>（英文页面）来处理。打开浏览器就能用，手机上也行，不需要账户。</li>
+<li><b>给页面嵌字。</b>把字放在气泡正中，四周各留大约一个字的空隙。整本漫画的普通对话用同一个字号，只有喊叫时才放大。</li>
+<li><b>拿到手机上看一遍。</b>如果还要放大才能看清，说明字号太小了。</li>
+</ol>
+</section>
+
+<section id="whole">
+<h2>一次翻完一整本漫画</h2>
+<p>用我们的<a href="/zh-hans/">漫画翻译软件 Willtoon</a>，整本漫画可以一次翻译完（使用付费点数时，一个项目最多 500 页；使用免费点数时，最多 20 页）。下面是我们原创短篇漫画的第一页，翻译前和翻译后：</p>
+<div class="demo">
+<figure><img src="/pt/guides/exemplo-ko.webp" width="720" height="1018" alt="我们原创短篇漫画的韩语页面：一个年轻人在公园里发现一只饿了的猫，并喂了它。" loading="lazy" decoding="async"><figcaption>翻译前：韩语页面</figcaption></figure>
+<figure><img src="/zh-hans/guides/yangli-zh.webp" width="720" height="1018" alt="同一页的简体中文版本，台词和拟声词都由 Willtoon 嵌字。" loading="lazy" decoding="async"><figcaption>翻译后：简体中文，已开启“也翻译拟声词”</figcaption></figure>
+</div>
+<ol>
+<li>添加图片、ZIP、CBZ 或 PDF。如果图片是一整条长图切出来的分段，就在“页面版式”里选择“纵向滚动的条漫（网络漫画）”。</li>
+<li>选择页面语言和简体中文。</li>
+<li>查看价格：每个项目 80 点，每页 3 点，每个文本框 2 点。价格会在开始翻译前显示。每月免费的 300 点，够翻译一个最多约 14 页、每页 6 个文本框的项目。同样的 20 页需要 380 点；一话较长的条漫可能会被切成 170 到 190 页，大约需要 1,100 到 1,200 点。</li>
+<li>把每句台词对照原文读一遍，觉得别扭的地方可以改。翻译后的修改另外计价，价格会先显示（<a href="/legal/pricing#pr-en" hreflang="en">价格页面</a>，英文）。在“专有名词”里改好一个人名，所有台词里的都会跟着改。</li>
+<li>保存页面。每个项目会保留 14 天。</li>
+</ol>
+</section>
+
+<section id="chinese">
+<h2>中文翻译要检查什么</h2>
+<ul class="limits">
+<li><b>横排还是竖排？</b>中文横排竖排都可以。日漫的气泡又瘦又高，竖排更容易填满；条漫和欧美漫画更适合横排。普通对话里不要混着用。在 Willtoon 里，简体中文默认横排，也可以选竖排。</li>
+<li><b>标点：</b>逗号、句号、问号、感叹号不能放在一行的开头。省略号是六个点（……），占两个字的位置。</li>
+<li><b>语气：</b>日语和韩语的句尾翻成中文后，常会变成“吧”“呢”“啦”“嘛”“哦”这类语气词。一句里放一个就够了；每个气泡都加的话，所有角色说话听起来都一个样。</li>
+<li><b>用“你”还是“您”？</b>每对角色之间定好一次就保持一致。如果剧情里换了称呼，那应该是有原因的。</li>
+<li><b>日本人名：</b>汉字名保留原本的汉字，并转成简体（高橋 → 高桥）。假名写的名字，比如さくら，没有固定汉字，选定一种写法后记到清单里。</li>
+<li><b>韩国人名：</b>同一个韩语读音可能对应好几个汉字。如果作者给过汉字写法，就照着用。</li>
+<li><b>拟声词：</b>“砰”是巨响或摔门声，“咚”是闷响，“哗啦”是大雨或东西塌落，“咕噜”是肚子饿，“扑通”是心跳或落水。如果画面本身已经够清楚，画上去的拟声词可以不用改。</li>
+</ul>
+</section>
+
+<section id="fonts">
+<h2>免费的嵌字字体</h2>
+<p>字体里必须有所有用到的字，不然台词中间会出现空方框。下面这几款字体采用 SIL Open Font License，免费，也可商用：</p>
+<ul class="limits">
+<li><b>资源圆体</b>（Resource Han Rounded）：圆润柔和，适合普通对话。</li>
+<li><b>霞鹜漫黑</b>（LXGW Marker Gothic）：笔画有力，适合喊叫和标题。</li>
+<li><b>Ma Shan Zheng</b>：毛笔风格，适合招牌和老信件。</li>
+</ul>
+</section>
+
+<section id="questions">
+<h2>常见问题</h2>
+<h3>能免费翻译漫画吗？</h3>
+<p>可以。手动做不花钱，只花时间；用 Willtoon 的话，每月 300 点免费点数够翻译一个短项目，另外在自己电脑上运行的版本也是免费的。它需要哪些条件，可以看<a href="/en/guides/open-source-manga-translator" hreflang="en">这篇指南</a>（英文）。</p>
+<h3>手机上能操作吗？</h3>
+<p>可以。Willtoon 和免费工具都能直接在手机浏览器里使用，不用安装任何东西。</p>
+<h3>也能把中文漫画翻译成英文吗？</h3>
+<p>可以。把页面语言选成中文，目标语言选成英文就行。英文比中文更占地方，如果你还在画稿阶段，记得把气泡画得宽裕一点。</p>
+<h3>我的漫画是 CBZ 文件，怎么打开？</h3>
+<p>可以直接把它添加到 Willtoon 里。怎么在电脑或手机上查看 CBZ 文件，可以参考<a href="/zh-hans/guides/open-cbz-files">这篇指南</a>。</p>
+</section>
+
+<section id="more">
+<p><a class="btn" href="/?lang=zh-hans">打开应用</a></p>
+<h2>更多工具和指南</h2>
+<ul class="guides">
+<li><a href="/zh-hans/guides/open-cbz-files"><b>CBZ 文件怎么打开</b><span>在电脑或手机上打开它，修复页序，并转成 PDF。</span></a></li>
+<li><a href="/en/tools/translate-comic-page" hreflang="en"><b>翻译一页漫画</b><span>放进一页日文或韩文漫画，就能拿回英文版。</span><small>英文页面</small></a></li>
+<li><a href="/en/tools/empty-bubbles" hreflang="en"><b>清空气泡</b><span>拿到气泡已清空的页面。</span><small>英文页面</small></a></li>
+<li><a href="/en/tools/convert-comic-files" hreflang="en"><b>转换文件（CBZ、ZIP、PDF）</b><span>把 CBZ、ZIP、PDF 或图片转成你需要的文件格式。</span><small>英文页面</small></a></li>
+<li><a href="/en/guides/translate-manga-pdf-cbz-zip" hreflang="en"><b lang="en">Translate a manga PDF, CBZ or ZIP</b><span lang="en">Add the whole file, see the price first, get the same pages back in another language.</span><small>英文页面</small></a></li>
+<li><a href="/en/guides/open-source-manga-translator" hreflang="en"><b lang="en">Open source manga translator for your own PC</b><span lang="en">Free, no account, your pages stay on your computer. What it needs and how to install it.</span><small>英文页面</small></a></li>
+</ul>
+</section>
+</main>
+<footer>
+<div class="in">
+<a href="/zh-hans/guides/">指南</a> <a href="/zh-hans/how-to-use">使用指南</a> <a href="/security">安全</a> <a href="/legal/privacy#s2-2">隐私</a> <a href="/legal/terms#s1-2">条款</a> <a href="/legal/refund#s4-3">退款</a> <a href="/legal/pricing#pr-en">价格</a>
+</div>
+</footer>
+</body>
+</html>

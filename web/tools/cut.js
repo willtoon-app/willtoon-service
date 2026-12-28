@@ -11,6 +11,7 @@
   const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
   const WORDS = window.TOOL_WORDS, GAP = WORDS?.gap ?? " ";       // (another language's words: words_<lang>.js, loaded before this file; GAP: what stands between two sentences)
   const SAY = {
+    file: { ours: "Mr. Will", pages: "-pages", page: "-page", strip: "-strip" },   // (what a saved file is called)
     open: "Opening your pictures…", read: (i, n) => (n > 1 ? `Looking at picture ${i} of ${n}…` : "Looking for the calm places…"),
     pages: (n) => `Done: ${n} pages, cut in the calm places between the pictures.`, mine: (n) => `${many(n, "page", "pages")}.`, asTheyAre: (n) => `These are your own ${n} pages, one picture each.`,
     added: (n) => `Cut added: ${n} pages now. Undo takes it back.`, taken: (n) => `Cut taken out: ${many(n, "page", "pages")} now. Undo puts it back.`,
@@ -321,7 +322,7 @@
     try { const r = await fetch("/en/tools/cut-example.webp"); if (!r.ok) throw new Error("load"); b = await r.blob(); } catch (e) { /* said below */ }
     if (my !== turn) return;                                      // the visitor's own pictures were quicker
     if (!b) { show("start"); return sorry(SAY.net); }
-    take([new File([b], "Mr. Will.webp", { type: "image/webp" })]);
+    take([new File([b], SAY.file.ours + ".webp", { type: "image/webp" })]);
   });
   $("tl-again").addEventListener("click", () => { if (busy) return; sorry(""); show("start"); toTop(); $("tl-file").focus({ preventScroll: true }); });
   $("cj-back").addEventListener("click", () => { if (busy) return; sorry(""); show("done"); });
@@ -445,7 +446,7 @@
       for (const [i, r] of all.entries()) {
         say(SAY.make(i + 1, all.length)); $("cj-bar").value = i / all.length;
         const c = await cutOut(r), b = await saved(c, kind, 0.95); c.width = 0;
-        files.push(new File([b], all.length > 1 ? `${name}-${String(i + 1).padStart(wide, "0")}.${ext}` : `${name}-${mode === "pages" ? "page" : "strip"}.${ext}`, { type: kind }));
+        files.push(new File([b], all.length > 1 ? `${name}-${String(i + 1).padStart(wide, "0")}.${ext}` : `${name}${mode === "pages" ? SAY.file.page : SAY.file.strip}.${ext}`, { type: kind }));
       }
     } finally { letGo(); }
     return files;
@@ -458,7 +459,7 @@
         if (e.name === "NotAllowedError" && !again) { ready = files; return SAY.ready; }   // the work took longer than a tap counts
       }
     }
-    let b = files[0], as = b.name; if (files.length > 1) { say(SAY.pack); b = await zip(files); as = name + (mode === "pages" ? "-pages.zip" : "-strip.zip"); }
+    let b = files[0], as = b.name; if (files.length > 1) { say(SAY.pack); b = await zip(files); as = name + (mode === "pages" ? SAY.file.pages : SAY.file.strip) + ".zip"; }
     const a = document.createElement("a"), url = URL.createObjectURL(b); a.href = url; a.download = as; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
     return files.length > 1 ? SAY.savedZip(files.length) : SAY.savedOne;
   }

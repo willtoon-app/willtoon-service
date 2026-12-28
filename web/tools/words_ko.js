@@ -5,6 +5,7 @@
 window.TOOL_WORDS = {
   gap: " ",                                                  // what stands between two sentences
   empty: {
+    file: { ours: "샘플", end: "-말풍선비움" },
     open: "페이지를 여는 중이에요…",
     find: "글자를 찾는 중이에요…",
     first: "도구를 준비하는 중이에요…",
@@ -32,6 +33,7 @@ window.TOOL_WORDS = {
     rubEnd: "문지르기 끝내기",
   },
   cut: {
+    file: { ours: "웹툰 샘플", pages: "-페이지모음", page: "-페이지", strip: "-이어붙임" },
     open: "이미지를 열고 있어요…",
     pages: (n) => `다 됐어요. 컷 사이 빈 곳에서 잘라 ${n}페이지로 나눴어요.`,
     mine: (n) => `모두 ${n}페이지예요.`,
@@ -75,6 +77,7 @@ window.TOOL_WORDS = {
     cutAt: (i) => `${i}페이지와 ${i + 1}페이지 사이 자르는 선`,
   },
   letter: {
+    file: { ours: "샘플", end: "-대사넣음" },
     first: "말풍선을 눌러 입력해 보세요.",
     next: "좋아요. 다음 말풍선을 누르거나 이미지를 저장하세요.",
     nextPhone: "좋아요. 다음 말풍선을 누르세요. 이 페이지를 나가기 전에 이미지를 저장해 주세요.",
@@ -157,6 +160,7 @@ window.TOOL_WORDS = {
   },
   translate: {
     say: {
+      file: { ours: "샘플", end: "-영어번역" },
       first: "영어로 번역됐어요. 한 페이지만 보고 번역하다 보니 이름이나 농담이 틀리게 나올 수 있어요. 말풍선을 눌러 고쳐 보세요.",
       again: "말풍선을 눌러 대사를 바꿔 보세요.",
       next: "좋아요. 다른 말풍선을 누르거나 이미지를 저장하세요.",

@@ -28,6 +28,7 @@ window.wtTranslate = (() => {
     old: "Please load this page again and try once more.",
     late: "The connection was gone for a long time, and this page is no longer there. Please try it again.",
     failed: "That did not work, and it does not count as one of your pages. Please try again.",
+    file: { ours: "example", end: "-english" },                   // (what a saved picture is called: the pair letter.js asks for)
     ...WORDS?.say,
   };
   if (APPLE) say.saved = say.savedApple;
@@ -185,7 +186,7 @@ window.wtTranslate = (() => {
     } finally { who.end(); }
   }
   return {
-    say, example: "/en/tools/translate-example.webp", end: "-english",
+    say, example: "/en/tools/translate-example.webp", end: say.file.end,
     begin() { $("tt-more").hidden = true; $("tl-slow").hidden = true; bar(0.03, DOING.open); }, run, atWork: () => atWork, again: (line) => !line || AGAIN.includes(line),
   };
 })();

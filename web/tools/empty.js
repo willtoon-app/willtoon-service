@@ -6,6 +6,7 @@
   const $ = (id) => document.getElementById(id), box = $("tl"), pic = $("tl-pic"), over = $("tl-over"), g = pic.getContext("2d", { willReadFrequently: true });
   const WORDS = window.TOOL_WORDS, GAP = WORDS?.gap ?? " ";       // (a page in another language brings its words along: words_<lang>.js, loaded before this file; GAP: what stands between two sentences)
   const SAY = {
+    file: { ours: "example", end: "-empty" },                     // (what a saved picture is called)
     open: "Opening your page…", find: "Looking for the words…", first: "Getting the tool ready…", come: (n) => `Getting the tool ready… ${n} of about 9 MB`, again: "Save the picture",
     done: "Done. The words are gone.", art: "Words drawn on the picture itself usually stay as they are.",
     small: "Your picture was very big, so it is a little smaller now.",
@@ -113,7 +114,7 @@
     const my = ++turn; $("tl-sorry").hidden = true; show("work"); part(0.02, SAY.open); $("tl-slow").hidden = true; getReady();   // (on a slow line the page itself takes its time)
     let b = null; try { const r = await fetch("/en/tools/empty-example.webp"); if (!r.ok) throw new Error("load"); b = await r.blob(); } catch (e) { /* said below */ }
     if (my !== turn || busy) return;                              // the visitor's own picture was quicker
-    if (b) begin(b, "example.webp"); else sorry(SAY.net);
+    if (b) begin(b, SAY.file.ours + ".webp"); else sorry(SAY.net);
   });
   $("tl-again").addEventListener("click", () => { looking(false); $("tl-sorry").hidden = true; turn++; before = null; undo = []; rubbing(false); show("start"); $("tl-file").focus({ preventScroll: true }); });
 
@@ -123,7 +124,7 @@
     looking(false);
     pic.toBlob(async (b) => {
       if (!b) return say(SAY.fail);
-      const f = new File([b], name + (jpg ? "-empty.jpg" : "-empty.png"), { type: b.type });
+      const f = new File([b], name + SAY.file.end + (jpg ? ".jpg" : ".png"), { type: b.type });
       if (apple && navigator.canShare?.({ files: [f] })) {     // iPhone and iPad: their own sheet, with "Save Image" (Android's has none)
         try { return void await navigator.share({ files: [f] }); } catch (e) { if (e.name === "AbortError") return; }
       }

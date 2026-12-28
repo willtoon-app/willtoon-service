@@ -7,6 +7,7 @@
   const $ = (id) => document.getElementById(id), box = $("tl"), pic = $("tl-pic"), g = pic.getContext("2d"), wrap = $("lt-wrap"), mark = $("lt-mark"), card = $("lt-card"), field = $("lt-text"), ring = $("lt-ring");
   const WORDS = window.TOOL_WORDS, GAP = WORDS?.gap ?? " ";       // (another language's words: words_<lang>.js, loaded before this file; GAP: what stands between two sentences)
   const SAY = {
+    file: { ours: "example", end: "-lettered" },                  // (what a saved picture is called)
     first: "Tap a bubble and type.", next: "Good. Tap the next bubble, or save the picture.", nextPhone: "Good. Tap the next bubble. Save the picture before you leave this page.", again: "Tap a bubble to write in it or to change it.", saved: "Saved. You can go on writing if you like.",
     art: "No bubble here: words go right on the picture.", much: "A lot for this bubble. Fewer words read better.",
     broken: "This picture is damaged, most of it is missing. Please try another copy.", torn: "A part of this picture is missing in the file.",
@@ -112,7 +113,7 @@
   addEventListener("paste", (e) => { if (e.target === field) return; const f = [...e.clipboardData?.files || []].find((x) => x.type.startsWith("image/")); if (f) take(f, f.name || "page.png"); });
   $("tl-example").addEventListener("click", async () => {
     const my = turn; $("tl-sorry").hidden = true; more(); show("work");   // (on a slow line, too, one sees that it began; a page dropped in meanwhile goes first)
-    try { const r = await fetch(HELP?.example || "/en/tools/letter-example.webp"); if (!r.ok) throw new Error("load"); const b = await r.blob(); if (my === turn) begin(b, "example.webp", false, true); } catch (e) { if (my === turn) sorry(SAY.net, () => $("tl-example").click()); }
+    try { const r = await fetch(HELP?.example || "/en/tools/letter-example.webp"); if (!r.ok) throw new Error("load"); const b = await r.blob(); if (my === turn) begin(b, SAY.file.ours + ".webp", false, true); } catch (e) { if (my === turn) sorry(SAY.net, () => $("tl-example").click()); }
   });
   for (const id of ["tl-again", "lt-again2"]) $(id).addEventListener("click", () => leave(() => { items = []; past = []; unsaved = false; base = null; show("start"); $("tl-file").focus({ preventScroll: true }); box.scrollIntoView({ block: "start", behavior: calm() }); }));
 
@@ -427,7 +428,7 @@
       const my = steps, done = () => { if (steps === my) unsaved = false; say(SAY.saved); return true; };           // (words written meanwhile are not in it)
       if (!f) {
         const b = await new Promise((ok) => pic.toBlob(ok, jpg ? "image/jpeg" : "image/png", 0.95)); if (!b) { say(SAY.fail); return false; }
-        f = new File([b], name + (HELP?.end || "-lettered") + (jpg ? ".jpg" : ".png"), { type: b.type });   // (a photo saved as a PNG would be many times its size)
+        f = new File([b], name + (HELP?.end || SAY.file.end) + (jpg ? ".jpg" : ".png"), { type: b.type });   // (a photo saved as a PNG would be many times its size)
       }
       if (APPLE && navigator.canShare?.({ files: [f] })) {        // iPhone and iPad: their own sheet, with "Save Image" (Android's has none)
         try { await navigator.share({ files: [f] }); return done(); } catch (e) {

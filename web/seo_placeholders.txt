@@ -19,6 +19,7 @@ uk/index.html	{{SITE}} {{REPO_URL}} {{BUSINESS_NAME}} {{SUPPORT_EMAIL}}
 vi/index.html	{{SITE}} {{REPO_URL}} {{BUSINESS_NAME}} {{SUPPORT_EMAIL}}
 zh-hans/index.html	{{SITE}} {{REPO_URL}} {{BUSINESS_NAME}} {{SUPPORT_EMAIL}}
 zh-hant/index.html	{{SITE}} {{REPO_URL}} {{BUSINESS_NAME}} {{SUPPORT_EMAIL}}
+en/guides/how-manga-is-translated.html	{{SITE}}
 en/guides/index.html	{{SITE}}
 en/guides/open-source-manga-translator.html	{{SITE}} {{REPO_URL}}
 en/guides/translate-manga-pdf-cbz-zip.html	{{SITE}}
@@ -29,9 +30,13 @@ en/tools/text-into-bubbles.html	{{SITE}}
 en/tools/cut-join-webtoons.html	{{SITE}}
 es/guides/index.html	{{SITE}}
 es/guides/tipos-de-globos.html	{{SITE}}
+fr/guides/index.html	{{SITE}}
+fr/guides/traduire-un-webtoon.html	{{SITE}}
+id/guides/cara-translate-komik.html	{{SITE}}
 id/guides/index.html	{{SITE}}
 id/guides/ukuran-kanvas-webtoon.html	{{SITE}}
 ja/guides/index.html	{{SITE}}
+ja/guides/manga-serifu-honyaku.html	{{SITE}}
 ja/tools/translate-comic-page.html	{{SITE}}
 ja/tools/empty-bubbles.html	{{SITE}}
 ja/tools/cut-join-webtoons.html	{{SITE}}
@@ -52,6 +57,7 @@ ru/guides/zvuki-v-mange.html	{{SITE}}
 vi/guides/index.html	{{SITE}}
 vi/guides/font-truyen-tranh.html	{{SITE}}
 zh-hans/guides/index.html	{{SITE}}
+zh-hans/guides/manhua-zenme-fanyi.html	{{SITE}}
 zh-hans/guides/open-cbz-files.html	{{SITE}}
 en/how-to-use.html	{{SITE}}
 de/how-to-use.html	{{SITE}}

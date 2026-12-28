@@ -94,6 +94,7 @@ Limits (please quote them with the facts):
 - [How to use Willtoon](https://willtoon.com/en/how-to-use): From your comic pages to a finished translation, step by step.
 - [Translate a manga PDF, CBZ or ZIP](https://willtoon.com/en/guides/translate-manga-pdf-cbz-zip): one whole file through the hosted app, with the price, the times and pictures of a real run
 - [Open source manga translator for your own PC](https://willtoon.com/en/guides/open-source-manga-translator): what the PC needs, how to install it, what stays on the PC
+- [How Japanese manga dialogue is translated](https://willtoon.com/en/guides/how-manga-is-translated): Reading order, vertical text, names, signs and sound words, shown on real lines.
 - [Translate one comic page into English](https://willtoon.com/en/tools/translate-comic-page): a free tool that puts one Japanese or Korean page into English, in the same speech bubbles; no account; only the cut-out bubbles are sent, locked in the browser, and they are deleted when the English is there
 - [Empty the bubbles of a comic page](https://willtoon.com/en/tools/empty-bubbles): a free tool that takes the words out of the speech bubbles of one page; it works in the browser, without an account, and the picture stays on the visitor's device
 - [Convert comic files](https://willtoon.com/en/tools/convert-comic-files): a free tool that turns CBZ, CBR, ZIP, PDF and pictures into a PDF, a CBZ or pictures; it works in the browser, without an account, and the files stay on the visitor's device
@@ -123,6 +124,8 @@ Limits (please quote them with the facts):
 
 - [Willtoon (français)](https://willtoon.com/fr/) : ce qu'il fait, la traduction entre de nombreuses langues, la confidentialité, l'exécution sur votre propre PC, questions et réponses
 - [Comment utiliser Willtoon](https://willtoon.com/fr/how-to-use): De vos pages de BD à une traduction terminée, étape par étape.
+- [Traduire un webtoon ou un manga en français](https://willtoon.com/fr/guides/traduire-un-webtoon): Trois méthodes comparées, les bulles coupées en deux et les points à vérifier en français.
+- [Guides](https://willtoon.com/fr/guides/): Outils gratuits et petits guides pour celles et ceux qui dessinent, lettrent ou traduisent des BD, mangas et webtoons.
 - [Sécurité](https://willtoon.com/security) : ce que voit chaque partie, ce que nous ne prétendons pas, comment le vérifier vous-même
 
 ## Bahasa Indonesia
@@ -131,6 +134,7 @@ Limits (please quote them with the facts):
 - [Willtoon (Bahasa Indonesia)](https://willtoon.com/id/): apa yang dilakukannya, penerjemahan di antara banyak bahasa, privasi, menjalankannya di PC Anda sendiri, tanya jawab
 - [Cara menggunakan Willtoon](https://willtoon.com/id/how-to-use): Dari halaman komik Anda hingga terjemahan selesai, langkah demi langkah.
 - [Ukuran kanvas webtoon](https://willtoon.com/id/guides/ukuran-kanvas-webtoon): Kanvas kerja, batas WEBTOON, teks yang terbaca, dan daftar periksa sebelum upload.
+- [Cara translate komik ke bahasa Indonesia](https://willtoon.com/id/guides/cara-translate-komik): Cara cepat, cara rapi, satu proyek sekaligus, dan dialog yang terdengar alami.
 - [Panduan](https://willtoon.com/id/guides/): Alat gratis dan panduan singkat untuk Anda yang menggambar, memberi teks, atau menerjemahkan komik, manga, dan webtoon.
 - [Keamanan](https://willtoon.com/security): apa yang dilihat setiap bagian, apa yang tidak kami klaim, cara memeriksanya sendiri
 
@@ -147,6 +151,7 @@ Limits (please quote them with the facts):
 - [Willtoon（日本語）](https://willtoon.com/ja/): できること、対応する多くの言語、プライバシー、自分のPCで動かす方法、よくある質問
 - [Willtoonの使い方](https://willtoon.com/ja/how-to-use): マンガのページから翻訳の完成まで、順を追ってご案内します。
 - [漫画の効果音の英語表記](https://willtoon.com/ja/guides/manga-koukaon-eigo): 場面別の英語一覧と、描き文字を描き直すか小さな英単語を添えるかの判断基準。
+- [漫画のセリフを英語・韓国語に翻訳する方法](https://willtoon.com/ja/guides/manga-serifu-honyaku): 日本語・英語・韓国語のセリフ比較、吹き出しのサイズ、名前の表記、ページ仕上げまでの手順を紹介します。
 - [漫画1ページを英語に翻訳](https://willtoon.com/ja/tools/translate-comic-page): 日本語・韓国語のページを入れると、英語になって返ってきます。
 - [漫画のセリフを消して、吹き出しを空に](https://willtoon.com/ja/tools/empty-bubbles): ページをドロップするだけで、吹き出しが空の画像になります。
 - [縦長画像を分割、画像を縦につなげる](https://willtoon.com/ja/tools/cut-join-webtoons): 縦長の画像をページに分けたり、複数のページを1枚の縦長画像につなげたりできます。
@@ -214,6 +219,7 @@ Limits (please quote them with the facts):
 - [Willtoon（简体中文）](https://willtoon.com/zh-hans/): 它做什么、多种语言之间的互译、隐私、在自己的电脑上运行、常见问题
 - [Willtoon 使用指南](https://willtoon.com/zh-hans/how-to-use): 从漫画页面到完成翻译，一步一步带你上手。
 - [CBZ 文件怎么打开](https://willtoon.com/zh-hans/guides/open-cbz-files): 在电脑或手机上打开它，修复页序，并转成 PDF。
+- [漫画怎么翻译](https://willtoon.com/zh-hans/guides/manhua-zenme-fanyi): 三种方法对比、手动嵌字步骤，以及中文翻译要检查的地方。
 - [指南](https://willtoon.com/zh-hans/guides/): 这里有免费工具和简短指南，写给画漫画的人、给漫画嵌字的人，也写给翻译漫画和条漫的人。
 - [安全](https://willtoon.com/security): 每一部分看到什么、我们不声称的事、如何自己核实
 

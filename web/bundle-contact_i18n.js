@@ -2363,7 +2363,7 @@ function abT(key, vars) {
   ];
   /* hosted */
   // the languages that have a list of guides of their own (folders of tools/guides; tests/test_seo.py compares)
-  const GUIDES_IN = ["en", "es", "id", "ja", "ko", "pt", "ru", "vi", "zh-hans"];
+  const GUIDES_IN = ["en", "es", "fr", "id", "ja", "ko", "pt", "ru", "vi", "zh-hans"];
   // our own free tools (pages of willtoon.com, tools/make_guides.py): the picture, the keys of its name and of its
   // half a sentence, the page. A tool stands here only once its page is live.
   const TOOLS_IN = ["en", "ja", "ko"];   // the languages the tools have pages in (folders of tools/freetools; tests/test_seo.py compares)

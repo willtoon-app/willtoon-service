@@ -1,7 +1,7 @@
 {
  "v": 1,
- "commit": "10108e87cd9d9561b7fe7ac267a6b0148bf96486",
- "made": "2026-12-28T21:45:06Z",
+ "commit": "fac981bf1a474b6c7d277a65933fe7d25e8bf386",
+ "made": "2026-12-28T23:44:10Z",
  "files": {
   "404.html": "d3bed88100a9bf94187c905efeab1eca2c28e32339af974a16740e599f830326",
   "about.css": "017cdf59febb43b623907b4aa50c80cc8fe6487048f3c8dcf5561759e330ad1b",
@@ -470,7 +470,7 @@
  },
  "source": {
   "repo": "https://github.com/willtoon-app/willtoon-service",
-  "tag": "release-10108e8",
+  "tag": "release-fac981b",
   "app": "https://github.com/willtoon-app/willtoon"
  }
 }

@@ -247,10 +247,11 @@ function inside(px, w, h, x, y, u, ref, c, quick) {
 
   /** A bubble or a caption box, not a flat part of the drawing (a sky, a shirt)? By its form, its paper and the line around it. */
   function speech(b, full, part) {
+    let ink = 0; for (const i of b.ink) ink += i;
+    if (ink > 0.7 * b.area) return false;                          // hardly any paper: the finger is on the line around a small bubble, and all of its inside would be one big word
     const line = lined(b);
     if (light) return part < 0.6 ? line >= 0.6 && full >= 0.84 : full >= 0.9 || (full >= 0.84 && line >= 0.6) || line >= 0.85;
-    let ink = 0; for (const i of b.ink) ink += i;                 // a small one has to have writing in it
-    return part >= 0.8 && (b.area > 2500 * u * u || ink > 0.08 * b.area) && b.area < 0.07 * page && full >= (dark ? 0.95 : 0.93) && line >= (dark ? 0.6 : 0.85);
+    return part >= 0.8 && (b.area > 2500 * u * u || ink > 0.08 * b.area) && b.area < 0.07 * page && full >= (dark ? 0.95 : 0.93) && line >= (dark ? 0.6 : 0.85);   // (a small one has to have writing in it)
   }
 }
 

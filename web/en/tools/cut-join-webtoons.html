@@ -11,6 +11,10 @@
 <title>Webtoon slicer: split a long image into pages or join them</title>
 <meta name="description" content="Split a long webtoon image into pages, cut between the pictures, or merge images vertically into one strip. Free, no account, nothing leaves your device.">
 <link rel="canonical" href="https://willtoon.com/en/tools/cut-join-webtoons">
+<link rel="alternate" hreflang="en" href="https://willtoon.com/en/tools/cut-join-webtoons">
+<link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/tools/cut-join-webtoons">
+<link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/tools/cut-join-webtoons">
+<link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/tools/cut-join-webtoons">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Willtoon">
 <meta property="og:title" content="Webtoon slicer: split a long image into pages or join them">
@@ -241,6 +245,8 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
 .tl-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 230px; padding: 28px 20px; text-align: center;
   background: var(--card); border: 2px dashed #cfcabf; border-radius: var(--r); cursor: pointer; }
 .tl-drop b { font-family: var(--head); font-size: 21px; color: var(--ink); }
+html:lang(ja) :is(h1, h2, h3, ul.guides b) { word-break: auto-phrase; text-wrap-style: pretty; }
+html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 .tl-drop:hover, .tl.over .tl-drop { border-color: var(--accent); background: #fffdfb; }
 .tl-drop .btn { margin: 0; }
 .tl-drop:focus-within { outline: 3px solid var(--accent-soft); border-color: var(--accent); }
@@ -283,6 +289,7 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
 .tl [hidden] { display: none !important; }
 </style>
 <style>/* /tools/cut_add.css */
+html:lang(ja) #top h1 { text-wrap-style: balance; }
 .cj-tabs { display: inline-flex; margin: 0 0 14px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper2); }
 .cj-tabs button { min-height: 44px; padding: 8px 18px; border: 0; border-radius: 9px; background: none; color: var(--ink2); font: inherit; font-weight: 600; cursor: pointer; }
 .cj-tabs button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: var(--sh); }
@@ -332,7 +339,7 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
   .cj-view { padding: 10px 62px 10px 10px; max-height: 70vh; }
 }
 </style>
-<script defer src="/tools/cut.js" integrity="sha384-hupuciY2k0otWOWlvAVIMD6lXjFS6v2Ch/TEs7/Yl9a4AruJFIXlft+aamDeWC0x" crossorigin="anonymous"></script>
+<script defer src="/tools/cut.js" integrity="sha384-48a/Hh0+vv6N4KUq1sJ51c/uFnF5X2iHif+VtVCxkB2LXK7ffy5YK/9kejILQXzU" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",

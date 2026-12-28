@@ -4,6 +4,7 @@
 "use strict";
 (() => {
   const $ = (id) => document.getElementById(id), box = $("tl"), pic = $("tl-pic"), over = $("tl-over"), g = pic.getContext("2d", { willReadFrequently: true });
+  const WORDS = window.TOOL_WORDS, GAP = WORDS?.gap ?? " ";       // (a page in another language brings its words along: words_<lang>.js, loaded before this file; GAP: what stands between two sentences)
   const SAY = {
     open: "Opening your page…", find: "Looking for the words…", first: "Getting the tool ready…", come: (n) => `Getting the tool ready… ${n} of about 9 MB`, again: "Save the picture",
     done: "Done. The words are gone.", art: "Words drawn on the picture itself usually stay as they are.",
@@ -18,6 +19,8 @@
     broken: "This picture is damaged, most of it is missing. Please try another copy.", torn: "A part of this picture is missing in the file.",
     net: "This did not load. Please check your connection and try again.",
     fail: "That did not work on this device. A smaller picture or another browser may help.",
+    look: "Show it as it was", lookBack: "Show the empty page", rub: "Rub out", rubEnd: "Finish rubbing",
+    ...WORDS?.empty,
   };
   const PHONE = 16.7e6, DESK = 40e6, TALL = 16000, TALL_DESK = 32000;   // pixels, and the longest side; phones refuse a bigger picture without a word
   let worker = null, no = 0, wait = new Map(), name = "page", before = null, undo = [], busy = false, turn = 0, warm = false, jpg = false, loaded = 0;
@@ -91,7 +94,7 @@
       if (my !== turn) return;
       g.putImageData(new ImageData(new Uint8ClampedArray(r.px), w, h), 0, 0);
       over.width = w; over.height = h; rubbing(false); looking(false); $("tl-undo").disabled = true; show("done");
-      say((r.done ? SAY.done + (r.left ? " " + SAY.art : "") : SAY.none) + (k < 1 ? " " + SAY.small : "") + (short ? " " + SAY.torn : "") + (more ? " " + SAY.one : "")); $("tl-hint").textContent = SAY.rubOff;
+      say([r.done ? SAY.done : SAY.none, r.done && r.left && SAY.art, k < 1 && SAY.small, short && SAY.torn, more && SAY.one].filter(Boolean).join(GAP)); $("tl-hint").textContent = SAY.rubOff;
       $("tl-save").focus({ preventScroll: true });
       box.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     } catch (e) { fresh(); sorry(/fetch|network|load|import/i.test(e.message) || !navigator.onLine ? SAY.net : SAY.fail); } finally { busy = false; }
@@ -133,13 +136,13 @@
   function looking(on) {
     if (on === !!kept) return;
     if (on) { kept = g.getImageData(0, 0, pic.width, pic.height); g.putImageData(before, 0, 0); } else { g.putImageData(kept, 0, 0); kept = null; }
-    $("tl-look").setAttribute("aria-pressed", String(on)); $("tl-look").textContent = on ? "Show the empty page" : "Show it as it was";
+    $("tl-look").setAttribute("aria-pressed", String(on)); $("tl-look").textContent = on ? SAY.lookBack : SAY.look;
   }
   $("tl-look").addEventListener("click", async () => { const my = turn; rubbing(false); await hand; if (my === turn) looking(!kept); });
 
   // ---------------------------------------------------------------- rubbing something out by hand
   let rub = false, line = null; const o = over.getContext("2d");
-  function rubbing(on) { rub = on; $("tl-rub").setAttribute("aria-pressed", String(on)); $("tl-stage").classList.toggle("rub", on); box.classList.toggle("rubbing", on); $("tl-rub").textContent = on ? "Finish rubbing" : "Rub out"; $("tl-hint").textContent = on ? (touch() ? SAY.rubTouch : SAY.rubOn) : SAY.rubOff; if (!on) o.clearRect(0, 0, over.width, over.height); }
+  function rubbing(on) { rub = on; $("tl-rub").setAttribute("aria-pressed", String(on)); $("tl-stage").classList.toggle("rub", on); box.classList.toggle("rubbing", on); $("tl-rub").textContent = on ? SAY.rubEnd : SAY.rub; $("tl-hint").textContent = on ? (touch() ? SAY.rubTouch : SAY.rubOn) : SAY.rubOff; if (!on) o.clearRect(0, 0, over.width, over.height); }
   $("tl-rub").addEventListener("click", () => { looking(false); rubbing(!rub); });
   const spot = (e) => { const r = over.getBoundingClientRect(); return [(e.clientX - r.left) * over.width / r.width, (e.clientY - r.top) * over.height / r.height]; };
   function stroke(c, pts, wide) { c.lineCap = c.lineJoin = "round"; c.lineWidth = wide; c.beginPath(); c.moveTo(...pts[0]); for (const p of pts) c.lineTo(...p); if (pts.length === 1) c.lineTo(pts[0][0] + 0.1, pts[0][1]); c.stroke(); }

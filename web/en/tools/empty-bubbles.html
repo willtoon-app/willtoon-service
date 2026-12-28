@@ -11,6 +11,10 @@
 <title>Empty speech bubbles online, free: comic text remover</title>
 <meta name="description" content="Drop in a comic or manga page and get it back with blank speech bubbles. Free, no account, and your picture stays on your device.">
 <link rel="canonical" href="https://willtoon.com/en/tools/empty-bubbles">
+<link rel="alternate" hreflang="en" href="https://willtoon.com/en/tools/empty-bubbles">
+<link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/tools/empty-bubbles">
+<link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/tools/empty-bubbles">
+<link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/tools/empty-bubbles">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Willtoon">
 <meta property="og:title" content="Empty speech bubbles online, free: comic text remover">
@@ -241,6 +245,8 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
 .tl-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 230px; padding: 28px 20px; text-align: center;
   background: var(--card); border: 2px dashed #cfcabf; border-radius: var(--r); cursor: pointer; }
 .tl-drop b { font-family: var(--head); font-size: 21px; color: var(--ink); }
+html:lang(ja) :is(h1, h2, h3, ul.guides b) { word-break: auto-phrase; text-wrap-style: pretty; }
+html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 .tl-drop:hover, .tl.over .tl-drop { border-color: var(--accent); background: #fffdfb; }
 .tl-drop .btn { margin: 0; }
 .tl-drop:focus-within { outline: 3px solid var(--accent-soft); border-color: var(--accent); }
@@ -282,7 +288,7 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
 }
 .tl [hidden] { display: none !important; }
 </style>
-<script defer src="/tools/empty.js" integrity="sha384-UaW5H0VBZbQZ1Vk5iTV4+IB61d4TNceIOd2FJLDcglyD9pMIDq4naWN1kiuxuiss" crossorigin="anonymous"></script>
+<script defer src="/tools/empty.js" integrity="sha384-VLgpChyqEFLKOiBD+6d5+q/WqCb+hPQ806m5jlbmsiUC58qgkbURpcEB2L8D52GJ" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",

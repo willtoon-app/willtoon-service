@@ -9,6 +9,7 @@
   const PHONE = matchMedia("(pointer: coarse)").matches, TAP = PHONE ? "Tap" : "Click";
   const APPLE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
+  const WORDS = window.TOOL_WORDS, GAP = WORDS?.gap ?? " ";       // (another language's words: words_<lang>.js, loaded before this file; GAP: what stands between two sentences)
   const SAY = {
     open: "Opening your pictures…", read: (i, n) => (n > 1 ? `Looking at picture ${i} of ${n}…` : "Looking for the calm places…"),
     pages: (n) => `Done: ${n} pages, cut in the calm places between the pictures.`, mine: (n) => `${many(n, "page", "pages")}.`, asTheyAre: (n) => `These are your own ${n} pages, one picture each.`,
@@ -27,6 +28,10 @@
     left: (n) => `${many(n, "file", "files")} did not open as a picture and ${n === 1 ? "was" : "were"} left out.`, some: (n) => `That is a lot of pictures. Here are the first ${n}.`,
     net: "This did not load. Please check your connection and try again.", fail: "That did not work on this device. Fewer pictures at a time may help.", kept: " Your strip is still here.",
     gone: "One of your pictures did not open again. If it was moved or deleted, please choose your pictures once more.", auto: " Your own cuts are gone. Undo brings them back.",
+    save: { pages: "Save the pages", page: "Save the page", strip: "Save the strip" },
+    down: (n) => `${n} percent down the strip`, cutAt: (i) => `Cut between page ${i} and page ${i + 1}`, cutOut: (i) => `Take out the cut after page ${i}`,
+    picAt: (i, n) => `Picture ${i} of ${n}: move it with the up and down arrows`, picOut: (i) => `Leave out picture ${i}`,
+    ...WORDS?.cut,
   };
   // quiet limits: pictures in one go, points of one picture, bytes of one picture and of all pictures in a ZIP, the strip's width, one saved picture (points, rows)
   const MAX = { pics: 500, one: PHONE ? 50e6 : 120e6, bytes: 120e6, all: 3e9, wide: PHONE ? 2400 : 6000, area: PHONE ? 16.7e6 : 100e6, rows: PHONE ? 16000 : 30000 };
@@ -225,10 +230,10 @@
       m.dataset.i = i; m.style.top = pct(row);
       if (pg) {
         grip.setAttribute("role", "slider"); grip.setAttribute("aria-orientation", "vertical"); grip.setAttribute("aria-valuemin", 0); grip.setAttribute("aria-valuemax", total); grip.setAttribute("aria-valuenow", row);
-        grip.setAttribute("aria-valuetext", `${Math.round(row / total * 100)} percent down the strip`); grip.setAttribute("aria-label", `Cut between page ${i + 1} and page ${i + 2}`); x.setAttribute("aria-label", `Take out the cut after page ${i + 1}`);
+        grip.setAttribute("aria-valuetext", SAY.down(Math.round(row / total * 100))); grip.setAttribute("aria-label", SAY.cutAt(i + 1)); x.setAttribute("aria-label", SAY.cutOut(i + 1));
         m.append(el("span", "cj-line"), grip, x, no(i + 2));
       } else {
-        grip.setAttribute("aria-label", `Picture ${i + 1} of ${list.length}: move it with the up and down arrows`); x.setAttribute("aria-label", `Leave out picture ${i + 1}`); grip.append(el("b", "", { textContent: i + 1 }));
+        grip.setAttribute("aria-label", SAY.picAt(i + 1, list.length)); x.setAttribute("aria-label", SAY.picOut(i + 1)); grip.append(el("b", "", { textContent: i + 1 }));
         m.append(el("span", "cj-line"), grip); if (list.length > 1) m.append(x);
       }
       f.append(m);
@@ -236,7 +241,7 @@
     marks.replaceChildren(f); sheet.classList.toggle("pages", pg); ghost.hidden = true;
     $("cj-pages").setAttribute("aria-pressed", String(pg)); $("cj-one").setAttribute("aria-pressed", String(!pg));
     $("cj-add").hidden = $("cj-size-box").hidden = !pg; $("cj-size").value = size; $("tl-undo").disabled = !undo.length;
-    $("tl-hint").textContent = pg ? SAY.pagesHint : strip.length > 1 ? SAY.stripHint : ""; $("tl-save").textContent = pg && r.length ? "Save the pages" : pg ? "Save the page" : "Save the strip";
+    $("tl-hint").textContent = pg ? SAY.pagesHint : strip.length > 1 ? SAY.stripHint : ""; $("tl-save").textContent = SAY.save[!pg ? "strip" : r.length ? "pages" : "page"];
     say(told(r));
   }
   function told(r) {
@@ -270,7 +275,7 @@
     if (!files.length) return;
     if (busy) { later.push(...files); return sorry(SAY.next); }
     busy = true; turn++; drag = null; const add = box.dataset.state === "done" && strip.length > 0, before = strip, was = W; sorry(""); show("work"); toTop(); part(0.02, SAY.open);
-    let note = ""; const tell = (t) => sorry(said = [...new Set([said, t])].filter(Boolean).join(" "));
+    let note = ""; const tell = (t) => sorry(said = [...new Set([said, t])].filter(Boolean).join(GAP));
     try {
       const got = await collect(files); let left = got.left, big = false; note = got.said;
       let list = got.list; const room = MAX.pics - (add ? strip.length : 0); if (list.length > room) { note = SAY.some(MAX.pics); list = list.slice(0, room); }
@@ -284,7 +289,7 @@
         try { await read(p); good.push(p); } catch (e) { if (e.say === SAY.big) big = true; else left++; }
       }
       if (big) note = SAY.big; else if (left && !note) note = good.length ? SAY.left(left) : SAY.notPic;
-      const first = add ? strip.length : 0, cut = good.flatMap((p, i) => (p.short ? first + i + 1 : [])); if (cut.length) note = [note, SAY.short(cut, first + good.length)].filter(Boolean).join(" ");
+      const first = add ? strip.length : 0, cut = good.flatMap((p, i) => (p.short ? first + i + 1 : [])); if (cut.length) note = [note, SAY.short(cut, first + good.length)].filter(Boolean).join(GAP);
       if (!good.length) { W = was; if (add) { show("done"); } else show("start"); return tell(note || SAY.notPic); }
       if (add) {
         const end = total, r = rows();                            // (cuts made by hand stay; the new part is cut by itself)

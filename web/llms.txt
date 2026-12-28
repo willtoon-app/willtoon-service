@@ -147,6 +147,11 @@ Limits (please quote them with the facts):
 - [Willtoon（日本語）](https://willtoon.com/ja/): できること、対応する多くの言語、プライバシー、自分のPCで動かす方法、よくある質問
 - [Willtoonの使い方](https://willtoon.com/ja/how-to-use): マンガのページから翻訳の完成まで、順を追ってご案内します。
 - [漫画の効果音の英語表記](https://willtoon.com/ja/guides/manga-koukaon-eigo): 場面別の英語一覧と、描き文字を描き直すか小さな英単語を添えるかの判断基準。
+- [漫画1ページを英語に翻訳](https://willtoon.com/ja/tools/translate-comic-page): 日本語・韓国語のページを入れると、英語になって返ってきます。
+- [漫画のセリフを消して、吹き出しを空に](https://willtoon.com/ja/tools/empty-bubbles): ページをドロップするだけで、吹き出しが空の画像になります。
+- [縦長画像を分割、画像を縦につなげる](https://willtoon.com/ja/tools/cut-join-webtoons): 縦長の画像をページに分けたり、複数のページを1枚の縦長画像につなげたりできます。
+- [漫画の吹き出しに文字を入れる](https://willtoon.com/ja/tools/text-into-bubbles): 吹き出しを押して入力すると、文字が自動で収まります。
+- [漫画のファイル変換：CBZ・CBR・PDF・ZIP・画像](https://willtoon.com/ja/tools/convert-comic-files): CBZをPDFに、PDFをCBZに変換したり、画像を1つの漫画ファイルにまとめたりできます。
 - [ガイド](https://willtoon.com/ja/guides/): 漫画やWebtoonを描く人、文字入れをする人、翻訳する人のための無料ツールと短いガイドです。
 - [セキュリティ](https://willtoon.com/security): 各部分に何が見えるか、主張しないこと、自分で確かめる方法
 
@@ -156,6 +161,11 @@ Limits (please quote them with the facts):
 - [Willtoon (한국어)](https://willtoon.com/ko/): 하는 일, 지원하는 다양한 언어, 개인정보 보호, 내 PC에서 실행하기, 자주 묻는 질문
 - [Willtoon 사용법](https://willtoon.com/ko/how-to-use): 만화 페이지에서 완성된 번역까지 차근차근 안내해요.
 - [인스타툰 사이즈와 글자 크기](https://willtoon.com/ko/guides/instatoon-size): 캔버스 크기, 프로필 격자에서 잘리는 영역, 휴대폰에서 읽기 좋은 글자 크기를 정리했어요.
+- [만화 번역: 한 페이지를 영어로](https://willtoon.com/ko/tools/translate-comic-page): 한국어나 일본어 페이지를 넣으면 영어로 번역해 줘요.
+- [만화 페이지 말풍선 비우기](https://willtoon.com/ko/tools/empty-bubbles): 페이지를 넣으면 빈 말풍선으로 돌려줘요.
+- [웹툰 자르기와 이미지 이어붙이기](https://willtoon.com/ko/tools/cut-join-webtoons): 긴 이미지를 페이지로 나누거나, 여러 페이지를 긴 이미지 하나로 이어붙여요.
+- [말풍선에 글자 넣기](https://willtoon.com/ko/tools/text-into-bubbles): 말풍선을 누르고 입력하면 글자가 알아서 맞춰 들어가요.
+- [만화 파일 변환: CBZ, CBR, PDF, ZIP, 이미지](https://willtoon.com/ko/tools/convert-comic-files): CBZ를 PDF로, PDF를 CBZ로 바꾸거나 이미지를 만화 파일 하나로 묶어요.
 - [가이드](https://willtoon.com/ko/guides/): 만화와 웹툰을 그리거나, 식자하거나, 번역하는 분들을 위한 무료 도구와 짧은 가이드예요.
 - [보안](https://willtoon.com/security): 서비스의 각 부분이 보는 것, 주장하지 않는 것, 직접 확인하는 방법
 

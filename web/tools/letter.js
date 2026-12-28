@@ -5,6 +5,7 @@
 "use strict";
 (() => {
   const $ = (id) => document.getElementById(id), box = $("tl"), pic = $("tl-pic"), g = pic.getContext("2d"), wrap = $("lt-wrap"), mark = $("lt-mark"), card = $("lt-card"), field = $("lt-text"), ring = $("lt-ring");
+  const WORDS = window.TOOL_WORDS, GAP = WORDS?.gap ?? " ";       // (another language's words: words_<lang>.js, loaded before this file; GAP: what stands between two sentences)
   const SAY = {
     first: "Tap a bubble and type.", next: "Good. Tap the next bubble, or save the picture.", nextPhone: "Good. Tap the next bubble. Save the picture before you leave this page.", again: "Tap a bubble to write in it or to change it.", saved: "Saved. You can go on writing if you like.",
     art: "No bubble here: words go right on the picture.", much: "A lot for this bubble. Fewer words read better.",
@@ -16,6 +17,8 @@
     net: "This did not load. Please check your connection and try again.",
     fail: "That did not work on this device. A smaller picture or another browser may help.",
     ready: "Ready. Tap “Save the picture” once more.", first1: "This page takes one picture at a time, so this is the first.",
+    change: (t) => `Change: ${t}`, bare: "Empty bubble",
+    ...WORDS?.letter,
   };
   const HELP = window.wtTranslate || null; if (HELP) Object.assign(SAY, HELP.say);   // "Translate one page" (translate.js): the same page, but the words come by themselves
   const PHONE = 16.7e6, DESK = 40e6, TALL = 16000, TALL_DESK = 32000;   // pixels, and the longest side; phones refuse a bigger picture without a word
@@ -83,8 +86,8 @@
       }
       jpg = blob.type === "image/jpeg"; base = c; W = pic.width = w; H = pic.height = h; ref = Math.min(Math.max(w, h), 2.2 * Math.min(w, h)); name = (title.replace(/\.[^.]*$/, "") || "page").slice(0, 80);
       items = []; past = []; unsaved = false; steps++; spot = null; let line = SAY.first;
-      if (HELP) { let r; try { r = await HELP.run({ base, ref, ours, look }); } catch (e) { base = null; const off = navigator.onLine === false; return sorry(off ? SAY.net : SAY[e.line] || SAY.fail, (off || HELP.again(e.line)) && again); } items = r.words.map(filled).filter((n) => n.lay); unsaved = !ours; line = r.line === "ours" ? SAY.ours : SAY.first + (r.line ? " " + SAY[r.line] : ""); }
-      ring.hidden = true; paint(); list(); buttons(); $("lt-ask").hidden = true; show("done"); say(line + (k < 1 ? " " + SAY.small : "") + (short ? " " + SAY.torn : "") + (many ? " " + SAY.first1 : ""));
+      if (HELP) { let r; try { r = await HELP.run({ base, ref, ours, look }); } catch (e) { base = null; const off = navigator.onLine === false; return sorry(off ? SAY.net : SAY[e.line] || SAY.fail, (off || HELP.again(e.line)) && again); } items = r.words.map(filled).filter((n) => n.lay); unsaved = !ours; line = r.line === "ours" ? SAY.ours : SAY.first + (r.line ? GAP + SAY[r.line] : ""); }
+      ring.hidden = true; paint(); list(); buttons(); $("lt-ask").hidden = true; show("done"); say([line, k < 1 && SAY.small, short && SAY.torn, many && SAY.first1].filter(Boolean).join(GAP));
       box.scrollIntoView({ block: "start", behavior: calm() });
     } catch (e) { sorry(navigator.onLine === false ? SAY.net : SAY.fail, again); } finally { busy = false; }
   }
@@ -153,6 +156,8 @@
   }
 
   const ASIA = (t) => /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]/.test(t) && !/[\uac00-\ud7a3]/.test(t), PAPER = 0.38;   // (0.38: the middle of a Japanese or Chinese sign above its line)
+  /** Letters that come in three kinds and have capitals (the others here have one kind). Nothing typed yet: what the page's own language has. */
+  const LATIN = (t) => /[A-Za-z\u00c0-\u052f]/.test(t) || !(/\p{L}/u.test(t) || /^(ja|ko|zh)/.test(document.documentElement.lang));
   let inks = new Map();
   /** The ink of one sign at letter size 1: left, right, top, bottom, from the left end of its line. It is drawn and looked at: not every browser measures it. */
   function inkOf(t, font) {
@@ -245,7 +250,7 @@
     else if (redraw || !n.lay) { if (n.text.trim() && n.clean === undefined) n.clean = n.place.free ? null : cleaned(n.place); n.lay = set(n); }
     if (redraw) paint(n, ...(old ? [old] : []));
     for (const b of card.querySelectorAll("[data-face]")) b.setAttribute("aria-pressed", String(b.dataset.face === n.face));
-    $("lt-caps").setAttribute("aria-pressed", String(n.caps)); $("lt-up").setAttribute("aria-pressed", String(!!n.up)); $("lt-up").hidden = !asia; $("lt-caps").hidden = asia && !n.caps;
+    $("lt-caps").setAttribute("aria-pressed", String(n.caps)); $("lt-up").setAttribute("aria-pressed", String(!!n.up)); $("lt-up").hidden = !asia; const abc = LATIN(n.text); card.querySelector(".lt-faces").hidden = !abc; $("lt-caps").hidden = !abc && !n.caps;
     $("lt-more").disabled = !n.lay || n.lay.size > 0.99 * n.lay.most; $("lt-less").disabled = !n.lay || n.lay.size < 0.008 * ref;
     const note = n.lay?.small ? SAY.much : n.place.free ? SAY.art : ""; if ($("lt-note").textContent !== note) $("lt-note").textContent = note; $("lt-note").hidden = !note;
     if (redraw && !card.hidden && card.offsetHeight !== high) bring(); else place();
@@ -399,7 +404,7 @@
   function list() {
     const over = items.filter((i) => i.lay).map((i) => { const s = document.createElement("span"), l = i.lay, m = 0.3 * l.size; s.dataset.id = i.id; pct(s, l.x - l.wide / 2 - m, l.y - l.tall / 2 - m, l.wide + 2 * m, l.tall + 2 * m); return s; });
     $("lt-over").replaceChildren(...over); $("lt-list").replaceChildren(...items.map((i) => {
-      const b = document.createElement("button"), p = i.place, l = i.lay; b.type = "button"; b.textContent = i.text ? "Change: " + i.text : "Empty bubble"; if (p.free) pct(b, l.x - l.wide / 2, l.y - l.tall / 2, l.wide, l.tall); else pct(b, p.x, p.y, p.w, p.h);
+      const b = document.createElement("button"), p = i.place, l = i.lay; b.type = "button"; b.textContent = i.text ? SAY.change(i.text) : SAY.bare; if (p.free) pct(b, l.x - l.wide / 2, l.y - l.tall / 2, l.wide, l.tall); else pct(b, p.x, p.y, p.w, p.h);
       b.addEventListener("click", () => { close(true); start(i); }); return b;
     }));
   }

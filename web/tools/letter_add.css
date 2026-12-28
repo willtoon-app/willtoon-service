@@ -31,7 +31,7 @@
 .lt-end .tl-link { min-height: 44px; margin-left: auto; font-size: 15px; }
 .lt-faces { display: flex; flex: 1; gap: 6px; }
 .lt-b { min-width: 44px; min-height: 44px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: 600 15px/1.2 var(--sans); cursor: pointer; }
-.lt-faces .lt-b { flex: 1; }
+.lt-faces .lt-b { flex: 1; white-space: nowrap; }
 .lt-b.lt-comic { font: 700 16px/1.2 "Willtoon Comic", var(--sans); }
 .lt-b.lt-loud { font: 700 18px/1.2 "Willtoon Loud", var(--sans); letter-spacing: .02em; }
 .lt-b:hover { border-color: var(--ink3); }

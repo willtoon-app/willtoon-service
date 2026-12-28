@@ -11,6 +11,10 @@
 <title>Add text to speech bubbles online, free: comic lettering</title>
 <meta name="description" content="Tap a speech bubble and type. The words fit in by themselves, in the right size and lines. Free, no account, and your picture stays on your device.">
 <link rel="canonical" href="https://willtoon.com/en/tools/text-into-bubbles">
+<link rel="alternate" hreflang="en" href="https://willtoon.com/en/tools/text-into-bubbles">
+<link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/tools/text-into-bubbles">
+<link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/tools/text-into-bubbles">
+<link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/tools/text-into-bubbles">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Willtoon">
 <meta property="og:title" content="Add text to speech bubbles online, free: comic lettering">
@@ -241,6 +245,8 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
 .tl-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 230px; padding: 28px 20px; text-align: center;
   background: var(--card); border: 2px dashed #cfcabf; border-radius: var(--r); cursor: pointer; }
 .tl-drop b { font-family: var(--head); font-size: 21px; color: var(--ink); }
+html:lang(ja) :is(h1, h2, h3, ul.guides b) { word-break: auto-phrase; text-wrap-style: pretty; }
+html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 .tl-drop:hover, .tl.over .tl-drop { border-color: var(--accent); background: #fffdfb; }
 .tl-drop .btn { margin: 0; }
 .tl-drop:focus-within { outline: 3px solid var(--accent-soft); border-color: var(--accent); }
@@ -282,8 +288,8 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
 }
 .tl [hidden] { display: none !important; }
 </style>
-<link rel="stylesheet" href="/tools/letter_add.css" integrity="sha384-TGVh4yVyVmPJQa64RrtES2zsBBKuPjjUJ0txBZEVsf+3yrp8bASQRupTz1EtiI/H" crossorigin="anonymous">
-<script defer src="/tools/letter.js" integrity="sha384-3GX7OMFFlhAaJQd9TgGj10ojZ9Jj/pVMM8aSs7RmXIr7zIZ9SAKRelph0bkbgPCP" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="/tools/letter_add.css" integrity="sha384-PacHaTDGQob3PQAVHKl9dOtAjo/zowKUjxO+MemBPeBy+DfvzDS7RPpMDrmbIdze" crossorigin="anonymous">
+<script defer src="/tools/letter.js" integrity="sha384-UECVBLJ7tb6Lwq6k0j6spwkPMZByFa6ojQ/OKAcLMM8auOTMzzwsDptCL6K9rxEe" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",

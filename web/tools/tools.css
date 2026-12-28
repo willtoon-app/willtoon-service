@@ -5,6 +5,8 @@
 .tl-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 230px; padding: 28px 20px; text-align: center;
   background: var(--card); border: 2px dashed #cfcabf; border-radius: var(--r); cursor: pointer; }
 .tl-drop b { font-family: var(--head); font-size: 21px; color: var(--ink); }
+html:lang(ja) :is(h1, h2, h3, ul.guides b) { word-break: auto-phrase; text-wrap-style: pretty; }   /* (as landing.css has it on a phone; the cards' titles, too) */
+html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }   /* (it breaks at its <wbr>, not inside a word) */
 .tl-drop:hover, .tl.over .tl-drop { border-color: var(--accent); background: #fffdfb; }
 .tl-drop .btn { margin: 0; }
 .tl-drop:focus-within { outline: 3px solid var(--accent-soft); border-color: var(--accent); }

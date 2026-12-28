@@ -1,0 +1,500 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Written by tools/make_guides.py from tools/guides/: change it there. -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>漫画を英語に翻訳：1ページの画像翻訳（無料）</title>
+<meta name="description" content="日本語・韓国語の漫画1ページを入れると、同じ吹き出しのまま英語に翻訳できます。無料・アカウント不要。どのセリフも直してから保存できます。">
+<link rel="canonical" href="https://willtoon.com/ja/tools/translate-comic-page">
+<link rel="alternate" hreflang="en" href="https://willtoon.com/en/tools/translate-comic-page">
+<link rel="alternate" hreflang="ja" href="https://willtoon.com/ja/tools/translate-comic-page">
+<link rel="alternate" hreflang="ko" href="https://willtoon.com/ko/tools/translate-comic-page">
+<link rel="alternate" hreflang="x-default" href="https://willtoon.com/en/tools/translate-comic-page">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Willtoon">
+<meta property="og:title" content="漫画を英語に翻訳：1ページの画像翻訳（無料）">
+<meta property="og:description" content="日本語・韓国語の漫画1ページを入れると、同じ吹き出しのまま英語に翻訳できます。無料・アカウント不要。どのセリフも直してから保存できます。">
+<meta property="og:url" content="https://willtoon.com/ja/tools/translate-comic-page">
+<meta property="og:image" content="https://willtoon.com/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="上は韓国語のマンガのページ、下は Willtoon が英語に翻訳した同じページ。横に「Translate comics into many languages」の文字。">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="漫画を英語に翻訳：1ページの画像翻訳（無料）">
+<meta name="twitter:description" content="日本語・韓国語の漫画1ページを入れると、同じ吹き出しのまま英語に翻訳できます。無料・アカウント不要。どのセリフも直してから保存できます。">
+<meta name="twitter:image" content="https://willtoon.com/og.png">
+<meta name="twitter:image:alt" content="上は韓国語のマンガのページ、下は Willtoon が英語に翻訳した同じページ。横に「Translate comics into many languages」の文字。">
+<link rel="stylesheet" href="/static/uifonts.css" integrity="sha384-sE/9qoL3mUUnnfKVsSjTh9ZbWb4t1dLAMDLw5LShrXWt0eu4pCAB9ohdKURyhCfq" crossorigin="anonymous">
+<style>/* /landing.css */
+:root {
+  --paper: #fbfaf7; --paper2: #f3f1ec; --card: #ffffff; --ink: #16161a; --ink2: #4a4a52; --ink3: #6b6b73; --line: #e4e1da;
+  --accent: #c2381f; --accent-soft: #fbe9e5; --ok: #1f7a4d; --ok-soft: #e3f3ea; --warn: #8a5a00; --warn-soft: #fbf0d9;
+  --r: 12px; --sh: 0 1px 2px rgba(22, 22, 26, .06), 0 8px 24px rgba(22, 22, 26, .08); --sh2: 0 12px 40px rgba(22, 22, 26, .18);
+  --sans: "Willtoon Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans CJK JP",
+    "Hiragino Sans", "Yu Gothic", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --head: "Willtoon Round", "Willtoon Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans CJK JP", "Hiragino Sans", "Yu Gothic", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+:lang(ja) { --sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic",
+  "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; --head: var(--sans); }
+:lang(ko) { --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR",
+  sans-serif; --head: var(--sans); }
+html:lang(ja), html:lang(ja) :lang(ja) {
+  --sans: "Willtoon Sans CJK", "Willtoon JA", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon JA", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; }
+html:lang(ko), html:lang(ko) :lang(ko) {
+  --sans: "Willtoon Sans CJK", "Willtoon KO", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
+    "Noto Sans CJK KR", "Noto Sans KR", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon KO", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
+    "Noto Sans CJK KR", "Noto Sans KR", sans-serif; }
+:lang(zh-hans) { --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+  "Noto Sans CJK SC", "Noto Sans SC", sans-serif; --head: var(--sans); }
+:lang(zh-hant) { --sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC",
+  "Noto Sans TC", sans-serif; --head: var(--sans); }
+html:lang(zh-hans), html:lang(zh-hans) :lang(zh-hans) {
+  --sans: "Willtoon Sans CJK", "Willtoon ZHS", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon ZHS", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; }
+html:lang(zh-hant), html:lang(zh-hant) :lang(zh-hant) {
+  --sans: "Willtoon Sans CJK", "Willtoon ZHT", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei",
+    "Noto Sans CJK TC", "Noto Sans TC", sans-serif;
+  --head: "Willtoon Round CJK", "Willtoon ZHT", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei",
+    "Noto Sans CJK TC", "Noto Sans TC", sans-serif; }
+:lang(vi), :lang(pl), :lang(uk) {
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans",
+    "Liberation Sans", "DejaVu Sans", sans-serif;
+  --head: var(--sans); }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.7 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-underline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+html:lang(ko) body { word-break: keep-all; overflow-wrap: break-word; }
+html:lang(ja) body { line-break: strict; }
+@media (max-width: 960px) {
+  body { text-wrap-style: pretty; }
+  html:lang(ja) :is(h1, h2, h3, a.button, .cta) { word-break: auto-phrase; text-wrap-style: pretty; }
+}
+.top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 12px max(20px, calc((100vw - 980px) / 2));
+  background: rgba(251, 250, 247, .92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.brand { font-family: var(--head); font-weight: 700; font-size: 22px; letter-spacing: -.01em; color: var(--ink); text-decoration: none;
+  display: inline-flex; align-items: center; gap: 10px; }
+.brand-mark { display: block; height: 38px; width: auto; }
+@media (forced-colors: active) { .brand-mark { forced-color-adjust: none; background: #fbfaf7; border-radius: 6px; padding: 2px 4px; } }
+.spacer { flex: 1; }
+.soon-line { margin: 0; padding: 7px 16px; background: var(--accent); color: #fff; font-size: 14px; line-height: 1.35; text-align: center; }
+nav.langs { display: flex; flex-wrap: wrap; font-size: 13px; background: var(--paper2); border-radius: 10px; padding: 3px;
+  flex: 0 1 auto; min-width: 0; }
+nav.langs a { flex: 0 0 auto; }
+nav.langs a { padding: 4px 6px; white-space: nowrap; border-radius: 8px; color: var(--ink2); text-decoration: none; }
+nav.langs a:hover { color: var(--ink); }
+nav.langs a[aria-current="page"] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+main { max-width: 980px; margin: 0 auto; padding: 24px 20px 64px; }
+section { margin: 0 0 40px; }
+section + section { border-top: 1px solid var(--line); padding-top: 40px; }
+main p, main ul.limits, main blockquote, .lead { max-width: 68ch; }
+h1, h2, h3 { font-family: var(--head); font-weight: 700; color: var(--ink); }
+h1 { font-size: 44px; line-height: 1.12; letter-spacing: -.02em; margin: 32px 0 16px; max-width: 22ch; }
+h2 { font-size: 26px; line-height: 1.25; margin: 0 0 16px; }
+h3 { font-size: 19px; margin: 24px 0 6px; }
+p { margin: 0 0 14px; color: var(--ink2); }
+.lead { font-size: 19px; line-height: 1.6; color: var(--ink2); }
+.note { color: var(--ink3); font-size: 14.5px; }
+.btn { display: inline-block; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; border: 1px solid var(--accent);
+  padding: 11px 20px; border-radius: 10px; margin: 6px 10px 6px 0; line-height: 1.4; }
+.btn:hover { background: #a92f19; border-color: #a92f19; }
+.btn.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); font-weight: 500; }
+.btn.ghost:hover { border-color: var(--ink3); background: var(--card); }
+.btn.sm { padding: 6px 14px; margin: 0; font-size: 14px; }
+ol.steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+ol.steps li { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); padding: 18px 20px; color: var(--ink2); }
+ol.steps b { display: block; margin-bottom: 6px; font-family: var(--head); font-size: 18px; color: var(--ink); }
+ul.pairs { list-style: none; padding: 0; margin: 0 0 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+ul.pairs li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; text-align: center; font-weight: 600; }
+blockquote { margin: 0 0 16px; padding: 14px 18px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+  border-radius: 0 var(--r) var(--r) 0; color: var(--ink2); }
+ul.limits { padding-left: 22px; margin: 0 0 14px; color: var(--ink2); }
+ul.limits li { margin: 4px 0; }
+code { background: var(--paper2); padding: 1px 6px; border-radius: 4px; font-size: 14px; word-break: break-all;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; }
+footer { border-top: 1px solid var(--line); color: var(--ink3); font-size: 14px; }
+footer a { color: var(--ink2); }
+footer .in { max-width: 980px; margin: 0 auto; padding: 20px 20px 36px; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+footer .note { flex: 1 0 100%; margin: 2px 0 0; }
+footer .seller-line { padding: 0 20px 32px; margin-top: -12px; font-size: 12.5px; line-height: 1.8; text-align: center; overflow-wrap: anywhere; }
+footer .seller-line[hidden] { display: none; }
+footer .sl-it { display: inline-block; }
+footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; padding-left: 7px; }
+@media (max-width: 520px) {
+  footer .seller-line { text-align: left; line-height: 1.6; }
+  footer .sl-it { display: block; }
+  footer .sl-it:not(:last-child)::after { content: none; }
+  footer .seller-line a { display: inline-flex; align-items: center; min-height: 40px; }
+}
+.sec-page main { max-width: 980px; padding: 28px 20px 72px; }
+.sec-page main ul, .sec-page main ol { max-width: 68ch; padding-left: 22px; color: var(--ink2); }
+.sec-page main li { margin: 0 0 10px; }
+.sec-page b { color: var(--ink); }
+.sec-page h1 { font-size: 40px; max-width: none; margin: 28px 0 14px; }
+.sec-page h2 { font-size: 25px; line-height: 1.3; margin: 48px 0 14px; padding-top: 32px; border-top: 1px solid var(--line); }
+.sec-page section + section { border-top: 0; padding-top: 0; }
+.sec-page nav { display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: center; font-size: 14px; color: var(--ink3); }
+.sec-page nav.langs { display: inline-flex; flex-wrap: wrap; gap: 2px; background: var(--paper2); border-radius: 10px; padding: 3px; margin-bottom: 18px; color: transparent; }
+.sec-page nav.langs a { padding: 4px 8px; white-space: nowrap; border-radius: 8px; color: var(--ink2); text-decoration: none; }
+.sec-page nav.langs a.on { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+.sec-page .tw { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); margin: 0 0 16px; }
+.sec-page table { border-collapse: collapse; font-size: 14px; line-height: 1.55; width: 100%; min-width: 560px; }
+.sec-page td, .sec-page th { border: 0; border-bottom: 1px solid var(--line); padding: 12px 14px; vertical-align: top; text-align: left; color: var(--ink2); }
+.sec-page th { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); background: var(--paper2); }
+.sec-page tr:last-child td { border-bottom: 0; }
+.sec-page td:first-child { color: var(--ink); font-weight: 600; }
+.sec-page code { padding: 1px 6px; }
+.sec-page .note { color: var(--ink3); font-size: 14px; }
+.connect-page main code { overflow-wrap: anywhere; word-break: break-word; }
+.connect-page main ul ul { margin-top: 8px; }
+@media (max-width: 520px) {
+  .sec-page main { padding: 16px 16px 48px; }
+  .sec-page h1 { font-size: 30px; margin-top: 18px; }
+  .sec-page h2 { font-size: 21px; margin-top: 36px; padding-top: 24px; }
+  .sec-page td, .sec-page th { padding: 9px 10px; }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  h1 { font-size: 32px; margin-top: 20px; }
+  h2 { font-size: 22px; }
+  .lead { font-size: 17px; }
+  .top { padding: 10px 14px; gap: 8px; }
+  .brand { font-size: 19px; }
+  .brand-mark { height: 32px; }
+  main { padding: 12px 16px 40px; }
+  section { margin-bottom: 28px; }
+  section + section { padding-top: 28px; }
+  ul.pairs { grid-template-columns: repeat(2, 1fr); }
+  nav.langs { flex-wrap: wrap; overflow-x: visible; justify-content: flex-end;
+    -webkit-mask-image: none; mask-image: none; }
+  .btn { display: block; text-align: center; margin: 8px 0; }
+  .btn.sm { display: inline-block; }
+}
+.samples { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.samples li { flex: 1 1 260px; min-width: 0; }
+.sample { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; min-height: 44px; border: 1px solid var(--line);
+  border-radius: 12px; background: var(--card); color: var(--ink); text-decoration: none; }
+.sample:hover { border-color: var(--ink3); }
+.sample img { width: 72px; height: 98px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); flex: none; }
+.sample span { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.sample small { color: var(--ink2); font-size: 14px; }
+.hitl { max-width: 68ch; border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; color: var(--ink); }
+.demo-title { margin-top: 28px; }
+.demo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 760px; }
+.demo figure { margin: 0; }
+.demo a { display: block; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--card); }
+.demo a:hover, .demo a:focus-visible { border-color: var(--ink3); }
+.demo img { display: block; width: 100%; height: auto; }
+.demo figure > img { box-sizing: border-box; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
+.demo figcaption { color: var(--ink2); font-size: 14px; margin-top: 6px; }
+.demo + .note { margin-top: 8px; }
+@media (max-width: 520px) { .demo { grid-template-columns: minmax(0, 1fr); } }
+.guide main { padding-top: 18px; }
+.crumbs { font-size: 14.5px; color: var(--ink2); margin: 0 0 18px; }
+.crumbs a { color: inherit; }
+.crumbs a:hover { color: var(--ink); }
+.guide h1 { max-width: 22ch; }
+.guide h3 { margin-top: 26px; }
+.guide code { overflow-wrap: anywhere; }
+.guide .tw { max-width: 960px; margin: 0 0 16px; overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); }
+.guide table { width: 100%; border-collapse: collapse; font-size: 15.5px; line-height: 1.55; }
+.guide td, .guide th { padding: 10px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; color: var(--ink2); }
+.guide th { font-size: 14px; color: var(--ink3); background: var(--paper2); }
+.guide tr:last-child td { border-bottom: 0; }
+.guide td:first-child { color: var(--ink); font-weight: 600; }
+@media (max-width: 560px) {
+  .guide .words tr { display: grid; grid-template-columns: 7.8em minmax(0, 1fr); grid-template-rows: auto auto; grid-auto-flow: column; border-bottom: 1px solid var(--line); }
+  .guide .words tr:last-child { border-bottom: 0; }
+  .guide .words th, .guide .words td { border-bottom: 0; padding: 2px 14px; }
+  .guide .words tr > :first-child, .guide .words tr > :nth-last-child(2) { padding-top: 9px; }
+  .guide .words tr > :last-child, .guide .words tr > :nth-last-child(3):not(:first-child) { padding-bottom: 9px; }
+  .guide .words tr > :first-child:nth-last-child(3) { grid-row: span 2; }
+  .guide .words td:nth-last-child(2) { color: var(--ink); font-weight: 600; }
+}
+.guide pre { max-width: 68ch; margin: 0 0 16px; padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); white-space: pre-wrap; }
+.guide pre code { padding: 0; border: 0; background: none; font-size: 14.5px; }
+.guides { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+.guides a { display: block; height: 100%; padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); text-decoration: none; }
+.guides a:hover, .guides a:focus-visible { border-color: var(--ink3); }
+.guides b { display: block; font-family: var(--head); font-size: 18px; color: var(--ink); }
+.guides span { display: block; margin-top: 4px; font-size: 15px; color: var(--ink2); }
+.guides small { display: block; margin-top: 8px; font-size: 13.5px; color: var(--ink3); }
+.shot { margin: 18px 0; max-width: 960px; }
+.shot:has(img[height="1018"]) { max-width: 480px; }
+.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--r); }
+.shot figcaption { color: var(--ink2); font-size: 14px; margin-top: 8px; }
+</style>
+<style>/* /tools/tools.css */
+.tl { margin: 22px 0 8px; scroll-margin-top: 84px; }
+.tl [hidden] { display: none; }
+.tl-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 230px; padding: 28px 20px; text-align: center;
+  background: var(--card); border: 2px dashed #cfcabf; border-radius: var(--r); cursor: pointer; }
+.tl-drop b { font-family: var(--head); font-size: 21px; color: var(--ink); }
+html:lang(ja) :is(h1, h2, h3, ul.guides b) { word-break: auto-phrase; text-wrap-style: pretty; }
+html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
+.tl-drop:hover, .tl.over .tl-drop { border-color: var(--accent); background: #fffdfb; }
+.tl-drop .btn { margin: 0; }
+.tl-drop:focus-within { outline: 3px solid var(--accent-soft); border-color: var(--accent); }
+.tl-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.tl-under { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; margin: 12px 2px 0; font-size: 15px; color: var(--ink2); }
+.tl-link { padding: 4px 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+@media (pointer: coarse), (max-width: 560px) { .tl-link { min-height: 44px; } .tl-under { align-items: center; } }
+.tl-sorry { margin: 0 0 14px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); }
+.tl-work { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 230px; padding: 28px 20px; background: var(--card);
+  border: 1px solid var(--line); border-radius: var(--r); text-align: center; }
+.tl-work b { font-family: var(--head); font-size: 19px; }
+.tl-work progress { width: min(320px, 80%); height: 8px; accent-color: var(--accent); }
+.tl-work p { margin: 0; font-size: 15px; min-height: 1.7em; }
+.tl-say { margin: 0 0 12px; font-family: var(--head); font-size: 19px; color: var(--ink); }
+.tl-bar2 { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.tl-bar2 .btn { margin: 0; font: inherit; font-weight: 600; min-height: 46px; cursor: pointer; }
+.tl-bar2 .btn.ghost { font-weight: 500; }
+.tl-bar2 .btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.tl-bar2 .btn:disabled { opacity: .45; cursor: default; }
+.tl-hint { margin: 0 0 12px; font-size: 15px; }
+.tl-stage { position: relative; box-sizing: border-box; width: min(100%, 762px); margin: 0 auto; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; box-shadow: var(--sh); }
+.tl-stage canvas { display: block; max-width: 100%; height: auto; }
+#tl-pic { width: 100%; }
+#tl-over { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tl.rubbing .tl-bar2 { position: sticky; top: 62px; z-index: 5; padding: 8px 0; background: var(--paper, #fbfaf7); }
+@media (max-width: 520px) { .tl.rubbing #tl-save, .tl.rubbing #tl-look, .tl.rubbing #tl-again { display: none; } }
+.tl-touch { display: none; }
+@media (pointer: coarse) { .tl-touch { display: inline; } .tl-mouse { display: none; } }
+.tl-stage.rub { outline: 3px solid var(--accent-soft); }
+.tl-stage.rub #tl-over { cursor: crosshair; touch-action: pinch-zoom; }
+.tl-next { margin: 26px 0 0; padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); box-shadow: var(--sh); }
+.tl-next b { display: block; font-family: var(--head); font-size: 19px; color: var(--ink); }
+.tl-next p { margin: 6px 0 12px; }
+@media (max-width: 560px) {
+  .tl-drop, .tl-work { min-height: 190px; }
+  .tl-bar2 { display: grid; grid-template-columns: 1fr 1fr; }
+  .tl-bar2 #tl-save { grid-column: 1 / -1; }
+  .tl-bar2 .btn { display: block; width: 100%; padding: 11px 8px; }
+}
+.tl [hidden] { display: none !important; }
+</style>
+<link rel="stylesheet" href="/tools/letter_add.css" integrity="sha384-PacHaTDGQob3PQAVHKl9dOtAjo/zowKUjxO+MemBPeBy+DfvzDS7RPpMDrmbIdze" crossorigin="anonymous">
+<style>/* /tools/translate_add.css */
+.tl-drop .tt-fine { font-size: 15px; color: var(--ink2); }
+.tt-more { margin: 0 0 16px; }
+.tt-more button { font: inherit; font-weight: 600; min-height: 46px; cursor: pointer; }
+#tt-check { display: block; width: 300px; max-width: 100%; height: 0; border: 0; }
+</style>
+<script defer src="/tools/words_ja.js" integrity="sha384-71FzJPZaSv9mvacXrWVBqNXaGB17oUmhboIfdPjqvwbPBlvdHjErJrqQJLRSl8nH" crossorigin="anonymous"></script>
+<script defer src="/static/crypto.js" integrity="sha384-+OcBO6vkFuHtXCCtwAH9pxyPlzQxXlySL6dWIYYEpbiyfgVhilqQzHGcFOWJzRzC" crossorigin="anonymous"></script>
+<script defer src="/tools/translate.js" integrity="sha384-dtvbsZNC4/fvPJwjFkg6Jps/QiTyYH7kYLObkvDSu+HxQ3634RorXyLaXE/+TjEN" crossorigin="anonymous"></script>
+<script defer src="/tools/letter.js" integrity="sha384-UECVBLJ7tb6Lwq6k0j6spwkPMZByFa6ojQ/OKAcLMM8auOTMzzwsDptCL6K9rxEe" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "@id": "https://willtoon.com/ja/tools/translate-comic-page#tool",
+   "name": "漫画1ページを英語に翻訳",
+   "description": "日本語・韓国語の漫画1ページを入れると、同じ吹き出しのまま英語に翻訳できます。無料・アカウント不要。どのセリフも直してから保存できます。",
+   "inLanguage": "ja",
+   "url": "https://willtoon.com/ja/tools/translate-comic-page",
+   "applicationCategory": "MultimediaApplication",
+   "operatingSystem": "Any, in a browser",
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "Willtoon",
+    "url": "https://willtoon.com/"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Willtoon",
+     "item": "https://willtoon.com/ja/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "ガイド",
+     "item": "https://willtoon.com/ja/guides/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "漫画1ページを英語に翻訳",
+     "item": "https://willtoon.com/ja/tools/translate-comic-page"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://willtoon.com/ja/tools/translate-comic-page#questions",
+   "inLanguage": "ja",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "画像はアップロードされますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "ページ全体が送られることはありません。お使いのブラウザが吹き出しとナレーション枠だけを切り抜き、その小さな画像だけを送ります。アメリカのAIサービスであるFireworks AIが読み取って翻訳します。当サイトでは、英語ができあがりしだい、その画像をすぐに削除します。詳しくはプライバシーポリシーをご覧ください。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "何ページまで翻訳できますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "24時間に3ページまでです。同じインターネット回線を使っている人同士で、この3ページを分け合います。また、訪れる人みんなで1日の無料ページ数を共有しているため、混み合う日はなくなってしまうことがあります。無料ページは毎日新しく追加されます。もっとまとめて翻訳したいときは、無料のWilltoonアカウントをどうぞ。毎月無料でもらえる300クレジットで、最大14ページのプロジェクトを1つ翻訳できます。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "英語の仕上がりはどうですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "印刷された見やすいページなら、たいてい話の流れを追えるくらいの英語になります。ただ1ページだけの情報だと、名前や冗談、誰のセリフかなどを取り違えることがあります。小さな文字や手書きの文字も苦手です。気になるところは吹き出しを押して、しっくりくる言葉に直してください。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "日本語や韓国語のまま残る文字があるのはなぜですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "このツールが書き換えるのは、吹き出しとナレーション枠だけです。絵に描き込まれた擬音はそのまま残りますし、たまに吹き出しを見落とすこともあります。そこに自分で文字を入れたいときは、その場所を押して入力してください。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "どの言語に対応していますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "読み取れるのは日本語と韓国語で、翻訳先は英語だけです。日本語への翻訳やほかの言語を使いたいときは、Willtoonを開いてください。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "どんなページを使っていいですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "ご自身のページか、翻訳してよい許可があるページをお使いください。"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body class="guide">
+<header class="top">
+<a class="brand" href="/ja/"><img class="brand-mark" src="/logo.svg" width="122" height="38" alt="Willtoon"></a>
+<span class="spacer"></span>
+<a class="btn sm" href="/?lang=ja">アプリを開く</a>
+</header>
+<main>
+<nav class="crumbs" aria-label="現在地"><a href="/ja/">Willtoon</a> › <a href="/ja/guides/">ガイド</a> › <span>漫画1ページを英語に翻訳</span></nav>
+<section id="top">
+<h1>漫画1ページを英語に翻訳</h1>
+<p class="lead">日本語か韓国語の漫画のページを選んでください。少し待つだけで、同じ吹き出しのまま英語に翻訳されます。無料で、アカウントもいりません。</p>
+<p class="note">できあがるのはいつも英語です。韓国語の漫画を日本語で読みたいときは、<a href="/?lang=ja">Willtoonアプリを開いてください</a>。</p>
+<div class="tl lt" id="tl" data-state="start">
+<p class="tl-sorry" id="tl-sorry" role="alert" hidden></p>
+<p class="tt-more" id="tt-again" hidden><button type="button" class="btn">もう一度試す</button></p>
+<p class="tt-more" id="tt-more" hidden><a class="btn" href="/?lang=ja">Willtoonを開く</a></p>
+<div id="tl-start">
+<label class="tl-drop" id="tl-drop"><input type="file" id="tl-file" accept="image/*"><b class="tl-mouse">漫画のページを<wbr>ここにドロップ</b><b class="tl-touch">漫画のページ</b><span class="btn">画像を選ぶ</span><span class="tt-fine">印刷された見やすいページがいちばんうまく翻訳できます。</span></label>
+<div class="tl-under"><span>受け取るのは吹き出しだけで、ページ全体は決して受け取りません。吹き出しも保存しません。</span><button type="button" class="tl-link" id="tl-example">手元にページがないときは、サンプルを試す</button></div>
+</div>
+<div class="tl-work" id="tl-work" role="status" hidden><b id="tl-doing">ページを開いています…</b><progress id="tl-bar" max="1" value="0" aria-label="進み具合"></progress><p id="tl-slow" hidden>初回は少し時間がかかります。回線が遅いと、1〜2分ほどかかることがあります。</p><p id="tt-tick" hidden>人が操作していることを確認するため、簡単なチェックをお願いします：</p><iframe id="tt-check" title="人が操作しているかの簡単なチェック" src="about:blank" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></div>
+<div id="tl-done" hidden>
+<p class="tl-say" id="tl-say" role="status"></p>
+<div class="tl-bar2"><button type="button" class="btn" id="tl-save">画像を保存</button><button type="button" class="btn ghost" id="tl-undo" disabled>元に戻す</button><button type="button" class="btn ghost" id="tl-again">別のページを選ぶ</button></div>
+<div class="lt-ask" id="lt-ask" role="group" aria-labelledby="lt-asked" hidden><p id="lt-asked">このページはまだ保存されていません。</p><div class="lt-row"><button type="button" class="btn" id="lt-keep">先に保存する</button><button type="button" class="btn ghost" id="lt-go">保存せずに進む</button><button type="button" class="tl-link" id="lt-stay">このページに残る</button></div></div>
+<div class="lt-wrap" id="lt-wrap">
+<div class="tl-stage" id="tl-stage"><canvas id="tl-pic" width="1" height="1" tabindex="0" role="application" aria-label="漫画のページです。矢印キーで丸い枠を動かし、Enterキーを押すとそこに文字を入れられます。"></canvas><div id="lt-over"></div><div id="lt-list"></div><canvas id="lt-mark" width="1" height="1" tabindex="0" role="button" aria-label="ドラッグか矢印キーで文字を動かせます" hidden></canvas><span id="lt-ring" aria-hidden="true" hidden></span></div>
+<div class="lt-card" id="lt-card" role="group" aria-label="この吹き出しの文字" hidden>
+<div class="lt-line"><textarea id="lt-text" rows="1" maxlength="400" placeholder="ここに入力" aria-label="この吹き出しの文字" autocomplete="off" dir="auto"></textarea><button type="button" class="btn" id="lt-ok">完了</button></div>
+<div class="lt-row"><button type="button" class="lt-b" id="lt-less" aria-label="文字を小さくする">A−</button><button type="button" class="lt-b" id="lt-more" aria-label="文字を大きくする">A+</button><span class="lt-faces" role="group" aria-label="文字"><button type="button" class="lt-b lt-comic" data-face="comic" aria-pressed="true">漫画</button><button type="button" class="lt-b lt-loud" data-face="loud" aria-pressed="false">叫び</button><button type="button" class="lt-b lt-plain" data-face="plain" aria-pressed="false">標準</button></span><button type="button" class="lt-b" id="lt-caps" aria-pressed="false" aria-label="すべて大文字">ABC</button><button type="button" class="lt-b" id="lt-up" aria-pressed="false" hidden>縦書き</button></div>
+<div class="lt-end"><p class="lt-note" id="lt-note" role="status" hidden></p><button type="button" class="tl-link" id="lt-out">文字を消す</button></div>
+</div>
+</div>
+<div class="tl-bar2 lt-below"><button type="button" class="btn" id="lt-save2">画像を保存</button><button type="button" class="btn ghost" id="lt-again2">別のページを選ぶ</button></div>
+<div class="tl-next"><b>まだ翻訳したいページはありますか？</b><p>Willtoonなら漫画をまるごと一度に翻訳できます。いろいろな言語に対応していて、擬音も翻訳して入れられます。どのアカウントでも、毎月無料クレジットがもらえます。</p><a class="btn" href="/?lang=ja">Willtoonを開く</a></div>
+</div>
+<noscript><p class="tl-sorry">このツールを使うには、ブラウザのJavaScriptをオンにしてください。</p></noscript>
+</div>
+</section>
+
+<section id="how">
+<h2>使い方</h2>
+<ol class="steps">
+<li><b>1. ページを選ぶ</b>日本語か韓国語の漫画やウェブトゥーンの、1ページ分の画像です。</li>
+<li><b>2. 少し待つ</b>前後の流れがわかるよう吹き出しをまとめて読み取り、同じ場所に英語を入れます。</li>
+<li><b>3. 好きなところを直して保存する</b>吹き出しを押すと、セリフや文字を変えられます。</li>
+</ol>
+<figure class="shot"><img src="/en/tools/translate-before-after.webp" width="1200" height="850" alt="同じ漫画のページが2枚並んでいます。左は吹き出しとナレーション枠が韓国語で、右は同じ場所に英語が入っています。絵に描き込まれた擬音はそのまま残っています。" loading="lazy" decoding="async"><figcaption>Willtoonオリジナルページの翻訳前と翻訳後（手直しなし）</figcaption></figure>
+</section>
+
+<section id="questions">
+<h2>よくある質問</h2>
+<h3>画像はアップロードされますか？</h3>
+<p>ページ全体が送られることはありません。お使いのブラウザが吹き出しとナレーション枠だけを切り抜き、その小さな画像だけを送ります。アメリカのAIサービスであるFireworks AIが読み取って翻訳します。当サイトでは、英語ができあがりしだい、その画像をすぐに削除します。詳しくは<a href="/legal/privacy#s2-ja">プライバシーポリシー</a>をご覧ください。</p>
+<h3>何ページまで翻訳できますか？</h3>
+<p>24時間に3ページまでです。同じインターネット回線を使っている人同士で、この3ページを分け合います。また、訪れる人みんなで1日の無料ページ数を共有しているため、混み合う日はなくなってしまうことがあります。無料ページは毎日新しく追加されます。もっとまとめて翻訳したいときは、無料のWilltoonアカウントをどうぞ。毎月無料でもらえる300クレジットで、最大14ページのプロジェクトを1つ翻訳できます。</p>
+<h3>英語の仕上がりはどうですか？</h3>
+<p>印刷された見やすいページなら、たいてい話の流れを追えるくらいの英語になります。ただ1ページだけの情報だと、名前や冗談、誰のセリフかなどを取り違えることがあります。小さな文字や手書きの文字も苦手です。気になるところは吹き出しを押して、しっくりくる言葉に直してください。</p>
+<h3>日本語や韓国語のまま残る文字があるのはなぜですか？</h3>
+<p>このツールが書き換えるのは、吹き出しとナレーション枠だけです。絵に描き込まれた擬音はそのまま残りますし、たまに吹き出しを見落とすこともあります。そこに自分で文字を入れたいときは、その場所を押して入力してください。</p>
+<h3>どの言語に対応していますか？</h3>
+<p>読み取れるのは日本語と韓国語で、翻訳先は英語だけです。日本語への翻訳やほかの言語を使いたいときは、<a href="/?lang=ja">Willtoonを開いてください</a>。</p>
+<h3>どんなページを使っていいですか？</h3>
+<p>ご自身のページか、翻訳してよい許可があるページをお使いください。</p>
+</section>
+
+<section id="more">
+<h2>ほかの無料ツール</h2>
+<ul class="guides">
+<li><a href="/ja/tools/empty-bubbles"><b>漫画のセリフを消して、吹き出しを空に</b><span>ページをドロップするだけで、吹き出しが空の画像になります。</span></a></li>
+<li><a href="/ja/tools/convert-comic-files"><b>漫画のファイル変換：CBZ・CBR・PDF・ZIP・画像</b><span>CBZをPDFに、PDFをCBZに変換したり、画像を1つの漫画ファイルにまとめたりできます。</span></a></li>
+<li><a href="/ja/tools/text-into-bubbles"><b>漫画の吹き出しに文字を入れる</b><span>吹き出しを押して入力すると、文字が自動で収まります。</span></a></li>
+<li><a href="/ja/tools/cut-join-webtoons"><b>縦長画像を分割、画像を縦につなげる</b><span>縦長の画像をページに分けたり、複数のページを1枚の縦長画像につなげたりできます。</span></a></li>
+</ul>
+</section>
+
+<section id="guides">
+<h2>ガイド</h2>
+<ul class="guides">
+<li><a href="/ja/guides/manga-koukaon-eigo"><b>漫画の効果音の英語表記</b><span>場面別の英語一覧と、描き文字を描き直すか小さな英単語を添えるかの判断基準。</span></a></li>
+<li><a href="/en/guides/translate-manga-pdf-cbz-zip" hreflang="en"><b lang="en">Translate a manga PDF, CBZ or ZIP</b><span lang="en">Add the whole file, see the price first, get the same pages back in another language.</span><small>英語のページ</small></a></li>
+<li><a href="/en/guides/open-source-manga-translator" hreflang="en"><b lang="en">Open source manga translator for your own PC</b><span lang="en">Free, no account, your pages stay on your computer. What it needs and how to install it.</span><small>英語のページ</small></a></li>
+</ul>
+</section>
+</main>
+<footer>
+<div class="in">
+<a href="/ja/guides/">ガイド</a> <a href="/ja/how-to-use">使い方</a> <a href="/security">セキュリティ</a> <a href="/legal/privacy#s2-ja">プライバシーポリシー</a> <a href="/legal/terms#s1-ja">利用規約</a> <a href="/legal/refund#s4-ja">返金ポリシー</a> <a href="/legal/pricing#pr-ja">料金</a>
+</div>
+</footer>
+</body>
+</html>

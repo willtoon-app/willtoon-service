@@ -2366,13 +2366,14 @@ function abT(key, vars) {
   const GUIDES_IN = ["en", "es", "id", "ja", "ko", "pt", "ru", "vi", "zh-hans"];
   // our own free tools (pages of willtoon.com, tools/make_guides.py): the picture, the keys of its name and of its
   // half a sentence, the page. A tool stands here only once its page is live.
-  const FREE = [{ pic: "/tools/translate.svg", name: "free.page", line: "free.pageL", href: "/en/tools/translate-comic-page" },
-    { pic: "/tools/empty.svg", name: "free.empty", line: "free.emptyL", href: "/en/tools/empty-bubbles" },
-    { pic: "/tools/cut.svg", name: "free.cut", line: "free.cutL", href: "/en/tools/cut-join-webtoons" },
-    { pic: "/tools/letter.svg", name: "free.letter", line: "free.letterL", href: "/en/tools/text-into-bubbles" },
-    { pic: "/tools/convert.svg", name: "free.convert", line: "free.convertL", href: "/en/tools/convert-comic-files" }];
+  const TOOLS_IN = ["en", "ja", "ko"];   // the languages the tools have pages in (folders of tools/freetools; tests/test_seo.py compares)
+  const FREE = [{ pic: "/tools/translate.svg", name: "free.page", line: "free.pageL", at: "translate-comic-page" },
+    { pic: "/tools/empty.svg", name: "free.empty", line: "free.emptyL", at: "empty-bubbles" },
+    { pic: "/tools/cut.svg", name: "free.cut", line: "free.cutL", at: "cut-join-webtoons" },
+    { pic: "/tools/letter.svg", name: "free.letter", line: "free.letterL", at: "text-into-bubbles" },
+    { pic: "/tools/convert.svg", name: "free.convert", line: "free.convertL", at: "convert-comic-files" }];
   const freeTools = () => `<h3 class="ab-sec">${esc(abT("free.h"))}</h3><ul class="ab-tools ab-free">`
-    + FREE.map((f) => `<li><a class="ab-tool" href="${f.href}" target="_blank" rel="noopener"><img src="${f.pic}" width="44" height="44" alt=""><span><b>${esc(abT(f.name))}</b><span>${esc(abT(f.line))}</span></span></a></li>`).join("")
+    + FREE.map((f) => `<li><a class="ab-tool" href="/${TOOLS_IN.includes(aboutLang()) ? aboutLang() : "en"}/tools/${f.at}" target="_blank" rel="noopener"><img src="${f.pic}" width="44" height="44" alt=""><span><b>${esc(abT(f.name))}</b><span>${esc(abT(f.line))}</span></span></a></li>`).join("")
     + `</ul><h3 class="ab-sec" id="ab-others" tabindex="-1">${esc(abT("free.other"))}</h3>`;
   /* /hosted */
   // a link's words: a key of about_i18n.js, else the address's own text (a host name, a tool's name)

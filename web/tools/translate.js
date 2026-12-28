@@ -11,10 +11,11 @@ window.wtTranslate = (() => {
   const $ = (id) => document.getElementById(id);
   const APPLE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);   // (there a picture goes where the visitor says)
   const MORE = " Don’t want to wait? With a free Willtoon account, the 300 free credits a month cover one project of up to 14 pages.";   // the pricing page's words
+  const WORDS = window.TOOL_WORDS?.translate;                     // (another language's words: words_<lang>.js, loaded before this file; what comes back is English everywhere)
   const say = {
     first: "Here it is in English. With only one page to go by, a name or a joke can come out wrong. Tap a bubble to change it.",
     again: "Tap a bubble to change its words.", next: "Good. Tap another bubble, or save the picture.", nextPhone: "Good. Tap another bubble. Save the picture before you leave this page.",
-    saved: APPLE ? "Saved. You can go on changing words if you like." : "Saved. You will find it in your downloads.",
+    saved: "Saved. You will find it in your downloads.", savedApple: "Saved. You can go on changing words if you like.",
     ours: "This is our own page, translated beforehand. Tap a bubble to change its words, or try a page of your own.",
     none: "There are no speech bubbles with words in this picture. A clean, printed page works best.",
     english: "Nothing here needed a translation. This page is for comics in Japanese or Korean.",
@@ -27,8 +28,10 @@ window.wtTranslate = (() => {
     old: "Please load this page again and try once more.",
     late: "The connection was gone for a long time, and this page is no longer there. Please try it again.",
     failed: "That did not work, and it does not count as one of your pages. Please try again.",
+    ...WORDS?.say,
   };
-  const DOING = { open: "Opening your page…", load: "Getting ready…", find: "Finding the speech bubbles…", send: "Translating…", gone: "The connection is gone. This goes on by itself as soon as it is back." };
+  if (APPLE) say.saved = say.savedApple;
+  const DOING = { open: "Opening your page…", load: "Getting ready…", find: "Finding the speech bubbles…", send: "Translating…", gone: "The connection is gone. This goes on by itself as soon as it is back.", ...WORDS?.doing };
   const AGAIN = ["net", "check", "late", "failed"];                // the same picture can work the next time: the page offers "Try again"
   const LINE = { onepage_visitor: "visitor", onepage_failing: "failing", onepage_day: "day", onepage_off: "off", onepage_check_failed: "check", onepage_check_unavailable: "check", onepage_no_check: "check" };
   const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -85,7 +88,7 @@ window.wtTranslate = (() => {
       else if (d.state === "expired") { token = ""; till = performance.now() + 40000; }
       else if (d.state === "error") bad = stop("check");
     };
-    const load = () => { bad = null; till = performance.now() + 40000; quiet(); f.src = api + "/api/onepage/check?" + new URLSearchParams({ origin: location.origin, lang: "en", theme: "light" }); };
+    const load = () => { bad = null; till = performance.now() + 40000; quiet(); f.src = api + "/api/onepage/check?" + new URLSearchParams({ origin: location.origin, lang: document.documentElement.lang, theme: "light" }); };
     if (from === location.origin) throw stop("off");              // never on the page's own address (as web/contact.js)
     addEventListener("message", hear); load();
     return {

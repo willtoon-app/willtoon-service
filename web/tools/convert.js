@@ -7,15 +7,18 @@
 (() => {
   const $ = (id) => document.getElementById(id), box = $("tl"), list = $("tc-list"), touch = matchMedia("(pointer: coarse)").matches;
   const s = (n, one, more) => n + " " + (n === 1 ? one : more);
+  const WORDS = window.TOOL_WORDS, GAP = WORDS?.gap ?? " ";       // (another language's words: words_<lang>.js, loaded before this file; GAP: what stands between two sentences)
   const SAY = {
     open: "Opening your comic…", page: (i, n) => `Page ${i} of ${n}`, so: (i) => `Page ${i}`, make: "Putting the pages together…",
     ready: (what, n, size) => (n === 1 && what === "pic" ? "Your picture is ready" : `Your ${{ pdf: "PDF", cbz: "CBZ", pic: "ZIP with the pictures" }[what]} is ready: ${s(n, "page", "pages")}`) + `, ${size}.`,
     first: (n) => `The first time, the part that opens such a file is loaded (${n < 1e6 ? "less than 1 MB" : "about " + Math.round(n / 1e6) + " MB"}).`,
     joined: (n) => `${n} files, joined into one.`, apart: "Keep them apart", join: "Join them into one",
     several: (n, pages, size) => `Your ${n} files are ready: ${s(pages, "page", "pages")}, ${size}.`, all: (n) => n === 2 ? "Save both files" : `Save all ${n} files`, allow: "Your browser may ask once whether it may save several files.",
-    left: (t) => `Left out: ${t}.`, none: (t) => `None of these files opened: ${t}.`, more: (n) => `and ${n} more`,
+    sum: (n, size) => `${s(n, "page", "pages")}, ${size}`, still: (names, more, n, size) => `${names.map((t) => `“${t}”`).join(", ")}${more ? "…" : ""}: ${s(n, "page", "pages")}, ${size}.`,
+    out: (files, more) => files.map(([name, why]) => `“${name}” (${why})`).join(", ") + (more ? ` and ${more} more` : ""),   // (the files that did not open, for the next two)
+    left: (t) => `Left out: ${t}.`, none: (t) => `None of these files opened: ${t}.`,
     pages: (n) => `${s(n, "page", "pages")} did not open and ${n === 1 ? "was" : "were"} left out.`,
-    cut: (t) => `${t} did not open to its end, so pages may be missing. If you can, get it again.`,
+    cut: (names) => `${names.map((t) => `“${t}”`).join(", ")} did not open to its end, so pages may be missing. If you can, get it again.`,
     hurt: (at, name) => (at.length > 4 || !name ? s(at.length, "page is", "pages are") : at.length === 1 ? `Page ${at[0]} is` : `Pages ${at.slice(0, -1).join(", ")} and ${at.at(-1)} are`) + ` damaged in your file. Please look ${at.length === 1 ? "it" : "them"} over.`,
     small: "Very large pages were made smaller, so that they fit.",
     save: { pdf: "Save the PDF", cbz: "Save the CBZ", pic: "Save the pictures", one: "Save the picture" }, wait: "One moment…",
@@ -34,9 +37,11 @@
     old: "PDF files need a newer browser than this one. If your device offers an update, that will do it. CBZ, CBR, ZIP and pictures work as they are.",
     net: "This did not load. Please check your connection and try again.",
     fail: "That did not work on this device. Another browser or a computer may help.",
+    mine: "My comic", ours: "Our example", saveOne: "Save", saveIt: (name) => `Save ${name}`,
+    ...WORDS?.convert,
   };
   /** The same in a few words, behind the name of a file that was left out. */
-  const WHY = { locked: "locked with a password", nocopy: "its maker does not allow copying its pages", broken: "it may be damaged", empty: "no pictures in it", inside: "more comics packed inside, unzip it first", big: "too big for this device", ebook: "an e-book", office: "an office document, not a comic", odd: "packed in an unusual way, unzip it first", other: "not a comic or a picture", net: "it did not load, please try again", old: "PDF files need a newer browser", fail: "it did not work on this device" };
+  const WHY = { locked: "locked with a password", nocopy: "its maker does not allow copying its pages", broken: "it may be damaged", empty: "no pictures in it", inside: "more comics packed inside, unzip it first", big: "too big for this device", ebook: "an e-book", office: "an office document, not a comic", odd: "packed in an unusual way, unzip it first", other: "not a comic or a picture", net: "it did not load, please try again", old: "PDF files need a newer browser", fail: "it did not work on this device", ...WORDS?.convertWhy };
   const SHEET = touch && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);   // (an iPhone or iPad saves through its own sheet, with "Save to Files")
   const DRAW = touch ? 16.7e6 : 60e6, OPEN = touch ? 80e6 : 250e6, PDF_DRAW = touch ? 12e6 : 36e6, RAR_MOST = touch ? 400e6 : 900e6, PDF_MOST = touch ? 500e6 : 1.5e9, SILENT = 60000, LONGEST = 20 * 60000, OPENED = 0.75;   // (dots, bytes, milliseconds; how much of the bar is for opening)
   const core = import("/tools/convert_core.mjs"); core.catch(() => {});
@@ -252,17 +257,17 @@
           take(r.pages, { kind, name: x.name, info: r.info || "" }); rtl ||= !!r.rtl || /<Manga>\s*YesAndRightToLeft/i.test(r.info || "");
         } catch (e) { if (e instanceof Stopped || e.kind === "many") throw e; left.push({ name: x.name, kind: e.kind || "fail" }); }
       }
-      const listed = () => left.slice(0, 4).map((x) => `“${short(x.name)}” (${WHY[x.kind] || WHY.fail})`).join(", ") + (left.length > 4 ? " " + SAY.more(left.length - 4) : "");
+      const listed = () => SAY.out(left.slice(0, 4).map((x) => [short(x.name), WHY[x.kind] || WHY.fail]), Math.max(0, left.length - 4));
       if (!got.length) throw left.length > 1 ? Object.assign(new Error("none"), { said: SAY.none(listed()) }) : left[0]?.kind === "nocopy" ? Object.assign(new Error("nocopy"), { said: SAY.uncopied(short(left[0].name)) }) : new C.Sorry(left[0]?.kind || "empty");
       if (got.length > C.LIMIT.pages) throw new C.Sorry("many");
       still(my); if (kept) back = { pages, undo, picked, book, note, joined, apart, as: chosen(), rtl: $("tc-rtl").checked, name: $("tc-name").value }; apart = false; pages = got; undo = []; picked = -1; $("tc-files").replaceChildren();
       const from = groups().map(([f]) => f), books = from.filter((f) => f !== loose), used = new Set(), n = files.length - left.length - holders;
       for (const f of from) {                                      // every file's own name, none twice
-        let c = C.cleanName(f.name); if (f === loose && !single && got.filter((p) => p.from === f).length > 1) c = c.replace(/[\s_-]*(page|p)?[\s_-]*\d+$/i, ""); c ||= "My comic";
+        let c = C.cleanName(f.name); if (f === loose && !single && got.filter((p) => p.from === f).length > 1) c = c.replace(/[\s_-]*(page|p)?[\s_-]*\d+$/i, ""); c ||= SAY.mine;
         f.name = c; for (let k = 2; used.has(f.name.toLowerCase()); k++) f.name = `${c} (${k})`; used.add(f.name.toLowerCase());
       }
       book = { info: books.length === 1 ? books[0].info : "", name: called && C.cleanName(called) || C.joinName(from.map((f) => f.name)) };
-      joined = n > 1 && books.length ? SAY.joined(n) : ""; note = [cut.length ? SAY.cut(cut.slice(0, 3).map((t) => `“${short(t)}”`).join(", ")) : "", bad ? SAY.pages(bad) : "", left.length ? SAY.left(listed()) : ""].filter(Boolean).join(" ");
+      joined = n > 1 && books.length ? SAY.joined(n) : ""; note = [cut.length ? SAY.cut(cut.slice(0, 3).map(short)) : "", bad ? SAY.pages(bad) : "", left.length ? SAY.left(listed()) : ""].filter(Boolean).join(GAP);
       for (const r of box.querySelectorAll("[name=tc-as]")) r.checked = r.value === (from.every((f) => f.kind === "pdf") ? "cbz" : "pdf");
       $("tc-rtl").checked = rtl; $("tc-name").value = book.name;
       if (!await make(my)) return;
@@ -278,7 +283,7 @@
   /** The line over the button. Beside a line about a file that did not open it names the comic it means, the one from before: “Vol 1.pdf”: 5 pages, 1.6 MB. */
   function ready() {
     const many = made.length > 1, n = made.reduce((k, m) => k + m.pages, 0), size = sizeOf(made.reduce((k, m) => k + m.blob.size, 0));
-    $("tl-say").textContent = !$("tl-sorry").hidden ? `${made.slice(0, 2).map((m) => `“${short(nameOf(m))}”`).join(", ")}${made.length > 2 ? "…" : ""}: ${s(n, "page", "pages")}, ${size}.` : many ? SAY.several(made.length, n, size) : SAY.ready(chosen(), n, size);
+    $("tl-say").textContent = !$("tl-sorry").hidden ? SAY.still(made.slice(0, 2).map((m) => short(nameOf(m))), made.length > 2, n, size) : many ? SAY.several(made.length, n, size) : SAY.ready(chosen(), n, size);
   }
   /** One file of all pages, or one for each file they came from: made = [{name (null: the one in the field), blob, end, pages}]. */
   async function make(my = turn) {
@@ -304,10 +309,10 @@
       }
       const hurt = pages.map((p, i) => p.hurt ? i + 1 : 0).filter(Boolean);
       go(); made = out; const many = out.length > 1; ready();
-      $("tl-hint").textContent = [many ? (SHEET ? "" : SAY.allow) : joined, note, hurt.length ? SAY.hurt(hurt, !apart) : "", skipped ? SAY.pages(skipped) : "", less ? SAY.small : ""].filter(Boolean).join(" ");
+      $("tl-hint").textContent = [many ? (SHEET ? "" : SAY.allow) : joined, note, hurt.length ? SAY.hurt(hurt, !apart) : "", skipped ? SAY.pages(skipped) : "", less ? SAY.small : ""].filter(Boolean).join(GAP);
       if (many) $("tc-files").replaceChildren(...out.map((m) => {
-        const li = document.createElement("li"), t = document.createElement("span"), n = document.createElement("b"), k = document.createElement("button"); n.textContent = m.name; t.append(n, `${s(m.pages, "page", "pages")}, ${sizeOf(m.blob.size)}`);
-        k.type = "button"; k.className = "btn ghost"; k.textContent = "Save"; k.setAttribute("aria-label", `Save ${m.name}`); k.addEventListener("click", () => { if (made?.includes(m)) save([m]); }); li.append(t, k); return li;
+        const li = document.createElement("li"), t = document.createElement("span"), n = document.createElement("b"), k = document.createElement("button"); n.textContent = m.name; t.append(n, SAY.sum(m.pages, sizeOf(m.blob.size)));
+        k.type = "button"; k.className = "btn ghost"; k.textContent = SAY.saveOne; k.setAttribute("aria-label", SAY.saveIt(m.name)); k.addEventListener("click", () => { if (made?.includes(m)) save([m]); }); li.append(t, k); return li;
       }));
       b.textContent = many ? SAY.all(out.length) : SAY.save[one ? "one" : as]; saving(true); return true;
     } catch (e) { if (e instanceof Stopped) return false; if (working) throw e; $("tl-say").textContent = SAY[e.kind] || SAY.fail; b.textContent = SAY.save[as]; return false; }
@@ -358,7 +363,7 @@
       let li = old.get(p); const head = []; no++;
       if (apart && p.from !== before) { const h = document.createElement("li"); h.className = "tc-head"; h.textContent = p.from.name; head.push(h); before = p.from; no = 1; }
       if (!li) { li = document.createElement("li"); li.page = p; const b = document.createElement("button"), c = document.createElement("canvas"), n = document.createElement("span"); b.type = "button"; c.width = c.height = 1; c.setAttribute("aria-hidden", "true"); b.append(c, n); li.append(b); b.addEventListener("click", () => pick(pages.indexOf(p) === picked ? -1 : pages.indexOf(p))); }
-      li.querySelector("span").textContent = no; li.firstChild.setAttribute("aria-label", "Page " + no + (apart ? ", " + p.from.name : "")); return [...head, li];
+      li.querySelector("span").textContent = no; li.firstChild.setAttribute("aria-label", SAY.so(no) + (apart ? ", " + p.from.name : "")); return [...head, li];
     }));
     for (const li of items()) seen.observe(li);
     pick(picked);
@@ -400,7 +405,7 @@
   addEventListener("paste", (e) => { const f = [...e.clipboardData?.files || []]; if (f.length) { e.preventDefault(); begin(f); } });
   $("tl-example").addEventListener("click", async () => {
     const my = ++turn; $("tl-sorry").hidden = true; show("work"); part(0, SAY.open);   // (on a slow line, too, one sees that it began; an own comic chosen meanwhile stays)
-    try { const r = await fetch("/en/tools/convert-example.cbz"); if (!r.ok) throw new Error("load"); const b = await r.blob(); if (my === turn) begin([new File([b], "Our example.cbz")]); } catch (e) { if (my === turn) sorry(SAY.net); }
+    try { const r = await fetch("/en/tools/convert-example.cbz"); if (!r.ok) throw new Error("load"); const b = await r.blob(); if (my === turn) begin([new File([b], SAY.ours + ".cbz")]); } catch (e) { if (my === turn) sorry(SAY.net); }
   });
   const fresh = () => { turn++; kept = apart = false; back = null; $("tc-files").replaceChildren(); $("tl-sorry").hidden = true; making++; clearTimeout(later); pages = []; undo = []; made = null; book = null; queue.clear(); seen.disconnect(); list.replaceChildren(); show("start"); $("tl-file").focus({ preventScroll: true }); };
   $("tl-again").addEventListener("click", fresh);

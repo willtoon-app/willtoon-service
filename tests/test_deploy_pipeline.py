@@ -1549,15 +1549,16 @@ try:
           f"env: [gpu] left_readers 4, the app's default 1 ({c2['gpu'].get('left_readers')!r})")
     # ⏳ the idle window = Modal's shortest: the container goes about 12 s after a
     # task instead of two minutes; the hosted class takes its window from GPU and from nowhere else (🪶 the light CPU
-    # class from LIGHT: 60 s, a person's next ↶ / ↷ finds it waiting)
-    check(modal_app.GPU["scaledown_window"] == 2 and modal_app.LIGHT["scaledown_window"] == 60,
-          f"the GPU containers' idle window is Modal's shortest, 2 s, the light ones' 60 s "
-          f"({modal_app.GPU['scaledown_window']}, {modal_app.LIGHT['scaledown_window']})")
+    # class from LIGHT: 60 s, a person's next ↶ / ↷ finds it waiting; the free one-page translator from ONE_PAGE, the shortest)
+    check(modal_app.GPU["scaledown_window"] == 2 and modal_app.LIGHT["scaledown_window"] == 60 and modal_app.ONE_PAGE["scaledown_window"] == 2,
+          f"the GPU containers' idle window is Modal's shortest, 2 s, the light ones' 60 s, the one-page translator's 2 s "
+          f"({modal_app.GPU['scaledown_window']}, {modal_app.LIGHT['scaledown_window']}, {modal_app.ONE_PAGE['scaledown_window']})")
     check(modal_src.count('scaledown_window=GPU["scaledown_window"]') == 1
           and modal_src.count('scaledown_window=LIGHT["scaledown_window"]') == 1
-          and modal_src.count("scaledown_window=") == 3 and modal_src.count("update_autoscaler") == 0,
-          "the hosted class's idle window is GPU's, the light class's LIGHT's (one place each; the web endpoint keeps "
-          "its own), and nothing changes it at run time")
+          and modal_src.count('scaledown_window=ONE_PAGE["scaledown_window"]') == 1
+          and modal_src.count("scaledown_window=") == 4 and modal_src.count("update_autoscaler") == 0,
+          "the hosted class's idle window is GPU's, the light class's LIGHT's, the one-page translator's ONE_PAGE's (one place "
+          "each; the web endpoint keeps its own), and nothing changes it at run time")
     # the MODELS are on the Volume (relative names -> under the mount); the BUILDS are this image's (absolute, /opt)
     check(all(str(f2[k]).startswith(modal_app.MODELS + "/") for k in
               ("fast_model", "fast_mmproj", "stock_model", "stock_mmproj")),
@@ -1624,7 +1625,7 @@ for _n in ast.walk(ast.parse(modal_src)):
     for _d in getattr(_n, "decorator_list", []):
         if isinstance(_d, ast.Call) and ast.unparse(_d.func) in ("app.cls", "app.function", "app.server"):
             _placed[_n.name] = {k.arg: ast.unparse(k.value) for k in _d.keywords}
-check(modal_app.REGION == "us" and set(_placed) == {"Pipeline", "Light", "start", "r2_check"}
+check(modal_app.REGION == "us" and set(_placed) == {"Pipeline", "Light", "OnePage", "start", "r2_check"}
       and all(kw.get("region") == "REGION" and "cloud" not in kw and "routing_region" not in kw for kw in _placed.values()),
       f"every function of the Modal app runs in REGION, the US ({ {n: kw.get('region') for n, kw in _placed.items()} })")
 _page = os.path.join(config.REPO, "web", "legal", "privacy.html")
@@ -1643,6 +1644,9 @@ if _was is not None:
     os.environ["MODAL_REGION"] = _was
 check(_said == ["?", "us", False, "us-east", False, "eu-west", True, "?", False, "?", False],
       f"a container names its region and nothing else; the self-check fails in another one ({_said})")
+check({n: kw.get("scaledown_window") for n, kw in _placed.items()} == {
+    "Pipeline": "GPU['scaledown_window']", "Light": "LIGHT['scaledown_window']", "OnePage": "ONE_PAGE['scaledown_window']", "start": "60", "r2_check": None},
+      f"each function has its own idle window, and no other one ({ {n: kw.get('scaledown_window') for n, kw in _placed.items()} })")
 check(modal_src.count('print("container in region", place())') == 1, "... and writes it into the log at its start (both classes: _setup)")
 
 

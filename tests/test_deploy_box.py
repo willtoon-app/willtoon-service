@@ -232,6 +232,8 @@ check(not pipeline._text_box(NUM, {}, {}, {**OPTS, "sfx": True}, translate)
       and not pipeline._text_box(dict(NUM, kind="sfx", low=True), {}, {}, {**OPTS, "sfx": True}, translate)
       and pipeline._text_box(NUM, {"keep": False}, {}, OPTS, translate) and pipeline._text_box(dict(NUM, src="14!"), {}, {}, OPTS, translate),
       "a page or panel number is no text box of the quote, until the person switches it on")
+check(not pipeline._text_box(dict(NUM, src="@some_one", kind="sfx", low=True), {}, {}, {**OPTS, "sfx": True}, translate),
+      "nor is an address or an @name read as an unsure sound effect: it stays as drawn")
 
 # ---- start: read and cleared, then the quote; nothing is translated
 upload(U, J, 3)

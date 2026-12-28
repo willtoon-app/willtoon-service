@@ -8,7 +8,7 @@ name, copyright and licence tables are kept, no WOFF metadata block is added and
 each copy stays the font as published under the SIL Open Font License, its Reserved Font Names allowed (read 2026-12-19:
 openfontlicense.org, "Webfonts and Reserved Font Names": a WOFF / WOFF2 version keeps the font's name when the font
 data is unchanged except for the compression and the WOFF metadata is omitted or complete; subsetting would make a
-Modified Version). All 21 come to about 20 MB instead of 55 MB; a sample's Korean lettering font is 364 KB instead of
+Modified Version). All 22 come to about 20 MB instead of 55 MB; a sample's Korean lettering font is 364 KB instead of
 2 MB (557 KB as the network compressed the .ttf).
 
     python deploy/tools/web_fonts.py           # makes the copies that are missing or not made from their .ttf

@@ -1017,6 +1017,18 @@ export class Ledger {
     return (await this._rpc("onepage_end", { p_id: id, p_ok: !!ok, p_micro: micro, p_nothing: !!nothing })).ended === true;
   }
 
+  /** The pages at work (onepage_take lets about 15 be at a time). -> [{id, at: milliseconds}] */
+  async onepageOpen() {
+    const rows = await this._req("GET", "onepage_runs?state=eq.open&select=id,at&order=at.asc&limit=100");
+    return (rows || []).map((r) => ({ id: r.id, at: Date.parse(r.at) }));
+  }
+
+  /** Was this page closed as made (and not as failed)? */
+  async onepageMade(id) {
+    const rows = await this._req("GET", `onepage_runs?id=eq.${enc(id)}&select=state&limit=1`);
+    return !!rows && rows.length === 1 && rows[0].state === "done";
+  }
+
   /** The bot check refused somebody: a number for the daily report. */
   async onepageNoCheck() {
     await this._rpc("onepage_no_check", {});

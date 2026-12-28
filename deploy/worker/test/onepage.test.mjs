@@ -3,7 +3,7 @@
 // switch and every missing setting, the page's origin only, every refusal before anything is counted, the order bot check →
 // visitor's count → day's count → work, 200 pages at the same moment, what is stored and sent (sealed cut-outs, the
 // envelope, no address), a processor that refuses / does not answer, the page's own questions until the answer, a failed
-// page given back, a page nobody answers, "I have them", the hourly clean-up, an older database, the check frame, and no
+// page given back, a page nobody answers, pages sent and left (their places come free by themselves), "I have them", the hourly clean-up, an older database, the check frame, and no
 // address, token or word in any log line.
 // Fake fetch only: no call leaves this process. Made-up addresses.
 import "../testlib/webcrypto.mjs";
@@ -11,7 +11,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
 import { makeApp, hourlyJob } from "../src/index.js";
-import { OP_JS, PREFIX, BODY_MAX, GIVE_UP_MS, LEFT_MS, clean } from "../src/onepage.js";
+import { OP_JS, PREFIX, BODY_MAX, GIVE_UP_MS, OPEN_MS, LEFT_MS, clean } from "../src/onepage.js";
 import { Store } from "../src/r2.js";
 import { Ledger } from "../src/ledger.js";
 import { FakeLimiter, FakeSupabase, FakeR2 } from "../testlib/fakes.mjs";
@@ -253,6 +253,72 @@ test("the day's money: pages at work count as the dearest possible, so 0.19 doll
   await w.made(b[0].id, { ok: false, micro: 12000 });
   await w.call("GET", `/api/onepage/${b[0].id}`);
   assert.deepEqual([w.day().micro, (await w.send({ ip: "198.51.100.99" })).data.code, await left(), w.asked(START).length], [190000, "onepage_day", false, 2]);
+});
+
+// ---------------------------------------------------------------- pages sent and left
+/** n pages, each from a network of its own (three from the first one, if asked), and nobody asks for an answer */
+const leave = async (w, n, three = false) => {
+  const all = [];
+  for (let i = 0; i < n; i++) all.push(await w.send({ ip: `198.51.100.${three && i < 3 ? 0 : i}` }));
+  assert.ok(all.every((r) => r.status === 202));
+  return all.map((r) => r.id);
+};
+const money = (w) => w.day().micro + 12000 * w.supa.tables.onepage_runs.filter((r) => r.state === "open").length;
+
+test("15 pages sent and left: while they are at work the next one waits; once they are over it has its place, and none is counted or paid twice", async () => {
+  const w = world(), ids = await leave(w, 15, true);
+  assert.deepEqual([(await w.send()).data.code, w.day().made, w.day().failed, w.keys().length], ["onepage_busy", 0, 0, 15], "at work: nobody's page is touched");
+  for (const id of ids) await w.made(id, { ok: true, micro: 800, words: "c2VhbGVk" });
+  assert.equal((await w.send()).status, 202, "at once, no clean-up in between");
+  const now = () => [w.day().taken, w.day().made, w.day().failed, w.day().micro];
+  assert.deepEqual(now(), [16, 15, 0, 12000]);
+  assert.equal((await w.send({ ip: "198.51.100.0" })).data.code, "onepage_visitor", "the three left ones were the visitor's three");
+  for (let i = 0; i < 2; i++) assert.deepEqual((await w.call("GET", `/api/onepage/${ids[0]}`)).data, { state: "done", words: "c2VhbGVk" }, "who comes back after all finds the words");
+  await w.call("DELETE", `/api/onepage/${ids[1]}`);
+  w.setNow(NOW0 + 2 * 3600000);
+  await clean(w.env, { store: w.store, ledger: w.ledger, now: w.now });
+  assert.deepEqual([w.day().made, w.day().micro], [15, 12000 + 12000], "the clean-up closes only the 16th, which had no answer");
+});
+
+test("pages left without an answer: their places come free after five minutes, at the dearest cost; when that is the day's money, the day is over", async () => {
+  for (const [answered, code, day] of [[1, 202, [16, 1, 14, 800 + 14 * 12000]], [0, "onepage_day", [15, 0, 15, 180000]]]) {
+    const w = world(), ids = await leave(w, 15);
+    if (answered) await w.made(ids[0], { ok: true, micro: 800, words: "c2VhbGVk" });
+    w.setNow(NOW0 + OPEN_MS - 1000);
+    if (!answered) assert.deepEqual([(await w.send()).data.code, w.day().failed], ["onepage_busy", 0], "not before");
+    w.setNow(NOW0 + OPEN_MS + 1000);
+    const r = await w.send();
+    assert.deepEqual([r.data.code || r.status, w.day().taken, w.day().made, w.day().failed, w.day().micro], [code, ...day]);
+    assert.ok(money(w) <= 190000);
+    assert.equal(w.keys().filter((k) => k.endsWith("/cuts")).length, answered, "a task that has not begun yet finds nothing to pay for");
+  }
+});
+
+test("a page given back stays given back: words that come too late are not handed out, whoever closed it", async () => {
+  for (const by of ["the next visitor", "its own question"]) {
+    const w = world(), ids = await leave(w, 15);
+    for (const id of ids.slice(1)) await w.made(id, { ok: true, micro: 800, words: "c2VhbGVk" });
+    if (by === "the next visitor") { w.setNow(NOW0 + OPEN_MS + 1000); assert.equal((await w.send()).status, 202); }
+    else { w.setNow(Date.now() + GIVE_UP_MS + 5000); assert.equal((await w.call("GET", `/api/onepage/${ids[0]}`)).data.state, "failed"); }
+    const before = [w.day().made, w.day().failed, w.day().micro];
+    assert.equal(before[1], 1);
+    await w.made(ids[0], { ok: true, micro: 900, words: "c2VhbGVk" });
+    for (let i = 0; i < 2; i++) assert.deepEqual((await w.call("GET", `/api/onepage/${ids[0]}`)).data, { state: "failed" }, by);
+    assert.deepEqual([w.day().made, w.day().failed, w.day().micro], before, "nothing more is counted or paid");
+  }
+});
+
+test("many come at the same moment to 15 finished pages: each is closed once, the day's money holds, and a database that does not list them says busy", async () => {
+  const w = world(), ids = await leave(w, 15);
+  for (const id of ids) await w.made(id, { ok: true, micro: 800, words: "c2VhbGVk" });
+  const all = await Promise.all(Array.from({ length: 40 }, (_, i) => w.send({ ip: `203.0.113.${100 + i}` }))), begun = all.filter((r) => r.status === 202).length;
+  assert.ok(all.every((r) => r.status === 202 || r.data.code === "onepage_busy"));
+  assert.deepEqual([begun, w.day().taken, w.day().made, w.day().failed, w.day().micro], [14, 29, 15, 0, 12000]);
+  assert.ok(money(w) <= 190000);
+  const x = world(), n = LOGS.length;
+  await leave(x, 15);
+  x.supa.failGet = (t) => t === "onepage_runs";
+  assert.deepEqual([(await x.send()).data.code, x.day().taken, LOGS.slice(n).some((l) => /onepage places not looked at/.test(l))], ["onepage_busy", 15, true]);
 });
 
 // ---------------------------------------------------------------- what is stored and sent

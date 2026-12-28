@@ -278,6 +278,25 @@ check([(x["id"], x["text"]) for x in d["lines"]] == [(3, "하나"), (5, "둘")] 
       "comic_page -> Hy4; the columnar reply mapped onto pieces 3 and 5")
 check(s.seen[0]["body"]["max_tokens"] == 999 and s.seen[0]["body"]["messages"] == msgs,
       "the core's messages (picture parts included as given) and answer room go to Hy4 unchanged")
+# a piece shown with a line break goes to Hy4 with it, and a break in Hy4's answer never costs the line: escaped or
+# as it is (Hy4 answers without the JSON grammar), in the app's own shape or in another one
+zu = [{"id": 3, "src": "真奇怪你的鞋子都濕了", "shown": "真奇怪\n你的鞋子都濕了", "kind": "speech", "bubble": 1},
+      {"id": 5, "src": "快進來", "kind": "speech", "bubble": 1}]
+zm = translate.page_messages(zu, "zh-hant", "en", {"picture": False})
+zt = ("How strange.\nYour shoes are wet.", "Come in.")
+zs = {"own": {"lines": [{"id": 3, "text": zt[0], "start": "真奇怪"}, {"id": 5, "text": zt[1], "start": "快進來"}], "names": []},
+      "columns": {"start": ["真奇怪", "快進來"], "text": list(zt)}, "other key": {"pieces": [{"id": 3, "text": zt[0]}, {"id": 5, "text": zt[1]}]},
+      "by id": {"3": zt[0], "5": zt[1]}, "bare list": [{"id": 3, "text": zt[0]}, {"id": 5, "text": zt[1]}]}
+zq = "".join(m["content"] if isinstance(m["content"], str) else "".join(p.get("text", "") for p in m["content"]) for m in zm)
+check(fw._ids_of(zm) == [3, 5] and translate.BREAKS_HEAD in zq and json.dumps(zu[0]["shown"], ensure_ascii=False) in zq,
+      "a piece shown with a break: Hy4 is shown it, and its request is read the same way")
+for shape, o in zs.items():
+    for how in ("\\n", "\n"):
+        zc, _s = client([(200, ok_body("```json\n" + json.dumps(o, ensure_ascii=False).replace("\\n", how) + "\n```"), {})])
+        zd = translate.parse_reply(fw.Router(Base(), zc).complete(zm, 999, translate.schema_for(2), "comic_page"))
+        zr = translate.collect(zd, zu, {"src": "zh-hant", "dst": "en"})["units"]
+        check([zr["3"]["tr"], zr["5"]["tr"]] == ["How strange. Your shoes are wet.", "Come in."],
+              f"Hy4, {shape}, a break written as {how!r}: both lines, each one line ({zr['3']['tr']!r}, {zr['5']['tr']!r})")
 check(rt.complete(msgs, 100, translate.READ_SCHEMA, "page_read") == '{"blocks": []}' and base.calls == ["page_read"],
       "page_read -> the local model")
 check(rt.complete(msgs, 100, None, "page_pieces") and base.calls == ["page_read", "page_pieces"],

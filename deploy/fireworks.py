@@ -352,7 +352,7 @@ def norm_lines(text, n=0, ids=None):
     if not isinstance(t, str) or not t:
         return t
     try:
-        o = json.loads(t)
+        o = json.loads(t, strict=False)    # (a line break written into a text as it is, not escaped: read too)
     except (ValueError, RecursionError):   # RecursionError: JSON nested too deep (a broken reply, not a crash)
         o = None
     if isinstance(o, dict):

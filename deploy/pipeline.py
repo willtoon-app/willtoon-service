@@ -1811,7 +1811,7 @@ def _text_box(u, e, ed, opts, translate):
     if not translate.keep_default(u, opts):
         return True
     return bool(not e and u.get("kind") == "sfx" and opts.get("sfx") and u.get("low")
-                and not translate.art_text.left(u, opts) and not translate.art_text.number(u))
+                and not translate.art_text.left(u, opts) and not translate.art_text.same(u))
 
 
 def _box_key(u):

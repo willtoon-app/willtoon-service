@@ -18,7 +18,8 @@
 // a browser that breaks off, or says "delete" without ever having asked, leaves a finished page counted.
 // Failed pages: a visitor gets back at most twice their own number (then onepage_failing), the day at most half of its number
 // (so 50 a day are never more than 75 begun). A start our own side could not make does not count for the visitor at all.
-// The day's money: schema.sql onepage_take stops at 0.19 dollars a day, pages at work counted as the dearest possible.
+// The day's money: schema.sql onepage_take stops at 0.19 dollars a day, pages at work counted as the dearest possible. So only
+// about 15 are at work at a time. Pages their visitors left are closed as soon as somebody needs the place (freeSlots).
 // The visitor is a keyed hash of the network (IPv4, or IPv6 /64) under FREE_GUARD_KEY with a word of its own in front
 // ("onepage:"); the free allowance's table and hashes are not used and can not be matched with it. It goes after 24 hours.
 // Logs: fixed words and codes only (no address, no word; a task the processor refused: with the page's random number, modal.js).
@@ -34,6 +35,7 @@ export const ACTION = "onepage";              // the widget's action and the tas
 export const PREFIX = "in/one/";              // (in/: the bucket's own rule deletes after a day what a fault leaves)
 export const BODY_MAX = 3 * 1024 * 1024;      // sealed; the page keeps its cut-outs under 2 MB
 export const GIVE_UP_MS = 150 * 1000;         // no answer this long after the start: failed (the task stops after 120 s)
+export const OPEN_MS = 5 * 60 * 1000;         // no answer this long after the start, and nobody asks: its place is free (freeSlots)
 export const LEFT_MS = 15 * 60 * 1000;        // the hourly clean-up takes files older than this
 const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const TURNSTILE_JS = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=wtCheckReady";
@@ -113,7 +115,12 @@ export async function start(cx, request, ip, url) {
   const body = await readBytes(request, BODY_MAX).catch((e) => { throw e && e.status === 413 ? tooBig() : e; });   // (one that is longer than it says: read no further)
   if (body.byteLength < 100 || new TextDecoder().decode(body.slice(0, 4)) !== "WTN1") throw err(400, "onepage_bad", "this page could not be read; please load it again");
   await botCheck(cx, cfg, token, ip, url.hostname, id);
-  const took = await cx.ledger.onepageTake(id, await keyedHash(cfg.guard, ACTION, net), cfg.perVisitor, cfg.perDay);
+  const who = await keyedHash(cfg.guard, ACTION, net), take = () => cx.ledger.onepageTake(id, who, cfg.perVisitor, cfg.perDay);
+  let took = await take();
+  if (took.why === "busy") {   // (nothing was counted yet; the second no is the last word)
+    await freeSlots(cx).catch((e) => logLine("onepage places not looked at", (e && e.code) || "error"));
+    took = await take();
+  }
   if (!took.ok) {
     if (took.why === "visitor") throw err(429, "onepage_visitor", "you have used today's free pages; new ones come tomorrow");
     if (took.why === "failing") throw err(429, "onepage_failing", "this is not working for you today; please try again tomorrow");
@@ -147,6 +154,19 @@ async function answerOf(store, id) {
   return a?.ok === true && typeof a.words === "string" && /^[A-Za-z0-9_-]+$/.test(a.words) ? { ok: true, micro, words: a.words } : { ok: false, micro };
 }
 
+/** Every place is taken: the pages that are over are closed now, so that nobody waits for the hourly clean-up because others
+ *  left. Over is a page whose answer is there (closed with what it cost; its words stay for a browser that still asks), and one
+ *  without an answer OPEN_MS after its start (failed, the dearest cost, as answer() does it for a browser that asks). A page is
+ *  closed once, whoever comes first (schema.sql onepage_end). */
+async function freeSlots(cx) {
+  await Promise.all((await cx.ledger.onepageOpen()).map(async ({ id, at }) => {
+    const a = await answerOf(cx.store, id);
+    if (!a && cx.now() - at < OPEN_MS) return;   // at work
+    const closed = await cx.ledger.onepageEnd(id, !!a && a.ok, a ? a.micro : null);
+    if (!a && closed) await cx.store.deletePrefix(PREFIX + id + "/");   // (a task that has not begun finds no cut-outs, and asks nobody)
+  }));
+}
+
 /** GET /api/onepage/<id>: asked every two seconds. The first look at the answer closes the page's row with what it cost. */
 export async function answer(cx, id) {
   const NO = { "Cache-Control": "no-store" };
@@ -154,8 +174,10 @@ export async function answer(cx, id) {
   const cuts = a ? null : await cx.store.headObject(PREFIX + id + "/cuts");
   if (!a && !cuts) a = await answerOf(cx.store, id);   // (the task writes its answer, then takes the cut-outs away: maybe between the two looks)
   if (a) {
-    await cx.ledger.onepageEnd(id, a.ok, a.micro);
-    return json(a.ok ? { state: "done", words: a.words } : { state: "failed" }, 200, NO);
+    const closed = await cx.ledger.onepageEnd(id, a.ok, a.micro);
+    // closed before: as made (asked again), or as failed, and this answer came too late. That page was given back: it has no words
+    const ok = a.ok && (closed || await cx.ledger.onepageMade(id));
+    return json(ok ? { state: "done", words: a.words } : { state: "failed" }, 200, NO);
   }
   if (cuts && cx.now() - cuts.uploaded.getTime() < GIVE_UP_MS) return json({ state: "working" }, 200, NO);
   if (cuts) {

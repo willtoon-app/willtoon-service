@@ -146,7 +146,7 @@
 <meta name="willtoon-media" content="https://willtoon-media.pages.dev">
 <!-- /hosted -->
 <link rel="stylesheet" href="/static/uifonts.css" integrity="sha384-sE/9qoL3mUUnnfKVsSjTh9ZbWb4t1dLAMDLw5LShrXWt0eu4pCAB9ohdKURyhCfq" crossorigin="anonymous">
-<link rel="stylesheet" href="/static/style.css" integrity="sha384-WbX9ME+dal/xEGdNRRBXJajlsu3DqW/BKj1wO7gmbcRJTebJVtW1odgINzNcVyDa" crossorigin="anonymous">
+<link rel="stylesheet" href="/static/style.css" integrity="sha384-QeP7FeGSx32og914F8fZjuGyNAioAF9ZpEvg09ZLbORtqSLgebkwypCvDLEiEkQb" crossorigin="anonymous">
 <!-- hosted -->
 <!-- account screens: the looks of sign-in, the password box, your pages, refund and claim (web/account.css) -->
 <link rel="stylesheet" href="/static/account.css" integrity="sha384-gICoZxkGSu9RrDAld06CdTPcBjb5WlmPlTFFYgDsOy84GpOD2BDqKZ7MAQehRWMD" crossorigin="anonymous">
@@ -245,8 +245,9 @@
 <!-- /hosted -->
 <!-- texts: data-i18n* name keys of web/i18n.js (English, Japanese, Korean); the English text stays here as it is -->
 <header>
-  <!-- the logo: ink name on the light look, light name on the dark look (style.css shows one) -->
-  <div class="brand"><span class="brand-mark" role="img" data-i18n-aria="brand" aria-label="Willtoon"><img class="logo-l" src="/static/logo.svg" width="141" height="44" alt=""><img class="logo-d" src="/static/logo-dark.svg" width="141" height="44" alt=""></span></div>
+  <!-- the logo: ink name on the light look, light name on the dark look (style.css shows one);
+       a click leads to the start of the app (web/newproject.js homeGo) -->
+  <a class="brand" id="logo-home" href="/"><span class="brand-mark" role="img" data-i18n-aria="brand" aria-label="Willtoon"><img class="logo-l" src="/static/logo.svg" width="141" height="44" alt=""><img class="logo-d" src="/static/logo-dark.svg" width="141" height="44" alt=""></span></a>
   <!-- the page's parts: the project list, a new project, what runs now (a tab bar at the bottom on a phone) -->
   <nav class="topnav" data-i18n-aria="shell.navAria" aria-label="Parts of the page">
     <a href="#mg-lib"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="16" rx="1.5"/></svg><span data-i18n="shell.library">Library</span></a>
@@ -1140,7 +1141,7 @@
 <link rel="stylesheet" href="/static/newproject.css" integrity="sha384-KIS7tNn1eL+lwNlj4JsnyjMm7FANjIwki4mVyTlkgBO940u4+kUprHgaTxtLmteD" crossorigin="anonymous">
 <script src="/static/now_i18n.js" integrity="sha384-WIKg7meSx9uBU/Gr+bLUiprrueTgKoiYeejNxWDC0SJSdhRAYcw3ecN+8Snqwy1K" crossorigin="anonymous"></script>
 <!-- /new project and Now -->
-<script src="/static/newproject.js" integrity="sha384-RQzO8gR0Zbod2A2sjjYsGSr43ASYQcOZCKlM4pYUSf0fZq7Ep2lKQ0pqYeHRo5FP" crossorigin="anonymous"></script>
+<script src="/static/newproject.js" integrity="sha384-hyDkVMloS9Nuo9JoGb9B6/eqIaGOgWcZP6uVFw+bZBufH7BTW4tcempGr/UZ2181" crossorigin="anonymous"></script>
 <!-- the project file (.willtoon): save the whole project, open it again (web/projfile.js) -->
 <script src="/static/projfile.js" integrity="sha384-knF3MFCdtiXixgkOo5SKPwEBGLm1WNZ58L92GXxhMUjc6xApX25fog4o4e+Z3Jph" crossorigin="anonymous"></script>
 <!-- hosted -->

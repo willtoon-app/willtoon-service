@@ -311,7 +311,7 @@ header {
   position: sticky; top: 0; z-index: 20; min-height: 64px; display: flex; align-items: center; gap: 14px; padding: 8px 28px;
   background: var(--paper); border-bottom: 1px solid var(--line);
 }
-.brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; flex: none; }
+.brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; flex: none; border-radius: 8px; }
 .brand-mark { display: block; flex: none; }
 .brand-mark img { display: block; height: 44px; width: auto; }
 .brand-mark .logo-l { display: var(--light-only); } .brand-mark .logo-d { display: var(--dark-only); }
@@ -1325,8 +1325,9 @@ html.guarded #load-note, html.up #load-note { display: none; }
 <!-- /hosted -->
 <!-- texts: data-i18n* name keys of web/i18n.js (English, Japanese, Korean); the English text stays here as it is -->
 <header>
-  <!-- the logo: ink name on the light look, light name on the dark look (style.css shows one) -->
-  <div class="brand"><span class="brand-mark" role="img" data-i18n-aria="brand" aria-label="Willtoon"><img class="logo-l" src="/static/logo.svg" width="141" height="44" alt=""><img class="logo-d" src="/static/logo-dark.svg" width="141" height="44" alt=""></span></div>
+  <!-- the logo: ink name on the light look, light name on the dark look (style.css shows one);
+       a click leads to the start of the app (web/newproject.js homeGo) -->
+  <a class="brand" id="logo-home" href="/"><span class="brand-mark" role="img" data-i18n-aria="brand" aria-label="Willtoon"><img class="logo-l" src="/static/logo.svg" width="141" height="44" alt=""><img class="logo-d" src="/static/logo-dark.svg" width="141" height="44" alt=""></span></a>
   <!-- the page's parts: the project list, a new project, what runs now (a tab bar at the bottom on a phone) -->
   <nav class="topnav" data-i18n-aria="shell.navAria" aria-label="Parts of the page">
     <a href="#mg-lib"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="16" rx="1.5"/></svg><span data-i18n="shell.library">Library</span></a>
@@ -3882,7 +3883,7 @@ html.ed-phone .ed-grp #mg-apply:has(.ap-p) { min-width: min-content; }
 <script src="/static/bundle-redo_pages.js?v=1d5b0f83a13a7244" integrity="sha384-H2HwP7XtipRatZpwM8pxWfOutnrzQY/BXssrGJXL6LqUsjY6BN5/3ecmA6/gapUC" crossorigin="anonymous"></script>
 <script src="/static/bundle-lines.js?v=25fdb74e9bdfa30d" integrity="sha384-0lLqn+qIp5WwlaiO08KorY+XGKEQCckGAH7bc1sNonNRdPodU4EIZO9WSouefB8a" crossorigin="anonymous"></script>
 <script src="/static/bundle-collect.js?v=7eab7f4ca8d759d5" integrity="sha384-1DIFH+ih/MTAqq45StwRJ4zcHYnmZR2lCu4F37rlV/6qg2iIGKw3MPsETTE5zl80" crossorigin="anonymous"></script>
-<script src="/static/bundle-newproject.js?v=98c08dc45046535a" integrity="sha384-g9MZ70lPp0+1Jeys87IQr0Ic7Y1WznEAQVKBI7e5nWZusawUMr9yMVLXdXX1d5XJ" crossorigin="anonymous"></script>
+<script src="/static/bundle-newproject.js?v=8ac596bb1efd01c0" integrity="sha384-f1dMJp1yclvYHcMRtN0CIxsRuiGRM9rpEiv5pByri5iWCjeyGZ0/zfhg7e6pk9M2" crossorigin="anonymous"></script>
 <script src="/static/bundle-projfile.js?v=4063cdb46f815efe" integrity="sha384-0g6U30zjou6aeDQsHqyu0p+dzXWdlwMPRZXRcSazNUjYKQPCw/uLfvLBcjS9eQbI" crossorigin="anonymous"></script>
 <script src="/static/bundle-reader.js?v=8624b52ba2bec3c9" integrity="sha384-VY2AsrHuW7j0EJVWuFPsaaS2hvxryFAo1cgMhhzr7DIsHrAg2TapVD7JZKvBRc+0" crossorigin="anonymous"></script>
 <script src="/static/bundle-settings_i18n.js?v=98af614542f9f813" integrity="sha384-rFW0M3UO9mybS3uPgJnubLk+0sO1IbonyyfVtCulnkmjKT852TNj0Pd/WRBVpUoi" crossorigin="anonymous"></script>

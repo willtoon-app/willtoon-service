@@ -537,7 +537,7 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
 <h3>我自己的 AI 智能体能编辑我的项目吗？</h3>
 <p>可以，通过 MCP（Model Context Protocol），在线版和你自己的电脑上都行。支持 MCP 的 AI 应用可以读取项目，并像你一样编辑：修改译文、在每一页改一个名字、调整或移动嵌字、补上漏掉的文本框、用填充和画笔工具修整页面、撤销和重做。在线版里用 🤖 我的 AI 智能体 按钮连接它：中继把每个请求转给你打开着的 Willtoon 标签页，密钥在那个标签页里，工作也由它来做，中继不保存其中任何内容。在你自己的电脑上，由仓库里的本地桥接连接它（⚙ 设置 → 智能体连接）。你的智能体读到的内容也会进入它所使用的 AI 服务，适用那个服务的条款。</p>
 <h3>应用底部的“为什么选 Willtoon？”、“使用指南”和“实用工具”是什么？</h3>
-<p>两个框和一个页面，在线版和你自己的电脑上都有。“为什么选 Willtoon？”用六点告诉你 Willtoon 能做什么。“使用指南”讲解每一个步骤，也说明谁能看到你的页面、保存多久、代码在哪里。“实用工具”列出别人做的通用开源工具，可以把网页上的图片或页面保存到你的设备，用于你有权使用的文件；之后你再在 Willtoon 里选择这些文件。我们与这些工具没有关联，不为它们背书，也没有从它们那里得到任何东西。</p>
+<p>两个框和一个页面，在线版和你自己的电脑上都有。“为什么选 Willtoon？”用六点告诉你 Willtoon 能做什么。“<a href="/zh-hans/how-to-use">使用指南</a>”讲解每一个步骤，也说明谁能看到你的页面、保存多久、代码在哪里。“实用工具”列出别人做的通用开源工具，可以把网页上的图片或页面保存到你的设备，用于你有权使用的文件；之后你再在 Willtoon 里选择这些文件。我们与这些工具没有关联，不为它们背书，也没有从它们那里得到任何东西。</p>
 
 </section>
 
@@ -583,7 +583,7 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
 
 <section id="local">
 <h2>在自己的电脑上运行</h2>
-<p>页面、API 和 GPU 流程都是公开代码：<a href="https://willtoon.com/source">公开仓库</a>。同一个应用可以用 Python 在自己的电脑上运行。</p>
+<p>页面、API 和 GPU 流程都是公开代码：<a href="https://willtoon.com/source">公开仓库</a>。同一个应用可以用 Python 在自己的电脑上运行。需要什么配置、怎么安装：<a href="/zh-hans/guides/kaiyuan-manhua-fanyi">开源漫画翻译指南</a>。</p>
 <p>它是为有显卡的电脑做的（示例设置针对 12 GB 显存的显卡）；没有显卡就回退到处理器，会慢很多。识别、擦除和翻译模型需要另外下载，README 里有清单。</p>
 <p>在浏览器里打开 <code>http://127.0.0.1:8190/</code> 使用。不需要账户；如果翻译模型也在自己的电脑上运行，页面不会离开它。</p>
 </section>
@@ -616,6 +616,12 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
 <h2>试一试</h2>
 <p>打开应用，用电子邮箱登录，然后添加一个项目。</p>
 <p><a class="btn" href="/?lang=zh-hans">打开应用</a></p>
+<h3>指南</h3>
+<ul class="guides">
+<li><a href="/zh-hans/guides/open-cbz-files"><b>CBZ 文件怎么打开</b><span>在电脑或手机上打开它，修复页序，并转成 PDF。</span></a></li>
+<li><a href="/zh-hans/guides/manhua-zenme-fanyi"><b>漫画怎么翻译</b><span>三种方法对比、手动嵌字步骤，以及中文翻译要检查的地方。</span></a></li>
+<li><a href="/zh-hans/guides/kaiyuan-manhua-fanyi"><b>开源漫画翻译：在自己的电脑上运行</b><span>免费，无需账户：电脑需要什么配置、怎么安装，以及第一个中文项目怎么做。</span></a></li>
+</ul>
 </section>
 </main>
 <footer>

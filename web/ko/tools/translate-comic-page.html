@@ -294,6 +294,7 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 .tt-more { margin: 0 0 16px; }
 .tt-more button { font: inherit; font-weight: 600; min-height: 46px; cursor: pointer; }
 #tt-check { display: block; width: 300px; max-width: 100%; height: 0; border: 0; }
+.tl:not([data-state="start"]) + .shot { display: none; }
 </style>
 <script defer src="/tools/words_ko.js" integrity="sha384-HXe4F3XdTRYBuFlMJttpXk7F01aNzf5KHuvMvWi6cxiHO7ACtB/2CrSDwmKzeBBw" crossorigin="anonymous"></script>
 <script defer src="/static/crypto.js" integrity="sha384-+OcBO6vkFuHtXCCtwAH9pxyPlzQxXlySL6dWIYYEpbiyfgVhilqQzHGcFOWJzRzC" crossorigin="anonymous"></script>
@@ -306,7 +307,7 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
   {
    "@type": "WebApplication",
    "@id": "https://willtoon.com/ko/tools/translate-comic-page#tool",
-   "name": "만화 번역: 한 페이지를 영어로",
+   "name": "무료 만화 번역기: 한 페이지를 영어로",
    "description": "한국어나 일본어 만화 한 페이지를 넣으면 같은 말풍선에 영어로 번역해 줘요. 계정이 필요 없는 무료 도구예요. 어느 대사든 고쳐 저장하세요.",
    "inLanguage": "ko",
    "url": "https://willtoon.com/ko/tools/translate-comic-page",
@@ -342,7 +343,7 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
     {
      "@type": "ListItem",
      "position": 3,
-     "name": "만화 번역: 한 페이지를 영어로",
+     "name": "무료 만화 번역기: 한 페이지를 영어로",
      "item": "https://willtoon.com/ko/tools/translate-comic-page"
     }
    ]
@@ -413,10 +414,10 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 <a class="btn sm" href="/?lang=ko">앱 열기</a>
 </header>
 <main>
-<nav class="crumbs" aria-label="현재 위치"><a href="/ko/">Willtoon</a> › <a href="/ko/guides/">가이드</a> › <span>만화 번역: 한 페이지를 영어로</span></nav>
+<nav class="crumbs" aria-label="현재 위치"><a href="/ko/">Willtoon</a> › <a href="/ko/guides/">가이드</a> › <span>무료 만화 번역기: 한 페이지를 영어로</span></nav>
 <section id="top">
-<h1>만화 번역: 한 페이지를 영어로</h1>
-<p class="lead">한국어나 일본어 페이지를 골라 보세요. 잠시 뒤 말풍선 속 대사가 영어로 바뀐 페이지가 나와요. 계정이 필요 없는 무료 만화 이미지 번역 도구예요.</p>
+<h1>무료 만화 번역기: 한 페이지를 영어로</h1>
+<p class="lead">한국어나 일본어로 된 만화, 웹툰 페이지 한 장을 골라 보세요. 잠시만 기다리면 원래 페이지의 말풍선에 영어 대사가 들어가요. 가입 없이 무료로 쓸 수 있어요.</p>
 <p class="note">결과는 언제나 영어로 나와요. 일본어 만화를 한국어로 읽으려면 <a href="/?lang=ko">Willtoon 앱을 열어 보세요</a>.</p>
 <div class="tl lt" id="tl" data-state="start">
 <p class="tl-sorry" id="tl-sorry" role="alert" hidden></p>
@@ -444,6 +445,7 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 </div>
 <noscript><p class="tl-sorry">이 도구를 쓰려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
 </div>
+<figure class="shot"><img src="/en/tools/translate-before-after.webp" width="1200" height="850" alt="같은 만화 페이지 두 장. 왼쪽은 말풍선과 내레이션 상자에 한국어가 들어 있고, 오른쪽은 같은 자리에 영어가 들어가 있으며 그림으로 그려진 효과음은 그대로예요." loading="lazy" decoding="async"><figcaption>저희가 직접 만든 페이지의 번역 전과 후예요. 손으로 고친 곳은 없어요.</figcaption></figure>
 </section>
 
 <section id="how">
@@ -453,7 +455,15 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 <li><b>2. 잠시 기다리기</b>말풍선들을 함께 읽어서 앞뒤 대사를 이해한 뒤, 같은 자리에 영어를 넣어요.</li>
 <li><b>3. 원하는 곳만 고치고 저장하기</b>말풍선을 눌러 대사나 글자를 바꿀 수 있어요.</li>
 </ol>
-<figure class="shot"><img src="/en/tools/translate-before-after.webp" width="1200" height="850" alt="같은 만화 페이지 두 장. 왼쪽은 말풍선과 내레이션 상자에 한국어가 들어 있고, 오른쪽은 같은 자리에 영어가 들어가 있으며 그림으로 그려진 효과음은 그대로예요." loading="lazy" decoding="async"><figcaption>저희가 직접 만든 페이지의 번역 전과 후예요. 손으로 고친 곳은 없어요.</figcaption></figure>
+</section>
+
+<section id="reads">
+<h2>읽을 수 있는 것</h2>
+<ul>
+<li>세로쓰기 일본 만화예요. 오른쪽에서 왼쪽으로 한 줄씩 읽고, 글자 옆의 작은 발음 표기인 후리가나는 번역에 들어가지 않아요.</li>
+<li>한국 만화와 웹툰이에요. 이미지는 한 장씩 읽어요. 세로로 아주 긴 웹툰은 휴대폰에서 너무 클 수 있으니, 먼저 <a href="/ko/tools/cut-join-webtoons">페이지로 잘라</a> 보세요.</li>
+<li>깔끔하게 인쇄된 말풍선과 내레이션 상자 글씨예요. 손글씨나 아주 오래된 만화는 읽기 어려워요.</li>
+</ul>
 </section>
 
 <section id="questions">
@@ -494,6 +504,8 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 <footer>
 <div class="in">
 <a href="/ko/guides/">가이드</a> <a href="/ko/how-to-use">사용법</a> <a href="/security">보안</a> <a href="/legal/privacy#s2-1">개인정보 처리방침</a> <a href="/legal/terms#s1-1">이용약관</a> <a href="/legal/refund#s4-2">환불 정책</a> <a href="/legal/pricing#pr-ko">요금</a> <a href="/legal/terms#seller">사업자 정보</a>
+<span class="spacer"></span>
+<a href="/en/tools/translate-comic-page" hreflang="en" lang="en">English</a> <a href="/ja/tools/translate-comic-page" hreflang="ja" lang="ja">日本語</a> <a href="/ko/tools/translate-comic-page" hreflang="ko" lang="ko" aria-current="page">한국어</a>
 </div>
 </footer>
 </body>

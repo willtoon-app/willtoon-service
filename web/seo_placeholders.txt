@@ -58,6 +58,7 @@ vi/guides/index.html	{{SITE}}
 vi/guides/font-truyen-tranh.html	{{SITE}}
 zh-hans/guides/index.html	{{SITE}}
 zh-hans/guides/manhua-zenme-fanyi.html	{{SITE}}
+zh-hans/guides/kaiyuan-manhua-fanyi.html	{{SITE}} {{REPO_URL}}
 zh-hans/guides/open-cbz-files.html	{{SITE}}
 en/how-to-use.html	{{SITE}}
 de/how-to-use.html	{{SITE}}

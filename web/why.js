@@ -98,7 +98,7 @@
     }
     /* /hosted */
     const more = video ? videoHtml(video) : "";
-    return `<div class="ww-body" id="ww-body"><div class="ww-first"><div class="ww-lead"><div class="ww-top"><div class="ww-brand">${LOGO}</div>`
+    return `<div class="ww-body" id="ww-body"><div class="ww-first"><div class="ww-lead"><div class="ww-top"><a class="ww-brand" id="ww-home" href="/">${LOGO}</a>`
       + `<h2 id="ww-h">${esc(whyT("why.head"))}</h2></div><div class="ww-hero ww-pic" id="ww-hero"><div class="ww-in">`
       + `<div class="ww-world">${img("panel_en")}</div><div class="ww-from"><div class="ww-world">${img("panel_ko")}</div></div>`
       + `<span class="ww-lab ww-l" aria-hidden="true">${from}</span><span class="ww-lab ww-r" aria-hidden="true">${to}</span>`
@@ -215,6 +215,7 @@
     $id("ww-body").scrollTop = at;
     $id("ww-body").onscroll = edge;
     $id("ww-x").onclick = close;
+    $id("ww-home").onclick = homeGo;   // (web/newproject.js: this window closes, the start of the app)
     /* hosted */
     if ($id("ww-try")) $id("ww-try").onclick = tryIt;
     if ($id("ww-never")) $id("ww-never").onclick = () => { window.whyOff?.(); close(); };

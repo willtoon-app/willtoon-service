@@ -294,6 +294,7 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 .tt-more { margin: 0 0 16px; }
 .tt-more button { font: inherit; font-weight: 600; min-height: 46px; cursor: pointer; }
 #tt-check { display: block; width: 300px; max-width: 100%; height: 0; border: 0; }
+.tl:not([data-state="start"]) + .shot { display: none; }
 </style>
 <script defer src="/static/crypto.js" integrity="sha384-+OcBO6vkFuHtXCCtwAH9pxyPlzQxXlySL6dWIYYEpbiyfgVhilqQzHGcFOWJzRzC" crossorigin="anonymous"></script>
 <script defer src="/tools/translate.js" integrity="sha384-CFqzjUYQCYePlwv9eqColcez3w3zkcYrdtZzvFFX5nzAzdfdtp789cDBSH/eIZs8" crossorigin="anonymous"></script>
@@ -305,7 +306,7 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
   {
    "@type": "WebApplication",
    "@id": "https://willtoon.com/en/tools/translate-comic-page#tool",
-   "name": "Translate one comic page into English",
+   "name": "Manga translator: one page into English, free",
    "description": "Drop in one Japanese or Korean comic page and get it back in English, in the same speech bubbles. Free, no account. Change any line, then save it.",
    "inLanguage": "en",
    "url": "https://willtoon.com/en/tools/translate-comic-page",
@@ -341,7 +342,7 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
     {
      "@type": "ListItem",
      "position": 3,
-     "name": "Translate one comic page into English",
+     "name": "Manga translator: one page into English, free",
      "item": "https://willtoon.com/en/tools/translate-comic-page"
     }
    ]
@@ -412,16 +413,16 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 <a class="btn sm" href="/">Open the app</a>
 </header>
 <main>
-<nav class="crumbs" aria-label="You are here"><a href="/en/">Willtoon</a> › <a href="/en/guides/">All guides</a> › <span>Translate one comic page into English</span></nav>
+<nav class="crumbs" aria-label="You are here"><a href="/en/">Willtoon</a> › <a href="/en/guides/">All guides</a> › <span>Manga translator: one page into English, free</span></nav>
 <section id="top">
-<h1>Translate one comic page into English</h1>
-<p class="lead">Choose a page in Japanese or Korean. A moment later you have the same page in English, with the words in the same bubbles. It is free, without an account.</p>
+<h1>Manga translator: one page into English, free</h1>
+<p class="lead">Choose a manga, manhwa or webtoon page in Japanese or Korean. A moment later you have the same page in English, with the words in the same bubbles. It is free, with no sign-up.</p>
 <div class="tl lt" id="tl" data-state="start">
 <p class="tl-sorry" id="tl-sorry" role="alert" hidden></p>
 <p class="tt-more" id="tt-again" hidden><button type="button" class="btn">Try again</button></p>
 <p class="tt-more" id="tt-more" hidden><a class="btn" href="/">Open Willtoon</a></p>
 <div id="tl-start">
-<label class="tl-drop" id="tl-drop"><input type="file" id="tl-file" accept="image/*"><b class="tl-mouse">Drop a comic page here</b><b class="tl-touch">Your comic page</b><span class="btn">Choose a picture</span><span class="tt-fine">Clean, printed pages work best.</span></label>
+<label class="tl-drop" id="tl-drop"><input type="file" id="tl-file" accept="image/*"><b class="tl-mouse">Drop a manga page here</b><b class="tl-touch">Your manga page</b><span class="btn">Choose a picture</span><span class="tt-fine">Clean, printed pages work best.</span></label>
 <div class="tl-under"><span>We only get the speech bubbles, never the whole page, and we do not keep them.</span><button type="button" class="tl-link" id="tl-example">No page at hand? Try ours</button></div>
 </div>
 <div class="tl-work" id="tl-work" role="status" hidden><b id="tl-doing">Opening your page…</b><progress id="tl-bar" max="1" value="0" aria-label="Progress"></progress><p id="tl-slow" hidden>The first time takes a little longer. On a slow connection it can be a minute or two.</p><p id="tt-tick" hidden>One small check, please, so that we know you are a person:</p><iframe id="tt-check" title="A quick check that you are a person" src="about:blank" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></div>
@@ -442,6 +443,7 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 </div>
 <noscript><p class="tl-sorry">Please switch on JavaScript in your browser to use this tool.</p></noscript>
 </div>
+<figure class="shot"><img src="/en/tools/translate-before-after.webp" width="1200" height="850" alt="The same comic page twice: on the left with Korean words in its bubbles and caption box, on the right with English words in the same places and the drawn sound words unchanged." loading="lazy" decoding="async"><figcaption>One of our own pages, before and after, nothing changed by hand</figcaption></figure>
 </section>
 
 <section id="how">
@@ -451,7 +453,15 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 <li><b>2. Wait a moment</b>The bubbles are read together, so that one line helps to understand the next, and the English goes back into them.</li>
 <li><b>3. Change what you like, then save</b>Tap a bubble to change its words or letters.</li>
 </ol>
-<figure class="shot"><img src="/en/tools/translate-before-after.webp" width="1200" height="850" alt="The same comic page twice: on the left with Korean words in its bubbles and caption box, on the right with English words in the same places and the drawn sound words unchanged." loading="lazy" decoding="async"><figcaption>One of our own pages, before and after, nothing changed by hand</figcaption></figure>
+</section>
+
+<section id="reads">
+<h2>What it reads</h2>
+<ul>
+<li>Japanese manga with vertical text, column by column from right to left. Furigana, the small reading hints beside the letters, are left out.</li>
+<li>Korean manhwa and webtoons, one picture at a time. A very long webtoon strip may be too big for a phone: <a href="/en/tools/cut-join-webtoons">cut it into pages</a> first.</li>
+<li>Speech bubbles and caption boxes in clean print. Handwriting and very old comics are hard for it.</li>
+</ul>
 </section>
 
 <section id="questions">
@@ -492,6 +502,8 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 <footer>
 <div class="in">
 <a href="/en/guides/">All guides</a> <a href="/en/how-to-use">How to use</a> <a href="/security">Security</a> <a href="/legal/privacy#s2-2">Privacy</a> <a href="/legal/terms#s1-2">Terms</a> <a href="/legal/refund#s4-3">Refunds</a> <a href="/legal/pricing#pr-en">Pricing</a>
+<span class="spacer"></span>
+<a href="/en/tools/translate-comic-page" hreflang="en" lang="en" aria-current="page">English</a> <a href="/ja/tools/translate-comic-page" hreflang="ja" lang="ja">日本語</a> <a href="/ko/tools/translate-comic-page" hreflang="ko" lang="ko">한국어</a>
 </div>
 </footer>
 </body>

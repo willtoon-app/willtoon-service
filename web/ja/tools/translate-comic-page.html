@@ -294,6 +294,7 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 .tt-more { margin: 0 0 16px; }
 .tt-more button { font: inherit; font-weight: 600; min-height: 46px; cursor: pointer; }
 #tt-check { display: block; width: 300px; max-width: 100%; height: 0; border: 0; }
+.tl:not([data-state="start"]) + .shot { display: none; }
 </style>
 <script defer src="/tools/words_ja.js" integrity="sha384-pnXT1WrJ1TlhtCQVkT2cFjVYz3/oSykkjk5MGR05uLGN2vlzGbEverCLawARyZaV" crossorigin="anonymous"></script>
 <script defer src="/static/crypto.js" integrity="sha384-+OcBO6vkFuHtXCCtwAH9pxyPlzQxXlySL6dWIYYEpbiyfgVhilqQzHGcFOWJzRzC" crossorigin="anonymous"></script>
@@ -306,7 +307,7 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
   {
    "@type": "WebApplication",
    "@id": "https://willtoon.com/ja/tools/translate-comic-page#tool",
-   "name": "漫画1ページを英語に翻訳",
+   "name": "漫画翻訳：1ページを無料で英語に",
    "description": "日本語・韓国語の漫画1ページを入れると、同じ吹き出しのまま英語に翻訳できます。無料・アカウント不要。どのセリフも直してから保存できます。",
    "inLanguage": "ja",
    "url": "https://willtoon.com/ja/tools/translate-comic-page",
@@ -342,7 +343,7 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
     {
      "@type": "ListItem",
      "position": 3,
-     "name": "漫画1ページを英語に翻訳",
+     "name": "漫画翻訳：1ページを無料で英語に",
      "item": "https://willtoon.com/ja/tools/translate-comic-page"
     }
    ]
@@ -413,10 +414,10 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 <a class="btn sm" href="/?lang=ja">アプリを開く</a>
 </header>
 <main>
-<nav class="crumbs" aria-label="現在地"><a href="/ja/">Willtoon</a> › <a href="/ja/guides/">ガイド</a> › <span>漫画1ページを英語に翻訳</span></nav>
+<nav class="crumbs" aria-label="現在地"><a href="/ja/">Willtoon</a> › <a href="/ja/guides/">ガイド</a> › <span>漫画翻訳：1ページを無料で英語に</span></nav>
 <section id="top">
-<h1>漫画1ページを英語に翻訳</h1>
-<p class="lead">日本語か韓国語の漫画のページを選んでください。少し待つだけで、同じ吹き出しのまま英語に翻訳されます。無料で、アカウントもいりません。</p>
+<h1>漫画翻訳：1ページを無料で英語に</h1>
+<p class="lead">日本語か韓国語の漫画やウェブトゥーンのページを選ぶと、少し待つだけで元の吹き出しのまま英語になります。アカウントは不要です。</p>
 <p class="note">できあがるのはいつも英語です。韓国語の漫画を日本語で読みたいときは、<a href="/?lang=ja">Willtoonアプリを開いてください</a>。</p>
 <div class="tl lt" id="tl" data-state="start">
 <p class="tl-sorry" id="tl-sorry" role="alert" hidden></p>
@@ -444,6 +445,7 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 </div>
 <noscript><p class="tl-sorry">このツールを使うには、ブラウザのJavaScriptをオンにしてください。</p></noscript>
 </div>
+<figure class="shot"><img src="/en/tools/translate-before-after.webp" width="1200" height="850" alt="同じ漫画のページが2枚並んでいます。左は吹き出しとナレーション枠が韓国語で、右は同じ場所に英語が入っています。絵に描き込まれた擬音はそのまま残っています。" loading="lazy" decoding="async"><figcaption>Willtoonオリジナルページの翻訳前と翻訳後（手直しなし）</figcaption></figure>
 </section>
 
 <section id="how">
@@ -453,7 +455,15 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 <li><b>2. 少し待つ</b>前後の流れがわかるよう吹き出しをまとめて読み取り、同じ場所に英語を入れます。</li>
 <li><b>3. 好きなところを直して保存する</b>吹き出しを押すと、セリフや文字を変えられます。</li>
 </ol>
-<figure class="shot"><img src="/en/tools/translate-before-after.webp" width="1200" height="850" alt="同じ漫画のページが2枚並んでいます。左は吹き出しとナレーション枠が韓国語で、右は同じ場所に英語が入っています。絵に描き込まれた擬音はそのまま残っています。" loading="lazy" decoding="async"><figcaption>Willtoonオリジナルページの翻訳前と翻訳後（手直しなし）</figcaption></figure>
+</section>
+
+<section id="reads">
+<h2>読み取れるもの</h2>
+<ul>
+<li>右の列から読む縦書きの日本語の漫画です。ふりがなは翻訳に含まれません。</li>
+<li>韓国のマンファやウェブトゥーンです。画像は1枚ずつ読み取ります。とても縦長のウェブトゥーンはスマホには大きすぎることがあるので、先に<a href="/ja/tools/cut-join-webtoons">ページごとに切って</a>ください。</li>
+<li>きれいに印字された吹き出しやナレーション枠の文字です。手書きの文字や、とても古い漫画は苦手です。</li>
+</ul>
 </section>
 
 <section id="questions">
@@ -495,6 +505,8 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 <footer>
 <div class="in">
 <a href="/ja/guides/">ガイド</a> <a href="/ja/how-to-use">使い方</a> <a href="/security">セキュリティ</a> <a href="/legal/privacy#s2-ja">プライバシーポリシー</a> <a href="/legal/terms#s1-ja">利用規約</a> <a href="/legal/refund#s4-ja">返金ポリシー</a> <a href="/legal/pricing#pr-ja">料金</a>
+<span class="spacer"></span>
+<a href="/en/tools/translate-comic-page" hreflang="en" lang="en">English</a> <a href="/ja/tools/translate-comic-page" hreflang="ja" lang="ja" aria-current="page">日本語</a> <a href="/ko/tools/translate-comic-page" hreflang="ko" lang="ko">한국어</a>
 </div>
 </footer>
 </body>

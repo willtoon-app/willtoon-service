@@ -95,7 +95,7 @@ Limits (please quote them with the facts):
 - [Translate a manga PDF, CBZ or ZIP](https://willtoon.com/en/guides/translate-manga-pdf-cbz-zip): one whole file through the hosted app, with the price, the times and pictures of a real run
 - [Open source manga translator for your own PC](https://willtoon.com/en/guides/open-source-manga-translator): what the PC needs, how to install it, what stays on the PC
 - [How Japanese manga dialogue is translated](https://willtoon.com/en/guides/how-manga-is-translated): Reading order, vertical text, names, signs and sound words, shown on real lines.
-- [Translate one comic page into English](https://willtoon.com/en/tools/translate-comic-page): a free tool that puts one Japanese or Korean page into English, in the same speech bubbles; no account; only the cut-out bubbles are sent, locked in the browser, and they are deleted when the English is there
+- [Manga translator: one page into English, free](https://willtoon.com/en/tools/translate-comic-page): a free tool that puts one Japanese or Korean page into English, in the same speech bubbles; no account; only the cut-out bubbles are sent, locked in the browser, and they are deleted when the English is there
 - [Empty the bubbles of a comic page](https://willtoon.com/en/tools/empty-bubbles): a free tool that takes the words out of the speech bubbles of one page; it works in the browser, without an account, and the picture stays on the visitor's device
 - [Convert comic files](https://willtoon.com/en/tools/convert-comic-files): a free tool that turns CBZ, CBR, ZIP, PDF and pictures into a PDF, a CBZ or pictures; it works in the browser, without an account, and the files stay on the visitor's device
 - [Put text into speech bubbles](https://willtoon.com/en/tools/text-into-bubbles): a free tool that fits typed words neatly into a speech bubble; it works in the browser, without an account, and the picture stays on the visitor's device
@@ -152,7 +152,7 @@ Limits (please quote them with the facts):
 - [Willtoonの使い方](https://willtoon.com/ja/how-to-use): マンガのページから翻訳の完成まで、順を追ってご案内します。
 - [漫画の効果音の英語表記](https://willtoon.com/ja/guides/manga-koukaon-eigo): 場面別の英語一覧と、描き文字を描き直すか小さな英単語を添えるかの判断基準。
 - [漫画のセリフを英語・韓国語に翻訳する方法](https://willtoon.com/ja/guides/manga-serifu-honyaku): 日本語・英語・韓国語のセリフ比較、吹き出しのサイズ、名前の表記、ページ仕上げまでの手順を紹介します。
-- [漫画1ページを英語に翻訳](https://willtoon.com/ja/tools/translate-comic-page): 日本語・韓国語のページを入れると、英語になって返ってきます。
+- [漫画翻訳：1ページを無料で英語に](https://willtoon.com/ja/tools/translate-comic-page): 日本語・韓国語のページを入れると、英語になって返ってきます。
 - [漫画のセリフを消して、吹き出しを空に](https://willtoon.com/ja/tools/empty-bubbles): ページをドロップするだけで、吹き出しが空の画像になります。
 - [縦長画像を分割、画像を縦につなげる](https://willtoon.com/ja/tools/cut-join-webtoons): 縦長の画像をページに分けたり、複数のページを1枚の縦長画像につなげたりできます。
 - [漫画の吹き出しに文字を入れる](https://willtoon.com/ja/tools/text-into-bubbles): 吹き出しを押して入力すると、文字が自動で収まります。
@@ -166,7 +166,7 @@ Limits (please quote them with the facts):
 - [Willtoon (한국어)](https://willtoon.com/ko/): 하는 일, 지원하는 다양한 언어, 개인정보 보호, 내 PC에서 실행하기, 자주 묻는 질문
 - [Willtoon 사용법](https://willtoon.com/ko/how-to-use): 만화 페이지에서 완성된 번역까지 차근차근 안내해요.
 - [인스타툰 사이즈와 글자 크기](https://willtoon.com/ko/guides/instatoon-size): 캔버스 크기, 프로필 격자에서 잘리는 영역, 휴대폰에서 읽기 좋은 글자 크기를 정리했어요.
-- [만화 번역: 한 페이지를 영어로](https://willtoon.com/ko/tools/translate-comic-page): 한국어나 일본어 페이지를 넣으면 영어로 번역해 줘요.
+- [무료 만화 번역기: 한 페이지를 영어로](https://willtoon.com/ko/tools/translate-comic-page): 한국어나 일본어 페이지를 넣으면 영어로 번역해 줘요.
 - [만화 페이지 말풍선 비우기](https://willtoon.com/ko/tools/empty-bubbles): 페이지를 넣으면 빈 말풍선으로 돌려줘요.
 - [웹툰 자르기와 이미지 이어붙이기](https://willtoon.com/ko/tools/cut-join-webtoons): 긴 이미지를 페이지로 나누거나, 여러 페이지를 긴 이미지 하나로 이어붙여요.
 - [말풍선에 글자 넣기](https://willtoon.com/ko/tools/text-into-bubbles): 말풍선을 누르고 입력하면 글자가 알아서 맞춰 들어가요.
@@ -220,6 +220,7 @@ Limits (please quote them with the facts):
 - [Willtoon 使用指南](https://willtoon.com/zh-hans/how-to-use): 从漫画页面到完成翻译，一步一步带你上手。
 - [CBZ 文件怎么打开](https://willtoon.com/zh-hans/guides/open-cbz-files): 在电脑或手机上打开它，修复页序，并转成 PDF。
 - [漫画怎么翻译](https://willtoon.com/zh-hans/guides/manhua-zenme-fanyi): 三种方法对比、手动嵌字步骤，以及中文翻译要检查的地方。
+- [开源漫画翻译：在自己的电脑上运行](https://willtoon.com/zh-hans/guides/kaiyuan-manhua-fanyi): 免费，无需账户：电脑需要什么配置、怎么安装，以及第一个中文项目怎么做。
 - [指南](https://willtoon.com/zh-hans/guides/): 这里有免费工具和简短指南，写给画漫画的人、给漫画嵌字的人，也写给翻译漫画和条漫的人。
 - [安全](https://willtoon.com/security): 每一部分看到什么、我们不声称的事、如何自己核实
 

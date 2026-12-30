@@ -23,6 +23,7 @@ en/guides/how-manga-is-translated.html	{{SITE}}
 en/guides/index.html	{{SITE}}
 en/guides/open-source-manga-translator.html	{{SITE}} {{REPO_URL}}
 en/guides/translate-manga-pdf-cbz-zip.html	{{SITE}}
+en/guides/translate-webtoon-to-english.html	{{SITE}}
 en/tools/translate-comic-page.html	{{SITE}}
 en/tools/empty-bubbles.html	{{SITE}}
 en/tools/convert-comic-files.html	{{SITE}}

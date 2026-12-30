@@ -50,3 +50,17 @@ body:has(.lt-tight) header.top { position: static; }
   .lt-b { padding: 4px 5px; }
   .lt-line .btn { padding: 8px 14px; }
 }
+/* a bubble drawn by the tool: the row of shapes, the ring at the tail's end, the clear ground when there is no picture */
+.lb-only { max-width: none; margin: 14px 0 0; text-align: center; }
+.lb-only .btn { font: inherit; font-weight: 600; min-height: 46px; padding: 8px 18px; cursor: pointer; }
+@media (max-width: 560px) { .lb-only .btn { width: 100%; box-sizing: border-box; } }
+.lt.pulling .lt-card { opacity: 0; pointer-events: none; }
+.lb-kinds { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px; }
+.lb-kinds[hidden] { display: none; }
+.lb-kinds .lt-b { min-width: 0; padding: 3px; display: grid; place-items: center; }
+.lb-kinds svg { width: 36px; max-width: 100%; height: 27px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+#lb-tip { position: absolute; z-index: 6; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; cursor: move; touch-action: none; }
+#lb-tip::after { content: ""; position: absolute; inset: 11px; border: 3px solid var(--accent); border-radius: 50%; background: rgba(255, 255, 255, .55); box-shadow: 0 0 0 2px #fff; }
+#lb-tip:focus-visible { outline: 3px solid var(--accent); outline-offset: -4px; }
+.lt.only #tl-pic { background: repeating-conic-gradient(#e8e4da 0 25%, #fff 0 50%) 0 0 / 22px 22px; }
+@media (max-width: 560px) { .lb-kinds { gap: 5px; } }

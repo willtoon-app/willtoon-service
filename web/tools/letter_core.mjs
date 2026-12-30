@@ -4,6 +4,8 @@
 //   bubbleAt(px, w, h, x, y, ref)  -> null, or { paper, x0, y0, g, W, H, S }: S = the bubble's inside, a mask of W x H, one
 //                                     cell of it g pixels wide, its corner at x0, y0; ink = the pixels of the words in it
 //                                     (px is RGBA as a canvas gives it)
+//   anyBubble(px, w, h, ref)       -> is there a bubble anywhere? A quick look at a small copy: a photo has none
+//   sure(b, told)                  -> is that find a bubble without anybody pointing at it? (a sky or a wall in a photo is not); told = somebody did
 //   wipe(px, w, h, ink, all, soft) -> takes the pixels of ink out of px and puts the paper back; the mask of what it changed
 //   shapeOf(S, W, H)               -> the same inside made ready for fit()
 //   BOX                            -> such a shape for words without a bubble: a lying box
@@ -97,6 +99,32 @@ export function bubbleAt(px, w, h, x, y, ref) {
   return !b || (!b.heavy && b.area < 0.08 * ref * ref && (b.full < 0.98 || Math.max(b.W, b.H) * b.g < 0.2 * ref) && !written(b, u)) ? around(px, w, h, x, y, u, ref, b) || b : b;
 }
 
+/** Is there a bubble anywhere on the picture? Asked with the colour right there: first in the middle of every closed light patch of a bubble's size (its line
+ *  closes it), the fullest first, then at points not further apart than a bubble is wide (points on letters miss, the ones beside them do not).
+ *  Stricter than a tap, for nobody pointed at it: see sure(). px: a small copy, ref about 500. When the time is up nobody knows: then it is a page, as always. */
+export function anyBubble(px, w, h, ref, most = 700) {
+  const step = 0.055 * ref, u = ref / 1000, seen = new Uint8Array(w * h), end = Date.now() + most, asked = (i) => {   // seen: a coloured patch that was none; a second point in it need not ask again
+    const q = i * 4; if (seen[i]) return false;
+    const b = inside(px, w, h, i % w, Math.floor(i / w), u, ref, [px[q], px[q + 1], px[q + 2]], false, seen); return !!b && b.area > 0.0025 * ref * ref && Math.min(...b.paper) >= 100 && sure(b);   // light paper: a night sky with stars or a pinboard is no page (a tap in a dark bubble still finds it)
+  };
+  const light = new Uint8Array(w * h); for (let i = 0; i < light.length; i++) light[i] = Math.min(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]) >= 196 ? 1 : 0;
+  const { lab, list } = pieces(light, w, h), full = (o) => o.n / ((o.x1 - o.x0 + 1) * (o.y1 - o.y0 + 1)), first = list.map((o, k) => ({ ...o, k: k + 1 })).filter((o) => o.n > 0.002 * ref * ref && o.n < 0.14 * w * Math.min(h, 1.5 * w) && full(o) > 0.4).sort((a, b) => full(b) - full(a)).slice(0, 40);
+  for (const o of first) {
+    const y = (o.y0 + o.y1) >> 1, c = (o.x0 + o.x1) >> 1; let i = -1; for (let d = 0; d <= o.x1 - o.x0 && i < 0; d++) for (const x of [c - d, c + d]) if (x >= 0 && x < w && lab[y * w + x] === o.k) i = y * w + x;
+    if (i >= 0 && asked(i)) return true; if (Date.now() > end) return true;
+  }
+  for (let y = step / 2, row = 0; y < h; y += step, row++) for (let x = row % 2 ? step : step / 2; x < w; x += step) { if (Date.now() > end) return true; if (asked(Math.floor(y) * w + Math.floor(x))) return true; }
+  return false;
+}
+/** Is what bubbleAt() found a bubble even if nobody says so: a line around it, and in it a few letters or clean white paper?
+ *  told: a finger is on it. Then a looser line will do, but only around a word. */
+export function sure(b, told) {
+  if (b.heavy) return true; const ink = b.ink.reduce((n, v) => n + v, 0) / b.area, bits = (more) => pieces(b.ink, b.W * b.g, b.H * b.g, true).list.filter((o) => o.n > more).length;
+  if (told && b.full >= 0.85 && b.line >= 0.6 && Math.min(...b.paper) >= 100 && ink > 0.03 && ink < 0.45 && bits(6) > 4) return true;
+  if (b.full < 0.93 || b.line < 0.85) return false; if (ink < 0.005) return Math.min(...b.paper) >= 245;
+  return ink > 0.06 && ink < 0.4 && bits(3) > 3;
+}
+
 /** Is there writing in the bubble? A letter has a hole or two (O, B), a few that touch have a big one among them. */
 function written(b, u) {
   const L = pieces(b.ink, b.W * b.g, b.H * b.g, true).list.filter((o) => o.n > 8 * u * u), size = Math.min(b.W, b.H) * b.g;
@@ -121,7 +149,7 @@ function around(px, w, h, x, y, u, ref, was) {
   return null;
 }
 
-function inside(px, w, h, x, y, u, ref, c, quick) {
+function inside(px, w, h, x, y, u, ref, c, quick, seen) {
   const near = (i) => { i *= 4; return Math.abs(px[i] - c[0]) <= FAR && Math.abs(px[i + 1] - c[1]) <= FAR && Math.abs(px[i + 2] - c[2]) <= FAR; };
   const s = nearest(near, w, h, x, y, 24 * u); if (s < 0) return null;
   const like = (i, j, d) => Math.abs(px[i] - px[j]) <= d && Math.abs(px[i + 1] - px[j + 1]) <= d && Math.abs(px[i + 2] - px[j + 2]) <= d;
@@ -130,6 +158,7 @@ function inside(px, w, h, x, y, u, ref, c, quick) {
   const P = flood((i, from) => near(i) || (shade(i) && like(i * 4, from * 4, 5) && like(i * 4, (from + 4 * (from - i)) * 4, 9)), w, h, s);
   if (P.n < 500 * u * u) return null;
   const page = w * Math.min(h, 1.5 * w), light = Math.min(...c) >= 196 && Math.max(...c) - Math.min(...c) <= 44, own = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11, dark = own < 90;
+  if (seen && !light) for (let i = 0; i < seen.length; i++) if (P.on[i]) seen[i] = 1;
   if (!light && P.n > 0.09 * page) return null;                   // a sky, a road: speech() would say no after a long look
   const loud = shout(); if (loud || (quick && !light)) return loud;
   const wide = look(0); if (!light || quick) return wide;
@@ -249,7 +278,7 @@ function inside(px, w, h, x, y, u, ref, c, quick) {
   function speech(b, full, part) {
     let ink = 0; for (const i of b.ink) ink += i;
     if (ink > 0.7 * b.area) return false;                          // hardly any paper: the finger is on the line around a small bubble, and all of its inside would be one big word
-    const line = lined(b);
+    const line = b.line = lined(b);
     if (light) return part < 0.6 ? line >= 0.6 && full >= 0.84 : full >= 0.9 || (full >= 0.84 && line >= 0.6) || line >= 0.85;
     return part >= 0.8 && (b.area > 2500 * u * u || ink > 0.08 * b.area) && b.area < 0.07 * page && full >= (dark ? 0.95 : 0.93) && line >= (dark ? 0.6 : 0.85);   // (a small one has to have writing in it)
   }
@@ -312,6 +341,20 @@ function pieces2(w) {
   return out.some((p) => p.length > 8) ? c : out;
 }
 
+// a mark with a space before it (French: Quoi ? « Oui ! ») stays with the word it closes, « with the word behind it
+const CLOSES = /^[^\p{L}\p{N}\u00ab\u2039\u00bf\u00a1([]*[!?:;\u00bb\u203a][^\p{L}\p{N}]*$/u, OPENS = /^[^\p{L}\p{N}]*[\u00ab\u2039]$/u, FIXED = /[\u00a0\u202f][^\p{L}\p{N}]+$/u;
+/** The words of a row: [what stands before the word, the word, the marks behind it]. A text of marks alone ("! ! !") may stand in several lines. */
+function held(row, text) {
+  const all = row.split(/[ \t\u3000]+/).filter(Boolean), out = []; if (CJK.test(row) || !/[\p{L}\p{N}]/u.test(text)) return all.map((w) => ["", w, ""]);
+  let open = "";
+  all.forEach((w, i) => {
+    if (!open && out.length && CLOSES.test(w)) out.at(-1)[2] += " " + w;
+    else if (OPENS.test(w) && i < all.length - 1) open += w + " ";
+    else { const m = w.search(FIXED), at = m > 0 ? m : w.length; out.push([open, w.slice(0, at), w.slice(at)]); open = ""; }
+  });
+  return out;
+}
+
 /** gap: a space stands before the piece; br: the visitor began a new line here; mid: it goes on with the word before it.
  *  Chinese, Japanese and Thai have no spaces: they break between words (never before a comma, never after an opening
  *  bracket). every: true = break inside words, too, for one endless word; "words" = also before the endings of a
@@ -320,8 +363,7 @@ export function split(text, every) {
   const out = [];
   text.replace(/\r/g, "").split("\n").forEach((row, r) => {
     let first = true;
-    for (const w of row.split(/[ \t\u3000]+/)) {
-      if (!w) continue;
+    for (const [open, w, marks] of held(row, text)) {
       let parts = [w];
       if (every || CJK.test(w)) {
         parts = [];
@@ -330,6 +372,7 @@ export function split(text, every) {
           if (last !== undefined && (every === true ? false : NOTFIRST.test(c) || NOTLAST.test(last) || (every !== "signs" && ENDING(last, c) && (!every || c.length < 2)) || !(CJK.test(c[0]) || CJK.test(last.slice(-1))))) parts[parts.length - 1] += c; else parts.push(c);
         }
       } else if (NOSPACE.test(w)) parts = wordsOf(w, "th");
+      parts[0] = open + parts[0]; parts[parts.length - 1] += marks;
       parts.forEach((t, i) => { out.push({ t, gap: !i && !first, br: first && !i && r > 0 && out.length > 0, mid: !!every && i > 0 }); }); first = false;
     }
   });

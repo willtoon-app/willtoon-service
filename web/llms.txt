@@ -153,6 +153,7 @@ Limits (please quote them with the facts):
 - [Willtoonの使い方](https://willtoon.com/ja/how-to-use): マンガのページから翻訳の完成まで、順を追ってご案内します。
 - [漫画の効果音の英語表記](https://willtoon.com/ja/guides/manga-koukaon-eigo): 場面別の英語一覧と、描き文字を描き直すか小さな英単語を添えるかの判断基準。
 - [漫画のセリフを英語・韓国語に翻訳する方法](https://willtoon.com/ja/guides/manga-serifu-honyaku): 日本語・英語・韓国語のセリフ比較、吹き出しのサイズ、名前の表記、ページ仕上げまでの手順を紹介します。
+- [漫画の吹き出し素材](https://willtoon.com/ja/guides/fukidashi-sozai): 文字の入っていない吹き出し26個を保存することも、すぐに文字を入れることもできます。
 - [漫画翻訳：1ページを無料で英語に](https://willtoon.com/ja/tools/translate-comic-page): 日本語・韓国語のページを入れると、英語になって返ってきます。
 - [漫画のセリフを消して、吹き出しを空に](https://willtoon.com/ja/tools/empty-bubbles): ページをドロップするだけで、吹き出しが空の画像になります。
 - [縦長画像を分割、画像を縦につなげる](https://willtoon.com/ja/tools/cut-join-webtoons): 縦長の画像をページに分けたり、複数のページを1枚の縦長画像につなげたりできます。

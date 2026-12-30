@@ -43,6 +43,7 @@ ja/tools/empty-bubbles.html	{{SITE}}
 ja/tools/cut-join-webtoons.html	{{SITE}}
 ja/tools/text-into-bubbles.html	{{SITE}}
 ja/tools/convert-comic-files.html	{{SITE}}
+ja/guides/fukidashi-sozai.html	{{SITE}}
 ja/guides/manga-koukaon-eigo.html	{{SITE}}
 ko/guides/index.html	{{SITE}}
 ko/tools/translate-comic-page.html	{{SITE}}

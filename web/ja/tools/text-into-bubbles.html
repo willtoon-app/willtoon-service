@@ -288,9 +288,9 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 }
 .tl [hidden] { display: none !important; }
 </style>
-<link rel="stylesheet" href="/tools/letter_add.css" integrity="sha384-PacHaTDGQob3PQAVHKl9dOtAjo/zowKUjxO+MemBPeBy+DfvzDS7RPpMDrmbIdze" crossorigin="anonymous">
-<script defer src="/tools/words_ja.js" integrity="sha384-HTGIp8Nm64RVIH2XJ4G2f2l3UaegHWRjR07RkbE/Qlb3c/89p/Q9gsxUc7ITm4wI" crossorigin="anonymous"></script>
-<script defer src="/tools/letter.js" integrity="sha384-AQaoYEDUXxLo4X6umhbPXHZulPd3vumw9zsHPosBQAALYf4OCTmlwxJ/znzHv5NM" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="/tools/letter_add.css" integrity="sha384-zTbzvpk+iExoP8h9EzVDXTRwfgX6D2KF8AkOqh3McA0pE216VSDQyQbEsbQW78QM" crossorigin="anonymous">
+<script defer src="/tools/words_ja.js" integrity="sha384-i4D5hsIHnsMdYwhOblOHwlmO9S9wd4FOwadOMtpMJe9CyqEwaDGxSn1UvTcSLEUi" crossorigin="anonymous"></script>
+<script defer src="/tools/letter.js" integrity="sha384-FCIfZ1Aafxl/WfukjUxHX6W7s0wg39COE5KHBz/4qLAswwsmy2TjIpc1z00kRk4R" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -354,6 +354,22 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
     },
     {
      "@type": "Question",
+     "name": "写真や絵にも吹き出しを入れられますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "はい。画像を選んで、吹き出しを置く場所を押して、文字を入力してください。次に、セリフ、心の声、叫び、ささやき、シンプルなボックスから形を選びます。吹き出しは文字に合わせて大きくなり、しっぽは話している人のほうへドラッグします。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "画像なしで、吹き出しだけ作ることもできますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "はい。「画像がないときは、吹き出しだけ作る」を押してください。中を空のままにすることも、文字を書くこともできます。背景が透明なPNGとして保存されるので、写真やスライド、ご自身のページに重ねて使えます。すぐに使える吹き出しは「漫画の吹き出し素材」のページにあります。"
+     }
+    },
+    {
+     "@type": "Question",
      "name": "吹き出しにすでに文字が入っています。先に消す必要がありますか？",
      "acceptedAnswer": {
       "@type": "Answer",
@@ -365,7 +381,7 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
      "name": "吹き出しがないところにも文字を入れられますか？",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "はい。絵の上をそのまま押すと、どんな絵の上でも読みやすいように文字に細いフチが付きます。「ドン」のような擬音を入れるときにも便利です。"
+      "text": "はい。絵の上を押して「あ」を選ぶと、どんな絵の上でも読みやすいように文字に細いフチが付きます。「ドン」のような擬音を入れるときにも便利です。"
      }
     },
     {
@@ -382,6 +398,14 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "ページはあなたのもののままで、透かしも入りません。使っている文字はオープンフォントなので、印刷物も含めて無料で使えます。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "どのフォントを使っていますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "日本語はM PLUS Rounded 1c、韓国語はNanum Square Roundです。「漫画」はComic Neue、「叫び」はBangers、「標準」はNunito、ロシア語の「漫画」はBalsamiq Sansです。いずれもSIL Open Font Licenseのフォントで、印刷物を含めて無料で使えます。どのフォントにもない珍しい文字は、お使いの端末のフォントで表示されます。"
      }
     }
    ]
@@ -400,27 +424,29 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 <nav class="crumbs" aria-label="現在地"><a href="/ja/">Willtoon</a> › <a href="/ja/guides/">ガイド</a> › <span>漫画の吹き出しに文字を入れる</span></nav>
 <section id="top">
 <h1>漫画の吹き出しに文字を入れる</h1>
-<p class="lead">漫画のページを選んで、吹き出しを押して入力するだけ。大きさや改行は自動でちょうどよく収まります。無料で使えて、登録はいりません。</p>
+<p class="lead">漫画のページか写真を選んで、押して入力するだけ。大きさや改行は自動でちょうどよく収まります。無料で使えて、登録はいりません。</p>
 <div class="tl lt" id="tl" data-state="start">
 <p class="tl-sorry" id="tl-sorry" role="alert" hidden></p>
 <div id="tl-start">
-<label class="tl-drop" id="tl-drop"><input type="file" id="tl-file" accept="image/*"><b class="tl-mouse">漫画のページを<wbr>ここにドロップ</b><b class="tl-touch">漫画のページ</b><span class="btn">画像を選ぶ</span></label>
+<label class="tl-drop" id="tl-drop"><input type="file" id="tl-file" accept="image/*"><b class="tl-mouse">漫画のページか写真を<wbr>ここにドロップ</b><b class="tl-touch">漫画のページか写真</b><span class="btn">画像を選ぶ</span></label>
 <div class="tl-under"><span>画像はこの端末の外に出ません。</span><button type="button" class="tl-link" id="tl-example">手元にページがないときは、サンプルを試す</button></div>
+<p class="lb-only"><button type="button" class="btn ghost" id="lb-only">画像がないときは、吹き出しだけ作る</button></p>
 </div>
-<div class="tl-work" id="tl-work" role="status" hidden><b>ページを開いています…</b></div>
+<div class="tl-work" id="tl-work" role="status" hidden><b>画像を開いています…</b></div>
 <div id="tl-done" hidden>
 <p class="tl-say" id="tl-say" role="status"></p>
-<div class="tl-bar2"><button type="button" class="btn" id="tl-save">画像を保存</button><button type="button" class="btn ghost" id="tl-undo" disabled>元に戻す</button><button type="button" class="btn ghost" id="tl-again">別のページを選ぶ</button></div>
-<div class="lt-ask" id="lt-ask" role="group" aria-labelledby="lt-asked" hidden><p id="lt-asked">このページはまだ保存されていません。</p><div class="lt-row"><button type="button" class="btn" id="lt-keep">先に保存する</button><button type="button" class="btn ghost" id="lt-go">保存せずに進む</button><button type="button" class="tl-link" id="lt-stay">このページに残る</button></div></div>
+<div class="tl-bar2"><button type="button" class="btn" id="tl-save">画像を保存</button><button type="button" class="btn ghost" id="tl-undo" disabled>元に戻す</button><button type="button" class="btn ghost" id="tl-again">別の画像を選ぶ</button></div>
+<div class="lt-ask" id="lt-ask" role="group" aria-labelledby="lt-asked" hidden><p id="lt-asked">この画像はまだ保存されていません。</p><div class="lt-row"><button type="button" class="btn" id="lt-keep">先に保存する</button><button type="button" class="btn ghost" id="lt-go">保存せずに進む</button><button type="button" class="tl-link" id="lt-stay">このページに残る</button></div></div>
 <div class="lt-wrap" id="lt-wrap">
-<div class="tl-stage" id="tl-stage"><canvas id="tl-pic" width="1" height="1" tabindex="0" role="application" aria-label="漫画のページです。矢印キーで丸い枠を動かし、Enterキーを押すとそこに文字を入れられます。"></canvas><div id="lt-over"></div><div id="lt-list"></div><canvas id="lt-mark" width="1" height="1" tabindex="0" role="button" aria-label="ドラッグか矢印キーで文字を動かせます" hidden></canvas><span id="lt-ring" aria-hidden="true" hidden></span></div>
+<div class="tl-stage" id="tl-stage"><canvas id="tl-pic" width="1" height="1" tabindex="0" role="application" aria-label="画像です。矢印キーで丸い枠を動かし、Enterキーを押すとそこに文字を入れられます。"></canvas><div id="lt-over"></div><div id="lt-list"></div><canvas id="lt-mark" width="1" height="1" tabindex="0" role="button" aria-label="ドラッグか矢印キーで文字を動かせます" hidden></canvas><span id="lt-ring" aria-hidden="true" hidden></span><span id="lb-tip" tabindex="0" role="button" aria-label="吹き出しのしっぽ：ドラッグするか、矢印キーを使ってください" hidden></span></div>
 <div class="lt-card" id="lt-card" role="group" aria-label="この吹き出しの文字" hidden>
 <div class="lt-line"><textarea id="lt-text" rows="1" maxlength="400" placeholder="ここに入力" aria-label="この吹き出しの文字" autocomplete="off" dir="auto"></textarea><button type="button" class="btn" id="lt-ok">完了</button></div>
 <div class="lt-row"><button type="button" class="lt-b" id="lt-less" aria-label="文字を小さくする">A−</button><button type="button" class="lt-b" id="lt-more" aria-label="文字を大きくする">A+</button><span class="lt-faces" role="group" aria-label="文字"><button type="button" class="lt-b lt-comic" data-face="comic" aria-pressed="true">漫画</button><button type="button" class="lt-b lt-loud" data-face="loud" aria-pressed="false">叫び</button><button type="button" class="lt-b lt-plain" data-face="plain" aria-pressed="false">標準</button></span><button type="button" class="lt-b" id="lt-caps" aria-pressed="false" aria-label="すべて大文字">ABC</button><button type="button" class="lt-b" id="lt-up" aria-pressed="false" hidden>縦書き</button></div>
+<div class="lb-kinds" id="lb-kinds" role="group" aria-label="形" hidden><button type="button" class="lt-b lt-comic" data-kind="" aria-pressed="true" aria-label="文字だけ" title="文字だけ">あ</button><button type="button" class="lt-b" data-kind="speech" aria-pressed="false" aria-label="セリフ" title="セリフ"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M11.1 21L6.5 18.3L3.7 14.9L3.1 11L4.8 7.3L8.6 4.2L14 2.2L20.1 1.5L26.3 2.2L31.6 4.3L35.3 7.5L37 11.2L36.3 15.1L33.4 18.5L28.6 21L22.7 22.4L16.5 22.3L9 29Z"/></svg></button><button type="button" class="lt-b" data-kind="thought" aria-pressed="false" aria-label="心の声" title="心の声"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M34.2 14.6L34.6 16.3L33.5 18.3L31.4 19.4L29.7 18.9L29.1 21.1L26.6 22.6L23.7 22.6L22.1 21L20.7 23L17.7 23.6L14.9 22.5L13.9 20.3L12.1 21.4L9.5 20.8L7.6 19L7.6 16.9L6 16.8L4.7 15.3L4.3 13.3L5.2 12L4.3 10.7L4.7 8.7L6 7.2L7.6 7.1L7.6 5L9.5 3.2L12.1 2.6L13.9 3.7L14.9 1.5L17.7 0.4L20.7 1L22.1 3L23.7 1.4L26.6 1.4L29.1 2.9L29.7 5.1L31.4 4.6L33.5 5.7L34.6 7.7L34.2 9.4L35.5 10.2L36 12L35.5 13.8L34.7 14.5ZM14.4 23.5a1.8 1.8 0 1 1-3.6 0a1.8 1.8 0 1 1 3.6 0M12 26.2a1.2 1.2 0 1 1-2.4 0a1.2 1.2 0 1 1 2.4 0M10.2 28.4a0.7 0.7 0 1 1-1.5 0a0.7 0.7 0 1 1 1.5 0"/></svg></button><button type="button" class="lt-b" data-kind="shout" aria-pressed="false" aria-label="叫び" title="叫び"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M36.2 12L33.4 13.5L35.7 15.5L31.8 16.2L31.7 18.1L28.7 18.4L28.4 21L24.7 19.9L22.8 21.7L20 20.4L17.3 21.5L15.3 19.9L9 29L11.3 18.4L8.2 18.1L8.2 16.2L4.5 15.5L6.6 13.5L3.5 12L6.6 10.5L5.5 8.8L8.2 7.8L7 5.3L11.3 5.6L12.1 3.6L15.3 4.1L17.2 2.3L20 3.6L22.9 1.8L24.7 4.1L27.7 3.8L28.7 5.6L32.8 5.4L31.8 7.8L35.2 8.6L33.4 10.5Z"/></svg></button><button type="button" class="lt-b" data-kind="whisper" aria-pressed="false" aria-label="ささやき" title="ささやき"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M11.1 21L6.5 18.3L3.7 14.9L3.1 11L4.8 7.3L8.6 4.2L14 2.2L20.1 1.5L26.3 2.2L31.6 4.3L35.3 7.5L37 11.2L36.3 15.1L33.4 18.5L28.6 21L22.7 22.4L16.5 22.3L9 29Z" stroke-dasharray="3 3"/></svg></button><button type="button" class="lt-b" data-kind="box" aria-pressed="false" aria-label="ボックス" title="ボックス"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M3 6L37 6L37 24L3 24Z"/></svg></button></div>
 <div class="lt-end"><p class="lt-note" id="lt-note" role="status" hidden></p><button type="button" class="tl-link" id="lt-out">文字を消す</button></div>
 </div>
 </div>
-<div class="tl-bar2 lt-below"><button type="button" class="btn" id="lt-save2">画像を保存</button><button type="button" class="btn ghost" id="lt-again2">別のページを選ぶ</button></div>
+<div class="tl-bar2 lt-below"><button type="button" class="btn" id="lt-save2">画像を保存</button><button type="button" class="btn ghost" id="lt-again2">別の画像を選ぶ</button></div>
 <div class="tl-next"><b>先に別の言語に翻訳したいですか？</b><p>Willtoonなら、ページを読み取って翻訳し、同じ吹き出しに文字を入れ直します。セリフはどれもあとから直せます。どのアカウントでも、毎月無料クレジットがもらえます。</p><a class="btn" href="/?lang=ja">Willtoonで翻訳する</a></div>
 </div>
 <noscript><p class="tl-sorry">このツールを使うには、ブラウザのJavaScriptをオンにしてください。</p></noscript>
@@ -434,7 +460,7 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 <li><b>2. 吹き出しを押して入力</b>吹き出しの形に合わせて、ちょうどよい大きさと改行で中央に収まります。直したいときは、同じ吹き出しをもう一度押してください。</li>
 <li><b>3. 画像を保存</b>保存した画像は、そのまま印刷したり共有したりできます。</li>
 </ol>
-<figure class="shot"><img src="/ja/tools/letter-before-after.webp" width="1200" height="850" alt="同じ漫画のページを2枚並べた画像。左は空の吹き出しが2つと空のナレーション枠が1つ、右はその3か所すべてに日本語の文字がきれいに収まっています。" loading="lazy" decoding="async"><figcaption>オリジナルページでの例：3回押して3行を入力</figcaption></figure>
+<figure class="shot"><img src="/ja/tools/letter-before-after.webp" width="1200" height="850" alt="同じ漫画のページを2枚並べた画像。左は文字の入っていない吹き出しが2つとナレーション枠が1つ、右はその3か所すべてに日本語の文字がきれいに収まっています。" loading="lazy" decoding="async"><figcaption>オリジナルページでの例：3回押して3行を入力</figcaption></figure>
 <p>どの吹き出しにも、文字を小さくする「A−」と大きくする「A+」のボタンがあります。アルファベットの文字は3種類から選べて、すべて大文字にする「ABC」のボタンも使えます。位置を少しずらしたいときは、いつでもドラッグして動かせます。パソコンなら、Enterキーで入力を確定し、Shift+Enterキーで改行できます。</p>
 </section>
 
@@ -452,14 +478,20 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 <h2>よくある質問</h2>
 <h3>画像はアップロードされますか？</h3>
 <p>いいえ。処理はすべてお使いの端末のブラウザの中で行われるので、画像がどこかに送られることはありません。</p>
+<h3>写真や絵にも吹き出しを入れられますか？</h3>
+<p>はい。画像を選んで、吹き出しを置く場所を押して、文字を入力してください。次に、セリフ、心の声、叫び、ささやき、シンプルなボックスから形を選びます。吹き出しは文字に合わせて大きくなり、しっぽは話している人のほうへドラッグします。</p>
+<h3>画像なしで、吹き出しだけ作ることもできますか？</h3>
+<p>はい。「画像がないときは、吹き出しだけ作る」を押してください。中を空のままにすることも、文字を書くこともできます。背景が透明なPNGとして保存されるので、写真やスライド、ご自身のページに重ねて使えます。すぐに使える吹き出しは「<a href="/ja/guides/fukidashi-sozai">漫画の吹き出し素材</a>」のページにあります。</p>
 <h3>吹き出しにすでに文字が入っています。先に消す必要がありますか？</h3>
 <p>いいえ。文字を入力すると、もともと入っていた文字は自動で消えます。ページ全体の吹き出しをまとめて空にしたいときは、<a href="/ja/tools/empty-bubbles">吹き出しを空にする</a>を使ってください。</p>
 <h3>吹き出しがないところにも文字を入れられますか？</h3>
-<p>はい。絵の上をそのまま押すと、どんな絵の上でも読みやすいように文字に細いフチが付きます。「ドン」のような擬音を入れるときにも便利です。</p>
+<p>はい。絵の上を押して「あ」を選ぶと、どんな絵の上でも読みやすいように文字に細いフチが付きます。「ドン」のような擬音を入れるときにも便利です。</p>
 <h3>どの言語を入力できますか？</h3>
 <p>キーボードで打てる言語なら何でも入力できます。日本語はきれいで丸みのある文字になり、縦書きもできます。日本語を入力すると、すぐに「縦書き」ボタンが出てきます。中国語も同じです。韓国語にも丸みのある文字が使えます。英語などアルファベットを使うほとんどの言語とロシア語は、コミック向けの書体を3種類から選べます。</p>
 <h3>作ったページを印刷したり販売したりしてもいいですか？</h3>
 <p>ページはあなたのもののままで、透かしも入りません。使っている文字はオープンフォントなので、印刷物も含めて無料で使えます。</p>
+<h3>どのフォントを使っていますか？</h3>
+<p>日本語は<a href="https://github.com/coz-m/MPLUS_FONTS">M PLUS Rounded 1c</a>、韓国語は<a href="https://hangeul.naver.com/font">Nanum Square Round</a>です。「漫画」は<a href="https://github.com/crozynski/comicneue">Comic Neue</a>、「叫び」は<a href="https://github.com/googlefonts/bangers">Bangers</a>、「標準」は<a href="https://github.com/googlefonts/nunito">Nunito</a>、ロシア語の「漫画」は<a href="https://github.com/balsamiq/balsamiqsans">Balsamiq Sans</a>です。いずれもSIL Open Font Licenseのフォントで、印刷物を含めて無料で使えます。どのフォントにもない珍しい文字は、お使いの端末のフォントで表示されます。</p>
 </section>
 
 <section id="more">
@@ -477,6 +509,7 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 <ul class="guides">
 <li><a href="/ja/guides/manga-koukaon-eigo"><b>漫画の効果音の英語表記</b><span>場面別の英語一覧と、描き文字を描き直すか小さな英単語を添えるかの判断基準。</span></a></li>
 <li><a href="/ja/guides/manga-serifu-honyaku"><b>漫画のセリフを英語・韓国語に翻訳する方法</b><span>日本語・英語・韓国語のセリフ比較、吹き出しのサイズ、名前の表記、ページ仕上げまでの手順を紹介します。</span></a></li>
+<li><a href="/ja/guides/fukidashi-sozai"><b>漫画の吹き出し素材</b><span>文字の入っていない吹き出し26個を保存することも、すぐに文字を入れることもできます。</span></a></li>
 <li><a href="/en/guides/translate-manga-pdf-cbz-zip" hreflang="en"><b>漫画PDF・CBZ・ZIPの翻訳</b><span>ファイルを丸ごと追加して、先に料金を確認。同じページを別の言語で受け取れます。</span><small>英語のページ</small></a></li>
 <li><a href="/en/guides/translate-webtoon-to-english" hreflang="en"><b>韓国のWebtoonやマンファを英語に翻訳</b><span>画像1枚は無料。1話まるごとの訳し方、途中で切れた吹き出し、料金、英語で確認したい点も解説します。</span><small>英語のページ</small></a></li>
 </ul>

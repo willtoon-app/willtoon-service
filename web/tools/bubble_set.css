@@ -1,0 +1,18 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The page with ready speech bubbles (tools/guides/ja/fukidashi-sozai.html): the pictures on a tinted ground, so that one sees what is white and what is clear. */
+.bs { list-style: none; max-width: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.bs li { display: flex; flex-direction: column; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); text-align: center; }
+.bs img { display: block; box-sizing: border-box; width: 100%; height: 190px; padding: 12px; object-fit: contain; border-radius: 8px; background: #f6d9b8; }
+.bs b { margin: 10px 0 8px; font-size: 15px; }
+.bs span { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+.bs .btn { flex: 1 1 auto; display: grid; place-items: center; min-height: 44px; box-sizing: border-box; padding: 6px 10px; font-size: 15px; white-space: nowrap; }
+.bs-free { color: var(--ink); }
+/* the five kinds on the first screen: a small picture of each, a tap goes to it (it stops below the page's top bar) */
+.bs-go { list-style: none; max-width: 640px; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.bs-go li { min-width: 0; margin: 0; }
+.bs-go a { display: block; padding: 8px 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); text-align: center; text-decoration: none; }
+.bs-go a:hover { border-color: var(--ink3); }
+.bs-go img { display: block; box-sizing: border-box; width: 100%; height: 58px; padding: 5px; object-fit: contain; border-radius: 6px; background: #f6d9b8; }
+.bs-go b { display: block; margin-top: 6px; font-size: 14px; line-height: 1.3; white-space: nowrap; }
+.guide section[id] { scroll-margin-top: 76px; }
+@media (max-width: 560px) { .bs-go { gap: 6px; } .bs-go a { padding: 6px 2px; } .bs-go img { height: 46px; padding: 3px; } .bs-go b { font-size: 13px; } .bs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .bs li { padding: 8px; } .bs img { height: 150px; padding: 8px; } .bs .btn { padding: 6px 4px; font-size: 14.5px; } }

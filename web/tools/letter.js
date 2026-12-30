@@ -86,7 +86,7 @@
         if (r < 60) return sorry(SAY.broken); if (r > 197) short = false;   // (only the end mark was missing: the picture is whole)
       }
       jpg = blob.type === "image/jpeg"; base = c; W = pic.width = w; H = pic.height = h; ref = Math.min(Math.max(w, h), 2.2 * Math.min(w, h)); name = (title.replace(/\.[^.]*$/, "") || "page").slice(0, 80);
-      items = []; past = []; unsaved = false; steps++; spot = null; let line = SAY.first;
+      items = []; past = []; unsaved = false; steps++; spot = null; looking(false); HELP?.whose(!!ours); let line = SAY.first;
       if (HELP) { let r; try { r = await HELP.run({ base, ref, ours, look }); } catch (e) { base = null; const off = navigator.onLine === false; return sorry(off ? SAY.net : SAY[e.line] || SAY.fail, (off || HELP.again(e.line)) && again); } items = r.words.map(filled).filter((n) => n.lay); unsaved = !ours; line = r.line === "ours" ? SAY.ours : SAY.first + (r.line ? GAP + SAY[r.line] : ""); }
       ring.hidden = true; paint(); list(); buttons(); $("lt-ask").hidden = true; show("done"); say([line, k < 1 && SAY.small, short && SAY.torn, many && SAY.first1].filter(Boolean).join(GAP));
       box.scrollIntoView({ block: "start", behavior: calm() });
@@ -145,10 +145,10 @@
   // ---------------------------------------------------------------- the words in it
   const stack = (t, face) => `${FACE[face].name}, ${/[\u3040-\u30ff]/.test(t) ? '"Willtoon JA", ' : /[\uac00-\ud7a3]/.test(t) ? '"Willtoon KO", ' : /[\u4e00-\u9fff]/.test(t) ? '"Willtoon ZHS", "Willtoon ZHT", ' : ""}"Willtoon Sans", system-ui, sans-serif`;
   const asked = new Set();
-  function letters(t, face) {                                     // a kind of letter that is not here yet comes, and the words are set anew
+  function letters(t, face) {                                     // a kind of letter that is not here yet comes, and the words are set anew (Safari's check says yes while it is still on its way)
     const f = `700 100px ${stack(t, face)}`, need = [...new Set(t)].filter((c) => !asked.has(face + c));
     for (const c of need) asked.add(face + c);
-    if (need.length && document.fonts && !document.fonts.check(f, need.join(""))) { const p = document.fonts.load(f, need.join("")).then((got) => { if (got.length) anew(face); }).catch(() => {}).then(() => coming.delete(p)); coming.add(p); }
+    if (need.length && document.fonts && (document.fonts.status === "loading" || !document.fonts.check(f, need.join("")))) { const p = document.fonts.load(f, need.join("")).then((got) => { if (got.length) anew(face); }).catch(() => {}).then(() => coming.delete(p)); coming.add(p); }
     return f;
   }
   function anew(face) {
@@ -229,8 +229,15 @@
   function paint(...only) {
     g.save();
     if (only.length) { const a = only.map(reach), x = Math.floor(Math.min(...a.map((r) => r[0])) - 2), y = Math.floor(Math.min(...a.map((r) => r[1])) - 2), w = Math.ceil(Math.max(...a.map((r) => r[2])) + 2) - x, h = Math.ceil(Math.max(...a.map((r) => r[3])) + 2) - y; g.beginPath(); g.rect(x, y, w, h); g.clip(); }
-    g.drawImage(base, 0, 0); for (const i of shown()) draw(i); g.restore();
+    g.drawImage(base, 0, 0); if (!before) for (const i of shown()) draw(i); g.restore();
   }
+  /** "Translate one page": the page as it was, and back. Whatever is done to the words brings them back first. */
+  let before = false;
+  function looking(on) {
+    if (before === on) return; if (on) close(true);
+    before = on; box.classList.toggle("before", on); $("tt-look").setAttribute("aria-pressed", String(on)); $("tt-look").textContent = on ? SAY.lookBack : SAY.look; paint();
+  }
+  $("tt-look")?.addEventListener("click", () => looking(!before));
 
   // ---------------------------------------------------------------- writing
   const pct = (e, x, y, w, h) => { e.style.left = 100 * x / W + "%"; e.style.top = 100 * y / H + "%"; if (w !== undefined) { e.style.width = 100 * w / W + "%"; e.style.height = 100 * h / H + "%"; } };
@@ -323,7 +330,7 @@
     return best;
   };
   function tap(x, y) {
-    if (!base || busy) return;
+    if (!base || busy) return; looking(false);
     if (edit && inside(edit.now, x, y)) return void field.focus();
     const open = edit?.now.id; close(true); spot = [x, y];
     const old = [...items].reverse().find((i) => inside(i, x, y)); if (old) return start(old);
@@ -412,6 +419,7 @@
 
   // ---------------------------------------------------------------- undo, saving
   function undo() {
+    looking(false);
     if (edit && changed()) { const { was, now } = edit; edit = null; card.hidden = mark.hidden = true; box.classList.remove("writing", "lt-tight"); paint(now, ...(was ? [was] : [])); return buttons(); }
     close(false); if (!past.length) return;
     const before = items; items = past.pop(); unsaved = items.length > 0; steps++; paint(...before.filter((i) => !items.includes(i)), ...items.filter((i) => !before.includes(i))); list(); buttons(); say(items.length ? SAY.again : SAY.first);
@@ -419,13 +427,13 @@
   $("tl-undo").addEventListener("click", undo);
   addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z" && base && !/^(TEXTAREA|INPUT)$/.test(e.target.tagName) && !$("tl-done").hidden) { e.preventDefault(); undo(); } });
 
-  async function save() {
+  async function save(e) {
     if (saving) return false;
-    saving = true;
+    saving = true; looking(false); const from = e?.currentTarget;
     try {
       close(true); let f = ready?.steps === steps ? ready.f : null; ready = null;
       if (!f && coming.size) await Promise.race([Promise.all(coming), new Promise((ok) => setTimeout(ok, 4000))]);   // letters on their way belong in the file
-      const my = steps, done = () => { if (steps === my) unsaved = false; say(SAY.saved); return true; };           // (words written meanwhile are not in it)
+      const my = steps, done = () => { if (steps === my) unsaved = false; say(SAY.saved); HELP?.saved(from); return true; };           // (words written meanwhile are not in it)
       if (!f) {
         const b = await new Promise((ok) => pic.toBlob(ok, jpg ? "image/jpeg" : "image/png", 0.95)); if (!b) { say(SAY.fail); return false; }
         f = new File([b], name + (HELP?.end || SAY.file.end) + (jpg ? ".jpg" : ".png"), { type: b.type });   // (a photo saved as a PNG would be many times its size)

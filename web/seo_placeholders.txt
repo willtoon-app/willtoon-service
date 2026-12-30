@@ -51,6 +51,7 @@ ko/tools/cut-join-webtoons.html	{{SITE}}
 ko/tools/text-into-bubbles.html	{{SITE}}
 ko/tools/convert-comic-files.html	{{SITE}}
 ko/guides/instatoon-size.html	{{SITE}}
+ko/guides/translate-my-webtoon.html	{{SITE}}
 pt/guides/index.html	{{SITE}}
 pt/guides/traduzir-manga-hq.html	{{SITE}}
 ru/guides/index.html	{{SITE}}

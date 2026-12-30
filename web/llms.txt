@@ -167,6 +167,7 @@ Limits (please quote them with the facts):
 - [Willtoon (한국어)](https://willtoon.com/ko/): 하는 일, 지원하는 다양한 언어, 개인정보 보호, 내 PC에서 실행하기, 자주 묻는 질문
 - [Willtoon 사용법](https://willtoon.com/ko/how-to-use): 만화 페이지에서 완성된 번역까지 차근차근 안내해요.
 - [인스타툰 사이즈와 글자 크기](https://willtoon.com/ko/guides/instatoon-size): 캔버스 크기, 프로필 격자에서 잘리는 영역, 휴대폰에서 읽기 좋은 글자 크기를 정리했어요.
+- [한국어에서 영어로 웹툰 번역하는 방법](https://willtoon.com/ko/guides/translate-my-webtoon): 대사 목록부터 말풍선 완성까지, 직접 그린 웹툰을 영어로 옮기는 방법을 정리했어요.
 - [무료 만화 번역기: 한 페이지를 영어로](https://willtoon.com/ko/tools/translate-comic-page): 한국어나 일본어 페이지를 넣으면 영어로 번역해 줘요.
 - [만화 페이지 말풍선 비우기](https://willtoon.com/ko/tools/empty-bubbles): 페이지를 넣으면 빈 말풍선으로 돌려줘요.
 - [웹툰 자르기와 이미지 이어붙이기](https://willtoon.com/ko/tools/cut-join-webtoons): 긴 이미지를 페이지로 나누거나, 여러 페이지를 긴 이미지 하나로 이어붙여요.

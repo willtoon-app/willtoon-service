@@ -16,7 +16,7 @@ window.wtTranslate = (() => {
     first: "Here it is in English. With only one page to go by, a name or a joke can come out wrong. Tap a bubble to change it.",
     again: "Tap a bubble to change its words.", next: "Good. Tap another bubble, or save the picture.", nextPhone: "Good. Tap another bubble. Save the picture before you leave this page.",
     saved: "Saved. You will find it in your downloads.", savedApple: "Saved. You can go on changing words if you like.",
-    ours: "This is our own page, translated beforehand. Tap a bubble to change its words, or try a page of your own.",
+    ours: "This is our own page, translated beforehand; two lines are corrected by hand. The drawn sounds stay in Korean here. Tap a bubble to change its words, or try a page of your own.",
     none: "There are no speech bubbles with words in this picture. A clean, printed page works best.",
     english: "Nothing here needed a translation. This page is for comics in Japanese or Korean.",
     many: "This page has very many bubbles, so the last ones are still as they were.",
@@ -28,6 +28,7 @@ window.wtTranslate = (() => {
     old: "Please load this page again and try once more.",
     late: "The connection was gone for a long time, and this page is no longer there. Please try it again.",
     failed: "That did not work, and it does not count as one of your pages. Please try again.",
+    look: "Show it as it was", lookBack: "Show the English page", linked: "Link copied.",
     file: { ours: "example", end: "-english" },                   // (what a saved picture is called: the pair letter.js asks for)
     ...WORDS?.say,
   };
@@ -59,6 +60,17 @@ window.wtTranslate = (() => {
   // ---------------------------------------------------------------- our service
   const refused = (d, status) => Object.assign(stop(LINE[d?.code] || (d?.code ? "failed" : "net")), { code: d?.code, status });   // (no word of ours: something on the way answered, the page may have arrived)
   async function got(url, o) { let r; try { r = await fetch(url, { signal: AbortSignal.timeout?.(10000), ...o }); } catch (e) { throw stop("net"); } const d = await r.json().catch(() => null); if (!r.ok) throw refused(d, r.status); if (!d) throw stop("net"); return d; }
+  /** A question that changes nothing over there, asked up to three times: once more after 3 seconds without an answer (the first may still
+   *  come: a slow line is not a broken one), and shortly after a broken line. The first answer counts; a word of ours is final. */
+  const sure = (url, o) => new Promise((ok, no) => {
+    let n = 0, open = 0, t, over = false; const end = (f, x) => { over = true; clearTimeout(t); f(x); };
+    const next = (ms) => { clearTimeout(t); if (n < 3) t = setTimeout(ask, ms); };
+    function ask() {
+      n++; open++; next(3000);
+      got(url, o).then((d) => over || end(ok, d), (e) => { open--; if (over) return; if (e.code || navigator.onLine === false || (n > 2 && !open)) end(no, e); else next(400); });
+    }
+    ask();
+  });
   /** The cut-outs on their way. here() is called while they move: a slow line is not a broken one; 20 seconds without a move are. */
   const post = (url, body, headers, here) => new Promise((ok, no) => {
     const x = new XMLHttpRequest(); let t; const alive = () => { clearTimeout(t); t = setTimeout(() => x.abort(), 20000); };
@@ -69,8 +81,8 @@ window.wtTranslate = (() => {
   });
   /** Is the tool on, is a page left today, and with which key does one lock? Asked before any work. */
   async function service() {
-    const rel = await got("/release.json", { cache: "no-cache" }), api = rel.origins?.api; if (!api) throw stop("off");
-    const [keys, s] = await Promise.all([got("/pipeline_keys.json", { cache: "no-cache" }), got(api + "/api/onepage", { cache: "no-store" })]), since = performance.now();
+    const rel = await sure("/release.json", { cache: "no-cache" }), api = rel.origins?.api; if (!api) throw stop("off");
+    const [keys, s] = await Promise.all([sure("/pipeline_keys.json", { cache: "no-cache" }), sure(api + "/api/onepage", { cache: "no-store" })]), since = performance.now();
     if (!s.on) throw stop("off"); if (!s.left) throw stop("day");
     let key; try { key = WTCrypto.pinnedKey(keys, s); } catch (e) { throw stop("old"); }
     return { api, key, now: () => s.now + Math.floor((performance.now() - since) / 1000) };
@@ -171,7 +183,7 @@ window.wtTranslate = (() => {
    *  -> { words: [{ place, text }], line: a word of `say` } ; an Error with a .line when there is nothing to show */
   async function run({ base, ref, ours, look }) {
     const W = base.width, H = base.height;
-    if (ours) { const words = (await got("/en/tools/translate-example.json")).words.map((o) => ({ place: look(o.x * W, o.y * H), text: o.en })); return { words: words.filter((o) => !o.place.free), line: "ours" }; }
+    if (ours) { const words = (await sure("/en/tools/translate-example.json")).words.map((o) => ({ place: look(o.x * W, o.y * H), text: o.en })); return { words: words.filter((o) => !o.place.free), line: "ours" }; }
     const f = Math.min(1, 1600 / ref), w = Math.round(W * f), h = Math.round(H * f), c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true }); c.width = w; c.height = h;
     g.imageSmoothingQuality = "high"; g.drawImage(base, 0, 0, w, h); const px = g.getImageData(0, 0, w, h).data; c.width = c.height = 1;
     const S = await service(), who = person(S.api);               // (it checks while the bubbles are looked for)
@@ -185,8 +197,19 @@ window.wtTranslate = (() => {
     return { words, line: more ? "many" : "" };
     } finally { who.end(); }
   }
+  // ---------------------------------------------------------------- around the page: our own example, and what stands there after saving
+  /** Beside our own example the way to a page of one's own comes first, saving second. */
+  function whose(ours) { $("tl").classList.toggle("ours", ours); for (const i of ["tl-save", "lt-save2"]) $(i).classList.toggle("ghost", ours); }
+  for (const b of document.querySelectorAll(".tt-own")) b.addEventListener("click", () => $("tl-file").click());
+  /** A page of the visitor's own is saved: one quiet line under the button that was pressed. What is passed on is this tool's address, nothing else. */
+  function saved(from) { if (!from || $("tl").classList.contains("ours")) return; const s = $("tt-share"); $("tt-sent").textContent = ""; from.closest(".tl-bar2").after(s); s.hidden = false; }
+  $("tt-send").addEventListener("click", async () => {
+    const url = location.origin + location.pathname, told = (t) => { $("tt-sent").textContent = t; };
+    if (navigator.share) try { return void await navigator.share({ url }); } catch (e) { if (e.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(url); told(say.linked); } catch (e) { told(url); }   // (then it stands there to be copied by hand)
+  });
   return {
-    say, example: "/en/tools/translate-example.webp", end: say.file.end,
-    begin() { $("tt-more").hidden = true; $("tl-slow").hidden = true; bar(0.03, DOING.open); }, run, atWork: () => atWork, again: (line) => !line || AGAIN.includes(line),
+    whose, saved, say, example: "/en/tools/translate-example.webp", end: say.file.end,
+    begin() { $("tt-share").hidden = $("tt-more").hidden = true; $("tl-slow").hidden = true; bar(0.03, DOING.open); }, run, atWork: () => atWork, again: (line) => !line || AGAIN.includes(line),
   };
 })();

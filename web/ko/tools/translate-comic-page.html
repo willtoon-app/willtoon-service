@@ -291,15 +291,29 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 <link rel="stylesheet" href="/tools/letter_add.css" integrity="sha384-PacHaTDGQob3PQAVHKl9dOtAjo/zowKUjxO+MemBPeBy+DfvzDS7RPpMDrmbIdze" crossorigin="anonymous">
 <style>/* /tools/translate_add.css */
 .tl-drop .tt-fine { font-size: 15px; color: var(--ink2); }
+@media (max-width: 560px) { .tl-drop .tt-fine.tl-mouse { display: none; } }
 .tt-more { margin: 0 0 16px; }
 .tt-more button { font: inherit; font-weight: 600; min-height: 46px; cursor: pointer; }
 #tt-check { display: block; width: 300px; max-width: 100%; height: 0; border: 0; }
 .tl:not([data-state="start"]) + .shot { display: none; }
+.tl-bar2 .tt-own, .lt.ours .tl-bar2 #tl-again, .lt.ours .tl-bar2 #lt-again2 { display: none; }
+.lt.ours .tl-bar2 .tt-own { display: block; }
+.tt-look { max-width: none; margin: 0 0 4px; text-align: center; }
+.lt.writing .tt-look { visibility: hidden; }
+.lt.before #lt-over, .lt.before #lt-list { visibility: hidden; }
+.tt-share { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; margin: 6px 0 12px; font-size: 16px; color: var(--ink2); }
+.tt-share p { margin: 0; } .tt-share #tt-sent { flex-basis: 100%; text-align: center; overflow-wrap: anywhere; } .tt-share #tt-sent:empty { display: none; }
+.tt-share .btn { margin: 0; font: inherit; font-weight: 500; min-height: 44px; cursor: pointer; }
+@media (max-width: 560px) {
+  .lt.ours > #tl-done > .tl-bar2:not(.lt-below) { position: static; }
+  .tl-bar2 .tt-own { grid-column: 1 / -1; }
+}
+@media (max-width: 360px) { .lt .tl-say { font-size: 17px; line-height: 1.5; margin-bottom: 8px; } }
 </style>
-<script defer src="/tools/words_ko.js" integrity="sha384-HXe4F3XdTRYBuFlMJttpXk7F01aNzf5KHuvMvWi6cxiHO7ACtB/2CrSDwmKzeBBw" crossorigin="anonymous"></script>
+<script defer src="/tools/words_ko.js" integrity="sha384-Y0EcuHRj1SJGkjqGzREUDtnKyUOFdmEa5XBJQVSc3LaFpSu4/8IOWr6gJE9qxktU" crossorigin="anonymous"></script>
 <script defer src="/static/crypto.js" integrity="sha384-+OcBO6vkFuHtXCCtwAH9pxyPlzQxXlySL6dWIYYEpbiyfgVhilqQzHGcFOWJzRzC" crossorigin="anonymous"></script>
-<script defer src="/tools/translate.js" integrity="sha384-CFqzjUYQCYePlwv9eqColcez3w3zkcYrdtZzvFFX5nzAzdfdtp789cDBSH/eIZs8" crossorigin="anonymous"></script>
-<script defer src="/tools/letter.js" integrity="sha384-LLTRjI342Iv5Gl91BMi1rRS/6lxFFIEvQFMOrUEyMHAOLtvbooXwMmkToIYb1TB8" crossorigin="anonymous"></script>
+<script defer src="/tools/translate.js" integrity="sha384-nrmwXz1AGmqDizsojTIt9msQIdklAm0ojCNZZXx0J8DtcpjjENTx8snJBxUiFe+U" crossorigin="anonymous"></script>
+<script defer src="/tools/letter.js" integrity="sha384-AQaoYEDUXxLo4X6umhbPXHZulPd3vumw9zsHPosBQAALYf4OCTmlwxJ/znzHv5NM" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -424,14 +438,15 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 <p class="tt-more" id="tt-again" hidden><button type="button" class="btn">다시 시도하기</button></p>
 <p class="tt-more" id="tt-more" hidden><a class="btn" href="/?lang=ko">Willtoon 열기</a></p>
 <div id="tl-start">
-<label class="tl-drop" id="tl-drop"><input type="file" id="tl-file" accept="image/*"><b class="tl-mouse">만화 페이지를 여기에 끌어다 놓아 주세요</b><b class="tl-touch">내 만화 페이지</b><span class="btn">이미지 고르기</span><span class="tt-fine">깔끔하게 인쇄된 페이지일수록 잘 돼요.</span></label>
+<label class="tl-drop" id="tl-drop"><input type="file" id="tl-file" accept="image/*"><b class="tl-mouse">만화 페이지를 여기에 끌어다 놓아 주세요</b><b class="tl-touch">내 만화 페이지</b><span class="btn">이미지 고르기</span><span class="tt-fine tl-mouse">또는 이미지를 복사해서 여기에 붙여 넣으세요 (Ctrl+V, Mac은 ⌘V).</span><span class="tt-fine">깔끔하게 인쇄된 페이지일수록 잘 돼요.</span></label>
 <div class="tl-under"><span>저희는 말풍선만 받고 페이지 전체는 절대 받지 않아요. 받은 말풍선도 보관하지 않아요.</span><button type="button" class="tl-link" id="tl-example">지금 페이지가 없나요? 저희 샘플로 해 보세요</button></div>
 </div>
 <div class="tl-work" id="tl-work" role="status" hidden><b id="tl-doing">페이지를 여는 중이에요…</b><progress id="tl-bar" max="1" value="0" aria-label="진행 상황"></progress><p id="tl-slow" hidden>처음에는 조금 더 걸려요. 인터넷이 느리면 1~2분 정도 걸릴 수 있어요.</p><p id="tt-tick" hidden>사람이 쓰고 있는지 한 번만 간단히 확인할게요:</p><iframe id="tt-check" title="사람인지 간단히 확인하기" src="about:blank" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></div>
 <div id="tl-done" hidden>
 <p class="tl-say" id="tl-say" role="status"></p>
-<div class="tl-bar2"><button type="button" class="btn" id="tl-save">이미지 저장하기</button><button type="button" class="btn ghost" id="tl-undo" disabled>실행 취소</button><button type="button" class="btn ghost" id="tl-again">다른 페이지 고르기</button></div>
+<div class="tl-bar2"><button type="button" class="btn tt-own">내 페이지 고르기</button><button type="button" class="btn" id="tl-save">이미지 저장하기</button><button type="button" class="btn ghost" id="tl-undo" disabled>실행 취소</button><button type="button" class="btn ghost" id="tl-again">다른 페이지 고르기</button></div>
 <div class="lt-ask" id="lt-ask" role="group" aria-labelledby="lt-asked" hidden><p id="lt-asked">이 페이지는 아직 저장하지 않았어요.</p><div class="lt-row"><button type="button" class="btn" id="lt-keep">먼저 저장하기</button><button type="button" class="btn ghost" id="lt-go">저장 없이 계속하기</button><button type="button" class="tl-link" id="lt-stay">여기에 머무르기</button></div></div>
+<p class="tt-look"><button type="button" class="tl-link" id="tt-look" aria-pressed="false">원본 보기</button></p>
 <div class="lt-wrap" id="lt-wrap">
 <div class="tl-stage" id="tl-stage"><canvas id="tl-pic" width="1" height="1" tabindex="0" role="application" aria-label="내 페이지예요. 방향키로 동그라미를 옮기고 Enter 키를 누르면 그 자리에 쓸 수 있어요."></canvas><div id="lt-over"></div><div id="lt-list"></div><canvas id="lt-mark" width="1" height="1" tabindex="0" role="button" aria-label="글자 옮기기: 드래그하거나 방향키를 쓰세요" hidden></canvas><span id="lt-ring" aria-hidden="true" hidden></span></div>
 <div class="lt-card" id="lt-card" role="group" aria-label="이 말풍선에 넣을 글" hidden>
@@ -440,12 +455,13 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 <div class="lt-end"><p class="lt-note" id="lt-note" role="status" hidden></p><button type="button" class="tl-link" id="lt-out">글자 지우기</button></div>
 </div>
 </div>
-<div class="tl-bar2 lt-below"><button type="button" class="btn" id="lt-save2">이미지 저장하기</button><button type="button" class="btn ghost" id="lt-again2">다른 페이지 고르기</button></div>
+<div class="tl-bar2 lt-below"><button type="button" class="btn tt-own">내 페이지 고르기</button><button type="button" class="btn" id="lt-save2">이미지 저장하기</button><button type="button" class="btn ghost" id="lt-again2">다른 페이지 고르기</button></div>
+<div class="tt-share" id="tt-share" hidden><p>하루 최대 3페이지까지 무료예요. 좋아할 만한 분이 있나요?</p><button type="button" class="btn ghost" id="tt-send">링크 공유</button><p id="tt-sent" role="status"></p></div>
 <div class="tl-next"><b>번역할 페이지가 더 있나요?</b><p>Willtoon은 여러 언어 사이에서 만화 전체를 한 번에 번역하고, 효과음도 번역해 넣을 수 있어요. 모든 계정에 매달 무료 크레딧을 드려요.</p><a class="btn" href="/?lang=ko">Willtoon 열기</a></div>
 </div>
 <noscript><p class="tl-sorry">이 도구를 쓰려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
 </div>
-<figure class="shot"><img src="/en/tools/translate-before-after.webp" width="1200" height="850" alt="같은 만화 페이지 두 장. 왼쪽은 말풍선과 내레이션 상자에 한국어가 들어 있고, 오른쪽은 같은 자리에 영어가 들어가 있으며 그림으로 그려진 효과음은 그대로예요." loading="lazy" decoding="async"><figcaption>저희가 직접 만든 페이지의 번역 전과 후예요. 손으로 고친 곳은 없어요.</figcaption></figure>
+<figure class="shot"><img src="/en/tools/translate-before-after.webp" width="1200" height="850" alt="같은 만화 페이지 두 장. 왼쪽은 말풍선과 내레이션 상자에 한국어가 들어 있고, 오른쪽은 같은 자리에 영어가 들어가 있으며 그림으로 그려진 효과음은 그대로예요." loading="lazy" decoding="async"><figcaption>저희가 직접 만든 페이지의 번역 전과 후예요. 대사 두 개는 손으로 고쳤어요.</figcaption></figure>
 </section>
 
 <section id="how">
@@ -461,7 +477,7 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 <h2>읽을 수 있는 것</h2>
 <ul>
 <li>세로쓰기 일본 만화예요. 오른쪽에서 왼쪽으로 한 줄씩 읽고, 글자 옆의 작은 발음 표기인 후리가나는 번역에 들어가지 않아요.</li>
-<li>한국 만화와 웹툰이에요. 이미지는 한 장씩 읽어요. 세로로 아주 긴 웹툰은 휴대폰에서 너무 클 수 있으니, 먼저 <a href="/ko/tools/cut-join-webtoons">페이지로 잘라</a> 보세요.</li>
+<li>한국 만화와 웹툰이에요. 이미지는 한 장씩 읽어요. 세로로 아주 긴 웹툰은 휴대폰에서 너무 클 수 있으니, 먼저 <a href="/ko/tools/cut-join-webtoons">페이지로 잘라</a> 보세요. 한 화 전체를 옮긴다면 <a href="/ko/guides/translate-my-webtoon">웹툰 번역 방법</a>도 읽어 보세요.</li>
 <li>깔끔하게 인쇄된 말풍선과 내레이션 상자 글씨예요. 손글씨나 아주 오래된 만화는 읽기 어려워요.</li>
 </ul>
 </section>
@@ -496,6 +512,7 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 <h2>가이드</h2>
 <ul class="guides">
 <li><a href="/ko/guides/instatoon-size"><b>인스타툰 사이즈와 글자 크기</b><span>캔버스 크기, 프로필 격자에서 잘리는 영역, 휴대폰에서 읽기 좋은 글자 크기를 정리했어요.</span></a></li>
+<li><a href="/ko/guides/translate-my-webtoon"><b>한국어에서 영어로 웹툰 번역하는 방법</b><span>대사 목록부터 말풍선 완성까지, 직접 그린 웹툰을 영어로 옮기는 방법을 정리했어요.</span></a></li>
 <li><a href="/en/guides/translate-manga-pdf-cbz-zip" hreflang="en"><b>만화 PDF, CBZ, ZIP 번역</b><span>파일을 통째로 올리고 가격을 먼저 확인한 뒤, 같은 페이지를 다른 언어로 받아요.</span><small>영어 페이지</small></a></li>
 <li><a href="/en/guides/translate-webtoon-to-english" hreflang="en"><b>한국 웹툰이나 만화를 영어로 번역하기</b><span>이미지 한 장은 무료예요. 한 화 전체를 번역하는 방법과 잘린 말풍선, 가격, 영어에서 확인할 점도 설명해요.</span><small>영어 페이지</small></a></li>
 </ul>

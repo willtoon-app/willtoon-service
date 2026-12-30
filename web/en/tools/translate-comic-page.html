@@ -291,14 +291,28 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 <link rel="stylesheet" href="/tools/letter_add.css" integrity="sha384-PacHaTDGQob3PQAVHKl9dOtAjo/zowKUjxO+MemBPeBy+DfvzDS7RPpMDrmbIdze" crossorigin="anonymous">
 <style>/* /tools/translate_add.css */
 .tl-drop .tt-fine { font-size: 15px; color: var(--ink2); }
+@media (max-width: 560px) { .tl-drop .tt-fine.tl-mouse { display: none; } }
 .tt-more { margin: 0 0 16px; }
 .tt-more button { font: inherit; font-weight: 600; min-height: 46px; cursor: pointer; }
 #tt-check { display: block; width: 300px; max-width: 100%; height: 0; border: 0; }
 .tl:not([data-state="start"]) + .shot { display: none; }
+.tl-bar2 .tt-own, .lt.ours .tl-bar2 #tl-again, .lt.ours .tl-bar2 #lt-again2 { display: none; }
+.lt.ours .tl-bar2 .tt-own { display: block; }
+.tt-look { max-width: none; margin: 0 0 4px; text-align: center; }
+.lt.writing .tt-look { visibility: hidden; }
+.lt.before #lt-over, .lt.before #lt-list { visibility: hidden; }
+.tt-share { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; margin: 6px 0 12px; font-size: 16px; color: var(--ink2); }
+.tt-share p { margin: 0; } .tt-share #tt-sent { flex-basis: 100%; text-align: center; overflow-wrap: anywhere; } .tt-share #tt-sent:empty { display: none; }
+.tt-share .btn { margin: 0; font: inherit; font-weight: 500; min-height: 44px; cursor: pointer; }
+@media (max-width: 560px) {
+  .lt.ours > #tl-done > .tl-bar2:not(.lt-below) { position: static; }
+  .tl-bar2 .tt-own { grid-column: 1 / -1; }
+}
+@media (max-width: 360px) { .lt .tl-say { font-size: 17px; line-height: 1.5; margin-bottom: 8px; } }
 </style>
 <script defer src="/static/crypto.js" integrity="sha384-+OcBO6vkFuHtXCCtwAH9pxyPlzQxXlySL6dWIYYEpbiyfgVhilqQzHGcFOWJzRzC" crossorigin="anonymous"></script>
-<script defer src="/tools/translate.js" integrity="sha384-CFqzjUYQCYePlwv9eqColcez3w3zkcYrdtZzvFFX5nzAzdfdtp789cDBSH/eIZs8" crossorigin="anonymous"></script>
-<script defer src="/tools/letter.js" integrity="sha384-LLTRjI342Iv5Gl91BMi1rRS/6lxFFIEvQFMOrUEyMHAOLtvbooXwMmkToIYb1TB8" crossorigin="anonymous"></script>
+<script defer src="/tools/translate.js" integrity="sha384-nrmwXz1AGmqDizsojTIt9msQIdklAm0ojCNZZXx0J8DtcpjjENTx8snJBxUiFe+U" crossorigin="anonymous"></script>
+<script defer src="/tools/letter.js" integrity="sha384-AQaoYEDUXxLo4X6umhbPXHZulPd3vumw9zsHPosBQAALYf4OCTmlwxJ/znzHv5NM" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -422,14 +436,15 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 <p class="tt-more" id="tt-again" hidden><button type="button" class="btn">Try again</button></p>
 <p class="tt-more" id="tt-more" hidden><a class="btn" href="/">Open Willtoon</a></p>
 <div id="tl-start">
-<label class="tl-drop" id="tl-drop"><input type="file" id="tl-file" accept="image/*"><b class="tl-mouse">Drop a manga page here</b><b class="tl-touch">Your manga page</b><span class="btn">Choose a picture</span><span class="tt-fine">Clean, printed pages work best.</span></label>
+<label class="tl-drop" id="tl-drop"><input type="file" id="tl-file" accept="image/*"><b class="tl-mouse">Drop a manga page here</b><b class="tl-touch">Your manga page</b><span class="btn">Choose a picture</span><span class="tt-fine tl-mouse">Or copy a picture and paste it here (Ctrl+V, on a Mac ⌘V).</span><span class="tt-fine">Clean, printed pages work best.</span></label>
 <div class="tl-under"><span>We only get the speech bubbles, never the whole page, and we do not keep them.</span><button type="button" class="tl-link" id="tl-example">No page at hand? Try ours</button></div>
 </div>
 <div class="tl-work" id="tl-work" role="status" hidden><b id="tl-doing">Opening your page…</b><progress id="tl-bar" max="1" value="0" aria-label="Progress"></progress><p id="tl-slow" hidden>The first time takes a little longer. On a slow connection it can be a minute or two.</p><p id="tt-tick" hidden>One small check, please, so that we know you are a person:</p><iframe id="tt-check" title="A quick check that you are a person" src="about:blank" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></div>
 <div id="tl-done" hidden>
 <p class="tl-say" id="tl-say" role="status"></p>
-<div class="tl-bar2"><button type="button" class="btn" id="tl-save">Save the picture</button><button type="button" class="btn ghost" id="tl-undo" disabled>Undo</button><button type="button" class="btn ghost" id="tl-again">Another page</button></div>
+<div class="tl-bar2"><button type="button" class="btn tt-own">Choose your own page</button><button type="button" class="btn" id="tl-save">Save the picture</button><button type="button" class="btn ghost" id="tl-undo" disabled>Undo</button><button type="button" class="btn ghost" id="tl-again">Another page</button></div>
 <div class="lt-ask" id="lt-ask" role="group" aria-labelledby="lt-asked" hidden><p id="lt-asked">This page is not saved yet.</p><div class="lt-row"><button type="button" class="btn" id="lt-keep">Save it first</button><button type="button" class="btn ghost" id="lt-go">Go on without it</button><button type="button" class="tl-link" id="lt-stay">Stay here</button></div></div>
+<p class="tt-look"><button type="button" class="tl-link" id="tt-look" aria-pressed="false">Show it as it was</button></p>
 <div class="lt-wrap" id="lt-wrap">
 <div class="tl-stage" id="tl-stage"><canvas id="tl-pic" width="1" height="1" tabindex="0" role="application" aria-label="Your page. Move the ring with the arrow keys and press Enter to write there."></canvas><div id="lt-over"></div><div id="lt-list"></div><canvas id="lt-mark" width="1" height="1" tabindex="0" role="button" aria-label="Move the words: drag them, or use the arrow keys" hidden></canvas><span id="lt-ring" aria-hidden="true" hidden></span></div>
 <div class="lt-card" id="lt-card" role="group" aria-label="Words for this bubble" hidden>
@@ -438,12 +453,13 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 <div class="lt-end"><p class="lt-note" id="lt-note" role="status" hidden></p><button type="button" class="tl-link" id="lt-out">Take the words out</button></div>
 </div>
 </div>
-<div class="tl-bar2 lt-below"><button type="button" class="btn" id="lt-save2">Save the picture</button><button type="button" class="btn ghost" id="lt-again2">Another page</button></div>
+<div class="tl-bar2 lt-below"><button type="button" class="btn tt-own">Choose your own page</button><button type="button" class="btn" id="lt-save2">Save the picture</button><button type="button" class="btn ghost" id="lt-again2">Another page</button></div>
+<div class="tt-share" id="tt-share" hidden><p>Up to three free pages a day. Know somebody who would like this?</p><button type="button" class="btn ghost" id="tt-send">Share the link</button><p id="tt-sent" role="status"></p></div>
 <div class="tl-next"><b>Got more pages?</b><p>Willtoon translates a whole comic at once, between many languages, and can letter the sound effects, too. Every account gets free credits each month.</p><a class="btn" href="/">Open Willtoon</a></div>
 </div>
 <noscript><p class="tl-sorry">Please switch on JavaScript in your browser to use this tool.</p></noscript>
 </div>
-<figure class="shot"><img src="/en/tools/translate-before-after.webp" width="1200" height="850" alt="The same comic page twice: on the left with Korean words in its bubbles and caption box, on the right with English words in the same places and the drawn sound words unchanged." loading="lazy" decoding="async"><figcaption>One of our own pages, before and after, nothing changed by hand</figcaption></figure>
+<figure class="shot"><img src="/en/tools/translate-before-after.webp" width="1200" height="850" alt="The same comic page twice: on the left with Korean words in its bubbles and caption box, on the right with English words in the same places and the drawn sound words unchanged." loading="lazy" decoding="async"><figcaption>One of our own pages, before and after, two lines corrected by hand</figcaption></figure>
 </section>
 
 <section id="how">

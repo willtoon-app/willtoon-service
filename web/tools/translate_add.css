@@ -1,9 +1,25 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 /* "Translate one page" (translate.js): added to tools.css and letter_add.css, nothing there is changed */
 .tl-drop .tt-fine { font-size: 15px; color: var(--ink2); }
+@media (max-width: 560px) { .tl-drop .tt-fine.tl-mouse { display: none; } }   /* a small screen: the field comes first (pasting works there, too) */
 .tt-more { margin: 0 0 16px; }
 .tt-more button { font: inherit; font-weight: 600; min-height: 46px; cursor: pointer; }
 /* the check that a person is here: no room for it unless a click is wanted (it must not be hidden, or it does not run) */
 #tt-check { display: block; width: 300px; max-width: 100%; height: 0; border: 0; }
 /* the picture under the field shows what to expect; beside the visitor's own page it would only be in the way */
 .tl:not([data-state="start"]) + .shot { display: none; }
+/* our own example: first the way to a page of one's own, then saving */
+.tl-bar2 .tt-own, .lt.ours .tl-bar2 #tl-again, .lt.ours .tl-bar2 #lt-again2 { display: none; }   /* (tools.css shows every button of a bar on a phone) */
+.lt.ours .tl-bar2 .tt-own { display: block; }
+.tt-look { max-width: none; margin: 0 0 4px; text-align: center; }
+.lt.writing .tt-look { visibility: hidden; }
+/* the page as it was: a tap on it brings the English back */
+.lt.before #lt-over, .lt.before #lt-list { visibility: hidden; }
+.tt-share { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; margin: 6px 0 12px; font-size: 16px; color: var(--ink2); }
+.tt-share p { margin: 0; } .tt-share #tt-sent { flex-basis: 100%; text-align: center; overflow-wrap: anywhere; } .tt-share #tt-sent:empty { display: none; }
+.tt-share .btn { margin: 0; font: inherit; font-weight: 500; min-height: 44px; cursor: pointer; }
+@media (max-width: 560px) {
+  .lt.ours > #tl-done > .tl-bar2:not(.lt-below) { position: static; }
+  .tl-bar2 .tt-own { grid-column: 1 / -1; }
+}
+@media (max-width: 360px) { .lt .tl-say { font-size: 17px; line-height: 1.5; margin-bottom: 8px; } }

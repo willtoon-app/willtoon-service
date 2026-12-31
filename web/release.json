@@ -1,7 +1,7 @@
 {
  "v": 1,
- "commit": "b22d24c2f1b4a02ae4ac65a535c52ae17c37f223",
- "made": "2026-12-31T06:45:29Z",
+ "commit": "43986fc2030e80d9bd1f3a3aae2842a6621e576e",
+ "made": "2026-12-31T06:50:16Z",
  "files": {
   "404.html": "d3bed88100a9bf94187c905efeab1eca2c28e32339af974a16740e599f830326",
   "about.css": "017cdf59febb43b623907b4aa50c80cc8fe6487048f3c8dcf5561759e330ad1b",
@@ -76,7 +76,7 @@
   "en/guides/webtoon-cut.webp": "98d95c5db1502a9b6c0e7a775b6ded4c38f5160a4ddbe4c71c1f27e030f5bf97",
   "en/guides/webtoon-whole.webp": "8fd35d7567e9c236c809190d4d1b082e149da92eea7b8d81e0f189a204491643",
   "en/how-to-use.html": "7ad0fab2cacffa23500b02b76b8757c4271995e1ee5bf427e58c5c3666c32303",
-  "en/index.html": "b382b11314353d4072e795a42c4c5f249f94cb08ddbabd668433a67443924173",
+  "en/index.html": "d9c902c6eb65c3dd0b89f9b4aec292a2dea7ddbe605790398fa4e2afd7c6cea8",
   "en/tools/convert-comic-files.html": "64b7e93c694a8b8156e8e4ecacbe14100e060c047131b5c0e18cd23a0c1fa285",
   "en/tools/convert-example.cbz": "3c6fb8070f8139f725c161a3a2366840862dc68180540c64377235566b7aaf46",
   "en/tools/cut-before-after.webp": "3419dfada1942266fe87f7660d813f4abd7be0abd3a5f984ae933952d31f6ccb",
@@ -345,7 +345,7 @@
   "showcase/s8/thumb.webp": "e51968ed5c8008a46c78f0a221d8c3e7c56fe98022aa0de61b001cf32d7b2719",
   "showcase_i18n.js": "b440b3d8168081d9a54f878e200d0f40d531072f0a2cbbe452cefa599ea311c0",
   "signs_later.js": "57e21527fcb02060daae083c7bc992e71cc452b4d6f118296a4288e2985a4ecc",
-  "site.html": "1e5c77f8bd42c2e206815498f9976ceb4c0d26fd44c5a53187a509fd4c24c6be",
+  "site.html": "8e2680bdddf4ea2f0398b9ea9ca3306b3936a67479b85cfc8437ed86ebf2bf66",
   "sitemap.xml": "abe215850bfed33783f3bbd2bbacf75b57b62b7c73416e8a25e65d7180052233",
   "source/index.html": "57ffbd74302dbf0b241349a56d1e4af8a50c9f8a3587b7bb162fc25c5e057261",
   "style.css": "5ed387cf44a9f039d4ba7e1a54b7a751c501083fd266dd7bc05e1eada7438b19",
@@ -508,7 +508,7 @@
  },
  "source": {
   "repo": "https://github.com/willtoon-app/willtoon-service",
-  "tag": "release-b22d24c",
+  "tag": "release-43986fc",
   "app": "https://github.com/willtoon-app/willtoon"
  }
 }

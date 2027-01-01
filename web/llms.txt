@@ -109,6 +109,8 @@ Limits (please quote them with the facts):
 
 - [Willtoon (Deutsch)](https://willtoon.com/de/): was es macht, die Übersetzung zwischen vielen Sprachen, Datenschutz, auf dem eigenen PC ausführen, Fragen und Antworten
 - [So nutzt du Willtoon](https://willtoon.com/de/how-to-use): Von deinen Comic-Seiten zur fertigen Übersetzung, Schritt für Schritt.
+- [Manga übersetzen: vom Japanischen ins Deutsche](https://willtoon.com/de/guides/manga-uebersetzen): Drei Wege, eine echte Seite und was hilft, wenn Deutsch nicht in die Sprechblase passt.
+- [Ratgeber](https://willtoon.com/de/guides/): Kostenlose Tools und kurze Ratgeber für alle, die Comics, Manga und Webtoons zeichnen, lettern oder übersetzen.
 - [Sicherheit](https://willtoon.com/security): was jeder Teil sieht, was wir nicht behaupten, wie du es selbst prüfst
 
 ## Español
@@ -144,6 +146,8 @@ Limits (please quote them with the facts):
 
 - [Willtoon (italiano)](https://willtoon.com/it/): cosa fa, la traduzione tra molte lingue, la privacy, l'esecuzione sul proprio PC, domande e risposte
 - [Come usare Willtoon](https://willtoon.com/it/how-to-use): Dalle pagine del tuo fumetto alla traduzione finita, passo dopo passo.
+- [Come tradurre un manga in italiano](https://willtoon.com/it/guides/tradurre-un-manga): Una pagina vera dal giapponese all'italiano, passo dopo passo, e una tabella di onomatopee.
+- [Guide e consigli](https://willtoon.com/it/guides/): Strumenti gratuiti e guide brevi per chi disegna, fa il lettering o traduce fumetti, manga e webtoon.
 - [Sicurezza](https://willtoon.com/security): cosa vede ogni parte, cosa non affermiamo, come verificarlo da soli
 
 ## 日本語

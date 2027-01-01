@@ -15,6 +15,7 @@
 (() => {
   const COUNT = new WeakMap();   // a File -> its pages; 0 = not to be counted here
   const TALL = new WeakMap();    // a picture's File -> its height by its width; 0 = the browser cannot open it
+  const LARGE = new WeakSet();   // the pictures above the size line (cloud.js SIZE_LINE_MP)
   // transapp/strips.py: slices of one strip are three pictures or more, flat or tall ones; a piece of a strip is at least 0.9
   // times its width high
   const SLICES = 3, FLAT = 0.55, SLIM = 1.8, PIECE = 0.9;
@@ -158,13 +159,24 @@
   // the shapes of loose pictures (nothing is drawn: the browser reads a picture's head for its size)
   const shape = (f) => new Promise((ok) => {
     const url = URL.createObjectURL(f), im = new Image(), end = (r) => { URL.revokeObjectURL(url); im.onload = im.onerror = null; im.removeAttribute("src"); ok(r); };
-    im.onload = () => end(im.naturalWidth ? im.naturalHeight / im.naturalWidth : 0); im.onerror = () => end(0);
+    im.onload = () => {
+      if (im.naturalWidth * im.naturalHeight > SIZE_LINE_MP * 1e6) LARGE.add(f);
+      end(im.naturalWidth ? im.naturalHeight / im.naturalWidth : 0);
+    };
+    im.onerror = () => end(0);
     im.src = url;
   });
   let shaping = null;
   const shapes = () => (shaping ??= (async () => {
     for (let f; (f = MG.files.find((x) => loose(x) && !TALL.has(x)));) TALL.set(f, await shape(f));
-  })().finally(() => { shaping = null; window.boxFormTexts?.(); }));
+  })().finally(() => { shaping = null; sizeSay(); window.boxFormTexts?.(); }));
+  // the line on the size: only while a picture above it is in the form
+  function sizeSay() {
+    const el = $("#mg-size-note");
+    if (!el || !inCloud()) return;
+    el.hidden = !MG.files.some((f) => LARGE.has(f) || LARGE.has(window.bigFrom?.(f)));
+    if (MG.files.some((f) => loose(f) && !TALL.has(f))) shapes();
+  }
   const unshaped = (files, o) => ratio(o) > 0 && files.every(loose) && files.some((f) => !TALL.has(f));
 
   // from this height by width on a page is a strip, which the service cuts into pages: the source language's own number;
@@ -308,6 +320,7 @@
   };
   // the line under the files: what is taken, or how many pages an archive holds
   window.firstSay = () => {
+    sizeSay();
     const el = $("#mg-first"), files = MG.files, x = mine();
     if (!el) return;
     const n = Math.min(pagesOf(files), x ? x.max : Infinity);

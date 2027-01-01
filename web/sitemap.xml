@@ -33,7 +33,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/de/</loc>
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
@@ -113,7 +113,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/it/</loc>
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/"/>
@@ -333,7 +333,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/de/how-to-use</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
@@ -413,7 +413,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/it/how-to-use</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://willtoon.com/en/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://willtoon.com/de/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://willtoon.com/es/how-to-use"/>
@@ -613,7 +613,7 @@
   </url>
   <url>
     <loc>https://willtoon.com/</loc>
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://willtoon.com/en/guides/</loc>
@@ -753,7 +753,15 @@
   </url>
   <url>
     <loc>https://willtoon.com/en/guides/how-manga-is-translated</loc>
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://willtoon.com/de/guides/</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://willtoon.com/de/guides/manga-uebersetzen</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://willtoon.com/es/guides/</loc>
@@ -782,6 +790,14 @@
   <url>
     <loc>https://willtoon.com/id/guides/cara-translate-komik</loc>
     <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://willtoon.com/it/guides/</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://willtoon.com/it/guides/tradurre-un-manga</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://willtoon.com/ja/guides/</loc>

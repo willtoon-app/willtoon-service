@@ -1113,7 +1113,7 @@ async function appRest() {
   /* /hosted */
   await window.mgShow();
   /* hosted */
-  if (INFO.files.length) { window.mgAddFiles(INFO.files.splice(0).map((x) => x.f)); window.ncShow?.(true); }   // (dropped or chosen before the page could take them)
+  if (INFO.files.length) { window.ncShow?.(true); window.mgAddFiles(INFO.files.splice(0).map((x) => x.f)); }   // (dropped or chosen before the page could take them)
   window.scReady?.();   // 📚 a sample may open now (the account's page is loaded: web/showcase.js)
   /* /hosted */
 }

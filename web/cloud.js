@@ -1089,10 +1089,10 @@ async function cloudStart() {
   document.body.classList.add("cloud");
   cloudWire();
   $("#mg-upload-note").hidden = false;
-  // 📏 the size line, said where the pages are dropped: only here (the hosted GPU job makes pages above it smaller before
-  // they are read, and the downloads are that size); the app on your own PC keeps every page's size and shows nothing
+  // 📏 the size line, said under a chosen picture above it (web/firstpages.js sizeSay): only here (the hosted GPU job makes
+  // such pages smaller before they are read, and the downloads are that size); the app on your own PC keeps every page's size
   const sizeNote = $("#mg-size-note");
-  if (sizeNote) { tSay(sizeNote, () => t("cloud.sizeLine", { mp: fmtN(SIZE_LINE_MP) })); sizeNote.hidden = false; }
+  if (sizeNote) tSay(sizeNote, () => t("cloud.sizeLine", { mp: fmtN(SIZE_LINE_MP) }));
   // the bottom bar (web/about.js barRender, below) shows in both versions; its legal pages line only with features.legal
   // 🔗 AGPL §13: the settings row's source-code link rides with the legal pages (the hosted page is the one served from the
   // network); on the app on your own PC it stays hidden, where https://willtoon.com/source is a blank

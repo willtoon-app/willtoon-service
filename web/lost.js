@@ -7,11 +7,11 @@
   "use strict";
   // headline, sentence, start page, free tools, guides
   var WORDS = {
-    "de": ["Seite nicht gefunden", "Der Link ist vielleicht alt oder unvollständig, aber du kannst hier weitermachen.", "Startseite", "Kostenlose Tools (Englisch)", "Ratgeber (Englisch)"],
+    "de": ["Seite nicht gefunden", "Der Link ist vielleicht alt oder unvollständig, aber du kannst hier weitermachen.", "Startseite", "Kostenlose Tools", "Ratgeber"],
     "es": ["Página no encontrada", "Puede que el enlace sea antiguo o esté incompleto, pero puedes seguir desde aquí.", "Página de inicio", "Herramientas gratuitas", "Guías"],
     "fr": ["Page introuvable", "Le lien est peut-être ancien ou incomplet, mais vous pouvez continuer à partir d'ici.", "Accueil", "Outils gratuits", "Guides"],
     "id": ["Halaman tidak ditemukan", "Tautannya mungkin sudah lama atau kurang lengkap, tapi Anda bisa lanjut dari sini.", "Beranda", "Alat gratis", "Panduan"],
-    "it": ["Pagina non trovata", "Il link potrebbe essere vecchio o incompleto, ma puoi continuare da qui.", "Pagina iniziale", "Strumenti gratuiti (inglese)", "Guide e consigli (inglese)"],
+    "it": ["Pagina non trovata", "Il link potrebbe essere vecchio o incompleto, ma puoi continuare da qui.", "Pagina iniziale", "Strumenti gratuiti", "Guide e consigli"],
     "ja": ["ページが見つかりません", "リンクが古いか、途中で切れているかもしれませんが、ここから先に進めます。", "トップページ", "無料ツール", "ガイド"],
     "ko": ["페이지를 찾을 수 없어요", "링크가 오래되었거나 일부가 빠졌을 수 있지만, 여기에서 계속할 수 있어요.", "홈으로", "무료 도구", "가이드"],
     "pl": ["Nie znaleziono strony", "Link może być stary albo niepełny, ale stąd możesz przejść dalej.", "Strona główna", "Darmowe narzędzia (ang.)", "Poradniki (ang.)"],
@@ -22,7 +22,7 @@
     "zh-hans": ["找不到页面", "链接可能已过期或不完整，但你可以从这里继续。", "首页", "免费工具", "指南"],
     "zh-hant": ["找不到頁面", "連結可能已過期或不完整，但你可以從這裡繼續。", "首頁", "免費工具（英文）", "指南（英文）"]
   };
-  var IN_ENGLISH = ["de", "it", "pl", "uk", "zh-hant"];   // no guides of their own: the two buttons lead to the English list and say so
+  var IN_ENGLISH = ["pl", "uk", "zh-hant"];   // no guides of their own: the two buttons lead to the English list and say so
 
   function known(c) { return c === "en" || Object.prototype.hasOwnProperty.call(WORDS, c); }
   // a language tag -> the page's language (the mapping of web/lang_boot.js)

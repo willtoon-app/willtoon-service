@@ -29,6 +29,8 @@ en/tools/empty-bubbles.html	{{SITE}}
 en/tools/convert-comic-files.html	{{SITE}}
 en/tools/text-into-bubbles.html	{{SITE}}
 en/tools/cut-join-webtoons.html	{{SITE}}
+de/guides/index.html	{{SITE}}
+de/guides/manga-uebersetzen.html	{{SITE}}
 es/guides/index.html	{{SITE}}
 es/guides/tipos-de-globos.html	{{SITE}}
 fr/guides/index.html	{{SITE}}
@@ -43,6 +45,8 @@ ja/tools/empty-bubbles.html	{{SITE}}
 ja/tools/cut-join-webtoons.html	{{SITE}}
 ja/tools/text-into-bubbles.html	{{SITE}}
 ja/tools/convert-comic-files.html	{{SITE}}
+it/guides/index.html	{{SITE}}
+it/guides/tradurre-un-manga.html	{{SITE}}
 ja/guides/fukidashi-sozai.html	{{SITE}}
 ja/guides/manga-koukaon-eigo.html	{{SITE}}
 ko/guides/index.html	{{SITE}}

@@ -273,6 +273,7 @@ function mgRenderJobs() {
     add.onclick = () => { const dz = $("#mg-drop"); dz.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); dz.focus({ preventScroll: true }); };
   }
   /* hosted */
+  window.scUnder?.();   // signed in: the samples under the place for the files, while there is no project (web/showcase.js)
   // (your own PC: the samples' shelf under the line, web/showcase.js)
   // signed out: the projects are not gone, they show after signing in
   const out = document.body.classList.contains("signed-out"), none = out ? "si.list" : "list.empty", mark = out ? " mg-out" : "";
@@ -1138,7 +1139,7 @@ function mgWipe() {
   ["#mg-now-count", "#mg-title-view", "#mg-pair", "#mgr-title", "#mgr-pageno", "#mgr-status", "#mg-looks-text", "#mg-left-text", "#mgr-left-text", "#mg-src-times"].forEach((s) => { $(s).textContent = ""; });
   ["#mg-looks", "#mg-left", "#mgr-left", "#mg-src-times"].forEach((s) => { $(s).hidden = true; });
   delete $("#mg-units").dataset.pg;   // (which project's page the lines were of: web/lines.js)
-  $("#mg-now").classList.remove("busy", "folded"); $("#mg-now-fold").hidden = true;
+  $("#mg-now").classList.remove("busy", "folded"); $("#mg-now").hidden = true; $("#mg-now-fold").hidden = true;
   $("#mg-viewer").hidden = true; $("#mg-noview").hidden = false;
   MG.dirty.clear();
 }

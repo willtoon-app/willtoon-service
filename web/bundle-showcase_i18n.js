@@ -1453,6 +1453,24 @@ function scShelf(ul) {
   ul.append(li);
 }
 
+/* hosted */
+// signed in, no project yet: the same samples under the place for the files (index.html #nc-samples), once the list was
+// read. They step aside for a chosen file and for the first project (also one that only another browser can open)
+function scUnder() {
+  const box = document.getElementById("nc-samples");
+  if (!box) return;
+  const on = typeof inCloud === "function" && inCloud() && !CLOUD.guest && !scSignedOut() && !!MG.info && !MG.jobs.length
+    && !MG.files.length && !KEYS.shut.length;
+  if (on && !SC.index) { scLoad().then(() => { if (SC.index) scUnder(); }); return; }
+  box.hidden = !on || !SC.index.length;
+  if (box.hidden) { box.replaceChildren(); return; }
+  if (box.firstChild?.textContent === sct("shelf.h")) return;   // (drawn already, in the page's words)
+  const h = scEl("h2", "", sct("shelf.h")); h.id = "nc-samples-h";
+  box.replaceChildren(h, scEl("p", "sc-note", sct("shelf.note")), scCards());
+}
+window.scUnder = scUnder;
+/* /hosted */
+
 // Samples in the bottom bar (showcase.css hides it signed out, where the strip is in sight): the chooser of every sample
 function scBar() {
   const top = document.querySelector("#legal-foot .ab-top");

@@ -31,6 +31,7 @@ const enc = encodeURIComponent;
 /** Any failure of the page's functions -> a ToolError the agent can act on. */
 export function toolErr(e) {
   if (e instanceof ToolError) return e;
+  if (e?.short) e = e.short;   // (too few credits: the tab's account box says it, cloud.js cloudTask; the agent gets the refusal itself)
   if (e?.stale) return new ToolError("not_signed_in", "the Willtoon tab signed out or changed account; nothing more was done");
   if (e?.cancelled) return new ToolError("refused", "the person did not accept the price shown in their tab: nothing was sent, changed or charged; ask them before you try it again");
   if (typeof WTCrypto !== "undefined" && e instanceof WTCrypto.CryptError)

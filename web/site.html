@@ -493,7 +493,7 @@ button.mg-j-open:focus-visible { outline: none; }
 .mg-now.folded .mg-now-fin { display: none; }
 @media (max-width: 760px) {
   .mg-now.folded { padding: 8px 10px; max-height: none; }
-  .mg-now.folded .mg-now-wait, .mg-now.folded .mg-now-what { display: none; }
+  .mg-now.folded :is(.mg-now-wait, .mg-now-what, .is-ask) { display: none; }
   .mg-now.folded .mg-now-it.is-run { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 2px 0 0; }
   .mg-now.folded .mg-now-it.is-run .mg-now-t { grid-column: 1 / -1; grid-row: 1; }
   .mg-now.folded .mg-now-it.is-run .mg-now-s { grid-column: 1; grid-row: 2; }
@@ -515,6 +515,7 @@ button.mg-j-open:focus-visible { outline: none; }
 .mg-now-sec { font-size: 12px; color: var(--ink3); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; margin-top: 8px; }
 .mg-now-it.st-done .mg-now-s { color: var(--ink2); }
 .mg-now-it .mg-j-err { grid-column: 1 / -1; }
+.mg-now-ask { grid-column: 1 / -1; justify-self: start; margin: 4px 0; }
 .mg-now-x { padding: 2px 8px; }
 .mg-main { min-width: 0; }
 .mg-empty { color: var(--ink3); padding: 48px 24px; text-align: center; font-size: 16px; }
@@ -728,6 +729,7 @@ body.cloud #llm-chip { display: none; }
 .keep-box .overlay-head h2 { white-space: normal; overflow-wrap: anywhere; }
 .keep-name { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .keep-text { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
+#keep-read { flex-basis: 100%; }
 .keep-btns button { flex: 1 1 auto; min-width: 0; min-height: 44px; justify-content: center; text-align: center; white-space: normal; overflow-wrap: anywhere; }
 @media (max-width: 520px) { .si-row.keep-btns .primary.sm, .si-row.keep-btns .ghost.sm { min-height: 44px; } }
 .mg-j-keep { margin-top: 4px; font-size: 12.5px; color: var(--ink2); overflow-wrap: anywhere; }
@@ -739,12 +741,12 @@ body.cloud #llm-chip { display: none; }
 .keep-banner { margin: 6px 0 12px; padding: 9px 12px; border: 1px solid var(--accent-line); border-left: 4px solid var(--accent);
   border-radius: 10px; background: var(--accent-soft); color: var(--ink); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
 @media (forced-colors: active) { .keep-cd.keep-crit, .keep-banner { border: 1px solid CanvasText; } }
-#rd-more.keep-warn, #keep-dl.keep-warn { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--warn); }
-#rd-more.keep-crit, #keep-dl.keep-crit { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
+:is(#rd-more, #rd-save, #keep-dl).keep-warn { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--warn); }
+:is(#rd-more, #rd-save, #keep-dl).keep-crit { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
 #mg-download.keep-warn { color: var(--warn); font-weight: 700; box-shadow: inset 3px 0 0 var(--warn); }
 #mg-download.keep-crit { color: var(--accent); font-weight: 700; box-shadow: inset 3px 0 0 var(--accent); }
 @media (forced-colors: active) {
-  #rd-more.keep-warn, #rd-more.keep-crit, #keep-dl.keep-warn, #keep-dl.keep-crit, #mg-download.keep-warn, #mg-download.keep-crit { outline: 2px dashed CanvasText; outline-offset: 2px; }
+  :is(#rd-more, #rd-save, #keep-dl, #mg-download):is(.keep-warn, .keep-crit) { outline: 2px dashed CanvasText; outline-offset: 2px; }
 }
 .acct-msg { background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; gap: 3px; }
 .acct-line { font-size: 15px; }
@@ -1229,7 +1231,7 @@ html.guarded #load-note, html.up #load-note { display: none; }
 .rp-all { font-weight: 600; }
 @media (pointer: coarse) { .rp-tick { min-height: 44px; } }
 </style>
-<script src="/static/bundle-account_i18n.js?v=9777840a548b18dc" integrity="sha384-dqaOGlapKtSmijRA/Ix2EygNTpnPMpa+11D9WK69nODQQTM8xS3T9PdR46ZXsgtZ" crossorigin="anonymous"></script>
+<script src="/static/bundle-account_i18n.js?v=42cdd97733535156" integrity="sha384-LZQ5fSuMZHa+dsejtY20G5PkzWRGiJdR64U6Ot9304JwiH/Ka2DKNEytjtk3Xik0" crossorigin="anonymous"></script>
 <!-- hosted -->
 <!-- account screens: the looks of sign-in, the password box, your pages, refund and claim (web/account.css) -->
 
@@ -1250,18 +1252,18 @@ html.guarded #load-note, html.up #load-note { display: none; }
 <!-- the language packs (de, es, fr, id, it, pl, pt, ru, uk, vi, zh-hans, zh-hant; web/i18n.js i18nLoadPack): type="text/plain" means a browser never
      fetches or runs them; deploy/make_release.py still writes each integrity below, and i18nLoadPack copies it onto the real
      <script> it adds when the visitor chooses that language, so a visitor never downloads a language they do not use. -->
-<script type="text/plain" data-lang-pack="de" src="/static/i18n/de.js" integrity="sha384-PtHwsTMutuZqsbxyfIOdwezpkOLULiSV3PiZDgwLCTZWb80I63aqfokJ0kH8uFzs" crossorigin="anonymous"></script>
-<script type="text/plain" data-lang-pack="es" src="/static/i18n/es.js" integrity="sha384-huMXGBqRDumG4lW2V5mj04GyhVo3FzN4udmrlX0Un9oQpXTmktEJWk36ZXnC2g8b" crossorigin="anonymous"></script>
-<script type="text/plain" data-lang-pack="fr" src="/static/i18n/fr.js" integrity="sha384-m8Z8fg8InJ6+lkhJZ1udqSIqdmgwo5wPtBbWtxJA9ib5hcU3WP80zV590TUELNt4" crossorigin="anonymous"></script>
-<script type="text/plain" data-lang-pack="id" src="/static/i18n/id.js" integrity="sha384-jd8qSWF/It2/RaLMDsSkndRdDv+2nzDqg5tHCVFaQnay0qexxwASBl1aAyfrQ8Le" crossorigin="anonymous"></script>
-<script type="text/plain" data-lang-pack="it" src="/static/i18n/it.js" integrity="sha384-WHT5htO4NhFv2DozyhpdT92ZkozIhnMRUto+Jli2nhACKhw2D2iKWUwaiBuSYdBj" crossorigin="anonymous"></script>
-<script type="text/plain" data-lang-pack="pl" src="/static/i18n/pl.js" integrity="sha384-wICbC20unPhKYHsiU0SbtsALaCuUPi0L98GJjFmv4mquYTfK4TlQxqUTs7QYtaEj" crossorigin="anonymous"></script>
-<script type="text/plain" data-lang-pack="pt" src="/static/i18n/pt.js" integrity="sha384-qam3SHJyDmKi6YWBT+Pbk5L6WNn9/ggrmJG/0T+v7Hp6XFAc7nOuaVo8DY1yFAq8" crossorigin="anonymous"></script>
-<script type="text/plain" data-lang-pack="ru" src="/static/i18n/ru.js" integrity="sha384-WF4nastlpsWFLoAkOP9KgRtpEl/5GfplCFYWRh2zpUlMPgz6wviLJrn6OTm46U+t" crossorigin="anonymous"></script>
-<script type="text/plain" data-lang-pack="uk" src="/static/i18n/uk.js" integrity="sha384-LXo7cOY2xS3KZBM9n7137EzsGQSlFiTs5/YCZi01kzwkRvCNbmHFXemc1fVz5K9x" crossorigin="anonymous"></script>
-<script type="text/plain" data-lang-pack="vi" src="/static/i18n/vi.js" integrity="sha384-l6rGDS9Aw1f8a/6f+9c9aSa/ZuV9F4DU65cEyObkxL4TBNA/jm/FUChQ9jDKOBQc" crossorigin="anonymous"></script>
-<script type="text/plain" data-lang-pack="zh-hans" src="/static/i18n/zh-hans.js" integrity="sha384-CW4hl32gZGExecq8TSFU23qNkdk3b6mE818yMDim2IfXOm4jsQ1IjJHSUauKC+fK" crossorigin="anonymous"></script>
-<script type="text/plain" data-lang-pack="zh-hant" src="/static/i18n/zh-hant.js" integrity="sha384-DOwAWHkdEYVn9JD0R+FrnCqPxh82s5bJ/i2o1QPn6w5wK77LLLGp6GzPakw4GPRD" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="de" src="/static/i18n/de.js" integrity="sha384-I04UzEsEoXYafoglytK2JRptFwCoYtuMrJcjsmlSKf1H44wtM4zQx2AtVcsmWKGX" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="es" src="/static/i18n/es.js" integrity="sha384-PAhQn2kJq4UGvd6dc0gaHS20z0X1iYxQO3FCvJj2TuDR/U8JYS2BUNr0++0zzq7z" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="fr" src="/static/i18n/fr.js" integrity="sha384-ULdKHr9SXQXAFSKBj50kg+HHB+w61ffUWEOW1tZQLFxCGAE78pVWtfvBqH/P+ois" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="id" src="/static/i18n/id.js" integrity="sha384-k061YlLiNp1+TUrTTlftKWL2Bs49/vKC2OWFsIOorRacb0pfHzb8hUQ7N9yF/dhz" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="it" src="/static/i18n/it.js" integrity="sha384-ofaXBybcUfKK8RV1IuxB2GUna6ZMQ3vbFiS5/+u4R/CH75bSU/qvuueGv6JuIzSL" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="pl" src="/static/i18n/pl.js" integrity="sha384-1nE6CpmLjlm6+xcAkFRfHtVU16LqnAHXhFHZnpModR4DPxhlkjb8f3EH1RRqXp5n" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="pt" src="/static/i18n/pt.js" integrity="sha384-YKZDtppcpa6aClRq6sLiOVDDVa5z8E/QsoQD1SwudqfbeaIvwr8IJAQxHaarjWm/" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="ru" src="/static/i18n/ru.js" integrity="sha384-UK8QpB1z6tA7gRKmXv5RAeO1wigp0oHCrftF6XcQ4cPBVfcrjj5KEis9I9L+1W+j" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="uk" src="/static/i18n/uk.js" integrity="sha384-JrzPUkgNoGZscszdQ6sw4kIgAh5YsTnxHFOav6eRKXM+A6obVFeqQfqXTqWUNgS5" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="vi" src="/static/i18n/vi.js" integrity="sha384-tW6Va5DZYZA5Hw8FeZYPzrcKwM64SeacEB5PnJyDByLrTXsoLZSJeTU6ylRn9AIz" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="zh-hans" src="/static/i18n/zh-hans.js" integrity="sha384-egGhPSeEHoDhC5yjtB6zo83hQimUzBaMWwXWx8nUC1wrpkXYSywmRl/V8oPbBtb0" crossorigin="anonymous"></script>
+<script type="text/plain" data-lang-pack="zh-hant" src="/static/i18n/zh-hant.js" integrity="sha384-jsC0FPFmrbmbNxN30SwWn8t8YSdbcY3Tae3xf2Y0jfpsHszHTjr1kDWiprFB0Fwc" crossorigin="anonymous"></script>
 <!-- /language packs -->
 <!-- page language before the first paint (web/lang_boot.js) -->
 <script src="/static/bundle-lang_boot.js?v=55a960d78b69c827" integrity="sha384-ljaTENST+E0+wzS8jDgGLLEzumDnmDvDEveSbw8QaS1QFOr686f2A/BcJRVRrWil" crossorigin="anonymous"></script>
@@ -1315,6 +1317,7 @@ html.guarded #load-note, html.up #load-note { display: none; }
   <!-- ✎ Edit mode's tool row on a phone (web/reader.js): the lines list, the pen, Apply's tick -->
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/></symbol>
   <symbol id="i-brush" viewBox="0 0 24 24"><path d="M14.5 4.5 19.5 9.5 11 18l-5-5zM6 13l-2.5 6.5L10 17"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3" fill="currentColor"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></symbol>
 </svg>
@@ -1535,17 +1538,17 @@ html.guarded #load-note, html.up #load-note { display: none; }
                   <button type="button" class="rd-mi" id="mg-hide" data-i18n="pgact.hide" data-i18n-title="pgact.hideTitle" title="Leave this page out of the reader, the .cbz and every export; its files stay in the project, and Show again brings it back">Hide this page</button>
                   <button type="button" class="rd-mi danger" id="mg-page-delete" data-i18n="pgact.delete" data-i18n-title="pgact.deleteTitle" title="Remove this page and all its files from the project; this cannot be undone">Delete this page for good</button>
                   <hr>
-                  <a class="rd-mi" id="mg-download" download data-i18n="view.download" data-i18n-title="view.downloadTitle" title="All translated pages as one .cbz file (a zip of PNG pages; comic readers open it)">Download .cbz</a>
+                  <a class="rd-mi rd-file" id="mg-download" download data-i18n="view.download" data-i18n-title="view.downloadTitle" title="All translated pages as one .cbz file (a zip of PNG pages; comic readers open it)">Download .cbz</a>
                   <!-- hosted -->
                   <!-- the online service only (web/cloud.js cloudZip "zip"): the .cbz's pages as a plain .zip of PNG pictures; on your own PC it is in Export -->
-                  <button type="button" class="rd-mi" id="mg-download-zip" hidden data-i18n="view.downloadZip" data-i18n-title="view.downloadZipTitle" title="All translated pages as PNG pictures in one .zip file (the same pages as the .cbz)">Pages as pictures (.zip)</button>
-                  <button type="button" class="rd-mi" id="mg-download-jpg" hidden data-i18n="ex.jpg" data-i18n-title="ex.jpgNote" title="The same pages as JPG pictures. The file is much smaller, and you will hardly see a difference. Some websites only take JPG.">Pages as JPG (.zip, smaller file)</button>
-                  <button type="button" class="rd-mi" id="mg-pdf" hidden data-i18n="view.downloadPdf" data-i18n-title="view.downloadPdfTitle" title="The same translated pages as one PDF file (lossless; opens right to left for a manga project)">Pages as one PDF (.pdf)</button>
+                  <button type="button" class="rd-mi rd-file" id="mg-download-zip" hidden data-i18n="view.downloadZip" data-i18n-title="view.downloadZipTitle" title="All translated pages as PNG pictures in one .zip file (the same pages as the .cbz)">Pages as pictures (.zip)</button>
+                  <button type="button" class="rd-mi rd-file" id="mg-download-jpg" hidden data-i18n="ex.jpg" data-i18n-title="ex.jpgNote" title="The same pages as JPG pictures. The file is much smaller, and you will hardly see a difference. Some websites only take JPG.">Pages as JPG (.zip, smaller file)</button>
+                  <button type="button" class="rd-mi rd-file" id="mg-pdf" hidden data-i18n="view.downloadPdf" data-i18n-title="view.downloadPdfTitle" title="The same translated pages as one PDF file (lossless; opens right to left for a manga project)">Pages as one PDF (.pdf)</button>
                   <!-- /hosted -->
                   <!-- the script, the cleaned pages and the layered PSDs: opens the #ex box (web/exports.js; shown as the .cbz is) -->
-                  <button type="button" class="rd-mi" id="ex-open" hidden aria-haspopup="dialog" aria-controls="ex" data-i18n="ex.open" data-i18n-title="ex.openTitle" title="The script, the cleaned pages and layered Photoshop files of this project">Export</button>
+                  <button type="button" class="rd-mi rd-file" id="ex-open" hidden aria-haspopup="dialog" aria-controls="ex" data-i18n="ex.open" data-i18n-title="ex.openTitle" title="The script, the cleaned pages and layered Photoshop files of this project">Export</button>
                   <!-- the whole project as one .willtoon file (web/projfile.js; its words are set there) -->
-                  <button type="button" class="rd-mi" id="mg-save-file" hidden><span></span><small class="rd-mi-type">.willtoon</small></button>
+                  <button type="button" class="rd-mi rd-file" id="mg-save-file" hidden><span></span><small class="rd-mi-type">.willtoon</small></button>
                   <hr>
                   <button class="rd-mi danger" id="mg-delete" data-i18n-title="view.deleteTitle" data-i18n-aria="view.deleteTitle" title="Delete this project" aria-label="Delete this project"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg><span data-i18n="view.deleteTitle">Delete this project</span></button>
                 </div>
@@ -1594,9 +1597,10 @@ html.guarded #load-note, html.up #load-note { display: none; }
           <div class="rd-body" id="rd-body">
             <div class="rd-col">
               <div id="mg-stage" class="mg-stage"></div>
-              <!-- 📖 Reader mode and ✎ Edit mode: two big labelled buttons under the page (under both pages in Side by side);
-                   Alt + R / R, Alt + E. Edit mode is a full window too (#ed below, web/reader.js edOpen) -->
-              <div class="rd-read-row" id="mg-read-row"><button type="button" class="primary rd-read" id="mg-read" data-i18n-title="view.readTitle" title="Read the project page by page in a full-window reader (Alt + R; Esc closes it)" aria-keyshortcuts="Alt+R"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg><span data-i18n="view.read">Reader mode</span></button><button type="button" class="rd-read rd-edit" id="rd-edit" aria-keyshortcuts="Alt+E"><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg><span id="rd-edit-label">Edit mode</span></button></div>
+              <!-- 📖 Reader mode and ✎ Edit mode: two big labelled buttons under the page (under both pages in Side by side; on a phone over it);
+                   Alt + R / R, Alt + E. Edit mode is a full window too (#ed below, web/reader.js edOpen). Beside them, once a
+                   page is finished, Download: the files of the ⋯ menu (.rd-file) at this button (web/reader.js rdMenu) -->
+              <div class="rd-read-row" id="mg-read-row"><button type="button" class="primary rd-read" id="mg-read" data-i18n-title="view.readTitle" title="Read the project page by page in a full-window reader (Alt + R; Esc closes it)" aria-keyshortcuts="Alt+R"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg><span data-i18n="view.read">Reader mode</span></button><button type="button" class="rd-read rd-edit" id="rd-edit" aria-keyshortcuts="Alt+E"><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg><span id="rd-edit-label">Edit mode</span></button><button type="button" class="rd-read rd-edit" id="rd-save" aria-expanded="false" aria-controls="rd-menu" hidden><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg><span data-i18n="view.save">Download</span></button></div>
               <!-- changes kept for later when Edit mode closed: one quiet line, and the way back (web/reader.js edKeptRender) -->
               <p class="ed-kept" id="ed-kept" role="status" hidden><span id="ed-kept-w"></span> <span aria-hidden="true">·</span> <button type="button" class="link" id="ed-kept-go"></button></p>
             </div>
@@ -2131,13 +2135,12 @@ html.guarded #load-note, html.up #load-note { display: none; }
      browser cannot keep the mark); Esc = Later. Both downloads are the project's own (cloud.js cloudZip: .cbz, or .zip). -->
 <div id="keep-ask" class="overlay" hidden>
   <div class="overlay-box si-box keep-box" role="dialog" aria-modal="true" aria-labelledby="keep-h2" aria-describedby="keep-name keep-text keep-more">
-    <div class="overlay-head"><h2 id="keep-h2" data-i18n="keep.h">Your comic is ready. Download it now?</h2></div>
+    <div class="overlay-head"><h2 id="keep-h2" data-i18n="keep.h">Your comic is ready.</h2></div>
     <p class="keep-name" id="keep-name"></p>
     <p class="keep-text" id="keep-text"></p>
     <p class="keep-text" id="keep-more" hidden></p>
-    <p class="keep-text" id="keep-note" data-i18n="keep.note" hidden>To go on editing later, save the .willtoon file. The other downloads hold only the finished pages.</p>
-    <div class="si-row keep-btns"><button class="primary sm" id="keep-dl" type="button" data-i18n="keep.download">Download now (.cbz)</button>
-      <button class="ghost sm" id="keep-read" type="button" data-i18n="keep.read">Read it</button>
+    <div class="si-row keep-btns"><button class="primary sm" id="keep-read" type="button" data-i18n="keep.read">Read it</button>
+      <button class="ghost sm" id="keep-dl" type="button" data-i18n="keep.download">Download now (.cbz)</button>
       <button class="ghost sm" id="keep-zip" type="button" data-i18n="view.downloadZip">Pages as pictures (.zip)</button>
       <button class="ghost sm" id="keep-pdf" type="button" data-i18n="view.downloadPdf">Pages as one PDF (.pdf)</button>
       <button class="ghost sm" id="keep-later" type="button" data-i18n="keep.later">Later</button></div>
@@ -2581,7 +2584,7 @@ html.rd-sheet { scroll-padding-bottom: calc(56vh + 64px); }
 .rd-more svg { width: 18px; height: 18px; fill: currentColor; }
 .rd-menu { position: fixed; left: 10px; top: 10px; z-index: 40; width: 270px; padding: 6px; overflow: auto; overscroll-behavior: contain; background: var(--card);
   border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh2); display: flex; flex-direction: column; }
-.rd-menu[hidden], .rd-menu [hidden] { display: none !important; }
+.rd-menu[hidden], .rd-menu [hidden], .rd-menu.files > :not(.rd-file) { display: none !important; }
 .rd-menu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 0; width: 100%; }
 .rd-menu hr + hr, .rd-menu hr:first-child, .rd-menu hr:last-child { display: none; }
 .rd-mi { display: flex; width: 100%; gap: 10px; align-items: center; border: 0; background: none; padding: 9px 10px; border-radius: 8px;
@@ -2667,10 +2670,15 @@ html.rd-sheet { scroll-padding-bottom: calc(56vh + 64px); }
     border-radius: 20px 20px 0 0; padding: 8px 14px 14px; box-shadow: 0 -8px 30px rgba(0,0,0,.2); }
   .rd-card::before { content: ""; display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--rd-field); margin: 0 auto 8px; }
   .rd-ic { width: 44px; height: 44px; }
-  .rd-read-row { margin-top: 12px; }
-  .rd-read-row { flex-wrap: wrap; gap: 8px; }
+  .rd-body > .rd-col { display: flex; flex-direction: column; }
+  .rd-col > :is(.rd-read-row, .ed-kept) { order: -1; }
+  .rd-read-row { margin: 0 0 10px; flex-wrap: wrap; gap: 8px; }
   .rd-read { flex: 1 1 0; min-width: min-content; padding: 10px 12px; white-space: normal; }
   .rd-read.rd-edit { padding: 9px 11px; }
+  .rd-read-row.three { gap: 6px; }
+  .rd-read-row.three .rd-read { padding: 10px 4px; font-size: 15px; }
+  .rd-read-row.three .rd-read.rd-edit { padding: 9px 2px; }
+  .rd-read-row.three .ico { display: none; }
   .rd-read > span { min-width: min-content; overflow-wrap: break-word; }
   html.rd-sheet body { padding-bottom: calc(56vh + 64px); }
 }
@@ -3889,17 +3897,17 @@ html.ed-phone .ed-grp #mg-apply:has(.ap-p) { min-width: min-content; }
   .agent-live { top: 64px; }
 }
 </style>
-<script src="/static/bundle-i18n.js?v=535491dab5398b2c" integrity="sha384-x06UrEsKURZ3zXdsBHDWHjJwUDLvZjWlqxtuMroFyon1V1EOvAjyon1eH2quXcTP" crossorigin="anonymous"></script>
+<script src="/static/bundle-i18n.js?v=db525d1747077f9c" integrity="sha384-sPCzY2SWktp8b1OsDiJ0QHPKIXpCrq3R7m/nAc0wufmfFXpTdg7sBY/JlNt9II1S" crossorigin="anonymous"></script>
 <script src="/static/bundle-pdfwrite.js?v=29574d5edc423b65" integrity="sha384-vXnH1QJbcA6Kt9maJQCXReIkg+y+CJ369J+07B2d9Key+PGkAvLBbQEbf9DYuPpL" crossorigin="anonymous"></script>
-<script src="/static/bundle-cloud.js?v=baa37aee5e7b8e3a" integrity="sha384-9T812642up/NOxbRcop1rejb755tOt+7qrsz+3n6AKys41PT+7/AsR39fCJXqjHl" crossorigin="anonymous"></script>
-<script src="/static/bundle-projects.js?v=475eaad98148103e" integrity="sha384-aT8hPTktoTqO0cPw7P3MGT7v2F9zVISBEIri2wrLKq2Ll2KjvHKzo9E74x03so6K" crossorigin="anonymous"></script>
+<script src="/static/bundle-cloud.js?v=c1d8533e7ee22ae9" integrity="sha384-3gIg14MKa4IkaneLdqI7osprkB8GB8UTaVvg3mmJiKsxpeW9rT3dLoiQ8cJidn3C" crossorigin="anonymous"></script>
+<script src="/static/bundle-projects.js?v=0b965fc1405b1b47" integrity="sha384-w9PJjN4bAUUzBNxJEOTt6u154djLqsH80TItHrvL5EW8pL6u1PV5i8HQU90dqNVH" crossorigin="anonymous"></script>
 <script src="/static/bundle-redo_pages.js?v=1d5b0f83a13a7244" integrity="sha384-H2HwP7XtipRatZpwM8pxWfOutnrzQY/BXssrGJXL6LqUsjY6BN5/3ecmA6/gapUC" crossorigin="anonymous"></script>
 <script src="/static/bundle-lines.js?v=25fdb74e9bdfa30d" integrity="sha384-0lLqn+qIp5WwlaiO08KorY+XGKEQCckGAH7bc1sNonNRdPodU4EIZO9WSouefB8a" crossorigin="anonymous"></script>
 <script src="/static/bundle-collect.js?v=7eab7f4ca8d759d5" integrity="sha384-1DIFH+ih/MTAqq45StwRJ4zcHYnmZR2lCu4F37rlV/6qg2iIGKw3MPsETTE5zl80" crossorigin="anonymous"></script>
-<script src="/static/bundle-newproject.js?v=a839a119657a62df" integrity="sha384-TgtlLp3ZIAjvhOCxu6vzne4h6qDxiP2sx1GUbMTfePPHQwKOzhX60p1oiu1z/B9M" crossorigin="anonymous"></script>
-<script src="/static/bundle-projfile.js?v=41c8a3d7d657b3c4" integrity="sha384-25amupalV5BagVNPewyTweL0dHeZVapWZ2cfXfwj81yIge+zDWq7DSLSG6M7uWHt" crossorigin="anonymous"></script>
-<script src="/static/bundle-reader.js?v=8624b52ba2bec3c9" integrity="sha384-VY2AsrHuW7j0EJVWuFPsaaS2hvxryFAo1cgMhhzr7DIsHrAg2TapVD7JZKvBRc+0" crossorigin="anonymous"></script>
-<script src="/static/bundle-settings_i18n.js?v=98af614542f9f813" integrity="sha384-rFW0M3UO9mybS3uPgJnubLk+0sO1IbonyyfVtCulnkmjKT852TNj0Pd/WRBVpUoi" crossorigin="anonymous"></script>
+<script src="/static/bundle-newproject.js?v=682f384b8997de28" integrity="sha384-gsPf5kE3GIVSxgnCJ6EutJD8cuwdskq1FGpPQKWgg3QzO73dJE6AWhZqB3tqP/q1" crossorigin="anonymous"></script>
+<script src="/static/bundle-projfile.js?v=34590eca79e20cdb" integrity="sha384-Yq0rQ1mR+eQ9Py/t2CYpHPVYpv9+z7qzpRzPecdgoXlZ3VaoDM5PB7jeSQWKI6gK" crossorigin="anonymous"></script>
+<script src="/static/bundle-reader.js?v=5104f98fe20afaed" integrity="sha384-YWoAWwBSk7irSrjrilcpEJkUmPkb1bPcfdKIW0dkFLIkzngq5Oyw/wqYuJgxB3WT" crossorigin="anonymous"></script>
+<script src="/static/bundle-settings_i18n.js?v=13e0535e413a6d2a" integrity="sha384-s1C6e6ELqUt02tHvG+BnQ6luyl0o1MKtV4MajvZlt5Jql2fdriI6cMvS3xnrFO/e" crossorigin="anonymous"></script>
 <!-- a project name's cap (the same rule as the server's transapp/namecap.py) -->
 
 <!-- hosted -->
@@ -4174,7 +4182,7 @@ body.sc-mode #signin { display: none; }
 }
 </style>
 <script src="/static/bundle-contact_i18n.js?v=be0847defecbcccd" integrity="sha384-0FveZH9/2sg8i5ZM0/T1rTQ7OfrLsVL9D+PiQkmZttqwDt+S4dFFnMrXVszqndGe" crossorigin="anonymous"></script>
-<script src="/static/bundle-showcase_i18n.js?v=c282761f7bb4af08" integrity="sha384-emmdVGESkryZM+NWxSAlm9vuf66fyQcZ0xit+dcuzJvT/sgqUqj72Tg8d/IAQzj1" crossorigin="anonymous"></script>
+<script src="/static/bundle-showcase_i18n.js?v=f2e89020ffc58556" integrity="sha384-HyGEuiv4ciTzawpB/GJRLRCO6CPbLhlc5y6plOgMqNwm6qjykW5tfzhzZ/OlqLsZ" crossorigin="anonymous"></script>
 <!-- /hosted -->
 <!-- hosted -->
 <!-- the seller's line of the bottom bar on a Korean page (web/seller_line.js): empty until real payments are on -->

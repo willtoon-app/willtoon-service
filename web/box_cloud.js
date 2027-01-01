@@ -501,6 +501,15 @@ window.boxTaskAgain = async (id, route, fields, clear, e) => {
   }
   return null;
 };
+// cloud.js cloudTask, the refusal "not enough credits" of a change somebody made in this tab: the account box says how many are
+// missing and when the free ones come back, as for a new project; nothing was sent, what was typed stays. The person's AI agent
+// gets the refusal itself, and so do the price window and the start, which open the account box themselves. -> was it opened?
+window.boxTaskShort = (route, fields, clear, e) => {
+  if (!boxFeat() || e?.status !== 402 || e.body?.code !== "not_enough_credits" || fields?.who === "agent") return false;
+  if (!["edit", "redo", "resume"].includes(route) || (clear && "quote" in clear)) return false;
+  acctShow({ credits: boxWhole(e.body.credits), left: boxWhole(e.body.available), from: "fix" }); cloudAcctLoad();
+  return true;
+};
 // translator.js trAct("gemma"), before anything is sent: the switch to Gemma 4 holds the view's next_switch, so it is
 // asked first with those numbers. The Worker keeps the confirmed boxes at the rate they were confirmed at (box.js
 // rule (c)), which the question says. -> the {credits, up_to} the person saw (yes, or nothing to ask: no hold; up_to 0:
@@ -623,11 +632,12 @@ window.boxRender = () => {
   boxHeadRender(j);
   window.boxApplyLabel();
   const q = document.getElementById("box-quote");
+  if (q && !q.hidden && BOXC.quoteOf === j.id && boxHideRuns(j)) return;   // (a page is being hidden: the window waits for the new price)
   if (q && !q.hidden && (!boxWaits(j) || BOXC.quoteOf !== j.id)) ovClose("box-quote", false);   // the quote was confirmed or changed elsewhere, or another project is open by now
 };
 // the account leaves the page (projects.js mgWipe): nothing of its prices stays
 window.boxWipe = () => {
-  Object.assign(BOXC, { hist: null, histAt: 0, histKey: "", histBusy: null, headHtml: "", quoteOf: "", quoteAsks: "", quoteOpen: "" });
+  Object.assign(BOXC, { hist: null, histAt: 0, histKey: "", histBusy: null, headHtml: "", quoteOf: "", quoteAsks: "", quoteOpen: "", hides: null, quoteShort: false });
   const q = document.getElementById("box-quote"); if (q) { ovClose("box-quote", false); q.replaceChildren(); }
 };
 
@@ -638,6 +648,7 @@ function boxQuoteBox() {
     box = document.createElement("div"); box.id = "box-quote"; box.className = "overlay"; box.hidden = true;
     document.body.appendChild(box);
     box.addEventListener("click", (e) => { if (e.target === box) ovClose("box-quote"); });
+    OV.onClose["box-quote"] = () => { BOXC.hides = null; };   // (put away while a page is being hidden: it does not come back by itself)
   }
   return box;
 }
@@ -661,6 +672,8 @@ function boxQuoteRender(note = "") {
   const lines = boxQuoteLines(q, b.price), sofar = boxWhole(b.credits);
   const sells = cloudPacks().length > 0;   // no pack on sale: no button that leads to none, the line of the account box
   const more = !!box.querySelector(".box-quote-more")?.open;   // (drawn again while it is open: the open part stays open)
+  const works = BOXC.hides?.id === j.id;   // (a page is being hidden: nothing to press but Later)
+  BOXC.quoteShort = short > 0;
   box.innerHTML = `<div class="overlay-box box-quote-in" role="dialog" aria-modal="true" aria-labelledby="box-quote-h2">
     <div class="overlay-head"><h2 id="box-quote-h2">${esc(t("box.quoteTitle"))}</h2></div>
     ${note ? `<p class="box-quote-note" role="status">${esc(note)}</p>` : ""}
@@ -675,35 +688,38 @@ function boxQuoteRender(note = "") {
     ${old ? `<p class="box-quote-note">${esc(t("box.oldBought"))}</p>` : ""}
     <p class="mg-hint">${esc(t("box.quoteNoRefund"))}</p>
     ${short ? `<p class="mg-hint">${esc(boxMonthReset(sells && !old))}</p>` : ""}
-    ${pages.length ? `<details class="box-quote-pages"><summary>${esc(t("box.quotePerPage"))}</summary>
+    ${pages.length ? `<details class="box-quote-pages"${short ? " open" : ""}><summary>${esc(t("box.quotePerPage"))}</summary>
       <p class="mg-hint">${esc(t("box.quoteHideHint"))}</p>
       <ul>${pages.map((p) => `<li><span>${esc(mgPageName(p.name))} · ${esc(tn("box.quoteLineText", p.n, { boxes: boxF(p.n) }))}</span>
-        <button type="button" class="ghost sm" data-box-hide="${esc(p.name)}">${esc(t("pgact.hide"))}</button></li>`).join("")}</ul></details>` : ""}
+        <button type="button" class="ghost sm" data-box-hide="${esc(p.name)}"${works ? " disabled" : ""}>${esc(t("pgact.hide"))}</button></li>`).join("")}</ul></details>` : ""}
     <details class="box-quote-pages box-quote-more"${more ? " open" : ""}><summary>${esc(t("rf.details"))}</summary>
       <p class="mg-hint">${esc(t("box.quoteUpper"))} ${esc(t("box.quoteFree"))}</p>
       ${short ? "" : `<p class="mg-hint">${esc(boxMonthReset(sells && !old))}</p>`}
       ${lines.length && q.round ? `<p class="mg-hint">${esc(t("box.quoteRounded"))}</p>` : ""}</details>
     <div class="box-quote-go">
-      ${short ? (sells ? `<button type="button" class="primary" id="box-quote-buy">${esc(t("box.quoteBuy"))}</button>` : "")
+      ${works ? `<button type="button" class="primary" disabled>${esc(t("key.working"))}</button><span class="rd-sr" role="status">${esc(t("key.working"))}</span>`
+        : short ? (sells ? `<button type="button" class="primary" id="box-quote-buy">${esc(t("box.quoteBuy"))}</button>` : "")
         : `<button type="button" class="primary" id="box-quote-go"${asks ? " disabled" : ""}>${esc(tn("box.quoteGo", q.credits, { credits: boxF(q.credits) }))}</button>`}
       <button type="button" class="ghost" id="box-quote-later">${esc(t("box.quoteLater"))}</button></div></div>`;
   box.querySelector("#box-quote-later").onclick = () => ovClose("box-quote");
   const go = box.querySelector("#box-quote-go");
   if (go) go.onclick = () => boxQuoteConfirm(go, q);   // (the price on this button, whatever was read since)
   const buy = box.querySelector("#box-quote-buy");
-  if (buy) buy.onclick = () => { ovClose("box-quote", false); acctShow({ credits: q.credits, left: avail }); };
+  if (buy) buy.onclick = () => { ovClose("box-quote", false); acctShow({ credits: q.credits, left: avail, from: boxFrom(j) }); };
   box.querySelectorAll("[data-box-hide]").forEach((el) => el.onclick = () => boxQuoteHide(el, el.dataset.boxHide));
 }
+// which way out the account box names beside buying (boxAcctMsg): pages of this project can be hidden, or there is none
+const boxFrom = (j) => ((j?.pages || []).length > 1 ? "quote" : "fix");
 // what this project can be paid from (one started in an earlier month: bought credits only)
 const boxQuoteAvail = (b) => (b.old === true ? boxWhole(Number(CLOUD.acct?.credits)) : boxWhole(CLOUD.acct?.available));
 // the open window drawn again, the focus where it was
 function boxQuoteAgain() {
   const box = boxQuoteBox(), el = box.contains(document.activeElement) ? document.activeElement : null, at = el?.id;
   const folds = () => [...box.querySelectorAll("summary")], k = el ? folds().indexOf(el) : -1;
-  const per = () => box.querySelector(".box-quote-pages:not(.box-quote-more)"), wide = !!per()?.open, top = box.firstElementChild?.scrollTop || 0;
+  const per = () => box.querySelector(".box-quote-pages:not(.box-quote-more)"), wide = !!per()?.open, top = box.firstElementChild?.scrollTop || 0, short = BOXC.quoteShort;
   boxQuoteRender(box.querySelector(".box-quote-note[role=status]")?.textContent || "");
   if (box.hidden) return;
-  if (wide && per()) per().open = true;
+  if (per() && (wide || short)) per().open = wide;
   if (box.firstElementChild) box.firstElementChild.scrollTop = top;
   // (never onto the button that pays: a key meant for "Per page" or "Buy credits" would press it)
   if (el) ((at && document.getElementById(at)) || folds()[k] || box.querySelector("#box-quote-later"))?.focus({ preventScroll: true });
@@ -760,7 +776,7 @@ async function boxQuoteConfirm(go, q) {
     // not enough credits: the account box says how many and what to do (credits held by running projects: said here)
     if (e.status === 402) {
       ovClose("box-quote", false);
-      acctShow(c === "not_enough_credits" ? { credits: boxWhole(e.body?.credits), left: boxWhole(e.body?.available) } : { none: true });
+      acctShow(c === "not_enough_credits" ? { credits: boxWhole(e.body?.credits), left: boxWhole(e.body?.available), from: boxFrom(j) } : { none: true });
       cloudAcctLoad();
       return;
     }
@@ -777,13 +793,31 @@ async function boxQuoteConfirm(go, q) {
   cloudAcctLoad();
 }
 async function boxQuoteHide(el, name) {
-  const id = BOXC.quoteOf;
-  if (el.disabled || MG.job?.id !== id) return;
-  el.disabled = true;
-  try { await cloudPageAct(id, name, "hide"); }
-  catch (e) { el.disabled = false; if (!e.stale) toast(() => (typeof cryptText === "function" ? cryptText(e) : e.message), true); return; }
-  if (BOXC.quoteOf === id) ovClose("box-quote", false);   // the project works on the hide, then shows its new quote
+  const id = BOXC.quoteOf, j = MG.job;
+  if (el.disabled || j?.id !== id || BOXC.hides) return;
+  const row = [...boxQuoteBox().querySelectorAll("[data-box-hide]")].indexOf(el);
+  const me = BOXC.hides = { id, name, row, rev: Number(j.rev || 0), sent: false, seen: false };
+  boxQuoteAgain();
+  try { await cloudPageAct(id, name, "hide"); me.sent = true; }
+  catch (e) {
+    if (BOXC.hides === me) { BOXC.hides = null; if (boxQuoteShown(id)) { boxQuoteAgain(); boxHideFocus(row); } }
+    if (!e.stale) toast(() => (typeof cryptText === "function" ? cryptText(e) : e.message), true); return;
+  }
   try { await mgLoad(); if (MG.job?.id === id) await mgOpen(id, true); } catch (e) { /* the poll follows the task */ }
+}
+/** A page is being hidden from the price window (boxRender, at every new state of the project): the window stays, and is drawn
+ * once more with the new price when that is there. -> true while it waits for it */
+function boxHideRuns(j) {
+  const h = BOXC.hides; if (h?.id !== j.id) return false;
+  if (!boxWaits(j)) { h.seen = true; if (h.sent && !mgJobActive(j)) BOXC.hides = null; return !!BOXC.hides; }   // (it ended another way: the window closes)
+  if (!h.seen && j.pages.some((p) => p.name === h.name) && Number(j.rev || 0) <= h.rev) return true;
+  BOXC.hides = null; boxQuoteAgain(); boxHideFocus(h.row);
+  return true;
+}
+// the keyboard stays in the list: on the page that took the place of the hidden one
+function boxHideFocus(row) {
+  const box = boxQuoteBox(), all = box.querySelectorAll("[data-box-hide]"), on = document.activeElement;
+  if (row >= 0 && all.length && (!on || on === document.body || on.id === "box-quote-later")) all[Math.min(row, all.length - 1)].focus({ preventScroll: true });
 }
 
 // ---------------------------------------------------------------- the account box in credits (cloud.js acctRender)
@@ -820,7 +854,9 @@ window.boxAcctMsg = (need, a) => {
   const lines = [need.none || !(want > 0) ? t("acct.noneLeft")
     : t("code.not_enough_credits", { credits: boxF(want), available: boxF(boxWhole(Number(need.left ?? a.available))) })];
   if (a.free_back && max) lines.push(tn("acct.freeBack", max, { free: boxF(max), date: fmtDay(a.free_back) }));
-  lines.push(t(cloudPacks().length ? "acct.buyOr" : "acct.buySoon"));
+  // (pages cannot be added any more once the price waits: they can be hidden; for a correction there is nothing of the kind)
+  const buy = { quote: "acct.buyOrHide", fix: "" }[need.from] ?? "acct.buyOr", last = cloudPacks().length ? buy : "acct.buySoon";
+  if (last) lines.push(t(last));
   return lines;
 };
 // cloud.js cloudCheckFiles: the reading of the pictures the Worker can count, against what the account has -> true

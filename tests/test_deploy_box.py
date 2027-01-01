@@ -234,6 +234,9 @@ check(not pipeline._text_box(NUM, {}, {}, {**OPTS, "sfx": True}, translate)
       "a page or panel number is no text box of the quote, until the person switches it on")
 check(not pipeline._text_box(dict(NUM, src="@some_one", kind="sfx", low=True), {}, {}, {**OPTS, "sfx": True}, translate),
       "nor is an address or an @name read as an unsure sound effect: it stays as drawn")
+check(not any(pipeline._text_box(dict(NUM, src="GOOD LUCK", kind=k, low=k == "sfx"), {}, {}, {**OPTS, "src": "ja", "dst": "en", "sfx": True}, translate) for k in ("text", "sfx"))
+      and pipeline._text_box(dict(NUM, src="GOOD LUCK"), {}, {}, {**OPTS, "src": "ja", "dst": "de"}, translate),
+      "nor are words that are in the target language already; into another language they are one")
 
 # ---- start: read and cleared, then the quote; nothing is translated
 upload(U, J, 3)

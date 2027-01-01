@@ -400,7 +400,7 @@ button.mg-j-open:focus-visible { outline: none; }
 @media (max-width: 760px) {
   /* phone, folded: one line for the running project (name · stage, stop) and its bar; the waiting ones when unfolded */
   .mg-now.folded { padding: 8px 10px; max-height: none; }
-  .mg-now.folded .mg-now-wait, .mg-now.folded .mg-now-what { display: none; }
+  .mg-now.folded :is(.mg-now-wait, .mg-now-what, .is-ask) { display: none; }
   /* the name on its own row(s), whole; then the stage and the stop button; then the bar */
   .mg-now.folded .mg-now-it.is-run { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 2px 0 0; }
   .mg-now.folded .mg-now-it.is-run .mg-now-t { grid-column: 1 / -1; grid-row: 1; }
@@ -423,6 +423,7 @@ button.mg-j-open:focus-visible { outline: none; }
 .mg-now-sec { font-size: 12px; color: var(--ink3); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; margin-top: 8px; }
 .mg-now-it.st-done .mg-now-s { color: var(--ink2); }
 .mg-now-it .mg-j-err { grid-column: 1 / -1; }
+.mg-now-ask { grid-column: 1 / -1; justify-self: start; margin: 4px 0; }
 .mg-now-x { padding: 2px 8px; }
 
 /* ---- the open project ---- */
@@ -686,6 +687,7 @@ body.cloud #llm-chip { display: none; }   /* the hosted translator starts and st
 .keep-box .overlay-head h2 { white-space: normal; overflow-wrap: anywhere; }
 .keep-name { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .keep-text { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
+#keep-read { flex-basis: 100%; }   /* (the red one, on a row of its own over the downloads) */
 .keep-btns button { flex: 1 1 auto; min-width: 0; min-height: 44px; justify-content: center; text-align: center; white-space: normal; overflow-wrap: anywhere; }
 /* `web/account.css:31` floors `.si-row .primary.sm, .si-row .ghost.sm` at 40 px (a hosted form's smaller buttons), and
    its (0,2,1) beats `.keep-btns button`'s (0,1,1) — so the four "download now?" buttons were 40 px, not the 44 this file
@@ -709,12 +711,12 @@ body.cloud #llm-chip { display: none; }   /* the hosted translator starts and st
 .keep-banner { margin: 6px 0 12px; padding: 9px 12px; border: 1px solid var(--accent-line); border-left: 4px solid var(--accent);
   border-radius: 10px; background: var(--accent-soft); color: var(--ink); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
 @media (forced-colors: active) { .keep-cd.keep-crit, .keep-banner { border: 1px solid CanvasText; } }
-#rd-more.keep-warn, #keep-dl.keep-warn { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--warn); }
-#rd-more.keep-crit, #keep-dl.keep-crit { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
+:is(#rd-more, #rd-save, #keep-dl).keep-warn { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--warn); }
+:is(#rd-more, #rd-save, #keep-dl).keep-crit { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
 #mg-download.keep-warn { color: var(--warn); font-weight: 700; box-shadow: inset 3px 0 0 var(--warn); }
 #mg-download.keep-crit { color: var(--accent); font-weight: 700; box-shadow: inset 3px 0 0 var(--accent); }
 @media (forced-colors: active) {
-  #rd-more.keep-warn, #rd-more.keep-crit, #keep-dl.keep-warn, #keep-dl.keep-crit, #mg-download.keep-warn, #mg-download.keep-crit { outline: 2px dashed CanvasText; outline-offset: 2px; }
+  :is(#rd-more, #rd-save, #keep-dl, #mg-download):is(.keep-warn, .keep-crit) { outline: 2px dashed CanvasText; outline-offset: 2px; }
 }
 .acct-msg { background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; gap: 3px; }
 .acct-line { font-size: 15px; }

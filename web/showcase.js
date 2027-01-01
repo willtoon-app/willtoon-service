@@ -398,7 +398,7 @@ async function scOpen(id) {
     // the person's own project: its unsaved lines are asked about, its place kept for the way back
     if (typeof MG !== "undefined" && MG.job && kpAll()) { await window.kcSave?.(); if (ticket !== SC.opening) return false; }
     if (typeof MG !== "undefined" && MG.job && kpLost() && !confirm(kpLeaveWords())) return false;
-    SC.back = { id: typeof MG !== "undefined" && MG.job && !MG.job.sample ? MG.job.id : null, page: MG.page, view: MG.view, boxes: !!MG.boxes,
+    SC.back = { id: typeof MG !== "undefined" && MG.job && !MG.job.sample ? MG.job.id : null, page: MG.page, view: MG.view, how: MG.viewHow, boxes: !!MG.boxes,
       nc: !!document.querySelector(".mg-wrap.nc-on") };
   }
   scPopClose(false);

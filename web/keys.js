@@ -559,9 +559,10 @@ function keysFar(none) {   // none: what an empty list says else (signed out: an
   return tn("pw.far", n) + (date ? " · " + t(n > 1 ? "pw.farFirst" : "keep.card", { date }) : "");
 }
 // The first finished comic: the view is on its pages, the line far above them. Its "download it now?" window closed
-// (cloud.js), the offer is brought into view, once; it stays above the shelf after that
+// (cloud.js), the offer is brought into view, once; it stays above the shelf after that. Not on a phone: there the page would
+// leave the finished comic for it
 function pwLineSeen() {
-  const el = $("#pw-line");
+  const el = $("#pw-line"); if (matchMedia("(max-width: 520px)").matches) return;
   if (KEYS.seen || OV.open || pwLineKind() !== "offer" || !el.getClientRects().length || MG.jobs.filter((j) => j.state === "done").length !== 1) return;
   KEYS.seen = true;
   el.scrollIntoView({ block: "nearest" });

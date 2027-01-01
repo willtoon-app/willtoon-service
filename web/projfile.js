@@ -46,15 +46,12 @@ function pfOn() {
   return Array.isArray(APP.info?.exports) && APP.info.exports.includes("project");
 }
 
-/** The places that speak of project files (where pages are added; the hosted page's question after a project and its red
- * warning) do so only where they can be opened. Called once GET /api/info is there (newproject.js mgFillOptions). */
+/** The places that speak of project files (where pages are added; the hosted page's red warning) do so only where they can be opened. Called once GET /api/info is there (newproject.js mgFillOptions). */
 function pfPlaces() {
   mgFieldSay();   // (web/newproject.js)
   /* hosted */
   const on = pfOn(), word = (el, was, now) => { if (el) { el.dataset.i18n = on ? now : was; el.textContent = t(el.dataset.i18n); } };
   word($("#keep-banner"), "keep.banner", "pf.banner");
-  const note = $("#keep-note");   // (named in the box's description only while it shows: a hidden text named there is read out)
-  if (note) { note.hidden = !on; note.closest("[aria-describedby]").setAttribute("aria-describedby", "keep-name keep-text keep-more" + (on ? " keep-note" : "")); }
   /* /hosted */
 }
 

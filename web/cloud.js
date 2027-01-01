@@ -1885,6 +1885,7 @@ async function cloudTask(id, route, fields = {}, wrapped = null, clear = null) {
       if (late++ < 3 && await moved(e)) { k = -1; continue; }
       const re = again < 2 && typeof window.boxTaskAgain === "function" ? await window.boxTaskAgain(id, route, fields, clear, e) : null;
       if (re) { ({ fields, clear } = re); again++; k = -1; continue; }
+      if (window.boxTaskShort?.(route, fields, clear, e)) throw Object.assign(new Error(t("whoc.cancelled")), { cancelled: true, short: e });   // (said in the account box)
       if (k > 0 || !["envelope_expired", "envelope_future", "envelope_key"].includes(c)) throw e;
       if (c === "envelope_key") {
         try { APP.info = await api("/api/info"); } catch (err) { throw e; }
@@ -3024,7 +3025,7 @@ function keepPaint() {
   }
   keepBanner(red);
   const open = typeof MG !== "undefined" && MG.job && !$("#mg-download")?.hidden ? MG.job : null;
-  keepMarkBtns(["#mg-download", "#rd-more"], open ? keepLevel(open) : "");
+  keepMarkBtns(["#mg-download", "#rd-more", "#rd-save"], open ? keepLevel(open) : "");
   const box = CLOUD.keep && keepJob(CLOUD.keep.id);
   keepMarkBtns(["#keep-dl"], box ? keepLevel(box) : "");
   if (any && !document.hidden) CLOUD.keepCd = setTimeout(keepPaint, wait + 25);   // (+25 ms: past the minute, not just before)
@@ -3089,7 +3090,9 @@ function keepRender() {
   const n = CLOUD.keep.more.length;
   $("#keep-more").textContent = n ? tn("keep.more", n) : "";
   $("#keep-more").hidden = !n;
-  $("#keep-read").hidden = OV.below.length > 0 || (OV.open && OV.open !== "keep-ask") || (typeof ED !== "undefined" && ED.open);   // (another box or Edit mode is open under it: that stays as it is)
+  const under = OV.below.length > 0 || !!(OV.open && OV.open !== "keep-ask") || (typeof ED !== "undefined" && ED.open);   // (another box or Edit mode is open under it: that stays as it is)
+  $("#keep-read").hidden = under;
+  $("#keep-dl").classList.toggle("primary", under); $("#keep-dl").classList.toggle("ghost", !under);   // (one red button: Read it, else the download)
   keepPaint();   // its Download now: amber / red as the project's line
 }
 // Later, Esc, or Download now once the .cbz was handed over: answered in this browser, for every project the box spoke of

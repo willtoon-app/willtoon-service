@@ -1,7 +1,7 @@
 {
  "v": 1,
- "commit": "d7f40609399b29d16290795f8f8c25d8c34cab41",
- "made": "2027-01-01T13:37:11Z",
+ "commit": "c47ed9b95d3196e8f59beffc95c036ba2cc3548a",
+ "made": "2027-01-01T21:01:15Z",
  "files": {
   "404.html": "2e89f136494f83ef0778b449fee5716ebd250765e0e1a443b2a7f25d38915a4c",
   "about.css": "017cdf59febb43b623907b4aa50c80cc8fe6487048f3c8dcf5561759e330ad1b",
@@ -222,7 +222,7 @@
   "lang_boot.js": "421eeafe2ea6ea8d7d1fafdf140e4e78d77d91bb1600f3441759ed98482dce31",
   "layout_i18n.js": "8fccc85d86d8c001b94fd34aff8047f7f52cbe30dd9e8353c51ff1e8bc3e03e6",
   "legal/pricing.html": "4975dc1147047447ce7e174014bf58d0c1f77f31bc819bbd6c863c2c4558c440",
-  "legal/privacy.html": "0670682a44dcaad464b3dd488e88fa4a90ad3abaf8c23a101093096f575d1d26",
+  "legal/privacy.html": "692598976c375feff9b766320f9a51cc066424e7e5c796fe817622930d7f3743",
   "legal/refund.html": "221f6ebe55124185c6e53ae7c8e4c5dc4bd7b012a06ecd41299e376b085fe983",
   "legal/terms.html": "99fd47964e72e377d85fd6beec3ba42df9286e6587bbae936cd2b47d34e842af",
   "lines.css": "faba4c09f2d8e9712d2a0295e96c373ded93dbc453f79206191a72b8d7bd4176",
@@ -355,7 +355,7 @@
   "showcase_i18n.js": "b440b3d8168081d9a54f878e200d0f40d531072f0a2cbbe452cefa599ea311c0",
   "signs_later.js": "57e21527fcb02060daae083c7bc992e71cc452b4d6f118296a4288e2985a4ecc",
   "site.html": "4fa4947683c5ca273c6593aaf5f6ee07841156fc0b8d75b6f3ec795dc6ed56d6",
-  "sitemap.xml": "5f7f4657f90f07acf86fdfa6a90fe89ad0050f7bc4c01f81b71bbacd38301c3a",
+  "sitemap.xml": "701568352f5664e17c5b319133f80a05b2f383fa39824f6a1fe702b11867e3ab",
   "source/index.html": "57ffbd74302dbf0b241349a56d1e4af8a50c9f8a3587b7bb162fc25c5e057261",
   "style.css": "45322a978330b6ebbac8f6d1b105aa4e591b70d0adbb618354ce5407bdbac939",
   "theme_boot.js": "7ec94dbb5abc24f184dd39dcaa25d92f2496ae7f4a8665374ad2129119e3fe51",
@@ -517,7 +517,7 @@
  },
  "source": {
   "repo": "https://github.com/willtoon-app/willtoon-service",
-  "tag": "release-d7f4060",
+  "tag": "release-c47ed9b",
   "app": "https://github.com/willtoon-app/willtoon"
  }
 }

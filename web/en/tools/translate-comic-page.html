@@ -211,6 +211,7 @@ footer .sl-it:not(:last-child)::after { content: "·"; content: "·" / ""; paddi
 .guide h1 { max-width: 22ch; }
 .guide h3 { margin-top: 26px; }
 .guide code { overflow-wrap: anywhere; }
+.guide [lang="ko"] { word-break: keep-all; overflow-wrap: break-word; }
 .guide .tw { max-width: 960px; margin: 0 0 16px; overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); }
 .guide table { width: 100%; border-collapse: collapse; font-size: 15.5px; line-height: 1.55; }
 .guide td, .guide th { padding: 10px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; color: var(--ink2); }
@@ -387,7 +388,7 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
      "name": "How good is the English?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Good enough to follow the story on most clean, printed pages. With only one page to go by, a name, a joke or who is speaking can come out wrong, and so can small or handwritten letters. Tap the bubble and write what fits better."
+      "text": "Good enough to follow the story on most clean, printed pages. With only one page to go by, a name, a joke or who is speaking can come out wrong, and so can small or handwritten letters. Tap the bubble and write what fits better. An example: our page, line by line."
      }
     },
     {
@@ -471,6 +472,24 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 </ol>
 </section>
 
+<section id="draft">
+<h2>What an AI manga translator gets right and wrong: our page, line by line</h2>
+<p>This is what the tool wrote for the page above, in one run on 30 December 2026, and what we did with each line.</p>
+<div class="tw words"><table>
+<tr><th>On the page</th><th>The tool wrote</th><th>What we did</th></tr>
+<tr><td lang="ko">맛있지? 이리 와, 더 있어.</td><td>It's good, right? Come here, there's more.</td><td>Kept. It fits the picture and sounds like something he would say.</td></tr>
+<tr><td lang="ko">냐옹아, 나랑 집에 같이 갈까?</td><td>Naong, wanna come home with me?</td><td>Changed to “Kitty, wanna come home with me?” The tool read <span lang="ko">나</span> where the page has <span lang="ko">냐</span>: one short stroke, and a pet name for a cat became what looks like a person’s name.</td></tr>
+<tr><td lang="ko">그렇게 함께 집으로 돌아가는 길.</td><td>The way home together, just like that.</td><td>Changed to “And so, together, they walked home.” The words are right, but this is the narrator, and an English story needs a whole sentence here.</td></tr>
+</table></div>
+<p>One page does not measure a translator, but it shows where to look first, whichever tool you use:</p>
+<ul>
+<li><b>Names.</b> If nobody else in the story uses a name, it may be a misread word.</li>
+<li><b>Caption boxes.</b> Read them aloud. They should sound like somebody telling a story.</li>
+<li><b>Who is meant.</b> Japanese and Korean often leave out “I” and “you”. Check the faces and the tail of the bubble.</li>
+</ul>
+<p>Here you tap a bubble to change its line. For a whole comic, our <a href="/en/">manga translator for whole projects</a> shows every line beside its original. More about wording a line: <a href="/en/guides/how-manga-is-translated">How to translate Japanese manga into English</a>.</p>
+</section>
+
 <section id="reads">
 <h2>What it reads</h2>
 <ul>
@@ -487,7 +506,7 @@ html:lang(ja) .tl-drop b { word-break: keep-all; overflow-wrap: anywhere; }
 <h3>How many pages can I translate?</h3>
 <p>Three in 24 hours. People who share an internet connection share them, too. All visitors together also share a number of free pages, so on a busy day they can run out. New ones come every day. For more pages at once: with a free Willtoon account, the 300 free credits a month cover one project of up to 14 pages.</p>
 <h3>How good is the English?</h3>
-<p>Good enough to follow the story on most clean, printed pages. With only one page to go by, a name, a joke or who is speaking can come out wrong, and so can small or handwritten letters. Tap the bubble and write what fits better.</p>
+<p>Good enough to follow the story on most clean, printed pages. With only one page to go by, a name, a joke or who is speaking can come out wrong, and so can small or handwritten letters. Tap the bubble and write what fits better. An example: <a href="#draft">our page, line by line</a>.</p>
 <h3>Why are some words still in Japanese or Korean?</h3>
 <p>This tool changes speech bubbles and caption boxes. Sounds drawn into the picture stay as they are, and now and then a bubble is missed, too. To write something there yourself, tap the place and type.</p>
 <h3>Which languages does it know?</h3>
